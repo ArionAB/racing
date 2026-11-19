@@ -49,41 +49,78 @@ extends Control
 ##    `Career.is_car_unlocked`. Comutatorul ascuns de dezvoltator: 7 atingeri pe
 ##    titlu in 3 secunde (exista si in release; vezi `_register_title_tap`).
 
+##
+## 6. GARAJUL v2 (nov 2026, dupa macheta dezvoltatorului). Vitrina 3D trece pe
+##    TOT ecranul si panourile plutesc peste ea: banner GARAGE in coltul din
+##    stanga-sus, panou crem cu antet galben si iconite pe statistici, sageti
+##    rotunde langa masina, pastila DRIVER, cartonase cu POZA masinii (randata
+##    din acelasi model, deci o masina noua isi primeste singura poza). Ce NU
+##    s-a luat din macheta, intentionat: masa ramane axa centrata (nota 2) si
+##    fantoma ramane (nota 3); moneda si rotita de setari nu exista (nu avem
+##    economie, setarile stau in meniul principal); X-ul de inchidere ramane —
+##    macheta n-avea cale de intoarcere.
+
 signal back_pressed
 
-const PANEL_BG := Color(0.04, 0.05, 0.08, 0.72)
-const PANEL_BORDER := Color(1, 1, 1, 0.10)
-const ACCENT := Color(1.0, 0.78, 0.22)
-const DIM := Color(0.62, 0.68, 0.78)
-const TITLE_COLOR := Color(0.93, 0.95, 0.99)
-## Conturul-fantoma: gri-albastrui opac, nu amber stins. Trebuie sa se citeasca
-## drept ALT lucru decat umplerea, nu o umplere mai slaba.
-const GHOST_COLOR := Color(0.62, 0.68, 0.78, 0.85)
+# --- culorile machetei ---
+## Bleumarinul panourilor intunecate (banner, sageti, pastila, cartonase).
+const NAVY := Color(0.11, 0.13, 0.19, 0.94)
+## Cerneala de pe panoul crem: aproape negru, rece.
+const INK := Color("#1C2130")
+const CREAM := Color("#F4EFE4")
+const YELLOW := Color("#F7C331")
+const YELLOW_DARK := Color("#D3980F")
+## Sina barelor pe panoul crem.
+const TRACK := Color("#DCD5C8")
+const CARD_BG := Color(0.17, 0.19, 0.25, 0.92)
+
+const ACCENT := YELLOW
+const DIM := Color(0.66, 0.70, 0.78)
+const TITLE_COLOR := Color(0.95, 0.96, 0.99)
+## Conturul-fantoma: cerneala, nu galben stins. Trebuie sa se citeasca drept
+## ALT lucru decat umplerea, nu o umplere mai slaba — acum pe fond crem.
+const GHOST_COLOR := Color(0.11, 0.13, 0.19, 0.80)
 
 const FONT_BOLD := preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 const FONT_MEDIUM := preload("res://assets/fonts/BarlowCondensed-Medium.ttf")
+
+const ICON_GARAGE := preload("res://assets/ui/garage/icon_garage.svg")
+const ICON_CAR := preload("res://assets/ui/garage/icon_car.svg")
+const ICON_SPEED := preload("res://assets/ui/garage/icon_speed.svg")
+const ICON_ACCEL := preload("res://assets/ui/garage/icon_accel.svg")
+const ICON_GRIP := preload("res://assets/ui/garage/icon_grip.svg")
+const ICON_MASS := preload("res://assets/ui/garage/icon_mass.svg")
+const ICON_WHEEL := preload("res://assets/ui/garage/icon_wheel.svg")
 
 ## Fractia minima de bara pentru cea mai slaba masina din garaj. Zero ar fi
 ## aratat ca masina „n-are deloc" statistica respectiva, ceea ce e fals: si
 ## autobuzul merge cu 30 m/s.
 const BAR_FLOOR := 0.18
-const BAR_H := 16
-const CARD_SIZE := Vector2(190, 132)
-## Latimea coloanei din dreapta (panoul de statistici + marginea lui). Vitrina
-## 3D isi scade exact atat din latime, ca masina sa se centreze pe spatiul
-## RAMAS, nu pe mijlocul ecranului — altfel sta pe jumatate sub panou.
-const STATS_W := 470.0
-## Latura butoanelor de sageata din bara DRIVER: tinta de deget, nu de mouse.
-const ARROW_SIZE := 56.0
+const BAR_H := 14
+const CARD_SIZE := Vector2(152, 118)
+## Banda de cartonase: cartonasul + marginea de jos.
+const STRIP_H := 156.0
+## Latimea panoului de statistici si distanta lui de marginea din dreapta.
+const STATS_W := 344.0
+const STATS_RIGHT := 24.0
+const STATS_TOP := 84.0
+## Inaltimea bannerului GARAGE — vitrina isi incepe zona de incadrare sub el.
+const HEADER_H := 88.0
+## Latura butoanelor de sageata din pastila DRIVER: tinta de deget.
+const ARROW_SIZE := 50.0
+## Sagetile rotunde de langa masina.
+const CAR_ARROW_SIZE := 66.0
 ## Comutatorul de dezvoltator: atatea atingeri pe titlu, in fereastra asta.
 const DEV_TAPS := 7
 const DEV_TAP_WINDOW_MS := 3000
-## Cat de stins e cartonasul unei masini incuiate (doar cartonasul, nu lacatul).
-const LOCKED_CARD_ALPHA := 0.5
+## Cat de stins e continutul cartonasului unei masini incuiate (nu lacatul).
+const LOCKED_CARD_ALPHA := 0.45
 
 var _preview: CarPreview
+var _thumbs: CarThumbs
 var _driver_name: Label
 var _arrows: Array[Button] = []
+var _car_arrows: Array[Button] = []
 ## Soferul din vitrina — ca `_shown`, poate diferi de `GameState.selected_driver`
 ## pana apesi SELECT.
 var _shown_driver: int = 0
@@ -91,13 +128,17 @@ var _name_label: Label
 var _bars: Array[StatBar] = []
 var _mass_meter: MassMeter
 var _cards: Array[Button] = []
+## Continutul cartonasului (nume + poza), stins cand masina e incuiata.
+var _card_bodies: Array[Control] = []
+var _card_thumbs: Array[TextureRect] = []
 ## Bifa „asta e masina mea", cate una per cartonas. Stare separata de bordura:
 ## vezi nota de la `_refresh_cards`.
-var _card_marks: Array[Label] = []
+var _card_marks: Array[Control] = []
 ## Lacatul, cate unul per cartonas, in locul bifei. Vizibil = masina incuiata.
 var _card_locks: Array[Control] = []
 var _title: Label
 var _select: Button
+var _stats_panel: Control
 ## Momentele (ms) ultimelor atingeri pe titlu, pentru comutatorul ascuns.
 var _dev_taps: Array[int] = []
 ## Masina din vitrina. Poate diferi de `GameState.selected_car`: te uiti la una
@@ -109,6 +150,8 @@ var _range_accel: Vector2
 var _range_grip: Vector2
 var _range_mass: Vector2
 
+static var _heavy_italic: FontVariation
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -116,22 +159,25 @@ func _ready() -> void:
 	_shown = GameState.selected_car
 	_shown_driver = GameState.selected_driver
 
-	# Vitrina ocupa doar spatiul LIBER, nu tot ecranul: panoul de statistici
-	# sta peste dreapta, banda de cartonase peste jos. Intinsa pe tot
-	# dreptunghiul, masina se centra pe mijlocul ECRANULUI — adica pe jumatate
-	# ascunsa sub panou — si apoi parea taiata de banda de jos.
+	# Vitrina pe TOT ecranul (nota 6). Masina se asaza in dreptunghiul liber,
+	# calculat in `_layout` din pozitia panourilor.
 	_preview = CarPreview.new()
 	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_preview.offset_right = -STATS_W
-	_preview.offset_bottom = -(CARD_SIZE.y + 36)
-	_preview.offset_top = 96
 	add_child(_preview)
 
+	_build_bottom_shade()
 	_build_header()
 	_build_stats_panel()
+	_build_car_arrows()
 	_build_driver_bar()
 	_build_card_strip()
 
+	_thumbs = CarThumbs.new()
+	add_child(_thumbs)
+	_thumbs.thumb_ready.connect(_on_thumb_ready)
+
+	resized.connect(_layout)
+	_layout()
 	_show(_shown)
 	# Un punct castigat (sau o masina zavorata) schimba lacatele chiar daca
 	# garajul e deja construit.
@@ -158,98 +204,181 @@ func _compute_ranges() -> void:
 	_range_mass = Vector2(masses.min(), masses.max())
 
 
+## Zona libera pentru masina si pozitia sagetilor, din marimea REALA a
+## panoului (cu stretch `expand`, un ecran 4:3 da 1280x960, unul de telefon
+## lung ~1560x720).
+func _layout() -> void:
+	var w := size.x
+	var h := size.y
+	if w < 1.0 or h < 1.0:
+		return
+	var right := w - STATS_W - STATS_RIGHT - 16.0
+	var top := HEADER_H - 14.0
+	var bottom := h - STRIP_H - 26.0
+	var free := Rect2(0.0, top, right, bottom - top)
+	_preview.focus_rect = Rect2(free.position.x / w, free.position.y / h,
+		free.size.x / w, free.size.y / h)
+	var cy := free.get_center().y - CAR_ARROW_SIZE * 0.5
+	_car_arrows[0].position = Vector2(free.position.x + 46.0, cy)
+	_car_arrows[1].position = Vector2(free.end.x - 46.0 - CAR_ARROW_SIZE, cy)
+
+
 # ------------------------------------------------------------------ antet
 
 func _build_header() -> void:
-	var title := _make_label(44, true)
-	title.text = _title_text()
+	var banner := Banner.new()
+	banner.position = Vector2.ZERO
+	banner.mouse_filter = Control.MOUSE_FILTER_STOP
+	banner.gui_input.connect(_on_title_input)
+	banner.add_theme_constant_override("margin_left", 30)
+	banner.add_theme_constant_override("margin_right", 64)
+	banner.add_theme_constant_override("margin_top", 12)
+	banner.add_theme_constant_override("margin_bottom", 14)
+	add_child(banner)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(row)
+	row.add_child(_icon(ICON_GARAGE, 52, TITLE_COLOR))
+	var title := Label.new()
+	title.add_theme_font_override("font", heavy_italic())
+	title.add_theme_font_size_override("font_size", 54)
 	title.add_theme_color_override("font_color", TITLE_COLOR)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.text = _title_text()
+	row.add_child(title)
 	_title = title
-	var title_panel := PanelContainer.new()
-	title_panel.add_theme_stylebox_override("panel", _panel_style(16))
-	title_panel.position = Vector2(28, 22)
-	title_panel.gui_input.connect(_on_title_input)
-	add_child(title_panel)
-	var tm := MarginContainer.new()
-	tm.add_theme_constant_override("margin_left", 26)
-	tm.add_theme_constant_override("margin_right", 26)
-	tm.add_theme_constant_override("margin_top", 2)
-	tm.add_theme_constant_override("margin_bottom", 6)
-	title_panel.add_child(tm)
-	tm.add_child(title)
 
 	var close := Button.new()
 	close.text = "X"
-	close.custom_minimum_size = Vector2(72, 72)
-	close.add_theme_font_override("font", FONT_BOLD)
-	close.add_theme_font_size_override("font_size", 34)
+	close.custom_minimum_size = Vector2(64, 64)
+	close.add_theme_font_override("font", heavy_italic())
+	close.add_theme_font_size_override("font_size", 32)
 	close.add_theme_color_override("font_color", TITLE_COLOR)
+	close.add_theme_color_override("font_hover_color", YELLOW)
 	_style_button(close, 16)
 	close.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	close.position = Vector2(-100, 22)
+	close.position = Vector2(-STATS_RIGHT - 64.0, 12)
 	close.pressed.connect(func() -> void: back_pressed.emit())
 	add_child(close)
+
+
+## Umbra de jos: cartonasele plutesc peste atelier, nu pe o banda opaca. Un
+## gradient le da contrast fara sa taie scena.
+func _build_bottom_shade() -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.03, 0.04, 0.07, 0.0))
+	grad.set_color(1, Color(0.03, 0.04, 0.07, 0.78))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 64
+	var shade := TextureRect.new()
+	shade.texture = tex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	shade.offset_top = -(STRIP_H + 70.0)
+	add_child(shade)
 
 
 # --------------------------------------------------------- panoul de stat
 
 func _build_stats_panel() -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style(18))
+	var bg := _panel_style(20, CREAM, Color(1, 1, 1, 0.0))
+	bg.shadow_color = Color(0, 0, 0, 0.35)
+	bg.shadow_size = 14
+	bg.shadow_offset = Vector2(0, 6)
+	panel.add_theme_stylebox_override("panel", bg)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	panel.position = Vector2(-STATS_W, 118)
-	panel.custom_minimum_size = Vector2(STATS_W - 30.0, 0)
+	panel.position = Vector2(-STATS_W - STATS_RIGHT, STATS_TOP)
+	panel.custom_minimum_size = Vector2(STATS_W, 0)
 	add_child(panel)
+	_stats_panel = panel
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	panel.add_child(col)
+
+	# Antetul galben, cu colturile de sus rotunjite ca panoul.
+	var head := PanelContainer.new()
+	var head_style := StyleBoxFlat.new()
+	head_style.bg_color = YELLOW
+	head_style.corner_radius_top_left = 20
+	head_style.corner_radius_top_right = 20
+	head_style.border_color = YELLOW_DARK
+	head_style.border_width_bottom = 3
+	head_style.content_margin_left = 22
+	head_style.content_margin_right = 18
+	head_style.content_margin_top = 8
+	head_style.content_margin_bottom = 8
+	head.add_theme_stylebox_override("panel", head_style)
+	col.add_child(head)
+	var head_row := HBoxContainer.new()
+	head_row.add_theme_constant_override("separation", 16)
+	head.add_child(head_row)
+	head_row.add_child(_icon(ICON_CAR, 46, INK))
+	_name_label = Label.new()
+	_name_label.add_theme_font_override("font", heavy_italic())
+	_name_label.add_theme_font_size_override("font_size", 42)
+	_name_label.add_theme_color_override("font_color", INK)
+	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name_label.clip_text = true
+	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_row.add_child(_name_label)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 26)
-	margin.add_theme_constant_override("margin_right", 26)
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_right", 24)
 	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 22)
-	panel.add_child(margin)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	col.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 12)
 	margin.add_child(box)
 
-	_name_label = _make_label(36, true)
-	_name_label.add_theme_color_override("font_color", ACCENT)
-	box.add_child(_name_label)
-
-	var sep := ColorRect.new()
-	sep.color = Color(1, 1, 1, 0.14)
-	sep.custom_minimum_size = Vector2(0, 1)
-	box.add_child(sep)
-
-	for label in ["SPEED", "ACCEL", "GRIP"]:
+	var icons := [ICON_SPEED, ICON_ACCEL, ICON_GRIP]
+	var labels := ["SPEED", "ACCEL", "GRIP"]
+	for i in labels.size():
 		var bar := StatBar.new()
-		bar.setup(label, _make_label(20, false), BAR_H)
+		bar.setup(labels[i], _icon(icons[i], 34, INK), _make_label(22, true), BAR_H)
 		box.add_child(bar)
 		_bars.append(bar)
 
 	_mass_meter = MassMeter.new()
-	_mass_meter.setup(_make_label(20, false), _make_label(20, false), BAR_H)
+	_mass_meter.setup(_icon(ICON_MASS, 34, INK), _make_label(22, true),
+		_make_label(22, true), BAR_H)
 	box.add_child(_mass_meter)
+
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 4)
+	box.add_child(gap)
 
 	var select := Button.new()
 	select.text = "SELECT"
-	select.custom_minimum_size = Vector2(0, 76)
-	select.add_theme_font_override("font", FONT_BOLD)
-	select.add_theme_font_size_override("font_size", 34)
-	select.add_theme_color_override("font_color", Color(0.06, 0.06, 0.08))
-	select.add_theme_color_override("font_hover_color", Color(0.06, 0.06, 0.08))
-	select.add_theme_color_override("font_pressed_color", Color(0.1, 0.1, 0.12))
-	var filled := _panel_style(14, ACCENT, Color(1, 1, 1, 0.0))
-	select.add_theme_stylebox_override("normal", filled)
+	select.custom_minimum_size = Vector2(0, 70)
+	select.add_theme_font_override("font", heavy_italic())
+	select.add_theme_font_size_override("font_size", 38)
+	select.add_theme_color_override("font_color", INK)
+	select.add_theme_color_override("font_hover_color", INK)
+	select.add_theme_color_override("font_pressed_color", INK)
+	select.add_theme_stylebox_override("normal", _select_style(YELLOW, YELLOW_DARK))
 	select.add_theme_stylebox_override("hover",
-		_panel_style(14, ACCENT.lightened(0.12), Color(1, 1, 1, 0.0)))
-	select.add_theme_stylebox_override("pressed",
-		_panel_style(14, ACCENT.darkened(0.18), Color(1, 1, 1, 0.0)))
+		_select_style(YELLOW.lightened(0.10), YELLOW_DARK))
+	var pressed := _select_style(YELLOW.darkened(0.08), YELLOW_DARK)
+	pressed.border_width_bottom = 2
+	pressed.content_margin_top = 3
+	select.add_theme_stylebox_override("pressed", pressed)
 	select.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	# Incuiata: aceeasi inaltime, alt ton. Textul („CAREER: 4 MORE PTS") sta pe
 	# un rand si e taiat, nu impins: un buton mai lat ar fi latit panoul.
 	select.add_theme_stylebox_override("disabled",
-		_panel_style(14, Color(0.16, 0.18, 0.24, 0.92), Color(1, 1, 1, 0.10)))
-	select.add_theme_color_override("font_disabled_color", DIM)
+		_select_style(Color("#CFC9BC"), Color("#B3AC9D")))
+	select.add_theme_color_override("font_disabled_color", Color("#6E7180"))
 	select.clip_text = true
 	select.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	select.pressed.connect(_on_select_pressed)
@@ -257,62 +386,109 @@ func _build_stats_panel() -> void:
 	_select = select
 
 
+func _select_style(bg: Color, edge: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(16)
+	sb.border_color = edge
+	sb.border_width_bottom = 5
+	sb.shadow_color = Color(0, 0, 0, 0.18)
+	sb.shadow_size = 4
+	sb.shadow_offset = Vector2(0, 3)
+	return sb
+
+
+# ------------------------------------------------------ sagetile de langa masina
+
+## Doua butoane rotunde, stanga/dreapta masinii: rasfoiesc garajul fara banda
+## de jos (pe telefon, degetul mare ajunge la ele fara sa coboare). Doar ARATA
+## masina, ca un cartonas — SELECT ramane singura alegere.
+func _build_car_arrows() -> void:
+	for step in [-1, 1]:
+		var button := RoundArrow.new()
+		button.direction = step
+		button.custom_minimum_size = Vector2(CAR_ARROW_SIZE, CAR_ARROW_SIZE)
+		button.size = button.custom_minimum_size
+		var circle := _panel_style(int(CAR_ARROW_SIZE * 0.5), NAVY,
+			Color(1, 1, 1, 0.10))
+		button.add_theme_stylebox_override("normal", circle)
+		button.add_theme_stylebox_override("hover",
+			_panel_style(int(CAR_ARROW_SIZE * 0.5), NAVY.lightened(0.12),
+				Color(1, 1, 1, 0.2)))
+		button.add_theme_stylebox_override("pressed",
+			_panel_style(int(CAR_ARROW_SIZE * 0.5), NAVY.darkened(0.3),
+				Color(1, 1, 1, 0.1)))
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var s: int = step
+		button.pressed.connect(func() -> void:
+			_show(wrapi(_shown + s, 0, GameState.CAR_DATA.size())))
+		add_child(button)
+		_car_arrows.append(button)
+
+
 # --------------------------------------------------------------- bara DRIVER
 
-## „DRIVER  [<] NUME [>]", o pastila in stanga-jos a vitrinei, deasupra benzii
-## de cartonase. Numele poarta bifa cand skinul din vitrina e si cel salvat —
-## acelasi semn ca pe cartonasele de masini, ca sa citeasca la fel.
+## „(volan) DRIVER  [<] NUME [>]", o pastila in stanga-jos a vitrinei, deasupra
+## benzii de cartonase. Numele poarta bifa cand skinul din vitrina e si cel
+## salvat — acelasi semn ca pe cartonasele de masini, ca sa citeasca la fel.
 func _build_driver_bar() -> void:
 	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", _panel_style(16))
-	# Ancorata jos-stanga si crescuta IN SUS si spre dreapta din minimul ei:
-	# cu `position` scris de mana (tiparul din restul panoului) ar fi depins de
-	# marimea parintelui in momentul lui `_ready`, care e inca zero.
+	var pill := _panel_style(32, NAVY, Color(1, 1, 1, 0.08))
+	pill.content_margin_left = 18
+	pill.content_margin_right = 8
+	pill.content_margin_top = 7
+	pill.content_margin_bottom = 7
+	bar.add_theme_stylebox_override("panel", pill)
+	# Ancorata jos-stanga si crescuta IN SUS din minimul ei.
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bar.offset_left = 28
-	bar.offset_right = 28
-	bar.offset_bottom = -(CARD_SIZE.y + 36) - 20
+	bar.offset_left = 30
+	bar.offset_right = 30
+	bar.offset_bottom = -STRIP_H - 14.0
 	bar.offset_top = bar.offset_bottom
 	add_child(bar)
 
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	bar.add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	margin.add_child(row)
-
-	var head := _make_label(20, false)
+	row.add_theme_constant_override("separation", 10)
+	bar.add_child(row)
+	row.add_child(_icon(ICON_WHEEL, 34, TITLE_COLOR))
+	var head := _make_label(24, true)
 	head.text = "DRIVER"
 	head.add_theme_color_override("font_color", DIM)
 	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(head)
-	var prev := _arrow_button("<", -1)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(4, 0)
+	row.add_child(gap)
+	var prev := _arrow_button(-1)
 	row.add_child(prev)
-	_driver_name = _make_label(26, true)
-	_driver_name.add_theme_color_override("font_color", ACCENT)
+	_driver_name = Label.new()
+	_driver_name.add_theme_font_override("font", heavy_italic())
+	_driver_name.add_theme_font_size_override("font_size", 28)
+	_driver_name.add_theme_color_override("font_color", YELLOW)
 	_driver_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_driver_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	# Latime fixa, ca sagetile sa nu sara cand un nume e mai lung decat altul.
-	_driver_name.custom_minimum_size = Vector2(180, 0)
+	_driver_name.custom_minimum_size = Vector2(176, 0)
 	row.add_child(_driver_name)
-	var next := _arrow_button(">", 1)
+	var next := _arrow_button(1)
 	row.add_child(next)
 	_arrows = [prev, next]
 
 
-func _arrow_button(glyph: String, step: int) -> Button:
-	var button := Button.new()
-	button.text = glyph
+func _arrow_button(step: int) -> Button:
+	var button := RoundArrow.new()
+	button.direction = step
+	button.chevron = 9.0
 	button.custom_minimum_size = Vector2(ARROW_SIZE, ARROW_SIZE)
-	button.add_theme_font_override("font", FONT_BOLD)
-	button.add_theme_font_size_override("font_size", 30)
-	button.add_theme_color_override("font_color", TITLE_COLOR)
-	_style_button(button, 12)
+	var seg := _panel_style(14, Color(0.06, 0.07, 0.11, 0.85), Color(1, 1, 1, 0.06))
+	button.add_theme_stylebox_override("normal", seg)
+	button.add_theme_stylebox_override("hover",
+		_panel_style(14, Color(0.16, 0.18, 0.25, 0.9), Color(1, 1, 1, 0.12)))
+	button.add_theme_stylebox_override("pressed",
+		_panel_style(14, Color(0.02, 0.03, 0.05, 0.95), Color(1, 1, 1, 0.06)))
+	button.add_theme_stylebox_override("disabled", seg)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.pressed.connect(func() -> void: _show_driver(_shown_driver + step))
 	return button
 
@@ -340,67 +516,100 @@ func _refresh_driver_row() -> void:
 	var open := (GameState.CAR_DATA[_shown] as CarData).open_cockpit
 	for arrow in _arrows:
 		arrow.disabled = not open
+		arrow.modulate.a = 1.0 if open else 0.4
 	_driver_name.modulate.a = 1.0 if open else 0.45
 
 
 # ------------------------------------------------------------ banda de jos
 
 func _build_card_strip() -> void:
-	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel",
-		_panel_style(0, Color(0.02, 0.03, 0.05, 0.82), Color(1, 1, 1, 0.06)))
+	var strip := MarginContainer.new()
 	strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	strip.position.y = -(CARD_SIZE.y + 36)
-	strip.custom_minimum_size = Vector2(0, CARD_SIZE.y + 36)
+	strip.offset_top = -STRIP_H
+	strip.add_theme_constant_override("margin_left", 16)
+	strip.add_theme_constant_override("margin_right", 16)
+	strip.add_theme_constant_override("margin_bottom", 14)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(strip)
 
-	# Se deruleaza orizontal: pe telefon ingust, sase cartonase nu incap.
+	# Se deruleaza orizontal: pe telefon ingust, opt cartonase nu incap.
 	# `ScrollContainer` simplu, nu `TouchScrollContainer` — aceea isi forteaza
-	# in `_ready` derularea pe VERTICALA (e facuta pentru liste de piste) si
-	# si-ar fi stins singura axa de care avem nevoie aici.
+	# in `_ready` derularea pe VERTICALA (e facuta pentru liste de piste).
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	strip.add_child(scroll)
 
+	# Loc deasupra cartonaselor pentru bifa si lacat, care stau calare pe
+	# coltul cartonasului: ScrollContainer taie tot ce iese din el.
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_top", 10)
+	pad.add_theme_constant_override("margin_right", 10)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll.add_child(pad)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(row)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pad.add_child(row)
 
 	for i in GameState.CAR_DATA.size():
 		var index := i
 		var data := GameState.CAR_DATA[i] as CarData
 		var card := Button.new()
 		card.custom_minimum_size = CARD_SIZE
-		card.add_theme_font_override("font", FONT_MEDIUM)
-		card.add_theme_font_size_override("font_size", 22)
-		card.text = data.display_name
 		card.pressed.connect(func() -> void: _show(index))
 		row.add_child(card)
 		_cards.append(card)
 
-		# Bifa sta PESTE cartonas, ancorata in coltul din dreapta-sus. Nu intra
-		# in textul butonului: acolo ar fi mutat numele masinii cand apare si
-		# ar fi facut banda sa tresara la fiecare SELECT.
-		var mark := Label.new()
-		mark.add_theme_font_override("font", FONT_BOLD)
-		mark.add_theme_font_size_override("font_size", 30)
-		mark.add_theme_color_override("font_color", ACCENT)
-		mark.text = "✓"
-		mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		mark.position = Vector2(CARD_SIZE.x - 34.0, 4.0)
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Numele sus, poza dedesubt — in copii, nu in textul butonului, ca
+		# poza sa nu impinga numele cand apare.
+		var body := VBoxContainer.new()
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		body.offset_top = 6
+		body.offset_bottom = -6
+		body.offset_left = 6
+		body.offset_right = -6
+		body.add_theme_constant_override("separation", 0)
+		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(body)
+		var name_label := _make_label(23, true)
+		name_label.text = data.display_name
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_color_override("font_color", TITLE_COLOR)
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(name_label)
+		var thumb := TextureRect.new()
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		thumb.texture = CarThumbs.cached(data.id)
+		body.add_child(thumb)
+		_card_bodies.append(body)
+		_card_thumbs.append(thumb)
+
+		# Bifa sta CALARE pe coltul din dreapta-sus, ca in macheta: in interior
+		# se lovea de numele lungi (Autobuzul, Ambulanta).
+		var mark := CheckBadge.new()
+		mark.position = Vector2(CARD_SIZE.x - 20.0, -9.0)
 		card.add_child(mark)
 		_card_marks.append(mark)
 
 		# Lacatul sta in acelasi colt ca bifa (o masina incuiata nu poate fi a ta).
 		var lock := LockMark.new()
-		lock.position = Vector2(CARD_SIZE.x - 32.0, 8.0)
+		lock.position = Vector2(CARD_SIZE.x - 21.0, -10.0)
 		lock.visible = false
 		card.add_child(lock)
 		_card_locks.append(lock)
+
+
+func _on_thumb_ready(index: int, texture: Texture2D) -> void:
+	if index >= 0 and index < _card_thumbs.size():
+		_card_thumbs[index].texture = texture
 
 
 # ------------------------------------------------------------------ stare
@@ -437,36 +646,33 @@ func _show(index: int) -> void:
 
 
 ## Doua stari DIFERITE pe aceeasi banda, si de-aia nu pot arata la fel:
-##   „ma uit la ea" (= e in vitrina)  -> cadru alb gros + fundal ridicat
-##   „e masina mea"  (= selectata)    -> bifa amber in coltul cartonasului
+##   „ma uit la ea" (= e in vitrina)  -> rama galbena groasa + fundal ridicat
+##   „e masina mea"  (= selectata)    -> bifa galbena rotunda in colt
 ##
-## Prima incercare le dadea amandurora doar o bordura, amber pentru selectie si
-## alb-45% pentru vitrina. La captura, cartonasul din vitrina disparea in banda
-## iar ochiul citea bifa amber de pe ALT cartonas ca fiind masina afisata — se
-## vedea „MUSCLE" in panou si rama aprinsa pe Autobuzul. Starea pe care o
-## schimbi cu degetul trebuie sa fie cea mai zgomotoasa.
+## Prima incercare le dadea amandurora doar o bordura. La captura, cartonasul
+## din vitrina disparea in banda iar ochiul citea bifa de pe ALT cartonas ca
+## fiind masina afisata. Starea pe care o schimbi cu degetul trebuie sa fie
+## cea mai zgomotoasa.
 func _refresh_cards() -> void:
 	for i in _cards.size():
 		var chosen := i == GameState.selected_car
 		var looking := i == _shown
-		var border := Color(1, 1, 1, 0.75) if looking else Color(1, 1, 1, 0.08)
-		var bg := Color(0.13, 0.16, 0.22, 0.95) if looking \
-			else Color(0.04, 0.05, 0.08, 0.70)
+		var border := YELLOW if looking else Color(1, 1, 1, 0.08)
+		var bg := Color(0.22, 0.25, 0.32, 0.96) if looking else CARD_BG
 		var style := _panel_style(14, bg, border)
-		style.set_border_width_all(3 if looking else 1)
+		style.set_border_width_all(4 if looking else 1)
 		_cards[i].add_theme_stylebox_override("normal", style)
-		_cards[i].add_theme_stylebox_override("hover",
-			_panel_style(14, bg.lightened(0.06), border))
-		_cards[i].add_theme_stylebox_override("pressed",
-			_panel_style(14, bg.darkened(0.15), border))
+		var hover := _panel_style(14, bg.lightened(0.06), border)
+		hover.set_border_width_all(4 if looking else 1)
+		_cards[i].add_theme_stylebox_override("hover", hover)
+		var pressed := _panel_style(14, bg.darkened(0.15), border)
+		pressed.set_border_width_all(4 if looking else 1)
+		_cards[i].add_theme_stylebox_override("pressed", pressed)
 		_cards[i].add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		_cards[i].add_theme_color_override("font_color",
-			TITLE_COLOR if looking else DIM)
-		# Incuiata: cartonasul stins (self_modulate nu atinge copiii, deci
-		# lacatul ramane citet) si lacatul in locul bifei.
+		# Incuiata: continutul stins (lacatul ramane citet) si lacatul in
+		# locul bifei.
 		var locked := not _is_unlocked(i)
-		_cards[i].self_modulate = Color(1, 1, 1, LOCKED_CARD_ALPHA) if locked \
-			else Color.WHITE
+		_card_bodies[i].modulate.a = LOCKED_CARD_ALPHA if locked else 1.0
 		_card_locks[i].visible = locked
 		_card_marks[i].visible = chosen and not locked
 
@@ -478,6 +684,9 @@ func _refresh_select() -> void:
 	_select.disabled = not Career.is_car_unlocked(car_id)
 	_select.text = locked_select_text(Career.points_missing_for_car(car_id)) \
 		if _select.disabled else "SELECT"
+	# Textul de incuiere e de trei ori mai lung decat SELECT: la 38 iesea
+	# „CAREER: 43 MORE P…" pe panoul de 344 px.
+	_select.add_theme_font_size_override("font_size", 27 if _select.disabled else 38)
 
 
 ## Textul lui SELECT pe o masina incuiata, pe un singur rand.
@@ -511,10 +720,13 @@ func _on_select_pressed() -> void:
 
 ## Repune garajul pe masina si soferul salvati — chemat cand se deschide
 ## panoul, ca sa nu ramana pe ce te uitai data trecuta fara sa fi apasat SELECT.
+## Pozele cartonaselor se randeaza la PRIMA deschidere, nu la pornirea
+## meniului: cine nu intra in garaj nu plateste cele opt randari.
 func reopen() -> void:
 	_shown_driver = GameState.selected_driver
 	_title.text = _title_text()
 	_show(GameState.selected_car)
+	_thumbs.render_missing()
 
 
 # ------------------------------------------- comutatorul ascuns de dezvoltator
@@ -591,22 +803,23 @@ func _mass_word(mass: float) -> String:
 
 # ------------------------------------------------------------------ stil
 
-static func _panel_style(radius: int, bg: Color = PANEL_BG,
-		border: Color = PANEL_BORDER) -> StyleBoxFlat:
+static func _panel_style(radius: int, bg: Color = NAVY,
+		border: Color = Color(1, 1, 1, 0.10)) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.set_corner_radius_all(radius)
 	sb.border_color = border
 	sb.set_border_width_all(1)
+	sb.anti_aliasing = true
 	return sb
 
 
 func _style_button(button: Button, radius: int) -> void:
 	button.add_theme_stylebox_override("normal", _panel_style(radius))
 	button.add_theme_stylebox_override("hover",
-		_panel_style(radius, Color(0.10, 0.12, 0.17, 0.80)))
+		_panel_style(radius, NAVY.lightened(0.10)))
 	button.add_theme_stylebox_override("pressed",
-		_panel_style(radius, Color(0.02, 0.03, 0.05, 0.88)))
+		_panel_style(radius, NAVY.darkened(0.3)))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
@@ -617,6 +830,89 @@ func _make_label(font_size: int, bold: bool) -> Label:
 	return label
 
 
+## Iconita SVG (alba in fisier), colorata prin `modulate`.
+static func _icon(tex: Texture2D, side: int, tint: Color) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.modulate = tint
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## Barlow Condensed SemiBold, ingrosat si inclinat: titlurile machetei (GARAGE,
+## numele masinii, SELECT). Variatie de font, nu un font nou in build.
+static func heavy_italic() -> FontVariation:
+	if _heavy_italic == null:
+		_heavy_italic = FontVariation.new()
+		_heavy_italic.base_font = FONT_BOLD
+		_heavy_italic.variation_embolden = 0.7
+		_heavy_italic.variation_transform = Transform2D(
+			Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
+	return _heavy_italic
+
+
+# --------------------------------------------- bannerul GARAGE (clasa interna)
+
+## Placa bleumarin din coltul ecranului, cu marginea din dreapta taiata oblic
+## si o dunga galbena paralela cu taietura. Desenata, ca sa creasca odata cu
+## titlul („GARAGE · ALL CARS" e mai lung).
+class Banner extends MarginContainer:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var slant := h * 0.42
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(0, 0), Vector2(w, 0), Vector2(w - slant, h), Vector2(0, h)]),
+			GaragePanel.NAVY)
+		var gap := 12.0
+		var band := 16.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(w + gap, 0), Vector2(w + gap + band, 0),
+			Vector2(w + gap + band - slant, h), Vector2(w + gap - slant, h)]),
+			GaragePanel.YELLOW)
+		draw_rect(Rect2(0, h - 5.0, (w - slant) * 0.62, 5.0), GaragePanel.YELLOW)
+
+
+# --------------------------------------------- sageata rotunda (clasa interna)
+
+## Buton cu chevron desenat (nu glif „<": in Barlow e subtire si asezat jos).
+class RoundArrow extends Button:
+	var direction := 1
+	var chevron := 12.0
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var d := float(direction)
+		var col := GaragePanel.TITLE_COLOR
+		if disabled:
+			col.a = 0.4
+		var pts := PackedVector2Array([
+			c + Vector2(-d * chevron * 0.45, -chevron),
+			c + Vector2(d * chevron * 0.55, 0.0),
+			c + Vector2(-d * chevron * 0.45, chevron)])
+		draw_polyline(pts, col, chevron * 0.42, true)
+
+
+# ------------------------------------------------- bifa rotunda (clasa interna)
+
+class CheckBadge extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(27, 27)
+		size = custom_minimum_size
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_circle(c, 13.5, GaragePanel.YELLOW, true, -1.0, true)
+		draw_polyline(PackedVector2Array([
+			c + Vector2(-6.5, 0.5), c + Vector2(-2.0, 5.0), c + Vector2(6.5, -4.5)]),
+			GaragePanel.INK, 3.2, true)
+
+
 # ------------------------------------------------- lacatul (clasa interna)
 
 ## Lacat mic pe cartonas: toarta + corp + gaura cheii, desenat ca lacatul
@@ -624,44 +920,62 @@ func _make_label(font_size: int, bold: bool) -> Label:
 ## lacat, iar un emoji ar depinde de fontul sistemului.
 class LockMark extends Control:
 	func _init() -> void:
-		custom_minimum_size = Vector2(24, 30)
+		custom_minimum_size = Vector2(30, 30)
 		size = custom_minimum_size
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	## Insigna rotunda bleumarin (sta calare pe coltul cartonasului, deci si
+	## peste atelier) cu lacatul alb in ea.
 	func _draw() -> void:
 		var col := GaragePanel.TITLE_COLOR
-		var cx := size.x * 0.5
-		draw_arc(Vector2(cx, 11.0), 7.0, PI, TAU, 14, col, 3.0, true)
-		draw_line(Vector2(cx - 7.0, 11.0), Vector2(cx - 7.0, 15.0), col, 3.0, true)
-		draw_line(Vector2(cx + 7.0, 11.0), Vector2(cx + 7.0, 15.0), col, 3.0, true)
-		draw_rect(Rect2(cx - 11.0, 15.0, 22.0, 15.0), col)
-		draw_circle(Vector2(cx, 21.5), 2.5, Color(0.04, 0.05, 0.08))
+		var c := size * 0.5
+		draw_circle(c, 15.0, Color(0.07, 0.08, 0.12), true, -1.0, true)
+		draw_circle(c, 15.0, Color(1, 1, 1, 0.25), false, 1.5, true)
+		var cx := c.x
+		draw_arc(Vector2(cx, 12.0), 4.6, PI, TAU, 12, col, 2.2, true)
+		draw_line(Vector2(cx - 4.6, 12.0), Vector2(cx - 4.6, 14.5), col, 2.2, true)
+		draw_line(Vector2(cx + 4.6, 12.0), Vector2(cx + 4.6, 14.5), col, 2.2, true)
+		draw_rect(Rect2(cx - 7.0, 14.0, 14.0, 9.5), col)
+		draw_circle(Vector2(cx, 18.5), 1.6, Color(0.07, 0.08, 0.12))
 
 
 # ------------------------------------------- bara de statistica (clasa interna)
 
-## O linie „ETICHETA + bara": umplere amber pe sina inchisa, plus conturul
-## masinii de comparatie. Desenata cu _draw, nu din Control-uri stivuite:
-## fantoma poate cadea oriunde pe sina, inclusiv sub umplere, si un ColorRect
-## ar fi cerut reasezare la fiecare schimbare.
-class StatBar extends VBoxContainer:
+## O linie „(iconita) ETICHETA / bara": umplere galbena pe sina, plus conturul
+## masinii de comparatie. Desenata cu _draw: fantoma poate cadea oriunde pe
+## sina, inclusiv sub umplere.
+class StatBar extends HBoxContainer:
 	var _label: Label
 	var _bar: BarDraw
 
-	func setup(text: String, label: Label, height: int) -> void:
-		add_theme_constant_override("separation", 5)
+	func setup(text: String, icon: Control, label: Label, height: int) -> void:
+		add_theme_constant_override("separation", 14)
+		add_child(icon)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(col)
 		_label = label
 		_label.text = text
-		_label.add_theme_color_override("font_color", GaragePanel.DIM)
-		add_child(_label)
+		_label.add_theme_color_override("font_color", GaragePanel.INK)
+		col.add_child(_label)
 		_bar = BarDraw.new()
 		_bar.custom_minimum_size = Vector2(0, height)
-		add_child(_bar)
+		col.add_child(_bar)
 
 	func set_values(fill: float, ghost: float) -> void:
 		_bar.fill = fill
 		_bar.ghost = ghost
 		_bar.queue_redraw()
+
+
+## Sina + umplere, amandoua cu capete rotunde.
+static func _pill(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(int(rect.size.y * 0.5))
+	sb.anti_aliasing = true
+	canvas.draw_style_box(sb, rect)
 
 
 class BarDraw extends Control:
@@ -671,52 +985,48 @@ class BarDraw extends Control:
 
 	func _draw() -> void:
 		var h := size.y
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, h)),
-			Color(0, 0, 0, 0.45), true)
+		GaragePanel._pill(self, Rect2(Vector2.ZERO, size), GaragePanel.TRACK)
 		var w := size.x * clampf(fill, 0.0, 1.0)
 		if w > 1.0:
-			draw_rect(Rect2(Vector2.ZERO, Vector2(w, h)),
-				GaragePanel.ACCENT, true)
-		# Segmentele: patru taieturi subtiri, ca bara sa se citeasca in trepte
-		# si nu ca un lichid — ajuta ochiul sa compare doua masini.
-		for i in range(1, 5):
-			var x := size.x * i / 5.0
-			draw_rect(Rect2(Vector2(x - 1.0, 0), Vector2(2.0, h)),
-				Color(0, 0, 0, 0.55), true)
+			GaragePanel._pill(self, Rect2(Vector2.ZERO, Vector2(maxf(w, h), h)),
+				GaragePanel.YELLOW)
 		if ghost >= 0.0:
 			var gx := size.x * clampf(ghost, 0.0, 1.0)
-			# Linia verticala + doua aripioare: se citeste ca un REPER, nu ca
-			# o a doua umplere. Poate cadea si in stanga capatului amber.
-			draw_rect(Rect2(Vector2(gx - 1.5, -2.0), Vector2(3.0, h + 4.0)),
+			# Linie verticala care iese din sina: se citeste ca un REPER, nu ca
+			# o a doua umplere. Poate cadea si in stanga capatului galben.
+			draw_rect(Rect2(Vector2(gx - 1.5, -4.0), Vector2(3.0, h + 8.0)),
 				GaragePanel.GHOST_COLOR, true)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, h)),
-			Color(1, 1, 1, 0.12), false, 1.0)
 
 
 ## Indicatorul de masa: cursor pe o axa cu zero la mijloc. Vezi nota 2 din
 ## antetul fisierului — masa nu e o nota, deci nu e o bara care se umple.
-class MassMeter extends VBoxContainer:
+class MassMeter extends HBoxContainer:
 	var _label: Label
 	var _word: Label
 	var _axis: MassDraw
 
-	func setup(label: Label, word: Label, height: int) -> void:
-		add_theme_constant_override("separation", 5)
+	func setup(icon: Control, label: Label, word: Label, height: int) -> void:
+		add_theme_constant_override("separation", 14)
+		add_child(icon)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(col)
 		var head := HBoxContainer.new()
 		_label = label
 		_label.text = "MASS"
-		_label.add_theme_color_override("font_color", GaragePanel.DIM)
+		_label.add_theme_color_override("font_color", GaragePanel.INK)
 		head.add_child(_label)
 		var spacer := Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(spacer)
 		_word = word
-		_word.add_theme_color_override("font_color", GaragePanel.ACCENT)
+		_word.add_theme_color_override("font_color", GaragePanel.INK)
 		head.add_child(_word)
-		add_child(head)
+		col.add_child(head)
 		_axis = MassDraw.new()
 		_axis.custom_minimum_size = Vector2(0, height)
-		add_child(_axis)
+		col.add_child(_axis)
 
 	func set_values(offset: float, word: String, ghost: float) -> void:
 		_word.text = word
@@ -733,26 +1043,23 @@ class MassDraw extends Control:
 	func _draw() -> void:
 		var h := size.y
 		var mid := size.x * 0.5
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, h)),
-			Color(0, 0, 0, 0.45), true)
-		# Axa si zero-ul: fara ele, cursorul n-ar avea fata de ce sa fie citit.
-		draw_rect(Rect2(Vector2(0, h * 0.5 - 1.0), Vector2(size.x, 2.0)),
-			Color(1, 1, 1, 0.10), true)
-		draw_rect(Rect2(Vector2(mid - 1.0, h * 0.18), Vector2(2.0, h * 0.64)),
-			Color(1, 1, 1, 0.22), true)
+		GaragePanel._pill(self, Rect2(Vector2.ZERO, size), GaragePanel.TRACK)
 		var x := mid + mid * clampf(offset, -1.0, 1.0)
-		if ghost > -2.0:
-			var gx := mid + mid * clampf(ghost, -1.0, 1.0)
-			draw_rect(Rect2(Vector2(gx - 1.5, 0), Vector2(3.0, h)),
-				GaragePanel.GHOST_COLOR, true)
 		# Bara de la zero pana la cursor: lungimea spune CAT, iar partea pe care
 		# cade spune INCOTRO.
 		var from_x := minf(mid, x)
 		var w := absf(x - mid)
 		if w > 1.0:
-			draw_rect(Rect2(Vector2(from_x, h * 0.28), Vector2(w, h * 0.44)),
-				GaragePanel.ACCENT, true)
-		draw_rect(Rect2(Vector2(x - 3.0, 0), Vector2(6.0, h)),
-			GaragePanel.ACCENT, true)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, h)),
-			Color(1, 1, 1, 0.12), false, 1.0)
+			draw_rect(Rect2(Vector2(from_x, 0.0), Vector2(w, h)),
+				GaragePanel.YELLOW, true)
+		# Zero-ul: fara el, cursorul n-ar avea fata de ce sa fie citit.
+		draw_rect(Rect2(Vector2(mid - 1.0, -3.0), Vector2(2.0, h + 6.0)),
+			Color(GaragePanel.INK, 0.35), true)
+		if ghost > -2.0:
+			var gx := mid + mid * clampf(ghost, -1.0, 1.0)
+			draw_rect(Rect2(Vector2(gx - 1.5, -4.0), Vector2(3.0, h + 8.0)),
+				GaragePanel.GHOST_COLOR, true)
+		# Cursorul: un buton galben cu contur de cerneala, ca un glisor.
+		draw_circle(Vector2(x, h * 0.5), h * 0.78, GaragePanel.INK, true, -1.0, true)
+		draw_circle(Vector2(x, h * 0.5), h * 0.78 - 2.5, GaragePanel.YELLOW,
+			true, -1.0, true)

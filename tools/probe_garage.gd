@@ -80,6 +80,9 @@ func _ready() -> void:
 
 	if car >= 0:
 		panel._show(car)
+	# Pozele cartonaselor se randeaza la deschiderea garajului (`reopen`); aici
+	# panoul e pus direct, deci le cerem explicit si asteptam sa iasa toate.
+	await panel._thumbs.render_missing()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -253,6 +256,45 @@ func _run_checks(panel: GaragePanel) -> void:
 	# acelasi GLB pica si ele: ar fi doua nume pentru un singur sofer.
 	_check_driver_skins(panel)
 
+	# --- 9: PODIUMUL iese din podea ---
+	# Garajul v2 a gasit cutia atelierului ridicata 0.30 m de export (placa
+	# podelei e asezata „pe baza"), deci podeaua era la y=+0.30 si placa
+	# turnanta de 0.22 m statea INTREAGA in beton. Nicio garda nu vedea asta:
+	# masina avea mesh-uri, incadrarea era buna, soarele o atingea. Se masoara
+	# fata de sus a podelei din TRIUNGHIURILE atelierului, nu dintr-o constanta.
+	_check_podium_above_floor(panel)
+
+
+## Fata de sus a podelei = unde loveste o raza trasa in jos, langa podium, in
+## triunghiurile cutiei (podeaua e o placa cu varfuri doar in colturi, deci nu
+## se poate citi din varfurile din jur). Podiumul trebuie sa iasa peste ea.
+func _check_podium_above_floor(panel: GaragePanel) -> void:
+	var preview := panel._preview
+	var world: Node3D = preview._viewport.get_child(0)
+	var atelier := world.find_child("Atelier", false, false)
+	if atelier == null:
+		_fails.append("podium: vitrina n-are atelier")
+		return
+	var bay := atelier.find_child("garage_bay", false, false) as Node3D
+	if bay == null:
+		_fails.append("podium: atelierul n-are cutia garage_bay")
+		return
+	var tris := _collect_triangles(bay)
+	var origin := Vector3(CarPreview.PODIUM_R + 0.6, 3.0, 0.4)
+	var t := _ray_t(tris, origin, Vector3.DOWN)
+	if t < 0.0:
+		_fails.append("podium: raza in jos nu loveste podeaua atelierului")
+		return
+	var floor_top := origin.y - t
+	var top := -INF
+	for node in preview._podium.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		top = maxf(top, (mi.global_transform * mi.get_aabb()).end.y)
+	_notes.append("podium: fata de sus %.3f, podeaua %.3f" % [top, floor_top])
+	if top - floor_top < 0.1:
+		_fails.append(("podium: fata de sus (%.3f) nu iese din podea (%.3f) — "
+			+ "placa turnanta e ingropata in beton") % [top, floor_top])
+
 
 ## Plimba bara DRIVER prin toate skinurile, pe prima masina deschisa, si
 ## cere ca figurina din vitrina sa vina din GLB-ul skinului curent.
@@ -307,19 +349,26 @@ func _figure_in(panel: GaragePanel) -> Node3D:
 
 
 ## Proiecteaza colturile gabaritului fiecarei masini prin camera vitrinei si
-## verifica ca TOATE cad in dreptunghiul [0,1]x[0,1] al cadrului, cu o rama de
-## siguranta. Cutia e lungime x latime x o inaltime generoasa (rollbar, scaune,
-## figurina — nimic din astea nu e in CarData).
+## verifica ca TOATE cad in `focus_rect` — zona libera dintre antet, panoul de
+## statistici si banda de cartonase. Din garajul v2 vitrina e pe tot ecranul,
+## deci „in cadru" nu mai ajunge: o masina care intra sub panoul crem e la fel
+## de taiata ca una care iese din ecran. Cutia e lungime x latime x o inaltime
+## generoasa (rollbar, scaune, figurina — nimic din astea nu e in CarData),
+## la scara la care vitrina chiar o arata (`model_scale`).
 func _check_framing(panel: GaragePanel) -> void:
 	var preview := panel._preview
 	var cam := preview._camera
 	var vp := preview._viewport
+	var rect := preview.focus_rect
+	_notes.append("focus_rect: %.2f,%.2f %.2fx%.2f" % [
+		rect.position.x, rect.position.y, rect.size.x, rect.size.y])
 	for i in GameState.CAR_DATA.size():
 		var data := GameState.CAR_DATA[i] as CarData
 		panel._show(i)
-		var hl := data.body_length * 0.5
-		var hw := data.body_width * 0.5
-		var top := maxf(data.body_length * 0.42, 1.6) # cat urca rollbar+sofer
+		var k := preview.model_scale()
+		var hl := data.body_length * 0.5 * k
+		var hw := data.body_width * 0.5 * k
+		var top := maxf(data.body_length * 0.42, 1.6) * k # cat urca rollbar+sofer
 		var worst_x := 0.0
 		var worst_y := 0.0
 		# Pivotul se roteste; incadrarea trebuie sa tina pe TOT tur-ul, nu doar
@@ -331,22 +380,21 @@ func _check_framing(panel: GaragePanel) -> void:
 				for sy in [0.0, 1.0]:
 					for sz in [-1.0, 1.0]:
 						# Masina sta pe fata de sus a podiumului, nu pe y=0.
-						var local := Vector3(sx * hw,
-							CarPreview.PODIUM_H + sy * top, sz * hl)
-						var world: Vector3 = basis * local
+						var local := Vector3(sx * hw, sy * top, sz * hl)
+						var world: Vector3 = basis * local 							+ Vector3(0, CarPreview.PODIUM_H, 0)
 						if cam.is_position_behind(world):
 							_fails.append("%s: colt in spatele camerei" % 								data.display_name)
 							continue
 						var p2 := cam.unproject_position(world)
 						var u := p2.x / float(vp.size.x)
 						var v := p2.y / float(vp.size.y)
-						worst_x = maxf(worst_x, maxf(-u, u - 1.0))
-						worst_y = maxf(worst_y, maxf(-v, v - 1.0))
-		_notes.append("%s: depasire cadru x=%.3f y=%.3f" % [
-			data.display_name, worst_x, worst_y])
+						worst_x = maxf(worst_x, maxf(rect.position.x - u, u - rect.end.x))
+						worst_y = maxf(worst_y, maxf(rect.position.y - v, v - rect.end.y))
+		_notes.append("%s: scara %.2f, depasire zona libera x=%.3f y=%.3f" % [
+			data.display_name, k, worst_x, worst_y])
 		if worst_x > 0.0 or worst_y > 0.0:
-			_fails.append(("%s: gabaritul iese din cadru (x %.3f, y %.3f din "
-				+ "latura) — masina apare taiata in vitrina") % [
+			_fails.append(("%s: gabaritul iese din zona libera (x %.3f, y %.3f "
+				+ "din ecran) — masina intra sub panouri") % [
 				data.display_name, worst_x, worst_y])
 
 
@@ -412,6 +460,29 @@ func _collect_triangles(root: Node) -> PackedVector3Array:
 				for i in idx:
 					out.append(xf * verts[i])
 	return out
+
+
+## Distanta pana la cel mai apropiat triunghi lovit, sau -1.
+func _ray_t(tris: PackedVector3Array, origin: Vector3, dir: Vector3) -> float:
+	var best := -1.0
+	var i := 0
+	while i + 2 < tris.size():
+		var e1 := tris[i + 1] - tris[i]
+		var e2 := tris[i + 2] - tris[i]
+		var h := dir.cross(e2)
+		var a := e1.dot(h)
+		if absf(a) > 1e-7:
+			var f := 1.0 / a
+			var sv := origin - tris[i]
+			var u := f * sv.dot(h)
+			if u >= 0.0 and u <= 1.0:
+				var q := sv.cross(e1)
+				var v := f * dir.dot(q)
+				var t := f * e2.dot(q)
+				if v >= 0.0 and u + v <= 1.0 and t > 1e-4 and (best < 0.0 or t < best):
+					best = t
+		i += 3
+	return best
 
 
 ## Möller–Trumbore: raza loveste vreun triunghi?

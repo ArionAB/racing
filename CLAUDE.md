@@ -98,6 +98,16 @@ pur plus haosul fizic, nu proiectilele.
   bancurile de test: Dunele, Okinawa manual. A patra cupă (Ha Long, Carrara,
   San Francisco, Angkor) e și lumea 4 a carierei
   (`scenes/career/data/world_4.tres`). Garda: `ProbeWorldCup`.
+  - **Cupa salvată: CONTINUE / RESET** (19–20 nov 2026). Un save per cupă
+    **și per nivel AI** în `world_cup.cfg` (`WorldCupSave`, secțiuni
+    `cup:<cupă>:<nivel>`, pe id-uri): cursa următoare, punctele, adversarii,
+    mașina. **Selectorul de nivel alege ce save arată fiecare cutie**; o cursă
+    rulează mereu pe nivelul save-ului ei, deci nu poți începe pe BRONZE și
+    termina pe GOLD. Se scrie la rezultatele fiecărei curse (nimic înainte de
+    prima terminată), se șterge după ultima; ieșirea din mijlocul cursei nu
+    contează. CONTINUE reia cupa cu mașina ei; RESET cere două atingeri (SURE?,
+    3 s; schimbarea nivelului îl dezarmează) și șterge doar (cupă, nivel).
+    Save nepotrivit = absent. Garda: `ProbeWorldCupSave`.
 - Touch controls: **numai butoane** — ◀ ▶ viraj (stânga-jos), ▲ gaz și ▼
   frână/marșarier (dreapta-jos, ca o pereche de pedale), TURBO/DRIFT pe rândul
   de deasupra lor ✔ — validat pe iPhone (oct 2026, trei iterații).
@@ -140,6 +150,19 @@ pur plus haosul fizic, nu proiectilele.
   Singurul lacăt: `Career.is_car_unlocked`; datele în `career_config.tres`
   (`starting_cars`, `car_rewards`). Comutator ascuns: 7 atingeri pe titlul
   GARAGE. Garda: `ProbeCarUnlock` (cu sabotaj pe fiecare contract).
+- **Șapte limbi** ✔ (nov 2026, decizia dezvoltatorului): engleză (sursa),
+  spaniolă, portugheză braziliană, germană, franceză, italiană, japoneză.
+  **Fără română**, nici ca limbă, nici ca text rămas în UI. Textele stau în
+  `localization/` ca gettext (`toy_racer.pot` + un `.po` per limbă, msgid =
+  textul englezesc). Un Label/Button cu text simplu se traduce singur; un text
+  **compus** trece prin `tr()` pe șablonul întreg, niciodată pe bucăți lipite;
+  numele din resurse (piste, mașini, cupe, bonusul carierei) rămân în engleză în
+  `.tres` și se traduc la afișare. Jocul urmează limba telefonului, cu rândul
+  LANGUAGE din SETTINGS (doar din meniul principal) pentru alegere manuală.
+  Japoneza are fontul ei (Noto Sans JP), pus în lanțul de fonturi **doar** în
+  japoneză — altfel înalță fiecare rând și în engleză. Text nou pe ecran =
+  intrare nouă în `.pot` și în toate cele șase `.po`. Garda: `ProbeLocalization`
+  (catalog, text netradus, glife, încadrare, limbă; cinci sabotaje).
 - **Bonusul carierei „NO RETRY”** ✔ (19 nov 2026, în locul provocărilor per
   pistă, scoase): +1 pe orice pistă dacă termini cursa fără să fii aruncat
   (`Car.ejected`) și fără un RESET cerut care a pornit o repunere. Izbiturile,

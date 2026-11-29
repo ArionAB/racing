@@ -497,6 +497,23 @@ static func themes() -> Dictionary:
 			"sky_top": Color.html("1C1C2A"),
 			"sky_horizon": Color.html("645458"),
 			"sky_cover_alpha": 0.0,
+			# BANDA DE ORIZONT (nov 2026, reteta Ha Long / Monument Valley): campia
+			# fara sfarsit cu acacii-umbrela razlete, kopje-uri MARI de granit la
+			# 0,6-0,8 km pe directiile camerei, podisul craterelor si un vulcan mic
+			# la E, perdele de ploaie sub furtuna — randata in Blender din
+			# tools/blender/build_serengeti_sky_band.py si lipita pe cer de
+			# `_sky_band_material`. HAZE-ul randarii = `sky_horizon` de mai sus,
+			# deci departarea intra in violet-griul furtunii fara margine.
+			# Podeaua benzii NU e o culoare de pictor: e albedo-ul ierbii luminat de
+			# acelasi soare (custom_sun_rotation_deg al pistei, busola 200) plus cei
+			# 20% de ceata pe care ii are terenul jocului la FAR_PLANE (`fog_max`),
+			# deci terenul real de la 380 m intra in banda fara dunga. `below` =
+			# ultimul rand al benzii.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/serengeti_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("99944E"),
+			},
 			# Ceata de adancime acopera TOT cerul cand `fog_sky_affect` sta pe
 			# implicitul 1.0 (cerul e la adancime infinita): masurat pe captura
 			# --gamecam la 0.08, banda de cer iesea (218,204,168) — culoarea
@@ -504,7 +521,10 @@ static func themes() -> Dictionary:
 			# Cu 0.08 cerul de furtuna se vede (banda de sus masurata
 			# violet-gri, nu crem), iar ceata calda ramane pe teren si lasa
 			# doar banda calda de la orizont (brief §4).
-			"fog_sky_affect": 0.08,
+			# Cu banda (nov 2026): 0. Ceata nu are voie sa treaca peste banda (pata
+			# uniforma, lectia Ha Long); cu `fog_max` 0,20 diferenta fata de 0,08 pe
+			# cerul gol e oricum sub 2% — cerul de furtuna ramane cel reglat la POI B.
+			"fog_sky_affect": 0.0,
 			# Ceata IN FAMILIA CERULUI, nu a solului. Masurat pe --gamecam la
 			# 0.08 (runda 2, fog gri-cald 0.66/0.63/0.58): cerul propriu-zis e
 			# doar banda de 3-6% de sus (relieful craterului urca pana la
@@ -564,6 +584,13 @@ static func themes() -> Dictionary:
 			# saturatie cu adancimea urca 29% -> 70%, cu referinta la 58% si
 			# cu saturatia de prim-plan neschimbata (0.527 in ambele stari).
 			"fog": Color(0.58, 0.51, 0.38),
+			# Cu banda (nov 2026) culoarea cetii, `fog_aerial` si profilul ei raman cum
+			# le-au hotarat rundele de mai sus/jos: NU se trec pe reteta de uscat a
+			# Monument Valley (fog = below, aerial 0,3, fog_max 0,85). Aici ceata e
+			# aproape stinsa (`fog_max` 0,20), deci nu ea face imbinarea cu banda, ci
+			# podeaua benzii, randata ca iarba jocului luminata + 20% din culoarea asta.
+			# Masurat pe buza (--gamecam 0.42, unde podeaua benzii se vede sub orizont):
+			# terenul real (210-214, 200-213, 94-106), banda (204-214, 199-205, 92-96).
 			"fog_aerial": 0.20,
 			# Malul opus al craterului. Nu e "dealul de fundal" al altor teme:
 			# de pe buza, movilele de orizont (`_build_horizon_fallback`, 240-480 m)
@@ -574,6 +601,8 @@ static func themes() -> Dictionary:
 			# pe podeaua de crusta), adica INVERS fata de referinta, care cade la
 			# 0.31-0.49 pe mal si urca la 0.89 pe crusta. Verde-gri inchis: malul
 			# devine treapta intunecata sub linia cerului.
+			# (Din nov 2026 movilele sunt scoase — vezi `horizon_model` mai jos; cheia
+			# ramane, ca sa nu se mosteneasca alt deal daca cineva le reporneste.)
 			"hill_color": Color(0.24, 0.25, 0.22),
 			# Soare cald, jos (~35 grade), PUTERNIC fata de ambient: raportul
 			# soare/ambient >= 3,5 (memoria `geometria-fara-lumina-e-invizibila`)
@@ -719,7 +748,17 @@ static func themes() -> Dictionary:
 			# pastreaza perspectiva aeriana — verificat pe cadrul de joc la
 			# 0.40: malul opus se citeste, nu mai e o panza crem.
 			"fog_max": 0.20,
-			"horizon_model": "",
+			# FUNDALUL: din nov 2026 il da banda de orizont (`sky_band`). Movilele de
+			# rezerva (`_build_horizon_fallback`: 12 sfere turtite verde-gri la 240-480 m,
+			# `hill_color` de mai sus) stateau, cu banda, ca niste pete inchise PLUTIND
+			# peste campia pictata — A/B pe buza la 0.38/0.40/0.46/0.50: rolul lor de
+			# „treapta intunecata sub linia cerului" il face acum banda (orizontul de
+			# furtuna si kopje-urile), iar malul opus al craterului e terenul real.
+			# Scoase cu `horizon_rings` gol, NU cu `horizon_model` gol (modelul gol
+			# porneste chiar movilele): din butte.glb fara inele nu se construieste nimic.
+			"horizon_model": "res://assets/models/rocks/butte.glb",
+			"horizon_picks": [],
+			"horizon_rings": [],
 			"horizon_class": "",
 			"walls": false,
 			"kerbs": false,
@@ -1038,10 +1077,27 @@ static func themes() -> Dictionary:
 			"sky_top": Color.html("2A5BA6"),
 			"sky_horizon": Color.html("B9CFE3"),
 			"sky_cover_alpha": 0.12,
+			# BANDA DE ORIZONT (nov 2026, reteta Ha Long / Fiordland / MV): Anzii
+			# din jurul cetatii, randati in Blender din
+			# tools/blender/build_machupicchu_sky_band.py si lipiti pe cer de
+			# `_sky_band_material`. Varfuri abrupte cu padure de nori pana sus si
+			# granit pe creste, ridicate dintr-o MARE DE NORI (valea Urubamba),
+			# benzi de nor pe flancuri, cordiliera cu zapada la S (Salcantay) si
+			# E (Veronica). Planul 0: sase uriasi la 0,65-0,82 km pe directiile
+			# camerei (urcarea spre E, dreapta spre S, valea spre V), niciunul in
+			# spatele lui Huayna Picchu real (NNV-NE ramane jos). HAZE-ul randarii
+			# = `sky_horizon`. Sub orizont banda e norul: marginea ei de jos iese
+			# #B4BFCA, culoarea pe care o are pe ecran terenul cetos de la fog_end,
+			# deci ceata jocului intra in nor fara dunga. `below` = acel rand.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/machupicchu_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("B4BFCA"),
+			},
 			# Ceata e NORUL care urca din defileu: alb-gri, in familia norului, nu
-			# a solului. Cerul isi pastreaza albastrul (fog_sky_affect mic, ca pe
-			# Serengeti — la 1.0 banda de cer iesea culoarea cetii).
-			"fog_sky_affect": 0.15,
+			# a solului. Cu banda, `fog_sky_affect` 0 (altfel ceata acopera banda,
+			# pata uniforma — memoria cerul-temei-ascuns-de-ceata).
+			"fog_sky_affect": 0.0,
 			"fog": Color(0.86, 0.87, 0.89),
 			"fog_aerial": 0.35,
 			# Peretele opus al defileului: padure de nori, verde inchis-albastrui.
@@ -1147,14 +1203,12 @@ static func themes() -> Dictionary:
 			# Scara creste cu distanta ca siluetele sa pastreze aceeasi
 			# inaltime unghiulara; `clear` tine muntele departe de sosea, altfel
 			# o silueta scalata intra peste drum.
-			"horizon_rings": [
-				{"near": 150.0, "far": 195.0, "count": 4, "scale": 0.85,
-					"clear": 95.0, "picks": ["MountainPeak"]},
-				{"near": 195.0, "far": 245.0, "count": 5, "scale": 1.10,
-					"clear": 120.0, "picks": ["MountainPeak"]},
-				{"near": 245.0, "far": 295.0, "count": 4, "scale": 1.40,
-					"clear": 145.0, "picks": ["MountainPeak"]},
-			],
+			# Inelele 3D (MountainPeak la 150-295 m) sunt SCOASE din nov 2026:
+			# departarea o da banda de orizont (`sky_band`). Pe capturi stateau ca
+			# fantome gri-palide in fata varfurilor pictate. Lista goala, NU
+			# `horizon_model` gol (acela porneste siluetele de rezerva). Modelul si
+			# `horizon_picks` raman, ca inelele sa se poata reface dintr-o linie.
+			"horizon_rings": [],
 			"horizon_class": "",
 			"walls": false,
 			"kerbs": false,
@@ -1230,14 +1284,45 @@ static func themes() -> Dictionary:
 			# Cer inchis, printre nori (brief §4: sky_cover_alpha mare) —
 			# gri-albastru sus, alb-gri la orizont.
 			"sky_top": Color.html("6C7C8C"),
+			# Orizontul = AERUL din banda pictata (HAZE in
+			# build_fiordland_sky_band.py): peretii departati se spala exact in
+			# culoarea pe care o deseneaza cerul in spatele lor.
 			"sky_horizon": Color.html("C7D2D8"),
 			"sky_cover_alpha": 0.55,
+			# BANDA DE ORIZONT (nov 2026, pilotul de dupa Ha Long, pe o pista de
+			# munte): tools/blender/build_fiordland_sky_band.py duce fiordul MAI
+			# DEPARTE — peretii, crestele cu zapada din spate, firele de cascada si
+			# norii agatati de pereti, in planuri tot mai palide pana la ~12 km.
+			# Fiordul e stramt (~200 m), deci muntele real e aproape: banda nu
+			# deschide un orizont, il continua. Primul perete pictat sta la
+			# ~0,9 km, ca sub el banda sa fie APA: apa jocului se termina la
+			# FAR_PLANE (380 m, -4,5..-9 grade dupa cota camerei) si intra in apa
+			# pictata, nu in talpa unui perete. `below` = ultimul rand al benzii
+			# (apa departata), pentru camerele de sus, care vad sub -7,5 grade.
+			# Norii temei (`sky_cover`) raman in spatele benzii: shaderul o pune
+			# peste cer, deci crestele ies din nori, nu invers.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/fiordland_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("566266"),
+			},
 			# Ceata in familia apei si a peretelui (gri-verde-albastru,
 			# memoria `ceata-in-familia-solului` cu solul = marea): NU alb
 			# pur, altfel fiordul stramt (~200 m) s-ar inneca prea devreme.
-			"fog_sky_affect": 0.20,
+			#
+			# Cu banda de orizont (nov 2026), ca la Ha Long: `fog_sky_affect`
+			# 0.20 -> 0 (ceata acoperea banda: peretii pictati ieseau o pata
+			# gri), `fog_aerial` 0.35 -> 1.0 (relieful real de la 200-320 m se
+			# spala in CERUL din spatele lui, adica in peretii pictati, nu intr-un
+			# gri plat; masurat pe captura de la 0,95: peretii reali raman MAI
+			# INCHISI decat cei pictati, deci perspectiva aeriana nu se
+			# rastoarna). `fog` ramane rezerva (fara banda) si culoarea pe care o
+			# albeste ploaia; in ploaie RainCycle coboara `fog_aerial` la 0,4
+			# (`fog_aerial_rain` in Track16.tscn), ca departarea sa se albeasca
+			# odata cu cerul.
+			"fog_sky_affect": 0.0,
 			"fog": Color(0.62, 0.68, 0.70),
-			"fog_aerial": 0.35,
+			"fog_aerial": 1.0,
 			# Peretele opus (fjord_far_wall, la 200-250 m): gneis + paduri
 			# negre in benzi — mai inchis decat cerul, ca sa se citeasca sub
 			# linia de orizont.
@@ -1292,12 +1377,16 @@ static func themes() -> Dictionary:
 			# MARBLE_GREY, retag pe treimi de inaltime, vezi masuratoarea) —
 			# o clasa triplanara ar sterge exact benzile astea.
 			"horizon_class": "",
-			"horizon_rings": [
-				{"near": 170.0, "far": 220.0, "count": 3, "scale": 0.55,
-					"clear": 90.0, "picks": ["FarWall_A", "FarWall_B"]},
-				{"near": 220.0, "far": 300.0, "count": 3, "scale": 0.75,
-					"clear": 110.0, "picks": ["SnowRidge_A", "SnowRidge_B"]},
-			],
+			# Inelele 3D de fundal (FarWall_A/B la 170-220 m, SnowRidge_A/B la
+			# 220-300 m) sunt SCOASE din nov 2026: departarea o da banda de
+			# orizont (`sky_band`). Pe captura de la 0,55 conurile de zapada
+			# stateau ca un decupaj alb in fata crestelor pictate, iar la 0,70
+			# panza FarWall iesea o prisma violet-gri langa drum; fara ele cadrul
+			# pierde 1-3 desene si ~2-4k triunghiuri, nimic altceva. Lista goala,
+			# NU `horizon_model` gol: modelul gol porneste siluetele de rezerva
+			# (`_build_horizon_fallback`). Modelul si `horizon_picks` raman, ca o
+			# pista sora sa le poata reface dintr-o linie.
+			"horizon_rings": [],
 			"walls": false,
 			"kerbs": false,
 			"cliffs": false,
@@ -1441,6 +1530,23 @@ static func themes() -> Dictionary:
 			"sky_top": Color(0.55, 0.28, 0.50),
 			"sky_horizon": Color(1.0, 0.48, 0.22),
 			"sky_cover_alpha": 0.0,
+			# BANDA DE ORIZONT (nov 2026, reteta Monument Valley / Cappadocia pe
+			# uscat): dealurile stancoase de riolit si gresie din jurul orasului, cu
+			# zidul orasului pe creste si casele albastre pe poale, deserul Thar spre
+			# vest, lanturile aride departate si palatul cu cupola pe dealul lui la
+			# SE — randate in Blender din tools/blender/build_jodhpur_sky_band.py si
+			# lipite pe cer de `_sky_band_material`. HAZE-ul randarii = `sky_horizon`
+			# de mai sus. Podeaua benzii e nisipul jocului acoperit de ACEEASI ceata
+			# rece ca terenul de la FAR_PLANE; `below` = mediana randului de jos.
+			# DOUA felii: apusul (dusk 0) si noaptea (dusk 1, ferestre si candele
+			# aprinse), amestecate de DuskCycle (`band_night_mix`, KEY_BAND_NIGHT).
+			"sky_band": {
+				"texture": "res://assets/textures/sky/jodhpur_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("888EA8"),
+				"night_texture": "res://assets/textures/sky/jodhpur_horizon_band_night.png",
+				"below_night": Color.html("463F47"),
+			},
 			# Ceata CALDA de praf (brief §2.0, §4): "vine cu noaptea" e rolul
 			# lui DuskCycle (fog_light_color + fog_depth_end interpolate);
 			# aici e starea de baza (dusk=0, turul 1), fog_end 300.
@@ -1456,7 +1562,17 @@ static func themes() -> Dictionary:
 			# soarelui, ceata DINSPRE soare (F priveste spre SE) ramane rece.
 			# 0,15 -> 0,08 (a doua trecere): ceata albastra, necesara orasului
 			# vazut de pe F, spala mai putin cerul portocaliu.
-			"fog_sky_affect": 0.08,
+			# CU BANDA (nov 2026), masurat pe capturi --gamecam:
+			# - `fog_sky_affect` 0 (era 0,08): altfel ceata acopera banda.
+			# - ceata NU se schimba si NU primeste `fog_aerial` (ramane 0, ca
+			#   inainte), spre deosebire de MV/Cappadocia (0,3): podeaua benzii e
+			#   randata sub ACEEASI ceata (AIR = #8898B8, cu lobul de imprastiere
+			#   spre soare), deci terenul de la FAR_PLANE intra in ea fara dunga
+			#   (de pe bastion: podeaua benzii (171, 174, 206) pe ecran, terenul
+			#   cetos de langa ea (170, 182, 213)). Cu 0,3 imbinarea nu se misca,
+			#   dar orasul vazut de pe F se intuneca si pierde din albastru
+			#   (135, 142, 170) -> (131, 133, 161): exact ce aparase ceata asta.
+			"fog_sky_affect": 0.0,
 			"fog": Color.html("8898B8"),
 			"hill_color": Color(0.58, 0.42, 0.38),
 			# Soare la 8 grade, din VEST (brief §2.0/§4: "azimutul soarelui
@@ -1535,19 +1651,14 @@ static func themes() -> Dictionary:
 			"horizon_model": "res://assets/models/jodhpur/rocks/jodhpur_horizon.glb",
 			"horizon_picks": [["FarCity_A"], ["DesertRidge_A", "DesertRidge_B"],
 				["UmaidBhawan_A"]],
-			"horizon_rings": [
-				{"near": 330.0, "far": 400.0, "count": 5, "scale": 0.8,
-					"clear": 70.0, "picks": ["FarCity_A"]},
-				{"near": 360.0, "far": 440.0, "count": 4, "scale": 0.6,
-					"clear": 120.0, "picks": ["DesertRidge_A", "DesertRidge_B"]},
-				# Palatul: azimut FIX 50 grade (cos pe X, sin pe Z), dincolo de
-				# coltul de sud-est al buclei, pe axa coborarii G si a intrarii pe
-				# H (directia de mers 178-213 grade busola la 0,75-0,90): de la
-				# frac ~0,87 e la ~230 m in fata, in cadru pe azimut, cu varful
-				# sub marginea de sus (10 + 0,092 x 230 = 31 m).
-				{"near": 360.0, "far": 460.0, "count": 1, "scale": 0.65,
-					"clear": 120.0, "angle_deg": 50.0, "picks": ["UmaidBhawan_A"]},
-			],
+			# INELELE SUNT SCOASE din nov 2026: departarea o da banda de orizont
+			# (`sky_band`). Erau 5 benzi de case FarCity_A la 330-400 m, 4 dealuri
+			# DesertRidge la 360-440 si palatul UmaidBhawan_A la busola 140: pe
+			# capturi stateau ca fantome palide in fata benzii (alta ceata decat ea).
+			# Palatul si orasul de dincolo de ceata (cu ferestrele aprinse noaptea)
+			# sunt acum in banda. `[]`, NU `horizon_model: ""` (porneste siluetele
+			# de rezerva).
+			"horizon_rings": [],
 			# Clasele pe nod, nu una pe tot modelul: FarCity_A e 100% FOAM_WHITE
 			# (masurat) si fara `blue_lime_light` casele ies ALBE (PR #424).
 			# Copiii lui poarta acelasi prefix, deci primesc explicit atlasul
@@ -1714,11 +1825,41 @@ static func themes() -> Dictionary:
 			"sky_top": Color.html("8DB8E8"),
 			"sky_horizon": Color.html("F2E2C2"),
 			"sky_cover_alpha": 0.0,
+			# BANDA DE ORIZONT (nov 2026, reteta Ha Long / MV / Machu Picchu):
+			# dealurile din jurul bazinului, randate in Blender din
+			# tools/blender/build_kyoto_sky_band.py si lipite pe cer de
+			# `_sky_band_material`: Higashiyama la E (cupole joase, Hiei-zan in
+			# spate), Kitayama la N (creste de cedri), Arashiyama la V (cele mai
+			# rosii), la S bazinul cu acoperisuri de kawara si To-ji, cateva
+			# pagode si temple mici pe poale. Padure amestecata, coroana cu
+			# coroana, in culorile kitului (artari carmin / rosu-portocaliu /
+			# ruginii, ginkgo, cedri). Planul 0: opt umeri de deal la 0,64-0,82 km
+			# pe directiile camerei (sonda pe Track18.baked), sudul ramane deschis.
+			# HAZE-ul randarii = `sky_horizon`. `below` = randul de jos al benzii
+			# (#C2B397, campul olive pe jumatate in ceata, la ~150 m sub ochi).
+			"sky_band": {
+				"texture": "res://assets/textures/sky/kyoto_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("C2B397"),
+			},
 			# Ceata: pacla calda a unei dupa-amiezi senine, fog_end 340 (mai
-			# limpede ca Jodhpur, 300). Inelele de fundal vor respecta
-			# < 340 < FAR_PLANE 380 (memoria efecte-de-fundal-cote-legate).
+			# limpede ca Jodhpur, 300).
+			#
+			# Cu banda (nov 2026), masurat pe capturi --gamecam:
+			# - `fog_sky_affect` 0,10 -> 0: altfel ceata acopera banda.
+			# - `fog_aerial` 0,3 (uscat, ca MV): ceata trage 30% din cerul din
+			#   spate, adica din banda, nu din albastrul de sus.
+			# - `fog` RAMANE pacla calda E9D6BC, deci NU e egal cu `below`, spre
+			#   deosebire de MV. Pe Kyoto ce se lipeste de banda nu e campul de
+			#   la -7,5 grade, ci umarul exterior al terenului la fog_max, care
+			#   iese pe ecran (233, 220, 198) la 0,88 / 0,03: o fasie de pacla pe
+			#   linia orizontului (era si inainte de banda). Banda pune picioarele
+			#   dealurilor in ceata joasa de aceeasi culoare (MIST in script), deci
+			#   fasia continua in ceata din vai. Cu ceata subtiata in banda (v5)
+			#   aceeasi fasie iesea dunga alba intre teren si dealuri.
 			"fog": Color.html("E9D6BC"),
-			"fog_sky_affect": 0.10,
+			"fog_sky_affect": 0.0,
+			"fog_aerial": 0.3,
 			"fog_depth": true,
 			"fog_begin": 100.0,
 			"fog_end": 340.0,
@@ -1807,14 +1948,13 @@ static func themes() -> Dictionary:
 			"horizon_picks": [["Higashiyama_A", "Higashiyama_B"],
 				["Arashiyama_A"], ["FarRoofs_A"]],
 			"horizon_class": "",
-			"horizon_rings": [
-				{"near": 340.0, "far": 460.0, "count": 5, "scale": 0.8,
-					"clear": 170.0, "picks": ["Higashiyama_A", "Higashiyama_B"]},
-				{"near": 360.0, "far": 470.0, "count": 2, "scale": 0.45,
-					"clear": 190.0, "picks": ["Arashiyama_A"]},
-				{"near": 330.0, "far": 450.0, "count": 3, "scale": 1.3,
-					"clear": 150.0, "picks": ["FarRoofs_A"]},
-			],
+			# Inelele 3D (5 Higashiyama, 2 Arashiyama, 3 FarRoofs la 330-470 m,
+			# ~17k triunghiuri pe LOD0, 10 instante) SCOASE din nov 2026: departarea
+			# o da banda de orizont (`sky_band`), iar inelele, spalate de ceata de
+			# 0,85, stateau ca dealuri-fantoma albe in fata dealurilor pictate
+			# (capturile de la 0,28 si 0,88). `horizon_rings: []`, NU
+			# `horizon_model` gol (ar porni siluetele de rezerva).
+			"horizon_rings": [],
 			"walls": false,
 			# Balustrada de tablier pe viaducte (scena Kiyomizu, Tsutenkyo,
 			# Togetsukyo), ca Chongqing: brief §2 „pe laturi scena are balustrada,
@@ -1907,16 +2047,46 @@ static func themes() -> Dictionary:
 			"sky_top": Color.html("3F79C9"),
 			"sky_horizon": Color.html("F1D3AA"),
 			"sky_cover_alpha": 0.0,
-			# Ceata calda: 120 -> 360 m. fog_end 360 < ChaseCamera.FAR_PLANE 380
-			# (memoria efecte-de-fundal-cote-legate); inelele de orizont stau sub
-			# fog_end, la 190-340 m.
-			"fog": Color.html("D9A57A"),
-			"fog_sky_affect": 0.10,
+			# BANDA DE ORIZONT (nov 2026, reteta Ha Long pe prima pista de USCAT):
+			# podisul rosu cu mese, butte-uri si ace la 0,5-15 km, randat in Blender
+			# din tools/blender/build_monument_sky_band.py si lipit pe cer de
+			# `_sky_band_material`. HAZE-ul randarii = `sky_horizon` de mai sus.
+			# Podeaua benzii e acelasi nisip ca terenul jocului, luminat de acelasi
+			# soare: marginea ei de jos iese #7B5038 in textura, adica
+			# (169, 100, 59) pe ecran, cat nisipul jocului (172, 97, 58) — de aceea
+			# nu e dunga intre teren si banda. `below` = acel ultim rand.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/monumentvalley_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("7B5038"),
+			},
+			# Ceata 120 -> 360 m. fog_end 360 < ChaseCamera.FAR_PLANE 380 (memoria
+			# efecte-de-fundal-cote-legate).
+			#
+			# Cu banda (nov 2026), masurat pe capturi --gamecam:
+			# - `fog_sky_affect` 0: altfel ceata acopera banda (pata uniforma).
+			# - Ceata NU mai e un portocaliu-pal (#D9A57A): cu el terenul se oprea
+			#   la 360 m intr-un zid de (231, 178, 125) si banda ar fi stat deasupra
+			#   ca un tapet. Acum departarea se spala spre PODEAUA benzii: `fog` =
+			#   culoarea ei de jos (#7B5038), deci terenul cetos are culoarea pe
+			#   care o continua banda, si orizontul il face banda (care se topeste
+			#   in HAZE).
+			# - `fog_aerial` 0,3, nu 1,0 ca pe Ha Long: ceata citeste cerul din harta
+			#   de radianta ESTOMPATA, iar estomparea amesteca albastrul de sus in
+			#   directiile de sub orizont — la 1,0 terenul de la 200-300 m iesea mov
+			#   (163, 113, 95) sub podeaua rosie a benzii, o dunga vizibila de pe
+			#   cornisa. La 0,5 (168, 110, 80), la 0,3 (169, 107, 76): sub prag.
+			# - `fog_max` 0,85 (era 0,62): la FAR_PLANE terenul e aproape tot banda,
+			#   deci taietura de la 380 m nu se vede; Mittens raman citibili de pe
+			#   coama (~55% ceata la 300 m).
+			"fog": Color.html("7B5038"),
+			"fog_sky_affect": 0.0,
+			"fog_aerial": 0.3,
 			"fog_depth": true,
 			"fog_begin": 120.0,
 			"fog_end": 360.0,
 			"fog_curve": 1.4,
-			"fog_max": 0.62,
+			"fog_max": 0.85,
 			# Umbre PORNITE, shadow_distance 90 (CLAUDE.md: prima setare de stins
 			# pe device). La 18 grade umbra are ~3x inaltimea obiectului.
 			"shadows": true,
@@ -1972,17 +2142,14 @@ static func themes() -> Dictionary:
 			# se poate scutura de clasa; la 190-340 m sub ceata nu se vede.
 			"horizon_model": "res://assets/models/monumentvalley/rocks/horizon_mesas.glb",
 			"horizon_class": "mv_sandstone",
-			"horizon_rings": [
-				# Inelul apropiat: piesele joase/inguste (Stagecoach 30 m, King 32 m,
-				# Spires 34 m). Brigham (37 m x 60 m latime) e la 250+ m: masurat, la
-				# 59 m de sosea un bloc de 33 m citea ca geometrie apropiata, nu ca zare.
-				{"near": 190.0, "far": 260.0, "count": 5, "scale": 1.0,
-					"clear": 100.0, "picks": ["Stagecoach_A", "KingOnThrone_A",
-					"Spires_A"]},
-				{"near": 250.0, "far": 340.0, "count": 6, "scale": 1.1,
-					"clear": 140.0, "picks": ["EagleMesa_A", "BrighamsTomb_A",
-					"FarMesa_A", "FarMesa_B"]},
-			],
+			# Inelele 3D (Stagecoach/King/Spires la 190-260 m, Eagle/Brigham/FarMesa
+			# la 250-340 m) sunt SCOASE din nov 2026: departarea o da banda de
+			# orizont, cu mese pana la 15 km. In fata ei inelul departat citea ca un
+			# gard continuu de prisme cetoase (captura de pe coama), iar ceata spre
+			# podeaua benzii le facea fantome. Lista goala, NU `horizon_model` gol
+			# (acela porneste siluetele de rezerva). Reperele apropiate (Mittens,
+			# Merrick, mesele trecatorii) sunt DecorManual si raman.
+			"horizon_rings": [],
 			# Arcul E': kitul are propriul (`sandstone_arch.glb`, golul masurat
 			# 15,45 m x 8,95 m — docs/asset_briefs/monumentvalley_inventory.md). Clasa
 			# pe PARTI: peretele si grohotisul pe gresie, calota ramane pe atlas (vezi
@@ -2444,9 +2611,40 @@ static func themes() -> Dictionary:
 			"prop_contact_skip": ["fence_ranch", "rail_track"],
 			"ground_tint": Palette.color(Palette.DRY_VEGETATION),
 			"sky_top": Color(0.52, 0.66, 0.84),
+			# Orizontul = AERUL din banda pictata (HAZE in build_baikal_sky_band.py):
+			# muntii departati se spala exact in culoarea cerului din spatele lor.
 			"sky_horizon": Color(0.95, 0.88, 0.86),
-			"fog": Color(0.90, 0.90, 0.92),
-			"fog_aerial": 0.35,
+			# BANDA DE ORIZONT (nov 2026, reteta Ha Long): lacul inghetat pana la
+			# orizont, dealurile de taiga de pe mal (planul 0, 0,6-0,8 km, pe
+			# azimuturile masurate ale camerei), capurile de marmura ale Olkhonului,
+			# Primorsky cu zapada spre vest si malul estic abia ghicit peste larg —
+			# randate din tools/blender/build_baikal_sky_band.py si lipite pe cer
+			# de `_sky_band_material`. `below` = podeaua benzii la marginea de jos
+			# (gheata cu zapada, luminata de acelasi soare), pentru camerele de sus.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/baikal_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("B5C8CB"),
+			},
+			# Ceata cu banda (nov 2026), masurat pe capturi --gamecam:
+			# - `fog_sky_affect` 0: altfel ceata acopera banda (pata uniforma).
+			# - `fog_aerial` 0,3, nu 1,0 ca pe Ha Long/Fiordland: la 1,0 ceata
+			#   citeste cerul din harta de radianta estompata si gheata de la
+			#   fog_end iesea gri (181, 188, 192), cu ~45 de trepte sub podeaua
+			#   benzii — o dunga pe toata linia orizontului, pe larg (0,25-0,45).
+			# - `fog` NU e `below`: aceeasi culoare iese pe ecran cu ~10% mai
+			#   luminoasa prin cer (banda) decat prin ceata. Cu fog = below
+			#   (B5C8CB) gheata de la fog_end era (200, 217, 220) sub podeaua
+			#   benzii (221, 234, 237); cu D0E3E6 cele doua se ating fara dunga.
+			#   Ramane rece si palida fata de gheata turcoaz (memoria
+			#   ceata-in-familia-solului).
+			# - `fog_max` 0,85 (era 1,0): la FAR_PLANE gheata e aproape toata
+			#   banda, deci taietura de la 380 m nu se vede, iar banda nu ramane
+			#   „in spatele” unui zid de ceata opaca.
+			"fog_sky_affect": 0.0,
+			"fog": Color.html("D0E3E6"),
+			"fog_aerial": 0.3,
+			"fog_max": 0.85,
 			"hill_color": Color(0.84, 0.87, 0.90),
 			"sun_color": Color(1.0, 0.90, 0.78),
 			"sun_energy": 1.0,
@@ -2462,12 +2660,15 @@ static func themes() -> Dictionary:
 				["MountainPeak"]],
 			"horizon_classes": {"MountainPeak": "tri:snow",
 				"PeakSnow": "tri:snow"},
-			"horizon_rings": [
-				{"near": 190.0, "far": 240.0, "count": 4, "scale": 0.70,
-					"clear": 95.0, "picks": ["MountainPeak"]},
-				{"near": 240.0, "far": 300.0, "count": 5, "scale": 0.90,
-					"clear": 115.0, "picks": ["MountainPeak"]},
-			],
+			# Inelele 3D (9 conuri MountainPeak la 190-300 m) sunt SCOASE din nov
+			# 2026: departarea o da banda. Pe captura de pe larg (0,45) conul de
+			# la dreapta statea ca o piramida gri-alba in fata capului pictat, iar
+			# pe viaduct (0,62-0,70) conurile cetoase erau fantome in fata
+			# dealurilor de taiga. Lista goala, NU `horizon_model` gol (acela
+			# porneste siluetele de rezerva); modelul ramane, ca sa se poata
+			# reface dintr-o linie. Reperele 3D ale pistei (masivul tunelului,
+			# Stanca Samanului, capul grotei) sunt teren/DecorManual si raman.
+			"horizon_rings": [],
 			"walls": false,
 			"kerbs": true,
 			"cliffs": false,
@@ -2526,9 +2727,41 @@ static func themes() -> Dictionary:
 			"prop_contact_skip": ["vine_row"],
 			"ground_tint": Palette.color(Palette.VOLCANIC_BLACK),
 			"sky_top": Color(0.28, 0.50, 0.82),
+			# Orizontul = AERUL din banda pictata (HAZE in
+			# build_stromboli_sky_band.py): insulele departate se spala exact in
+			# culoarea pe care o deseneaza cerul in spatele lor.
 			"sky_horizon": Color(0.86, 0.89, 0.88),
-			"fog": Color(0.80, 0.85, 0.88),
-			"fog_aerial": 0.35,
+			# BANDA DE ORIZONT (nov 2026, dupa Ha Long / Monument Valley /
+			# Fiordland): tools/blender/build_stromboli_sky_band.py — Tireniana
+			# pana la orizont, celelalte Eoliene (Basiluzzo, Dattilo, Panarea cu
+			# satul alb, Salina cu doua conuri, Lipari, Vulcano, Filicudi cu acul
+			# La Canna, Alicudi), capul Calabriei cu orasul pe faleza, si in fund
+			# coasta Calabriei / Siciliei cu Etna, aproape aer. Vulcanul NU e in
+			# banda: pista urca pe el. Nici Strombolicchio: e piesa 3D.
+			# `below` = ultimul rand al benzii (marea de la ~230 m), pentru
+			# camerele de sus, care vad sub -7,5 grade.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/stromboli_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("2D4358"),
+			},
+			# CEATA CU BANDA (nov 2026), masurat pe capturi --gamecam:
+			# - `fog_sky_affect` 0: altfel ceata acopera banda (pata uniforma).
+			# - Marea jocului se termina la FAR_PLANE (380 m) intr-o muchie
+			#   dreapta; de pe buza craterului (camera la 70 m) muchia e la -10
+			#   grade, in plina mare. Cu `fog_aerial` 1,0 (reteta Ha Long) apa de
+			#   la muchie iesea la ~0,7 din cerul din spatele ei, nu egala cu el
+			#   (masurat: banda (43, 83, 118), apa (34, 62, 83)) — o dunga
+			#   inchisa de-a curmezisul marii, oricat de inchisa ar fi fost banda
+			#   (urmarea doar raportul). Ceata trage deci jumatate spre cer,
+			#   jumatate spre o culoare fixa = albastrul de jos al benzii,
+			#   ridicat cat sa acopere raportul: la muchie apa iese (49, 85, 118)
+			#   langa banda (44, 83, 118); de jos, pe plaja (0,70), (94, 121, 150)
+			#   langa (101, 120, 144). Fosta ceata alb-albastruie (0.80, 0.85,
+			#   0.88) e acum doar jumatate din cer, pe uscat.
+			"fog": Color.html("38516A"),
+			"fog_sky_affect": 0.0,
+			"fog_aerial": 0.5,
 			"hill_color": Color(0.40, 0.44, 0.42),
 			# LUMINA E CE FACEA VULCANUL SA ARATE A PLAJA.
 			#
@@ -2569,19 +2802,20 @@ static func themes() -> Dictionary:
 			"fog_end": 300.0,
 			# Panarea si Salina: doua siluete joase, albastrui, pe orizont.
 			# Refolosesc modelul insulelor Okinawa — la 200+ m prin ceata calda
-			# citesc ca insule vecine, nu ca recif tropical.
+			# citesc ca insule vecine, nu ca recif tropical. INERT din nov 2026
+			# (`horizon_rings` gol, mai jos): insulele sunt in banda.
 			"horizon_model": "res://assets/models/effects/horizon_island.glb",
 			"horizon_picks": [
 				["Island_Ridge", "Island_Low"],
 				["Island_Peak"],
 			],
 			"horizon_class": "coral_rock",
-			"horizon_rings": [
-				{"near": 200.0, "far": 250.0, "count": 2, "scale": 0.85,
-					"clear": 110.0, "picks": ["Island_Ridge", "Island_Low"]},
-				{"near": 250.0, "far": 295.0, "count": 2, "scale": 1.10,
-					"clear": 130.0, "picks": ["Island_Peak"]},
-			],
+			# Inelele 3D (Panarea si Salina din modelul Okinawa, la 200-295 m)
+			# sunt SCOASE din nov 2026: insulele le da banda (`sky_band`), la
+			# scara si pe locul lor. In fata benzii stateau ca niste fantome
+			# cenusii, mai mari decat Salina pictata. Lista goala, NU
+			# `horizon_model` gol: modelul gol porneste siluetele de rezerva.
+			"horizon_rings": [],
 			# TREI ETAJE DE CULOARE PE CON (brief §5.5), nu verde peste tot.
 			#
 			# Prima versiune a copiat `inland_tint` de la Okinawa: verde
@@ -2696,18 +2930,30 @@ static func themes() -> Dictionary:
 			# stinsi: la 0.35 stratul de nori ADUNAT peste gradientul intunecat
 			# facea o pata alburie la zenit.
 			"sky_sun_disc": false,
-			# FARA oras pictat in cer, si merita spus de ce ca sa nu se
-			# reincerce: s-a construit (PR #365), arata bine din vederile
-			# libere, si NU SE VEDE DE LA VOLAN. Cifra o spunea de la inceput —
-			# `ChaseCamera` vede ~5 grade deasupra orizontalei (brief §2.0),
-			# adica 14 px din cei 256 ai semisferei, iar banda aia e exact
-			# acolo unde stau terenul, cladirile si parapetul. Turnurile
-			# pictate incepeau de la 1.2 grade, deci partea lor vizibila era
-			# integral ACOPERITA de geometrie.
+			# ORASUL DE PE CER (nov 2026): banda de orizont, randata din
+			# tools/blender/build_chongqing_sky_band.py si lipita pe cer de
+			# `_sky_band_material`. Turnuri pe dealuri cu ferestre aprinse in
+			# ciorchini, neon pe acoperisuri, poduri luminate peste culoarele de
+			# rau (V 280, SSV 200, E 100 — chiar pe axele lungi ale pistei),
+			# dealurile impadurite cu sate, si pacla calda de deasupra orasului
+			# (alfa partial peste gradientul de mai sus). HAZE-ul randarii =
+			# `sky_horizon`.
 			#
-			# Adancimea la orizont, daca se mai vrea, trebuie sa vina din ceva
-			# ce intra in frustum: siluete 3D APROAPE (sub 5 grade, deci sub
-			# ~20 m la 250 m distanta) sau nimic. Un strat de cer nu poate.
+			# Istoric, ca sa nu se repete greseala: PR #365 pictase un oras
+			# direct in cerul procedural si NU SE VEDEA DE LA VOLAN — turnurile
+			# incepeau la 1,2 grade, iar `ChaseCamera` vede ~5 grade deasupra
+			# orizontalei, unde stau terenul si cladirile 3D. Banda de acum are
+			# planul 0 (`NEAR`, 0,6-0,76 km) care urca 4-9 grade pe azimuturile
+			# masurate ale camerei, iar ceata nu mai acopera cerul
+			# (`fog_sky_affect` 0 de mai jos) — inainte cerul de pe ecran era
+			# culoarea cetii, oricat de bine ar fi fost pictat.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/chongqing_horizon_band.png",
+				"lat_min": -7.5,
+				"lat_max": 15.0,
+				"below": Color(0.165, 0.16, 0.17),
+			},
+			"fog_sky_affect": 0.0,
 			"sky_cover_alpha": 0.08,
 			"sun_color": Color(0.78, 0.84, 1.0),
 			"sun_energy": 0.35,
@@ -2721,7 +2967,18 @@ static func themes() -> Dictionary:
 			"fog_depth": true,
 			"fog_begin": 150.0,
 			"fog_end": 250.0,
-			# Fara insule pe orizont: siluetele de turnuri vin din DecorManual.
+			# PERSPECTIVA AERIANA 1.0 (nov 2026, cu banda), ca pe pistele de apa
+			# (Ha Long, Fiordland). Masurat pe capturi A/B la 0,27 si 0,90: cu 0
+			# ceata ramane culoarea `fog` (lavanda) si tot ce trece de 250 m —
+			# inelul de turnuri 3D de pe malul opus, lagunea departata, culmea
+			# terenului — iese o silueta PALIDA in fata unui oras pictat mai
+			# intunecat: fantome, adancime inversata. Cu 1.0 ceata ia culoarea
+			# cerului din spatele ei, adica a benzii (raul negru, orasul cu
+			# lumini, smogul cald), si turnurile 3D se lipesc de oras ca un plan
+			# mai apropiat. `fog` de mai sus ramane, dar nu mai ajunge pe ecran.
+			"fog_aerial": 1.0,
+			# Fara insule pe orizont: siluetele de turnuri vin din DecorManual,
+			# iar departarea din banda (`sky_band`).
 			"horizon_rings": [],
 			"walls": false,
 			"deck_rails": true,
@@ -3490,6 +3747,20 @@ static func themes() -> Dictionary:
 			"sky_horizon": Color.html("C08752"),
 			# Norii doar sugerati: la 0.35 stratul adunat spala tot gradientul.
 			"sky_cover_alpha": 0.10,
+			# BANDA DE ORIZONT (nov 2026, reteta Monument Valley pe uscat):
+			# platourile de tuf cu faleze in dungi pastel, vaile cu cosuri de zana,
+			# Uchisar si, departe spre ESE, Erciyes cu zapada — randate in Blender
+			# din tools/blender/build_cappadocia_sky_band.py si lipite pe cer de
+			# `_sky_band_material`. HAZE-ul randarii = `sky_horizon` de mai sus.
+			# Podeaua benzii e acelasi tuf ca terenul jocului, luminat de acelasi
+			# soare si spalat de acelasi aer rece (`fog` de mai jos); marginea ei
+			# de jos e `below`, si `fog` = aceeasi culoare, ca terenul cetos sa
+			# intre in podeaua pictata fara dunga.
+			"sky_band": {
+				"texture": "res://assets/textures/sky/cappadocia_horizon_band.png",
+				"lat_min": -7.5, "lat_max": 15.0,
+				"below": Color.html("BFA89C"),
+			},
 			# CEATA RECE, si asta e o schimbare deliberata fata de versiunea
 			# calda (0.92, 0.79, 0.63) — care era in familia orizontului.
 			#
@@ -3509,8 +3780,21 @@ static func themes() -> Dictionary:
 			#
 			# Nu e gri: pastreaza o urma de roz de zori (rosul putin peste
 			# verde), ca sa nu contrazica cerul de rasarit de deasupra.
-			"fog": Color(0.72, 0.74, 0.80),
-			"fog_aerial": 0.35,
+			#
+			# CU BANDA (nov 2026), masurat pe capturi --gamecam: ceata NU mai e
+			# (0.72, 0.74, 0.80) pur. Departarea se spala acum spre PODEAUA benzii
+			# (`fog` = `below`), care e tuful jocului dupa ACELASI aer rece — deci
+			# ramane mai palida si mai rece decat tuful din prim-plan (lectia de mai
+			# sus se pastreaza), dar terenul de la 300 m intra in banda fara dunga.
+			# - `fog_sky_affect` 0: altfel ceata acopera banda (pata uniforma).
+			# - `fog_aerial` 0,3 (era 0,35), ca pe Monument Valley: ceata citeste
+			#   cerul din harta de radianta ESTOMPATA, iar pe uscat, mai sus, aduce
+			#   albastrul de sus sub orizont (teren mov sub podeaua benzii).
+			# - `fog_max` 0,85: la FAR_PLANE terenul e aproape tot banda.
+			"fog": Color.html("BFA89C"),
+			"fog_sky_affect": 0.0,
+			"fog_aerial": 0.3,
+			"fog_max": 0.85,
 			"hill_color": Color(0.82, 0.70, 0.56),
 			# ZORI: soare CALD, si mai TARE decat pana acum — 0.95, urcat de la
 			# 0.85 impreuna cu coborarea ambientului la 0.26 (runda 13).
@@ -3851,12 +4135,14 @@ static func themes() -> Dictionary:
 			# amandoua inelele, si toate cele sase siluete se aseaza. Pragul e
 			# egal fiindca slotul cel mai strans (100,2 m) il fixeaza: orice
 			# valoare peste el lasa iar un gol in orizont.
-			"horizon_rings": [
-				{"near": 190.0, "far": 240.0, "count": 3, "scale": 0.42,
-					"clear": 100.0, "picks": ["Erciyes"]},
-				{"near": 240.0, "far": 290.0, "count": 3, "scale": 0.60,
-					"clear": 100.0, "picks": ["Erciyes"]},
-			],
+			# SCOASE din nov 2026 (`horizon_rings: []`, NU `horizon_model` gol, care
+			# porneste siluetele de rezerva): departarea o da banda de orizont
+			# (`sky_band`), cu UN Erciyes la 30 km spre ESE, cum e in realitate.
+			# Cele sase copii de 50-110 m de la 190-290 m stateau ca fantome cenusii
+			# in fata benzii (alta ceata decat ea) si sase vulcani mint despre loc.
+			# Istoricul de mai sus (scale/clear) ramane ca nota, pentru cine le
+			# readuce.
+			"horizon_rings": [],
 			# FARA GARD, ca pe Alpi si pe Stromboli — dar aici e chiar mecanica
 			# pistei, nu doar tonul ei: brief §2 POI C cere cornisa Vaii Rosii
 			# "fara parapet pe dreapta". O panglica rosie pe buza vaii ar fi
@@ -4012,22 +4298,36 @@ static func themes() -> Dictionary:
 		#   aceeasi nuanta, doar alta luminozitate. Cald in lumina, rece in umbra
 		#   e contrastul care citeste "soare". Ambientul ramane CULOARE, nu cer
 		#   (memoria ambient-din-cer-respins-masurat), doar mai rece.
-		"fog_sky_affect": 0.2,
 		"sky_top": Color(0.12, 0.36, 0.80),
 		"sky_horizon": Color(0.42, 0.64, 0.90),
-		"fog": Color(0.66, 0.80, 0.93),
 		"sun_color": Color(1.0, 0.90, 0.74),
-		# FUNDALUL (brief §2.0): insula Ie (conul Gusukuyama) pe inelul de NV si
-		# insulele Kerama pe inelul de V/S, din `okinawa_horizon.glb` (noduri copii
-		# directe ale radacinii: IeIsland_A, Kerama_A/B/C). Inelele stau intre 200 si
-		# 340 m, sub fog_end 350 < FAR_PLANE 380 (memoria efecte-de-fundal-cote-legate),
-		# iar `_build_horizon` stinge aruncarea de umbra (caster-departat-fura-umbra)
-		# si piesa nu are coliziune (PROP_COLLISION "none"). `horizon_picks` se
-		# GOLESTE: tema `island` de la care pornim il are setat pe insulele Track08,
-		# iar o lista de tema bate `picks` din inel.
-		#
-		# `horizon_class` gol = atlasul modelului: platoul, padurea si falezele palide
-		# (MARBLE_GREY) sunt pictate in sloturi; `coral_rock` din `island` le-ar sterge.
+		# BANDA DE ORIZONT (nov 2026, ca pe Ha Long / Fiordland): marea pana la
+		# orizont, recifele, Kerama, Ie-jima cu conul, coasta insulei mari si
+		# Yanbaru, randate in Blender din tools/blender/build_okinawa_sky_band.py
+		# si lipite pe cer de `_sky_band_material`. HAZE-ul randarii = `sky_horizon`
+		# de mai sus.
+		"sky_band": {
+			"texture": "res://assets/textures/sky/okinawa_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color.html("344F73"),
+		},
+		# Ceata nu mai acopera cerul (0.2 -> 0): altfel banda iese o pata palida
+		# (memoria cerul-temei-ascuns-de-ceata). `fog_aerial` 1.0 trage marea de la
+		# 350 m spre CERUL din spatele ei, adica spre marea pictata, fara cusatura.
+		"fog_sky_affect": 0.0,
+		"fog_aerial": 1.0,
+		# Ceata ramane la 85% la fog_end (ca pe Fiordland), nu 100%: vaporul,
+		# macaraua podului si coroanele de la 300 m pastreaza ceva din culoarea lor
+		# in loc sa fie decupaje albastre plate, iar dealul de nisip din nord nu se
+		# invineteste. Imbinarea apei nu se misca: si apa isi pastreaza 15% din
+		# culoarea ei, iar `below` / marea benzii sunt alese chiar pe culoarea
+		# masurata a apei jocului la 350 m (49, 97, 158 fata de 50, 96, 158).
+		"fog_max": 0.85,
+		"fog": Color(0.66, 0.80, 0.93),
+		# FUNDALUL: din nov 2026 il da banda de orizont (vezi `sky_band` si
+		# `horizon_rings` gol, mai jos). Modelul si cheile lui raman declarate ca sa
+		# nu se mosteneasca cele din `island` (insulele Track08, clasa
+		# `coral_rock`); fara inele, din el nu se construieste nimic.
 		"horizon_model": "res://assets/models/okinawa/effects/okinawa_horizon.glb",
 		"horizon_picks": [],
 		"horizon_class": "",
@@ -4041,21 +4341,14 @@ static func themes() -> Dictionary:
 		"prop_foot_cache": true,
 		"prop_contact_flat": ["hibiscus_bush", "cycad", "bougainvillea", "pandanus", "fan_palm",
 			"fukugi_tree_a", "fukugi_tree_b", "fukugi_tree_c", "ryukyu_pine", "banyan"],
-		"horizon_rings": [
-			# POZITII FIXE (`"at"`, x/z de lume), alese din harta in MARE, nu pe
-			# raza din centroid (vezi `_build_horizon`). Insula Ie la NV, ~250 m
-			# de aleea B si ~210 m de urcarea C (brief §2.0: cota varfului ramane in
-			# cadru, (45 - 4 - 15) / 300 = 0,087 < tan 5,25 = 0,092). Kerama la V
-			# si S, in fata drumului de pe latura de sud a portului (POI A).
-			{"near": 230.0, "far": 340.0, "count": 1, "scale": 1.0,
-				"clear": 80.0, "picks": ["IeIsland_A"], "at": Vector2(-360.0, -250.0)},
-			{"near": 230.0, "far": 340.0, "count": 1, "scale": 1.0,
-				"clear": 80.0, "picks": ["Kerama_A"], "at": Vector2(-100.0, 450.0)},
-			{"near": 230.0, "far": 340.0, "count": 1, "scale": 1.0,
-				"clear": 80.0, "picks": ["Kerama_B"], "at": Vector2(-300.0, 330.0)},
-			{"near": 230.0, "far": 340.0, "count": 1, "scale": 1.0,
-				"clear": 80.0, "picks": ["Kerama_C"], "at": Vector2(-430.0, 120.0)},
-		],
+		# Inelele 3D de fundal (Ie si trei Kerama, 230-340 m, pozitii fixe in mare)
+		# sunt SCOASE din nov 2026: departarea o da banda de orizont (`sky_band`),
+		# cu Ie-jima si conul ei la NV si Kerama la V-SV, la kilometri. Siluetele 3D
+		# stateau in fata ei ca fantome palide (alt fog decat banda), iar conul 3D
+		# al lui Ie dubla conul pictat din spate. Lista goala, NU `horizon_model`
+		# gol: modelul gol porneste siluetele de rezerva (`_build_horizon_fallback`).
+		# Ha Long porneste din copia temei asteia si isi scrie singura inelele.
+		"horizon_rings": [],
 	}, true)
 	_themes_cache["okinawa"] = oki
 	# TRANSFAGARASAN (Track21, docs/track_briefs/transfagarasan.md §4, pasul 2 din
@@ -4122,7 +4415,35 @@ static func themes() -> Dictionary:
 		"ambient_energy": 0.30,
 		# Aer de 2000 m: zenit mai saturat decat pe Alpi (#2F6FD0), orizont alb-cald.
 		"sky_top": Color(0.18, 0.44, 0.82),
-		"sky_horizon": Color(0.86, 0.88, 0.90),
+		# Orizontul = AERUL din banda pictata (HAZE in
+		# build_transfagarasan_sky_band.py) = `fog` mostenit din "alpine". Inainte
+		# de banda `fog_sky_affect` era 1 si tot cerul vizibil din camera de joc
+		# iesea exact culoarea cetii (masurat (220, 238, 254) pe ecran); acum cerul
+		# isi arata gradientul, iar orizontul lui ramane acelasi albastru-pal.
+		"sky_horizon": Color(0.72, 0.83, 0.94),
+		# BANDA DE ORIZONT (nov 2026, dupa Ha Long / Monument Valley / Fiordland):
+		# Muntii Fagarasului randati in Blender din
+		# tools/blender/build_transfagarasan_sky_band.py si lipiti pe cer de
+		# `_sky_band_material`: creasta principala (sist, caldari, petice de
+		# zapada) spre E si V, culmile impadurite ale Argesului si marea de nori
+		# spre S/SE, campia Tarii Fagarasului spre N, plus planul 0 — masive mari
+		# la 0,8-1 km pe directiile camerei de joc, care dau scara. Imbinarea cu
+		# terenul jocului se face pe AER: fundul vailor din banda e in pacla de
+		# culoarea cetii (vezi VALLEY_* in script), deci terenul care intra in
+		# ceata la fog_end continua in vaile pictate. `below` = acea pacla.
+		"sky_band": {
+			"texture": "res://assets/textures/sky/transfagarasan_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color(0.72, 0.83, 0.94),
+		},
+		# Cu banda: `fog_sky_affect` 0, altfel ceata acopera banda (pata uniforma).
+		# Restul cetii ramane cel mostenit din "alpine", masurat pe capturi: `fog`
+		# (0.72, 0.83, 0.94) = `sky_horizon` = aerul benzii, `fog_aerial` 0,35 si
+		# opacitate plina la fog_end. Pe uscat nu se urca `fog_aerial` (lectia de
+		# pe Monument Valley: aduce albastrul cerului estompat sub orizont), iar
+		# opacitatea plina e chiar ce leaga terenul de pacla din vaile benzii
+		# (terenul cetos (192, 218, 238) pe ecran, pacla benzii la fel).
+		"fog_sky_affect": 0.0,
 		"fog_begin": 140.0,
 		"fog_end": 370.0,
 		# Apa de lac de munte: transparenta la mal (turcoaz rece), verde-inchis
@@ -4159,23 +4480,15 @@ static func themes() -> Dictionary:
 		"horizon_slot_remap": {29: 11},
 		"horizon_picks": [["FagarasRidge_A"], ["FagarasRidge_B"], ["FagarasRidge_C"],
 			["CloudSea_A"], ["CloudSea_B"], ["FagarasPlain_A"]],
-		# Cotele de fundal pe relieful din nivel-relief (TerrainHollow GolNoriA/B si GolCampie):
-		# norii la dy +10 (la -8 erau ingropati sub podeaua golului); campia la clear 105 si
-		# dy +12, altfel marginea ei de sud cadea peste drum la G (poligoanele mustar, N8).
-		"horizon_rings": [
-			{"near": 200.0, "far": 330.0, "count": 1, "scale": 1.0, "clear": 140.0,
-				"picks": ["FagarasRidge_A"], "angle_deg": 0.0, "yaw_deg": -90.0},
-			{"near": 200.0, "far": 330.0, "count": 1, "scale": 1.0, "clear": 140.0,
-				"picks": ["FagarasRidge_B"], "angle_deg": -35.0, "yaw_deg": -55.0},
-			{"near": 200.0, "far": 330.0, "count": 1, "scale": 1.0, "clear": 140.0,
-				"picks": ["FagarasRidge_C"], "angle_deg": 35.0, "yaw_deg": -125.0},
-			{"near": 240.0, "far": 320.0, "count": 1, "scale": 1.0, "clear": 90.0,
-				"picks": ["CloudSea_A"], "angle_deg": 15.0, "yaw_deg": -105.0, "dy": 10.0},
-			{"near": 240.0, "far": 320.0, "count": 1, "scale": 1.0, "clear": 90.0,
-				"picks": ["CloudSea_B"], "angle_deg": 55.0, "yaw_deg": -145.0, "dy": 10.0},
-			{"near": 280.0, "far": 340.0, "count": 1, "scale": 1.0, "clear": 105.0,
-				"picks": ["FagarasPlain_A"], "angle_deg": -90.0, "yaw_deg": 0.0, "dy": 12.0},
-		],
+		# Inelele 3D de fundal (creasta, marea de nori, campia, 200-340 m) sunt
+		# SCOASE din nov 2026: departarea o da banda de orizont (`sky_band`), iar
+		# siluetele low-poly de la 200-340 m stateau in fata ei cu alt stil si alta
+		# ceata (pe captura de la 0,45 varful inelului acoperea creasta pictata).
+		# Lista goala, NU
+		# `horizon_model` gol (modelul gol porneste siluetele de rezerva) si NU
+		# cheia lipsa (porneste inelele implicite cu modelul de mai sus).
+		# Inelele vechi sunt in istoricul git (inainte de nov 2026).
+		"horizon_rings": [],
 	}, true)
 	# Rampele de saritura (issue #610): piatra de drum de munte, cu buza de beton.
 	tf["ramp_style"] = {"body": "tf_stone", "lip": "concrete"}
@@ -4183,7 +4496,9 @@ static func themes() -> Dictionary:
 	# HA LONG (Track22, docs/track_briefs/halong.md §4, pasul 3 din §7): pleaca
 	# din COPIA lui "okinawa", singura tema cu mare cu ADANCIMI (water_*_slot,
 	# water_tint, SEA_NEAR_DEPTH) — iar aici jumatate din pista e pe apa.
-	# "okinawa" NU se editeaza: Track20 trebuie sa ramana bit-identica.
+	# Cheile de cer/ceata/fundal ale lui "okinawa" (`sky_band`, `fog_*`,
+	# `horizon_rings`) se suprascriu TOATE aici: banda Okinawei nu ajunge in golful
+	# vietnamez. O cheie noua in "okinawa" se verifica pe o captura Track22.
 	#
 	# DIFERENTA CENTRALA fata de Okinawa, si principalul risc al temei (brief
 	# §0.1, decizia 3.1.5): Okinawa e TURCOAZ TRANSPARENT de recif, Ha Long e
@@ -4247,7 +4562,22 @@ static func themes() -> Dictionary:
 		# la orizont (#F2DCB4). Gradientul asta e ce deosebeste ora de aur de
 		# amiaza — nu intensitatea soarelui, ci cerul cald jos.
 		"sky_top": Color.html("5E92C8"),
-		"sky_horizon": Color.html("F2DCB4"),
+		# Orizontul = AERUL din banda pictata (HAZE in build_halong_sky_band.py):
+		# turnurile departate se spala exact in culoarea pe care o deseneaza cerul
+		# in spatele lor, deci banda n-are margine. Palid si rece, nu chihlimbar:
+		# departarea se raceste chiar si la ora de aur (memoria
+		# ceata-in-familia-solului); caldura ramane in soare si pe nisip.
+		"sky_horizon": Color.html("DCE5E3"),
+		# BANDA DE ORIZONT (nov 2026, referinta cu golful turcoaz si turnurile
+		# impadurite pana la orizont): randata in Blender din
+		# tools/blender/build_halong_sky_band.py, lipita pe cer de
+		# `_sky_band_material`. lat_min/lat_max sunt cele din randare (8192 x 512 =
+		# 22,5 grade); `below` e ultimul rand al benzii, marea de sub ea.
+		"sky_band": {
+			"texture": "res://assets/textures/sky/halong_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color.html("3E9A92"),
+		},
 		# Ceata 120 -> 340: aici e MECANICA DE COMPOZITIE, nu doar atmosfera —
 		# e ce separa turnurile in straturi de adancime pe belvedere (brief §2.0,
 		# memoria scara-de-adancime-are-gol). Reperele stau sub fog_end, iar
@@ -4262,10 +4592,19 @@ static func themes() -> Dictionary:
 		# joasa, deci departarea se spala in auriu, nu in gri. Intervalul
 		# 120 -> 340 ramane neatins: el e mecanica de compozitie, verificata de
 		# garzile de mai sus.
-		"fog": Color.html("E8D9BC"),
-		# Okinawa a coborat `fog_sky_affect` ca sa-si arate cerul; Ha Long ramane
-		# pe implicitul 1.0, cerul lui de golf cetos E ceata.
-		"fog_sky_affect": 1.0,
+		#
+		# Cu banda de orizont (nov 2026) ceata nu mai acopera cerul: cu
+		# `fog_sky_affect` 1.0 banda iesea o pata bej uniforma — exact ce se vedea
+		# pe telefon. Aerul e deja copt in banda. `fog_aerial` 1.0 trage geometria
+		# departata spre CERUL din spatele ei (banda, estompata), nu spre o culoare
+		# plata: apa de la 340 m intra in marea pictata, turnul de la 300 m in
+		# aerul pictat. `fog` ramane doar ca rezerva (fara banda) si e tot aerul.
+		"fog": Color.html("DCE5E3"),
+		"fog_sky_affect": 0.0,
+		"fog_aerial": 1.0,
+		# Explicit, fiindca "okinawa" a trecut pe 0.85 odata cu banda ei: golful
+		# ramane pe ceata plina la fog_end, cum a fost calibrat.
+		"fog_max": 1.0,
 		# Fundalul: `halong_horizon.glb`, kit propriu (brief §1.9). Inelul si
 		# modelul lui Okinawa raman GOLITE in sensul ca nu se mostenesc —
 		# altfel ar aparea insula Ie si Kerama in golful vietnamez.
@@ -4298,19 +4637,15 @@ static func themes() -> Dictionary:
 		# podet, mal). Pe nisip marginea asfaltului e libera — vezi
 		# `walls_water_only` in `_build_walls`.
 		"walls_water_only": true,
-		"horizon_rings": [
-			# Baza se aseaza pe OGLINDA APEI (sau pe teren, daca e mai sus) in
-			# modul amprenta, deci `dy` nu mai compenseaza fundul marii. Vechiul
-			# +21 era calculat pentru un fund de ~-24 (`tools/sv_halong_oriz.gd`)
-			# si ridica in aer sirurile cazute pe uscat. Cu +1, baza intra 3 m
-			# in apa si varful ajunge la ~37-60 m peste ea.
-			{"near": 260.0, "far": 340.0, "count": 4, "scale": 1.0,
-				"clear": 120.0, "dy": 1.0, "picks": ["KarstRow_A"]},
-			{"near": 340.0, "far": 460.0, "count": 4, "scale": 1.15,
-				"clear": 150.0, "dy": 1.0, "picks": ["KarstRow_B"]},
-			{"near": 460.0, "far": 620.0, "count": 4, "scale": 1.3,
-				"clear": 180.0, "dy": 1.0, "picks": ["KarstRow_C"]},
-		],
+		# Inelele 3D de fundal (KarstRow_A/B/C, 260-620 m) sunt SCOASE din nov
+		# 2026: departarea o da banda de orizont (`sky_band`), cu turnuri
+		# impadurite pana la 6,5 km. Prismele gri stateau in fata ei ca niste
+		# fantome albastrui (si erau „blocurile gri urate" de la volan, oct 2026);
+		# inelul C, la 460-620 m, era oricum dincolo de FAR_PLANE 380. Lista goala,
+		# NU `horizon_model` gol: modelul gol porneste siluetele de rezerva
+		# (`_build_horizon_fallback`). `tools/probe_horizon_clear.gd --track=22`
+		# nu mai are ce masura pe pista asta.
+		"horizon_rings": [],
 		# Scatterul si props-urile Okinawa se sting: vocabularul (fukugi, pin
 		# ryukyu, pandanus) e japonez. Decorul se pune de mana, pe POI, ca la
 		# Cappadocia / Serengeti / Machu Picchu (memoria
@@ -4362,13 +4697,36 @@ static func themes() -> Dictionary:
 		"sky_top": Color.html("2A5BA6"),
 		"sky_horizon": Color.html("EDE6D8"),
 		"sky_cover_alpha": 0.0,
-		"fog": Color.html("E2DCD0"),
-		"fog_sky_affect": 0.10,
+		# BANDA DE ORIZONT (nov 2026, reteta Ha Long / MV / Machu Picchu): Alpii Apuani
+		# randati in Blender din tools/blender/build_carrara_sky_band.py si lipiti pe cer
+		# de `_sky_band_material`. Creste de calcar cu CARIERE terasate pe flancuri (fete
+		# de marmura crem, aceeasi ca `carrara_marble`, nu alb), ravaneti sub ele,
+		# castani jos; spre SV-V valea coboara spre campie si Marea Ligurica. Planul 0:
+		# cinci masive la 0,64-0,78 km pe directiile camerei (E la start, V de pe cariera
+		# de sus, N de pe bucla de vest), niciunul in spatele MasivGalerie / MasivMarmifera.
+		# HAZE-ul randarii = `sky_horizon`. Soarele randarii = `custom_sun_rotation_deg`
+		# din Track23.tscn (busola 190), nu cel din tema.
+		# Podeaua benzii e praful carierei luminat de acelasi soare: marginea ei de jos
+		# iese #AC9F88; `below` = acel rand.
+		"sky_band": {
+			"texture": "res://assets/textures/sky/carrara_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color.html("AC9F88"),
+		},
+		# Ceata cu banda (ca pe MV, prima pista de uscat): `fog_sky_affect` 0 (altfel
+		# ceata acopera banda), `fog` = podeaua benzii (#AC9F88), deci terenul cetos de la
+		# fog_end are culoarea pe care o continua banda; `fog_aerial` 0,3 (la 1,0 cerul
+		# estompat aduce albastru sub orizont, teren mov); `fog_max` 0,85 (era 0,62), ca
+		# taietura terenului de la FAR_PLANE sa nu se vada. Inainte de banda ceata era
+		# alb-cald (#E2DCD0) si inchidea orizontul intr-un zid palid.
+		"fog": Color.html("AC9F88"),
+		"fog_sky_affect": 0.0,
+		"fog_aerial": 0.3,
 		"fog_depth": true,
 		"fog_begin": 150.0,
 		"fog_end": 300.0,
 		"fog_curve": 1.4,
-		"fog_max": 0.62,
+		"fog_max": 0.85,
 		"shadows": true,
 		"shadow_opacity": 0.65,
 		"shadow_distance": 120.0,
@@ -4411,23 +4769,18 @@ static func themes() -> Dictionary:
 		# la baza, FARA calota (calota = Alpi). Clasa goala = atlasul modelului: sloturile
 		# pictate (29/19/21/13) raman; o clasa de roca le-ar sterge.
 		#
-		# Un inel per creasta, cu azimut FIX (conventia `_build_horizon`: cos pe X, sin pe Z
-		# fata de centroid; E = 0, S = +90, N = -90) si lungimea TANGENTA la cerc
-		# (`yaw_deg` = 90 - unghi), alese cu tools/ProbeCarraraHorizon.tscn ca fiecare din
-		# fractiile de contract (A 0.02, E 0.62, F 0.70, G 0.80, G 0.88) sa aiba o creasta
-		# in cadrul camerei de joc, neacoperita de teren. Cotele legate (memoria
-		# efecte-de-fundal-cote-legate): fog_end 300 < FAR_PLANE 380; `_build_horizon`
-		# stinge aruncarea de umbra (memoria caster-departat-fura-umbra).
+		# INLOCUITE DE BANDA (27 nov 2026): cele trei inele cu cate o creasta (ApuanRidge_C
+		# la -60, _A la 128, _B la 185, cu azimut fix, ca fiecare fractie de contract —
+		# A 0.02, E 0.62, F 0.70, G 0.80, G 0.88 — sa aiba o creasta in cadru) sunt scoase.
+		# Departarea o da banda de orizont (`sky_band` mai sus), randata din
+		# tools/blender/build_carrara_sky_band.py: Apuanii cu cariere pana la orizont, plus
+		# planul 0 (masive la 0,64-0,78 km pe aceleasi directii ale camerei). In fata benzii
+		# crestele 3D ieseau fantome palide (alta ceata decat banda), ca pe Ha Long / MV /
+		# Fiordland. `horizon_rings: []`, NU `horizon_model: ""` (ar porni siluetele de
+		# rezerva). Sonda inelelor (ProbeCarraraHorizon) a fost retrasa odata cu ele.
 		"horizon_model": "res://assets/models/carrara/effects/carrara_horizon.glb",
 		"horizon_class": "",
-		"horizon_rings": [
-			{"near": 200.0, "far": 300.0, "count": 1, "scale": 0.9, "clear": 130.0,
-				"picks": ["ApuanRidge_C"], "angle_deg": -60.0, "yaw_deg": 0.0},
-			{"near": 230.0, "far": 330.0, "count": 1, "scale": 0.9, "clear": 140.0,
-				"picks": ["ApuanRidge_A"], "angle_deg": 128.0, "yaw_deg": 0.0},
-			{"near": 300.0, "far": 480.0, "count": 1, "scale": 0.85, "clear": 170.0,
-				"picks": ["ApuanRidge_B"], "angle_deg": 185.0, "yaw_deg": 90.0},
-		],
+		"horizon_rings": [],
 		"walls": false,
 		"kerbs": false,
 		"cliffs": false,
@@ -4461,8 +4814,30 @@ static func themes() -> Dictionary:
 			"away_color": Color(0.15, 0.09, 0.26), "away_alpha": 0.90, "away_height": 1.2,
 			"mottle": 0.25,
 		},
+		# BANDA DE ORIZONT (nov 2026, reteta Monument Valley / Serengeti): campia Cambodgiei
+		# la amurg — marea de coronament, orezarii inundate cu palmieri de zahar spre V,
+		# barayul de vest cu West Mebon, Phnom Krom (SV) si Phnom Bok (NE) cu cate un prang
+		# mic, platoul Kulen la NE, si sapte palcuri de copaci URIASI la 0,6-0,75 km pe
+		# directiile camerei (scara) — randata din tools/blender/build_angkor_sky_band.py si
+		# lipita pe cer de `_sky_band_material`. Cerul pe azimut (`sky_azimuth`) trece
+		# NESCHIMBAT in shaderul benzii (acelasi `sky_cover`), iar aerul benzii e refacut cu
+		# aceeasi formula pe busola: departarea se topeste in piersica spre V si in violet
+		# spre E, fara margine. `below` = podeaua benzii = ceata temei (vezi `fog`).
+		"sky_band": {
+			"texture": "res://assets/textures/sky/angkor_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color.html("86727A"),
+		},
+		# Ceata ramane mov-cenusie, de amurg (mai rece si mai palida decat solul de jungla:
+		# memoria `ceata-in-familia-solului`). Reteta Monument Valley `fog` = `below` =
+		# podeaua benzii e respectata invers: podeaua benzii (sub 380 m) E ceata, iar tot ce
+		# sta dincolo in banda poarta cei 60% de ceata pe care ii au copacii reali la
+		# FAR_PLANE (`fog_max`), deci palcurile de la 700 m nu ies mai saturate decat
+		# trunchiurile-fantoma de la 280 m.
+		# `fog_sky_affect` 0 (era 0,10): altfel ceata se aseaza peste banda (pata uniforma,
+		# lectia Ha Long). `fog_aerial` ramane 0,30 (uscat, ca Monument Valley).
 		"fog": Color.html("86727A"),
-		"fog_sky_affect": 0.10,
+		"fog_sky_affect": 0.0,
 		"fog_aerial": 0.30,
 		"fog_depth": true,
 		"fog_begin": 120.0,
@@ -4507,26 +4882,17 @@ static func themes() -> Dictionary:
 		"props": "",
 		"prop_contact_flat": [],
 		"hazard_model": "",
-		# Fundalul (kit §1.8, val 4): coronament, creasta Kulen spre NE, orezarii cu palmieri spre V.
-		# Benzile de furtuna (`StormBand_*`) NU intra: sub camera de joc (marginea de sus a cadrului la
-		# ~31 m peste sol la 240 m) baza lor de 46-54 m iese din cadru, iar coborate citesc platouri
-		# cenusii (Monument Valley in jungla). Furtuna spre est ramane decizie deschisa (kit §3).
+		# Fundalul (kit §1.8, val 4) a fost un inel 3D din `angkor_horizon.glb`: coronament
+		# (Canopy_A/B/C), creasta Kulen spre NE, orezarii spre V, la 200-260 m. Din nov 2026
+		# departarea o da banda de orizont (`sky_band`), deci inelele sunt SCOASE
+		# (`horizon_rings: []`, NU `horizon_model: ""`, care porneste siluetele de rezerva):
+		# pe captura (terasa Elefantilor, 0,58) coroanele inelului ieseau pete verde-lime,
+		# mai aprinse decat jungla cetoasa din jur, iar o creasta de 42 m la 230 m dubla
+		# Kulenul pictat la 20 km. Coronamentul, Kulenul si orezariile sunt acum in banda.
+		# Benzile de furtuna (`StormBand_*`) nu intrasera nici inainte (kit §3).
 		"horizon_model": "res://assets/models/angkor/effects/angkor_horizon.glb",
-		# Degajarea pe TOATA amprenta (tiparul Ha Long): Canopy_A are 196 x 126 m, iar degajarea masurata
-		# in pivot l-a lasat peste calea uriasilor (D, frac 0,345-0,358): o cupola verde pe drum.
-		# Cu amprenta, `clear` e de la MARGINEA piesei, nu din pivot: 120 nu mai lasa nicio silueta (0/12);
-		# 40 lasa 5/12, cea mai apropiata la >= 5 m de drum pe AABB (sonda temporara, 6 nov 2026).
-		"horizon_footprint": true,
-		# Atlasul (coronament verde, orezarii), nu clasa implicita "rock" (iesea maro-portocaliu).
 		"horizon_class": "",
-		"horizon_rings": [
-			{"count": 1, "angle_deg": -52.0, "yaw_deg": 142.0, "near": 200.0, "far": 260.0, "clear": 40.0,
-				"scale": 1.0, "picks": ["KulenRidge"]},
-			{"count": 1, "angle_deg": 180.0, "yaw_deg": -90.0, "near": 200.0, "far": 260.0, "clear": 40.0,
-				"scale": 1.0, "picks": ["Paddies_W"]},
-			{"count": 10, "near": 200.0, "far": 260.0, "clear": 40.0, "scale": 1.0,
-				"picks": ["Canopy_A", "Canopy_B", "Canopy_C"]},
-		],
+		"horizon_rings": [],
 		"water": false,
 	}
 	# SAN FRANCISCO (Track25, docs/track_briefs/san_francisco.md §4; pasul 0 = testul de loc,
@@ -4559,11 +4925,34 @@ static func themes() -> Dictionary:
 		"sky_top": Color.html("3C78C8"),
 		"sky_horizon": Color.html("EAE2D2"),
 		"sky_cover_alpha": 0.0,
+		# BANDA DE ORIZONT (nov 2026, reteta Ha Long / MV / Kyoto): golful si
+		# locul din jur, randate in Blender din tools/blender/build_sanfrancisco_sky_band.py
+		# si lipite pe cer de `_sky_band_material`. Orasul pe dealuri cu case victoriene
+		# pastel pe grila de strazi la S si V, poarta spre ocean la NV (FARA pod: podul e
+		# 3D, pe pista), capul Marin auriu-verde la N-NV cu Tamalpais departe, Angel Island
+		# la N-NE, dealurile aurii ale malului celalalt la E si East Bay peste golf. Planul 0:
+		# dealuri la 0,64-0,76 km pe directiile camerei (sonda pe Track25.baked: V 270,
+		# N 0, E 90, S 180, balonul 217). HAZE-ul randarii = `sky_horizon`. `below` =
+		# randul de jos al benzii (golful la ~230 m, peste tot).
+		"sky_band": {
+			"texture": "res://assets/textures/sky/sanfrancisco_horizon_band.png",
+			"lat_min": -7.5, "lat_max": 15.0,
+			"below": Color.html("7D949F"),
+		},
+		# CEATA CU BANDA, masurat pe capturi --gamecam: `fog_aerial` 1,0 (pista de APA, ca
+		# Ha Long / Fiordland): apa jocului de la 380 m intra in golful pictat fara cusatura,
+		# iar terenul auriu de la marginea lumii trage culoarea benzii din spatele lui
+		# (iarba aurie, ca orasul din banda incepe abia de la ~450 m). Cu 0,3 dealurile 3D
+		# de pe inel si podul de pe chei se spalau spre alb neutru, iar marea de la orizont
+		# iesea o fasie laptoasa. „Fara ceata” ramane: pacla e tot subtire (fog_max 0,40),
+		# fara bancul de ceata de pe Golden Gate.
+		"fog_aerial": 1.0,
 		# Pacla: SUBTIRE si aproape neutra (S 0,03), mai palida si mult mai putin saturata decat
 		# solul auriu si decat apa: departarea se spala spre alb-cald, nu spre bej (memoria
 		# `ceata-in-familia-solului` — o ceata saturata in familia solului nu face adancime).
 		"fog": Color(0.86, 0.855, 0.84),
-		"fog_sky_affect": 0.15,
+		# 0,15 -> 0: altfel ceata acopera banda (memoria `cerul-temei-ascuns-de-ceata`).
+		"fog_sky_affect": 0.0,
 		"fog_depth": true,
 		"fog_begin": 170.0,
 		"fog_end": 360.0,
@@ -4611,18 +5000,18 @@ static func themes() -> Dictionary:
 		# joc, la ~340 m, cadrul vede ~47 m din piesa). Peste apa `dy` ridica baza la nivelul
 		# marii (fundul golfului e la -8). Cotele legate: inel <= ~350 m de privire < fog_end 360
 		# < FAR_PLANE 380 (memoria `efecte-de-fundal-cote-legate`).
+		# Cu banda (nov 2026): orasele generice `City_A/B` SCOASE — orasul il da banda, iar
+		# turnurile cenusii de pe malul auriu stateau ca fantome in fata dealurilor pictate.
+		# Dealurile `Hill_A/B/C` RAMAN: la 250-350 m, cu pacla de 0,40 si `fog_aerial` 1,0,
+		# ies aurii si solide (nu fantome) si dau paralaxa planului apropiat in fata benzii.
 		"horizon_model": "res://assets/models/sanfrancisco/structures/sf_horizon.glb",
 		"horizon_rings": [
 			{"count": 1, "near": 250.0, "far": 350.0, "clear": 150.0, "scale": 1.0, "picks": ["Hill_C"],
 				"at": Vector2(780.0, -380.0), "yaw_deg": 22.5, "dy": 10.0},
 			{"count": 1, "near": 250.0, "far": 350.0, "clear": 150.0, "scale": 1.0, "picks": ["Hill_A"],
 				"at": Vector2(790.0, -150.0), "yaw_deg": 22.5, "dy": 0.0},
-			{"count": 1, "near": 250.0, "far": 350.0, "clear": 150.0, "scale": 0.6, "picks": ["City_A"],
-				"at": Vector2(880.0, -140.0), "yaw_deg": 90.0, "dy": 0.0},
 			{"count": 1, "near": 250.0, "far": 350.0, "clear": 150.0, "scale": 1.15, "picks": ["Hill_B"],
 				"at": Vector2(170.0, 400.0), "yaw_deg": 22.5, "dy": 0.0},
-			{"count": 1, "near": 250.0, "far": 350.0, "clear": 150.0, "scale": 0.8, "picks": ["City_B"],
-				"at": Vector2(95.0, 450.0), "yaw_deg": 0.0, "dy": 0.0},
 		],
 		"horizon_class": "",
 		# Umerii soselei = trotuarul de beton (CONCRETE 8), nu praf colorat.
@@ -5659,6 +6048,7 @@ func _collect_branches(node: Node, out: Array[Dictionary]) -> void:
 				"edge_noise": br.edge_noise,
 				"bumpiness": br.bumpiness,
 				"tufts": br.tufts,
+				"edge_sink": br.edge_sink,
 				"elevated": br.elevated,
 				"lure_before_entry_only": br.lure_before_entry_only,
 			}
@@ -5672,6 +6062,9 @@ func _collect_branches(node: Node, out: Array[Dictionary]) -> void:
 				spec["surface"] = br.surface_name()
 			if br.tint.a > 0.0:
 				spec["tint"] = br.tint
+			var fence := br.fence_spec()
+			if not fence.is_empty():
+				spec["fence"] = fence
 			out.append(spec)
 		_collect_branches(child, out)
 
@@ -6156,6 +6549,8 @@ func _wire_scene_water_hazards() -> void:
 			continue
 		tide.film_material = mat
 		tide.apply_film_material(mat)
+		# Apa pe banda REALA, nu pe coarda ei (vezi TideHazard.fit_to_route).
+		tide.fit_to_route(self)
 
 
 ## Linia discontinua de mijloc, din geometrie (fara texturi): placute albe
@@ -6255,6 +6650,55 @@ func _azimuth_sky_texture(cfg: Dictionary) -> ImageTexture:
 			img.set_pixel(x, y, Color(col.r, col.g, col.b, a))
 	return ImageTexture.create_from_image(img)
 
+## Cerul temei cu BANDA DE ORIZONT: `ProceduralSkyMaterial`-ul deja configurat,
+## copiat camp cu camp in `sky_band.gdshader`, plus felia pictata.
+##
+## De ce o imagine pe cer si nu geometrie de fundal: ce sta la 1-6 km nu are
+## paralaxa pe un circuit de cateva sute de metri, iar geometria reala acolo ar fi
+## taiata oricum de ChaseCamera.FAR_PLANE (380 m) si de ceata. Pe cer nu e taiata
+## de nimic si costa o citire de textura pe pixelii de cer.
+##
+## Cheile: `texture` (equirectangulara cu alfa, u = 0,5 spre -Z), `lat_min` /
+## `lat_max` (grade; trebuie sa fie exact cele din randare), `below` (marea de sub
+## banda), `yaw_deg` (rotatie). Banda se coace cu HAZE = `sky_horizon` al temei,
+## deci departarea ei se topeste exact in gradientul desenat aici.
+##
+## Ceata trebuie sa-si lase cerul: `fog_sky_affect` mic (altfel banda e acoperita
+## complet, ca orice cer de tema — memoria cerul-temei-ascuns-de-ceata), iar cu
+## `fog_aerial` 1.0 geometria departata se spala spre CERUL din spatele ei, adica
+## spre banda — apa jocului de la 340 m intra in marea pictata, fara cusatura.
+func _sky_band_material(sky_mat: ProceduralSkyMaterial, cfg: Dictionary) -> ShaderMaterial:
+	var tex := _tex(str(cfg.get("texture", "")))
+	var shader := load("res://scenes/tracks/sky_band.gdshader") as Shader
+	if tex == null or shader == null:
+		push_warning("sky_band: lipseste textura sau shaderul, raman pe cerul procedural")
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter("sky_top_color", sky_mat.sky_top_color)
+	m.set_shader_parameter("sky_horizon_color", sky_mat.sky_horizon_color)
+	m.set_shader_parameter("sky_curve", sky_mat.sky_curve)
+	m.set_shader_parameter("sky_energy", sky_mat.sky_energy_multiplier)
+	m.set_shader_parameter("sky_cover", sky_mat.sky_cover)
+	m.set_shader_parameter("sky_cover_modulate", sky_mat.sky_cover_modulate)
+	m.set_shader_parameter("ground_bottom_color", sky_mat.ground_bottom_color)
+	m.set_shader_parameter("ground_horizon_color", sky_mat.ground_horizon_color)
+	m.set_shader_parameter("ground_curve", sky_mat.ground_curve)
+	m.set_shader_parameter("sun_angle_max", deg_to_rad(sky_mat.sun_angle_max))
+	m.set_shader_parameter("sun_curve", sky_mat.sun_curve)
+	m.set_shader_parameter("band", tex)
+	m.set_shader_parameter("band_lat_min", deg_to_rad(float(cfg.get("lat_min", -7.5))))
+	m.set_shader_parameter("band_lat_max", deg_to_rad(float(cfg.get("lat_max", 15.0))))
+	m.set_shader_parameter("band_yaw", float(cfg.get("yaw_deg", 0.0)) / 360.0)
+	m.set_shader_parameter("band_below_color", cfg.get("below", sky_mat.ground_horizon_color))
+	# Felia de NOAPTE (opt-in, `night_texture` + `below_night`): o amesteca
+	# DuskCycle prin `band_night_mix`; fara DuskCycle ramane la 0 (nefolosita).
+	var night := _tex(str(cfg.get("night_texture", "")))
+	if night != null:
+		m.set_shader_parameter("band_night", night)
+		m.set_shader_parameter("band_below_night", cfg.get("below_night", Color(0.1, 0.1, 0.12)))
+	return m
+
 ## Lumea pistei: cer, soare, teren si dealuri/dune de fundal — tematice.
 func _build_environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
@@ -6292,6 +6736,20 @@ func _build_environment() -> void:
 		sky_mat.sun_angle_max = 0.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
+	# BANDA DE ORIZONT (opt-in, cheia de tema `sky_band`): acelasi cer, rescris ca
+	# shader (`sky_band.gdshader`), plus o felie pictata cu ce e la kilometri —
+	# turnuri, mare, vapoare. Vezi `_sky_band_material`. Tema fara cheie ramane pe
+	# `ProceduralSkyMaterial`, bit-identic (si DuskCycle/RainCycle, care il cer).
+	var band_cfg: Variant = theme_flag("sky_band", null)
+	if band_cfg is Dictionary:
+		var band_mat := _sky_band_material(sky_mat, band_cfg as Dictionary)
+		if band_mat != null:
+			sky.sky_material = band_mat
+			# Ceata cu `fog_aerial` citeste cerul din harta de radianta, nu din
+			# banda. La 256 (implicit) marea pictata se intindea peste orizont si
+			# un deal de la 300 m iesea verde-inchis. Se calculeaza o data la
+			# incarcare (cerul nu are TIME), deci nu costa pe cadru.
+			sky.radiance_size = int(band_cfg.get("radiance", Sky.RADIANCE_SIZE_256))
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -6363,7 +6821,7 @@ func _build_environment() -> void:
 	# Ceata pe inaltime cere FOG_MODE_EXPONENTIAL, adica renuntarea la
 	# inceputul/sfarsitul explicit pe care se bazeaza ChaseCamera.far.
 	# Din sep 2026 temele de zi o declara la 0.35 (Serengeti 0.20, cerul de
-	# furtuna e deja in ceata; Chongqing 0, noaptea n-are cer de amestecat):
+	# furtuna e deja in ceata; Chongqing 1.0 din nov 2026, cu banda de orizont):
 	# obiectele departate se trag spre culoarea cerului DE DEASUPRA lor, nu
 	# spre o singura culoare de ceata — muntele intra in cer, nu se lipeste
 	# de o panza plata. E aceeasi formula de ceata, deci nu costa nimic.
@@ -10915,6 +11373,8 @@ func _build_branch_surfaces() -> void:
 				_build_branch_sand(r)
 		if r.elevated:
 			_build_branch_rails(r)
+		if not r.fence.is_empty():
+			_build_branch_fence(r)
 
 
 ## Cat de aproape de capetele unei benzi in aer NU se pune parapet.
@@ -10997,6 +11457,241 @@ func _branch_rail_clear(p: Vector3) -> bool:
 	var i := routes[0].closest_index_global(p)
 	var lat := routes[0].lateral_distance(i, p)
 	return lat > width_at_index(i) + BRANCH_RAIL_CLEAR
+
+
+## Inaltimea peretelui nevazut al gardului de banda (m peste sol). Cat sa
+## opreasca o masina, nu cat sa para un zid: un gard de 1,25 m e trecut peste
+## doar dintr-o saritura, si atunci e corect sa fie trecut.
+const BRANCH_FENCE_WALL_H: float = 1.3
+## Cat coboara peretele sub sol, ca o roata care a urcat pe marginea ingropata
+## a benzii sa nu se strecoare pe sub el.
+const BRANCH_FENCE_WALL_SINK: float = 0.5
+
+
+## Gardul de pe marginile unei benzi (`TrackBranch.edge_fence`).
+##
+## De ce in Track si nu asezat de mana: linia gardului e marginea benzii pe
+## care o construieste CHIAR codul asta — capetele vin de pe bucla, la
+## fractiile de racord (`_make_branch`), nu din cele 5 puncte desenate. Un gard
+## asezat de mana ar ramane in urma la prima ajustare de traseu, exact ca un
+## capat de banda desenat de mana (antetul lui TrackBranch).
+##
+## Vizualul: cate un [MultiMeshInstance3D] pe nod de GLB (stalpi, rigle,
+## panouri), pe materialul lumii — trei desene pe toata banda, zero materiale
+## in plus. Riglele si panourile se intind pe golul REAL dintre doi stalpi
+## (scale.x), deci pe curba nu raman fante si nu se suprapun.
+##
+## Coliziunea (optionala, `solid`): un perete CONTINUU pe linia stalpilor, nu
+## un corp pe stalp — vezi `TrackBranch.edge_fence_solid`.
+func _build_branch_fence(r: TrackRoute) -> void:
+	var spec := r.fence
+	var scene := spec.get("scene") as PackedScene
+	var n := r.count()
+	if scene == null or n < 3:
+		return
+	var parts := _fence_parts(scene)
+	if not parts.has("Fence_Post") or not parts.has("Fence_Rails"):
+		push_warning("Track: gardul '%s' n-are Fence_Post/Fence_Rails — se ignora"
+			% scene.resource_path)
+		return
+	# Lungimea modelului = cat acopera riglele lui pe X (de la stalp la stalp).
+	var rails_mesh := (parts["Fence_Rails"] as Array)[0] as Mesh
+	var model_span := maxf(rails_mesh.get_aabb().end.x, 0.5)
+	var total: float = r.dists[n - 1]
+	var trim := float(spec.get("trim", 8.0))
+	var run := total - 2.0 * trim
+	if run < 2.0:
+		return
+	var bays := maxi(1, int(round(run / maxf(float(spec.get("spacing", 2.4)), 0.5))))
+	var step := run / float(bays)
+	var lat := r.half_width - float(spec.get("inset", 0.4))
+	var board_every := int(spec.get("board_every", 2))
+	# Modulul coboara cu `sink` sub suprafata: stalpul e ingropat, deci pe
+	# marginea coborata a benzii nu ramane aer sub el (vezi TrackBranch).
+	var sink := Vector3.DOWN * float(spec.get("sink", 0.3))
+	var stem := scene.resource_path.get_file().get_basename()
+	var xf_post: Array[Transform3D] = []
+	var xf_rail: Array[Transform3D] = []
+	var xf_board: Array[Transform3D] = []
+	var walls := SurfaceTool.new()
+	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any_wall := false
+	var solid := bool(spec.get("solid", true))
+	var lead := float(spec.get("solid_lead", 4.0))
+	for side_sign: float in [-1.0, 1.0]:
+		# Stalpii unei laturi; `null` acolo unde stalpul ar cadea pe sosea.
+		var posts: Array = []
+		# Piciorul peretelui la fiecare stalp (vezi `_fence_wall_foot`).
+		var feet: Array = []
+		# Marginea benzii in dreptul fiecarui stalp: de acolo coboara fusta.
+		var edges: Array = []
+		# Primul si ultimul stalp ASEZAT pe latura asta (nu capetele benzii):
+		# latura dinspre sosea incepe mai tarziu, iar peretele trebuie sa se
+		# retraga fata de stalpul ei real, nu fata de `trim`.
+		var d_first := INF
+		var d_last := -INF
+		for k in bays + 1:
+			var d := trim + step * float(k)
+			var p := _fence_point(r, d, lat * side_sign)
+			var ok := _branch_rail_clear(p)
+			posts.append(p if ok else null)
+			feet.append(_fence_wall_foot(r, d, lat * side_sign, p))
+			edges.append(_fence_point(r, d, (r.half_width + 0.02) * side_sign))
+			if ok:
+				d_first = minf(d_first, d)
+				d_last = maxf(d_last, d)
+		for k in posts.size():
+			if posts[k] == null:
+				continue
+			var p: Vector3 = posts[k]
+			# Directia stalpului: media golurilor vecine, ca pe curba sa nu
+			# para rotit fata de rigle.
+			var a: Vector3 = posts[k - 1] if k > 0 and posts[k - 1] != null else p
+			var b: Vector3 = posts[k + 1] if k + 1 < posts.size() \
+				and posts[k + 1] != null else p
+			var dir := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			if dir.length_squared() < 0.0001:
+				continue
+			xf_post.append(Transform3D(_fence_basis(dir, 1.0), p + sink))
+			if k + 1 >= posts.size() or posts[k + 1] == null:
+				continue
+			var q: Vector3 = posts[k + 1]
+			var seg := q - p
+			var xf := Transform3D(_fence_basis(seg, seg.length() / model_span), p + sink)
+			xf_rail.append(xf)
+			if board_every > 0 and k % board_every == 0:
+				xf_board.append(xf)
+			# Peretele: doar intre `lead` de la primul si ultimul stalp.
+			var d0 := trim + step * float(k)
+			if solid and d0 >= d_first + lead - 0.01 					and d0 + step <= d_last - lead + 0.01:
+				var up := Vector3.UP * BRANCH_FENCE_WALL_H
+				var pb: Vector3 = feet[k]
+				var qb: Vector3 = feet[k + 1]
+				walls.add_vertex(pb); walls.add_vertex(p + up); walls.add_vertex(qb)
+				walls.add_vertex(p + up); walls.add_vertex(q + up); walls.add_vertex(qb)
+				# FUSTA digului: de la marginea benzii pana sub teren. Peretele de
+				# mai sus sta pe linia stalpilor, cu 0,4 m in interiorul marginii,
+				# deci sub foaia benzii ramanea o streasina de 0,4 m: o masina venita
+				# din golful de alaturi intra cu acoperisul sub ea si se intepenea
+				# (masurat: tot blocajele la (-133, -236), dupa coborarea peretelui).
+				var pe: Vector3 = edges[k]
+				var qe: Vector3 = edges[k + 1]
+				var pef := Vector3(pe.x, pb.y, pe.z)
+				var qef := Vector3(qe.x, qb.y, qe.z)
+				walls.add_vertex(pef); walls.add_vertex(pe); walls.add_vertex(qef)
+				walls.add_vertex(pe); walls.add_vertex(qe); walls.add_vertex(qef)
+				any_wall = true
+	var holder := Node3D.new()
+	holder.name = "BranchFence_%s" % r.label
+	add_child(holder)
+	var lists := {"Fence_Post": xf_post, "Fence_Rails": xf_rail,
+		"Fence_Board": xf_board}
+	for part: String in lists:
+		var xfs: Array[Transform3D] = lists[part]
+		if xfs.is_empty() or not parts.has(part):
+			continue
+		var pm: Array = parts[part]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pm[0] as Mesh
+		mm.instance_count = xfs.size()
+		var local: Transform3D = pm[1]
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i] * local)
+		var mmi := MultiMeshInstance3D.new()
+		# Prefixul = numele GLB-ului: `probe_decor._source_of` atribuie vizualul
+		# dupa el (altfel gardul s-ar raporta drept "procedural").
+		mmi.name = "%s_%s" % [stem, part]
+		mmi.multimesh = mm
+		mmi.material_override = Palette.world_material()
+		holder.add_child(mmi)
+	if any_wall:
+		walls.generate_normals()
+		_add_mesh_with_collision(walls.commit(), Color.WHITE, null, 1.0, 0.5,
+			BaseMaterial3D.CULL_DISABLED, null, null, false, null, "BranchFence")
+
+
+## Piciorul peretelui gardului: sub suprafata benzii cu BRANCH_FENCE_WALL_SINK,
+## dar si pana sub TEREN, daca terenul de langa banda e mai jos.
+##
+## De ce pana la teren: o banda de pamant e o foaie de coliziune, fara volum. Pe
+## dig, unde terenul de alaturi e cu 0,5-1,3 m mai jos (golful dintre banda si
+## sosea, adancit de sapatura benzii), sub marginea foii ramane un gol in care
+## intra o masina venita pe dedesubt — si ramane acolo. Masurat cu ProbeRace pe
+## Ha Long (nov 2026, 8 seed-uri): 10 blocaje la (-133, -236), toate „atinge:
+## BranchDirt, TerrainBody", 0 pe main. Peretele coborat pana in teren e
+## flancul digului: inchide golul pe toata lungimea gardului.
+##
+## Terenul se citeste si la FENCE_WALL_PROBE m in afara liniei gardului: sub
+## banda insasi terenul e ridicat/sapat la cota ei, deci golul se vede abia
+## dincolo de margine.
+func _fence_wall_foot(r: TrackRoute, d: float, lat: float, p: Vector3) -> Vector3:
+	var y := p.y - BRANCH_FENCE_WALL_SINK
+	if _sampler != null:
+		var out_lat := lat + signf(lat) * FENCE_WALL_PROBE
+		var o := _fence_point(r, d, out_lat)
+		var g := minf(_sampler.ground_y(p.x, p.z), _sampler.ground_y(o.x, o.z))
+		y = minf(y, g - BRANCH_FENCE_WALL_SINK)
+	return Vector3(p.x, y, p.z)
+
+
+## Vezi `_fence_wall_foot`.
+const FENCE_WALL_PROBE: float = 1.5
+
+
+## Nodurile de mesh ale unui GLB de gard, pe nume: [mesh, transformul local].
+func _fence_parts(scene: PackedScene) -> Dictionary:
+	var out := {}
+	var root := scene.instantiate() as Node3D
+	if root == null:
+		return out
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		# Transformul relativ la radacina GLB-ului (de regula identitatea).
+		var xf := mi.transform
+		var par := mi.get_parent()
+		while par != null and par != root and par is Node3D:
+			xf = (par as Node3D).transform * xf
+			par = par.get_parent()
+		out[String(mi.name)] = [mi.mesh, xf]
+	root.free()
+	return out
+
+
+## Baza unui modul de gard: X pe `dir` (scalat cu `stretch`), Y in sus,
+## dreapta (fara oglindire — instantele oglindite de MultiMesh sunt culled).
+static func _fence_basis(dir: Vector3, stretch: float) -> Basis:
+	var x := dir.normalized()
+	var z := x.cross(Vector3.UP).normalized()
+	var y := z.cross(x).normalized()
+	return Basis(x * stretch, y, z)
+
+
+## Punctul de gard la distanta `d` pe banda si la `lat` metri lateral (semnul =
+## latura), pe suprafata vazuta: planul benzii, coborat cat coboara marginea
+## benzii de pamant acolo (`BRANCH_EDGE_SINK`), dar niciodata sub teren.
+func _fence_point(r: TrackRoute, d: float, lat: float) -> Vector3:
+	var n := r.count()
+	var i := 0
+	while i < n - 2 and r.dists[i + 1] < d:
+		i += 1
+	var span := maxf(r.dists[i + 1] - r.dists[i], 0.001)
+	var t := clampf((d - r.dists[i]) / span, 0.0, 1.0)
+	var c := r.baked[i].lerp(r.baked[i + 1], t)
+	var side := r.side_at(i).lerp(r.side_at(i + 1), t).normalized()
+	var p := c + side * lat
+	var y := c.y
+	if r.surface == "dirt_road" or r.surface == "gravel":
+		var flat := RUT_GAUGE * 0.5 + RUT_HALF_W + RUT_SHOULDER
+		var k := clampf((absf(lat) - flat) / maxf(r.half_width - flat, 0.01), 0.0, 1.0)
+		var sink_e := r.edge_sink if r.edge_sink >= 0.0 else BRANCH_EDGE_SINK
+		y += BRANCH_LIFT - sink_e * k
+	if _sampler != null:
+		y = maxf(y, _sampler.ground_y(p.x, p.z))
+	p.y = y
+	return p
 
 
 ## Reteta "sand": banda plata, doi vertecsi transversal, culoarea + granulatia
@@ -11313,10 +12008,13 @@ func _build_branch_dirt(r: TrackRoute, with_ruts: bool) -> void:
 		0.0, rc - rw, rc, rc + rw, rc + rw + sh, hw]
 	# Adancimea la fiecare pozitie de profil (0 = planul benzii): fagasele
 	# doar vizual, marginile (ingropate in teren) si in coliziune.
-	var dips: Array[float] = [-BRANCH_EDGE_SINK, 0.0, 0.0, -depth, 0.0, 0.0,
-		0.0, -depth, 0.0, 0.0, -BRANCH_EDGE_SINK]
-	var col_dips: Array[float] = [-BRANCH_EDGE_SINK, 0.0, 0.0, 0.0, 0.0, 0.0,
-		0.0, 0.0, 0.0, 0.0, -BRANCH_EDGE_SINK]
+	# `edge_sink` < 0 = constanta clasei; o banda o poate suprascrie (digul de
+	# maree Ha Long: margine dreapta, vezi TrackBranch.edge_sink).
+	var sink_e := r.edge_sink if r.edge_sink >= 0.0 else BRANCH_EDGE_SINK
+	var dips: Array[float] = [-sink_e, 0.0, 0.0, -depth, 0.0, 0.0,
+		0.0, -depth, 0.0, 0.0, -sink_e]
+	var col_dips: Array[float] = [-sink_e, 0.0, 0.0, 0.0, 0.0, 0.0,
+		0.0, 0.0, 0.0, 0.0, -sink_e]
 	# Zgomotele, toate in coordonate de LUME (vezi punctul 3 din antet).
 	var edge_noise := FastNoiseLite.new()
 	edge_noise.seed = _world_seed() ^ 0xB0A7
@@ -11575,6 +12273,8 @@ func _make_branch(spec: Dictionary) -> TrackRoute:
 	route.own_ends = bool(spec.get("own_ends", false))
 	if spec.has("tint"):
 		route.tint = spec["tint"] as Color
+	route.fence = spec.get("fence", {}) as Dictionary
+	route.edge_sink = float(spec.get("edge_sink", -1.0))
 	return route
 
 ## Capatul unei benzi pe bucla principala: AXA soselei, sau — pentru o banda
@@ -13627,6 +14327,10 @@ var _tunnel_hall: Dictionary = {}
 ## lateral_max). Gol = tavan intreg (bit-identic). Plin doar pentru `TunnelSignalHazard.shaft_*`.
 var _tunnel_shaft: Dictionary = {}
 
+## Tuburile care NU se deseneaza, per tunel (aceeasi cheie): doar corp, vizualul vine dintr-un GLB
+## (`TunnelSignalHazard.tube_visible = false`, templul Angkor). Gol = toate desenate (bit-identic).
+var _tunnel_hidden: Dictionary = {}
+
 
 ## Tunelurile declarate ca noduri [TunnelSignalHazard], in aceleasi patru
 ## numere. Cautare recursiva si manuala, ca la varfuri.
@@ -13654,6 +14358,8 @@ func _collect_tunnels(node: Node, out: Array[Vector4]) -> void:
 				_tunnel_frame_class[Vector4(frac_at(i), 0.0, 0.0, 0.0).x] = sig.frame_class
 			if sig.wing_end_height_m >= 0.0:
 				_tunnel_wing_end_h[Vector4(frac_at(i), 0.0, 0.0, 0.0).x] = sig.wing_end_height_m
+			if not sig.tube_visible:
+				_tunnel_hidden[Vector4(frac_at(i), 0.0, 0.0, 0.0).x] = true
 			if sig.hall_ceiling > 0.0 and sig.hall_to_m > sig.hall_from_m:
 				_tunnel_hall[Vector4(frac_at(i), 0.0, 0.0, 0.0).x] = Vector3(
 					sig.hall_from_m, sig.hall_to_m, sig.hall_ceiling)
@@ -13826,8 +14532,9 @@ func _build_tunnel(spec: Vector4) -> void:
 			float(_tunnel_wing_end_h.get(spec.x, TUNNEL_WING_HEIGHT_M)))
 
 	rock.generate_normals()
+	var drawn := not _tunnel_hidden.has(spec.x)
 	_add_mesh_with_collision(rock.commit(), Color.WHITE, null, 0.9, 0.5,
-		BaseMaterial3D.CULL_DISABLED, null, null, true,
+		BaseMaterial3D.CULL_DISABLED, null, null, drawn,
 		Palette.triplanar_class_material(String(_tunnel_tube_class.get(spec.x, "wet_gneiss"))),
 		"TunnelBore")
 	concrete.generate_normals()
@@ -13836,7 +14543,7 @@ func _build_tunnel(spec: Vector4) -> void:
 	var frame_cls := String(_tunnel_frame_class.get(spec.x, ""))
 	_add_mesh_with_collision(concrete.commit(), Palette.color(Palette.CONCRETE),
 		null, 1.0, 0.5, BaseMaterial3D.CULL_DISABLED,
-		null, null, true,
+		null, null, drawn,
 		Palette.triplanar_class_material(frame_cls) if frame_cls != "" else null,
 		"TunnelPortal")
 	if shaft_k0 >= 0:

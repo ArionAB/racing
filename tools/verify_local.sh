@@ -214,6 +214,7 @@ run_step "Reintrarea pe sosea dupa iesirea pe nisip" reentry.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeReentry.tscn -- --mode=drive --track=0
 run_step "Camera in caverna (tot intervalul de slidere)" cavecam.log 'TOATE OK|PICAT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeCavecam.tscn
+run_step "Mareea Ha Long: zona pe banda, prin apa ~80% din viteza" maree_vad.log 'REZULTAT FINAL:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeMareeVad.tscn
 run_step "Strivit: turbo-ul nu scoate masina din strivire" crush_turbo.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeCrushTurbo.tscn
 run_step "Feed-ul de contact: perete, razuire, masina" contact_feed.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeContactFeed.tscn
 run_step "Motor cu trepte si sarcina (sunet): caderi la schimbare, zumzet sub gaz" engine_voice.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeEngineVoice.tscn
@@ -289,6 +290,14 @@ run_step "Garajul: bare, masa si incadrarea vitrinei" garage.log 'probe_garage:'
 run_step "Serengeti: traversarile calca pe sol, cu fata inainte" hazard_ground.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeHazardGround.tscn -- --track=7
 run_step "Angkor: elefantul se intoarce doar vizual, cu fata inainte" hazard_ground_angkor.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeHazardGround.tscn -- --track=angkor
+# Angkor, templul prin care se trece (19 nov 2026, cererea dezvoltatorului): soseaua sta >= 85 m in
+# masiv, inchisa de tub, cu modelul ca singura piele, camera si intunericul puse, sala lata si
+# gongurile pe carosabil cu o trecere curata. Si gongul insusi: pendul fizic, masa decide, nu arunca
+# soferul. Amandoua au sabotaj pe fiecare contract (`-- --sabotaj=<nume>`).
+run_step "Angkor: soseaua trece prin templu, cu gongurile in el" angkor_templu.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeAngkorTemplu.tscn
+run_step "Gongul de templu: masa decide, nu arunca soferul" gong.log 'PROBE GONG:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeGong.tscn
 run_step "Serengeti: animalele nu stau in copaci si stanci" animal_overlap.log 'VERDICT:|PICAT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeAnimalOverlap.tscn -- --track=7 --no-batch
 # Cariera pasul 1: config validat (cu sabotaj), persistenta pe pista, stampile
@@ -313,6 +322,13 @@ run_step "Save: id-uri, migrare v0 -> v1, dormante, reordonare" save_migration.l
 # baremul 6-5-4-3-2-1 si o cursa reala in cupa (grila, titlu, departajare).
 run_step "World Cup: cupe, adversari unici, puncte, cursa" world_cup.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeWorldCup.tscn
+# WORLD CUP salvata (CONTINUE / RESET, 19 nov 2026): scrisa la rezultatele
+# fiecarei curse cu cursa urmatoare, nimic inainte de prima cursa terminata,
+# stearsa dupa ultima; id-uri pe disc; CONTINUE reface cupa, masina si nivelul
+# intr-o cursa reala; RESET in doua atingeri, doar pe cupa ei; save-urile
+# invalide = absente, versiunea viitoare neatinsa. Sabotaj pe fiecare contract.
+run_step "World Cup: cupa salvata, CONTINUE, RESET" world_cup_save.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeWorldCupSave.tscn
 # Nivelurile AI (#682), partea ieftina: profilul implicit = AI-ul de dinainte
 # camp cu camp (pe el stau liniile de baza ale ProbeRace si ale carierei),
 # firul GameState -> Race -> fiecare AIController (cariera ramane implicita),
@@ -330,6 +346,13 @@ run_step "Niveluri AI: zarul de hazard si de scurtatura" ai_dice.log 'VERDICT:' 
 # autor si licenta, motorul din API, layout la 1280x720 si pe telefon.
 run_step "Credite: sursa in export, inventar, ecran, layout" credits.log 'VERDICT:' -- \
 	--headless --path . res://tools/ProbeCredits.tscn
+# Localizarea (nov 2026): fiecare .po are exact textele din toy_racer.pot, cu
+# aceiasi substituenti; in japoneza niciun text englezesc pe ecranele reale;
+# fiecare glifa vine din fonturile livrate (Barlow / Noto Sans JP), nu din
+# sistem; textele incap la 1280x720, 4:3 si pe iPhone in fiecare limba; limba
+# telefonului, alegerea salvata si schimbarea pe loc din SETTINGS.
+run_step "Localizare: catalog, scurgeri, glife, incadrare, limba" localization.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeLocalization.tscn
 # QUICK RACE (#680): grila arata exact pistele de lansare, fara bancurile de
 # test (Dunele, Okinawa manual), fara doua cartonase "Okinawa"; cariera si
 # cupele nu trimit pe un banc de test; registrul TRACK_SCENES nu s-a tasat.

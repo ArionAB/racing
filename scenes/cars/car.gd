@@ -354,6 +354,14 @@ const OFFROAD_SPEED_DEFAULT: float = 0.45
 const SOFT_CRUSH_FACTOR: float = 0.6
 ## Meta pe corpurile animalelor de turma; ejectarea le ignora (`ignore_animal_eject`).
 const HERD_ANIMAL_META := &"herd_animal"
+## Meta pe corpurile RIGIDE care costa viteza dupa masa dar nu arunca soferul (gongul de
+## templu, `GongHazard`). Contactul cu un astfel de corp deschide aceeasi fereastra ca o
+## lovitura de animal (`_animal_grace`, `ANIMAL_EJECT_GRACE`, sub `ignore_animal_eject`).
+## Pe Track24 (ProbeRace) un Muscle a fost ejectat „perete” 37,2 m/s chiar la un gong. Discul
+## singur nu ajunge la prag (ProbeGong (g): <= ~18 m/s intr-un tick); ejecteaza un contact
+## static (zid, prag) in fereastra de dupa disc. Fara meta (popicele, `BumpProp`), nimic nu
+## se schimba.
+const SOFT_BODY_NO_EJECT_META := &"no_eject"
 ## Viteza de cadere (m/s) la aterizare peste care soferul zboara.
 ## Masurat cu ProbeRace pe Alpii (garaj deschis, 150 s): SARITURA PROIECTATA
 ## peste gol (frac 0.71) ateriza la 24-30 m/s, si la pragul de 24 fiecare
@@ -477,6 +485,11 @@ var crush_time: float = 0.0
 ## in volan (vezi FumaroleHazard).
 var blind_time: float = 0.0
 var crush_factor: float = 1.0
+## Prin apa (mareea de pe Ha Long, vezi `TideHazard`): plafonul de viteza taiat
+## cat mai tine `wade_time`. Ceas propriu, ca `crush_time`, re-armat in fiecare
+## cadru cat stai in apa — iesi din apa, si in 0.25 s plafonul revine.
+var wade_time: float = 0.0
+var wade_factor: float = 1.0
 ## Directia inversata (stanga <-> dreapta) cat mai tine, in secunde. Se pune DOAR
 ## prin `crush(..., invert_steer = true)` (bolovanul care cade din culoarul E de
 ## pe Track19); restul hazardelor cu crush n-o ating. Se aplica in Car, pe comanda
@@ -1136,6 +1149,9 @@ func _physics_process(delta: float) -> void:
 	blind_time = maxf(blind_time - delta, 0.0)
 	if crush_time <= 0.0:
 		crush_factor = 1.0
+	wade_time = maxf(wade_time - delta, 0.0)
+	if wade_time <= 0.0:
+		wade_factor = 1.0
 	burn_time = maxf(burn_time - delta, 0.0)
 	_detect_landing()
 	_update_visual_tilt(delta, steer, fwd_speed)
@@ -1551,6 +1567,8 @@ func _process_contacts(delta: float) -> void:
 		if body is Car:
 			cars_hit.append(body as Car)
 		elif body is RigidBody3D:
+			if body.has_meta(SOFT_BODY_NO_EJECT_META):
+				_animal_grace = ANIMAL_EJECT_GRACE
 			# Popice & co: imprastiate cu un impuls scalat cu masa noastra —
 			# autobuzul le trimite mai departe decat un sport.
 			var dir := (body as Node3D).global_position - global_position
@@ -1881,7 +1899,8 @@ func _current_max_speed() -> float:
 	vmax += draft * slip_speed_bonus
 	# Strivirea taie plafonul, nu viteza curenta: pierzi timp reaccelerand, exact
 	# ca la offroad. Se aplica DUPA turbo, ca sa nu poti sterge pedeapsa cu boost.
-	return vmax * crush_factor
+	# Apa taie si ea DUPA turbo: prin maree nu treci cu bara arsa la viteza plina.
+	return vmax * crush_factor * wade_factor
 
 # ------------------------------------------------------------------- drift
 
@@ -2009,6 +2028,15 @@ func force_boost(seconds: float) -> void:
 func apply_slip(grip_value: float = SLIP_GRIP_PUDDLE) -> void:
 	slip_time = 0.25
 	slip_grip = grip_value
+
+
+## Prin apa care te tine in loc (mareea de pe Ha Long): plafonul de viteza la
+## `factor` din cel normal. Se APELEAZA IN FIECARE CADRU cat esti in apa, ca
+## `apply_slip`; taie plafonul, nu viteza curenta, deci intri cu viteza si apa te
+## franeaza spre plafon, exact ca iarba.
+func apply_wade(factor: float) -> void:
+	wade_time = 0.25
+	wade_factor = clampf(factor, 0.1, 1.0)
 
 
 ## Prins de o rafala de abur: vezi prost cateva zecimi de secunda, si ATAT.
@@ -2552,6 +2580,8 @@ func respawn(backoff_m: float = 14.0) -> void:
 	slip_time = 0.0
 	crush_time = 0.0
 	crush_factor = 1.0
+	wade_time = 0.0 # repusa pe sosea, afara din apa
+	wade_factor = 1.0
 	steer_invert_left = 0.0 # repusa pe sosea, directia revine la normal
 	# Si turtirea care tinea cat incetinirea: repusa pe sosea, masina apare
 	# intreaga. Fara asta ar rasari latita si ar ramane asa pana expira tween-ul.

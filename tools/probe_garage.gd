@@ -13,6 +13,7 @@ extends Node
 ## Rulare:
 ##   Godot --headless --path . res://tools/ProbeGarage.tscn -- --check
 ##   Godot --path . res://tools/ProbeGarage.tscn -- --car=3 --out=snapshots/garage.png
+##   Godot --path . res://tools/ProbeGarage.tscn -- --car=3 --driver=4 --out=...
 ##
 ## --- Ce masoara `--check` si DE CE fiecare prag ---
 ##
@@ -60,6 +61,7 @@ func _ready() -> void:
 	var check := false
 	var out := "snapshots/garage.png"
 	var car := -1
+	var driver := -1
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--check":
 			check = true
@@ -67,6 +69,8 @@ func _ready() -> void:
 			out = arg.substr(6)
 		elif arg.begins_with("--car="):
 			car = int(arg.substr(6))
+		elif arg.begins_with("--driver="):
+			driver = int(arg.substr(9))
 
 	var panel := GaragePanel.new()
 	add_child(panel)
@@ -80,6 +84,10 @@ func _ready() -> void:
 
 	if car >= 0:
 		panel._show(car)
+	# `--driver=N`: indexul din GameState.DRIVER_DATA pus in vitrina (captura
+	# unui skin anume, fara sa atinga soferul ales in save).
+	if driver >= 0:
+		panel._show_driver(driver)
 	# Pozele cartonaselor se randeaza la deschiderea garajului (`reopen`); aici
 	# panoul e pus direct, deci le cerem explicit si asteptam sa iasa toate.
 	await panel._thumbs.render_missing()

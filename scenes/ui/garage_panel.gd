@@ -125,6 +125,9 @@ var _car_arrows: Array[Button] = []
 ## pana apesi SELECT.
 var _shown_driver: int = 0
 var _name_label: Label
+## Marimea numelui in antet si podeaua pana la care scade ca sa incapa.
+const NAME_SIZE := 42
+const NAME_MIN_SIZE := 30
 var _bars: Array[StatBar] = []
 var _mass_meter: MassMeter
 var _cards: Array[Button] = []
@@ -324,12 +327,13 @@ func _build_stats_panel() -> void:
 	head_row.add_child(_icon(ICON_CAR, 46, INK))
 	_name_label = Label.new()
 	_name_label.add_theme_font_override("font", heavy_italic())
-	_name_label.add_theme_font_size_override("font_size", 42)
+	_name_label.add_theme_font_size_override("font_size", NAME_SIZE)
 	_name_label.add_theme_color_override("font_color", INK)
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_label.clip_text = true
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head_row.add_child(_name_label)
+	_name_label.resized.connect(_fit_name)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 22)
@@ -625,6 +629,7 @@ func _show(index: int) -> void:
 	_preview.show_car(data, _driver_scene(_shown_driver))
 	_preview.reset_spin()
 	_name_label.text = tr(data.display_name).to_upper()
+	_fit_name()
 	_refresh_driver_row()
 
 	# Fantoma arata masina selectata ACUM — si doar cand te uiti la alta.
@@ -688,6 +693,22 @@ func _refresh_select() -> void:
 	# Textul de incuiere e de trei ori mai lung decat SELECT: la 38 iesea
 	# „CAREER: 43 MORE P…" pe panoul de 344 px.
 	_select.add_theme_font_size_override("font_size", 27 if _select.disabled else 38)
+
+
+## Numele masinii incape INTREG in antetul galben: cand nu are loc, fontul
+## scade, pana la `NAME_MIN_SIZE` (ca `TrackCard._fit_title`). In vitrina v2
+## antetul are ~240 px, iar „KRANKENWAGEN” (de), „CARRO ATTREZZI” (it) si
+## „ホットロッド” (ja) ieseau cu 7-12 px peste (garda: ProbeLocalization, D).
+func _fit_name() -> void:
+	if _name_label == null or _name_label.size.x <= 0.0:
+		return
+	var font := _name_label.get_theme_font("font")
+	var fs := NAME_SIZE
+	while fs > NAME_MIN_SIZE and font.get_string_size(_name_label.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > _name_label.size.x:
+		fs -= 1
+	if _name_label.get_theme_font_size("font_size") != fs:
+		_name_label.add_theme_font_size_override("font_size", fs)
 
 
 ## Textul lui SELECT pe o masina incuiata, pe un singur rand.

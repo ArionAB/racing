@@ -3271,6 +3271,10 @@ func _ready() -> void:
 	# `_apply_theme_classes` (nodul `_Accente` trebuie sa existe cand se pune
 	# clasa pe corp, la fel ca la `_split_shutters`/`apply_class_materials`).
 	# Godot executa `call_deferred` in ordinea in care au fost puse in coada.
+	# PRIMUL pas sincron: variantele nefolosite ale GLB-urilor multi-varianta
+	# dispar din arbore, inainte de clase, coliziune si umbra (toate citesc
+	# copiii). Vezi `_prune_variants`.
+	_prune_variants()
 	call_deferred("_remap_model_slots")
 	call_deferred("_split_theme_accents")
 	call_deferred("_apply_theme_classes")
@@ -4879,6 +4883,65 @@ func _redden_cliff() -> void:
 				arr[Mesh.ARRAY_COLOR] = cols
 				MeshCpu.add_surface(out, arr)
 			mi.mesh = out
+
+
+## Metadatele de pe INSTANTA unui GLB multi-varianta (un fisier cu mai multe
+## variante ca frati: zidul curb A/B, tetrapodul simplu/stiva, calul in doua
+## poze). Ce nu ramane se STERGE din arbore la pornire:
+##   `keep_variants` — copiii Node3D care raman (PackedStringArray sau text cu
+##                     virgule); restul copiilor Node3D directi se sterg;
+##   `drop_variants` — copiii de sters, pe nume (text cu virgule sau lista).
+## Lipsa amandurora = nimic nu se sterge.
+##
+## De ce nu ajunge `visible = false` in suprascrierea de nod: pe telefon (captura
+## de pe Android, 12 oct 2026) suprascrierea nu s-a aplicat si s-au randat toate
+## variantele deodata — zidurile curbe ale castelului dublate, decalate 10 m.
+## Cauza de pe device n-a fost gasita; un nod ascuns se poate vedea, un nod
+## sters nu. Suprascrierile `visible = false` RAMAN in .tscn: in editor curatarea
+## nu ruleaza, iar ele tin scena deschisa curata. (`wall_chain.gd`, fixul din
+## #479 doar pentru zidurile Okinawei, citeste acelasi `drop_variants`.)
+## Nodurile care nu sunt Node3D (AnimationPlayer) nu se ating.
+const KEEP_VARIANTS_META := "keep_variants"
+const DROP_VARIANTS_META := "drop_variants"
+
+## Variantele sterse care erau VIZIBILE in clipa stergerii. Pe desktop
+## suprascrierile se aplica, deci o varianta vizibila stearsa = o lista gresita
+## care schimba ce se vede (garda: ProbeVariants cere lista goala).
+static var pruned_visible: Array[String] = []
+
+func _prune_variants() -> void:
+	if Engine.is_editor_hint():
+		return
+	var models: Array[Node3D] = []
+	_collect_models(self, models)
+	for model in models:
+		var has_keep := model.has_meta(KEEP_VARIANTS_META)
+		var has_drop := model.has_meta(DROP_VARIANTS_META)
+		if not has_keep and not has_drop:
+			continue
+		var keep := _names_meta(model, KEEP_VARIANTS_META) if has_keep else PackedStringArray()
+		var drop := _names_meta(model, DROP_VARIANTS_META) if has_drop else PackedStringArray()
+		for c in model.get_children():
+			if not c is Node3D:
+				continue
+			var nm := String(c.name)
+			if (has_keep and not keep.has(nm)) or drop.has(nm):
+				if (c as Node3D).visible:
+					pruned_visible.append(str(model.get_path()) + "/" + nm)
+				model.remove_child(c)
+				c.free()
+
+
+static func _names_meta(node: Node, key: String) -> PackedStringArray:
+	var raw: Variant = node.get_meta(key)
+	var out := PackedStringArray()
+	if raw is PackedStringArray or raw is Array:
+		for x in raw:
+			out.append(String(x).strip_edges())
+	else:
+		for x in String(raw).split(",", false):
+			out.append(x.strip_edges())
+	return out
 
 
 func _collect_models(node: Node, out: Array[Node3D]) -> void:

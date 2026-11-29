@@ -1034,7 +1034,7 @@ ProbeRace pe 16 seed-uri: 55 de repuneri (urs 41, portal 9, avalanșă 4) plus d
 4. **Rocile mari înclinate de pe peretele hăului (B)** se citesc ca „cioburi de sticlă” din camera de joc: plăci fațetate fără umbrire.
 5. **Kickerul săriturii (G)** e o placă portocalie plată (fundație).
 6. **`Utilaj_parcat`** e încă la 8,4 m de axă („IN DRUM” în `probe_manual`).
-7. **Fixul `keep_variants`** pentru variantele GLB dublate pe Android nu e în main (commit-ul `25538d2a`): de recuperat înainte de primul build pe telefon.
+7. **Fixul `keep_variants`** pentru variantele GLB dublate pe Android: ✔ recuperat în nov 2026 (`WorldProp._prune_variants`, `keep_variants` / `drop_variants`, garda `ProbeVariants` în verify).
 
 ## Bucla oarbă
 

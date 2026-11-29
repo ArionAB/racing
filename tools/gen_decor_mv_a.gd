@@ -289,6 +289,9 @@ func _meta_last(line: String) -> void:
 
 
 func _hide_pose() -> void:
+	# Poza nefolosita se si STERGE la pornire (WorldProp._prune_variants): pe
+	# telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026).
+	_meta_last('metadata/drop_variants = "Pose_Walk"')
 	_out.append('[node name="Pose_Walk" parent="%s/%s" index="1"]' % [ZONE, _last_name])
 	_out.append("visible = false")
 	_out.append("")

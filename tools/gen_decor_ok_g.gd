@@ -199,6 +199,13 @@ func _ref(kind: String) -> String:
 	return _res[kind]
 
 
+## Variantele stinse se si STERG la pornire (WorldProp._prune_variants): pe
+## telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026, ziduri
+## dublate). Suprascrierile raman, ca editorul sa arate scena curata.
+func _drop_line(names: Array) -> String:
+	return 'metadata/drop_variants = "%s"' % ",".join(PackedStringArray(names))
+
+
 func _emit(kind: String, x: float, y: float, z: float, yaw: float, sc: float) -> void:
 	var ref := _ref(kind)
 	var b := Basis(Vector3.UP, yaw)
@@ -213,6 +220,12 @@ func _emit(kind: String, x: float, y: float, z: float, yaw: float, sc: float) ->
 		rows[0], rows[1], rows[2], x, y, z])
 	if kind in ["bougain", "cycad", "hibiscus", "clutter", "egret", "coral"] or _nocol_all:
 		_out.append('metadata/coliziune = "none"')
+	if kind == "coral":
+		var gone := []
+		for v in 8:
+			if v + 1 != _variant:
+				gone.append("Coral_Rock_%02d" % (v + 1))
+		_out.append(_drop_line(gone))
 	_out.append("")
 	if kind == "coral":
 		for v in 8:

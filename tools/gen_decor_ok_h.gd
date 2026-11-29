@@ -190,6 +190,13 @@ func _print_profile() -> void:
 			print(s)
 
 
+## Variantele stinse se si STERG la pornire (WorldProp._prune_variants): pe
+## telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026, ziduri
+## dublate). Suprascrierile raman, ca editorul sa arate scena curata.
+func _drop_line(names: Array) -> String:
+	return 'metadata/drop_variants = "%s"' % ",".join(PackedStringArray(names))
+
+
 func _emit(kind: String, x: float, y: float, z: float, yaw: float, sc: float, variant: int = 0, scl3: Vector3 = Vector3.ONE) -> void:
 	var ref := _ref(kind)
 	var b := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(sc, sc, sc) * scl3)
@@ -203,6 +210,19 @@ func _emit(kind: String, x: float, y: float, z: float, yaw: float, sc: float, va
 		rows[0], rows[1], rows[2], x, y, z])
 	if kind in NOCOL or _nocol_all:
 		_out.append('metadata/coliziune = "none"')
+	if kind == "tetra":
+		var kids_t := ["Tetrapod_01", "Tetrapod_04", "Tetrapod_Stack_01"]
+		var gone_t := []
+		for v in 3:
+			if v != variant:
+				gone_t.append(kids_t[v])
+		_out.append(_drop_line(gone_t))
+	elif kind == "coral":
+		var gone_c := []
+		for v in 8:
+			if v + 1 != _variant:
+				gone_c.append("Coral_Rock_%02d" % (v + 1))
+		_out.append(_drop_line(gone_c))
 	_out.append("")
 	if kind == "tetra":
 		var kids := ["Tetrapod_01", "Tetrapod_04", "Tetrapod_Stack_01"]
@@ -252,8 +272,13 @@ func _tilt_emit(kind: String, x: float, y: float, z: float, yaw: float, sc: floa
 	_out.append('[node name="%s" parent="%s" instance=ExtResource("%s")]' % [nm, ZONE, ref])
 	_out.append("transform = Transform3D(%s, %s, %s, %.2f, %.3f, %.2f)" % [
 		rows[0], rows[1], rows[2], x, y, z])
-	_out.append("")
 	var kids := ["Tetrapod_01", "Tetrapod_04", "Tetrapod_Stack_01"]
+	var gone := []
+	for v in 3:
+		if v != variant:
+			gone.append(kids[v])
+	_out.append(_drop_line(gone))
+	_out.append("")
 	for v in 3:
 		if v != variant:
 			_out.append('[node name="%s" parent="%s/%s" index="%d"]' % [kids[v], ZONE, nm, v])

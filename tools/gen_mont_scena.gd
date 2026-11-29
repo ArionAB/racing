@@ -274,9 +274,9 @@ func _zone(zname: String) -> void:
 
 
 ## Emite o instanta. `keep` = copiii-varianta pastrati (GLB multi-varianta);
-## `variants` = toti copiii-radacina ai GLB-ului: ceilalti primesc
-## `visible = false` ca plasa de siguranta pana aterizeaza
-## WorldProp._prune_variants (commit 25538d2a, inca nemerged).
+## `variants` = toti copiii-radacina ai GLB-ului: ceilalti primesc si
+## `visible = false`, ca editorul (unde curatarea nu ruleaza) sa arate scena
+## curata. La joc WorldProp._prune_variants ii sterge (garda: ProbeVariants).
 func _put(zone: String, model: String, nm: String, pos: Vector3, yaw: float,
 		scl: float = 1.0, keep: Array = [], variants: Array = [],
 		cam_blocker: bool = false) -> void:

@@ -1557,7 +1557,7 @@ visible = false
         tun = {
             "Galerie": (b_near(*tun_xz("D portal jos")), dist_between("D portal jos", "D portal sus (E inceput)"), "res://assets/models/carrara/structures/gallery_portal.glb", None),
             "Marmifera": (b_near(*tun_xz("H portal intrare")), dist_between("H portal intrare", "H portal iesire"), "res://assets/models/carrara/structures/marmifera_portal.glb",
-                          ("Portal_Stone", "Portal_Moss", "Portal_Glow", "Portal_Void")),
+                          ("Portal_Stone", "Portal_Glow", "Portal_Void")),
         }
         for tname, (i0, tlen, path, keep) in tun.items():
             for (face, (ox_, oz_), fr_), end in zip(tunnel_mouths(brow[i0][0], brow[i0][2], tlen), ("Intrare", "Iesire")):
@@ -1574,6 +1574,8 @@ metadata/camera_blocker = true
                 if keep:
                     # Sinele ies 5 m in fata portalului, PE drum (7 cm), in afara tubului: se taie (decizia 6).
                     # Muschiul (pete verzi saturate pe arc) citea „plastic vopsit" (criticul orb, POI H r1-r2): stins.
+                    # `keep_variants` e lista care decide pe telefon (WorldProp._prune_variants sterge restul):
+                    # muschiul NU are voie in ea, altfel se intoarce acolo unde `visible = false` nu se aplica.
                     kit_nodes += f"""metadata/keep_variants = PackedStringArray({", ".join('"%s"' % k for k in keep)})
 
 [node name="Portal_Rail" parent="DecorManual/Portaluri/{nm}"]

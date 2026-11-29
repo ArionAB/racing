@@ -45,8 +45,18 @@ const DRIVER_DATA: Array[Resource] = [
 	preload("res://scenes/cars/data/drivers/driver_green.tres"),
 	# Soferii v2 (nov 2026): figurine rotunjite, cate una per tara. Se adauga
 	# DUPA cele patru culori — ordinea lor e inghetata in SaveSchema.
-	preload("res://scenes/cars/data/drivers/driver_luchador.tres"),
 	preload("res://scenes/cars/data/drivers/driver_cowboy.tres"),
+	preload("res://scenes/cars/data/drivers/driver_samurai.tres"),
+	preload("res://scenes/cars/data/drivers/driver_bavarian.tres"),
+	preload("res://scenes/cars/data/drivers/driver_royal_guard.tres"),
+	preload("res://scenes/cars/data/drivers/driver_artist.tres"),
+	preload("res://scenes/cars/data/drivers/driver_lumberjack.tres"),
+	preload("res://scenes/cars/data/drivers/driver_swagman.tres"),
+	preload("res://scenes/cars/data/drivers/driver_centurion.tres"),
+	preload("res://scenes/cars/data/drivers/driver_footballer.tres"),
+	preload("res://scenes/cars/data/drivers/driver_flamenco.tres"),
+	preload("res://scenes/cars/data/drivers/driver_luchador.tres"),
+	preload("res://scenes/cars/data/drivers/driver_cricketer.tres"),
 ]
 
 ## Pistele: REGISTRUL uneltelor, nu ordinea din cursa rapida. Jucatorul vede

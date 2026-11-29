@@ -121,10 +121,14 @@ bibliotecii, aceleasi la toti soferii.
 - Talia: tors gol sau costum cu centura → talia sus (implicit); camasa, geaca,
   vesta, armura → `waist="covered"` (trunchiul acoperit pana jos, pantalonii
   incep pe solduri).
-- Piese pe umeri (epoleti, placi de armura, umeri de geaca): pe piesa `Arm`,
-  langa umar, ca sa se miste cu bratul; raman sub 5 cm peste raza bratului si
-  cer o derogare (`waive`) cu motiv, raportata. Gulere, esarfe, bretele: pe
-  `Torso`.
+- Piese pe umeri (epoleti, placi de armura, umeri de geaca): pe piesa `Torso`,
+  asezate DEASUPRA umarului, peste radacina bratului, pline ca in foi. (Prima
+  regula le punea pe `Arm`, la cel mult 5 cm peste raza bratului: la garda
+  regala si la samurai au iesit discuri mici pe latura bratului, nu umeri.)
+  Gabarit: |x| ≤ 0.46, z ≤ 0.74, y intre -0.19 si +0.19; cer o derogare
+  (`waive`) pe latimea trunchiului, cu motiv, raportata. Verifica in Blender ca
+  bratul rotit ±16° (volan) si ridicat ~50° nu iese prin piesa. Gulere, esarfe,
+  bretele: tot pe `Torso`. Mansete, bratari, manusi: pe `Arm`.
 - Capcane platite de pilot: o variabila numita `face`, `brim`, `ball`, `collar`
   sau `beard` inlocuieste pe tacute functia bibliotecii; geometria din `extra`
   e in spatiul LOCAL al piesei; azimut pozitiv = dreapta soferului; formele in
@@ -228,3 +232,28 @@ Reguli de judecata, platite deja la masinile din garaj:
 - abaterile de la contract sau de la foaie, si de ce;
 - ce n-ai reusit sa potrivesti cu foaia (sincer — coordonatorul decide);
 - calea plansei finale `_vs_concept.png`.
+
+## Cei 12 soferi livrati (30 nov 2026)
+
+Toti trec cele trei porti si testul de aruncare (`ProbeEject -- --driver=<id>`).
+`id` e cheia din save (`DriverData.id`) si nu se mai schimba dupa lansare.
+
+| tara | id | nume afisat | GLB (`driver_v2_*.glb`) | tri | ce a taiat gabaritul / derogari |
+|---|---|---|---|---|---|
+| SUA | `cowboy` | Cowboy | cowboy | 5610 | borul ~1.7 capete lat (foaia ~2.2), scurt in spate; nodul bandanei +2 cm in fata pieptului |
+| Japonia | `samurai` | Samurai | samurai | 5722 | garda cefei nu se evazeaza in spate (tetiera muscle-ului); semiluna aplecata 30°; placi de umar pe Torso |
+| Germania | `bavarian` | Bavarian | bavarian | 5962 | pana mai ingusta si mai dreapta |
+| Marea Britanie | `royal_guard` | Royal Guard | royal_guard | 5968 | caciula ~17% mai ingusta si ~35% mai putin adanca peste 1.25; epoleti pe Torso |
+| Franta | `artist` | Artist | beret_artist | 5630 | bereta ~1.6 capete (foaia ~1.9), aplecare doar pe o parte; nodul esarfei +2 cm |
+| Canada | `lumberjack` | Lumberjack | lumberjack | 5830 | nimic; gulerul mai mic decat in foaie |
+| Australia | `swagman` | Swagman | bushman | 6944 | borul 0.46 lateral (foaia ~0.55); gulerul urca la 0.66; buget de palarie |
+| Italia | `centurion` | Centurion | centurion | 6750 | creasta cat casca de lata (foaia: mai lata); placi de umar pe Torso; buget de palarie |
+| Brazilia | `footballer` | Footballer | footballer | 6598 | parul cu ~12-15 cm mai jos decat in foaie; buget de palarie |
+| Spania | `flamenco` | Flamenco | flamenco | 4966 | borul cu 10 cm mai scurt in spate; fara tocuri |
+| Mexic | `luchador` | Luchador | luchador | 4926 | nimic |
+| India | `cricketer` | Cricketer | cricketer | 5774 | nimic; cozorocul mai scurt decat in foaie |
+
+Numele afisate si `swagman` in loc de „bushman” sunt alegerile coordonatorului
+(„Bushman” e si numele vechi al poporului San), neconfirmate de dezvoltator.
+Ramas deschis: verdictul dezvoltatorului in garaj si la volan; figurina veche
+(din cutii) e inca cea implicita si cea de pe masinile AI.

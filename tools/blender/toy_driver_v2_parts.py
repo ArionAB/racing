@@ -62,7 +62,10 @@ ar chema variabila ta. Fisierele se scriu in UTF-8.
   leg      kwargs body_leg (fara side/skin): trousers (slot), length ("long" |
            "shorts" | "capri" | metri), shoe (slot), boot_top (z LOCAL pe
            gamba: -0.13 = carâmb inalt, -0.22 = gheata), boot_cuff (slot),
-           sock (slot) + sock_top, bands
+           sock (slot) + sock_top, bands. Cu "shorts"/"capri" pantalonul
+           ramane la raza piciorului si piciorul gol de sub tiv e cu 8 mm mai
+           subtire (treapta tivului), ca marginea sa ramana in |x| 0.255;
+           genunchi gol + sosete lungi: length="shorts", sock=..., sock_top=-0.06
   extra    {"Head": f(b), "Torso": f(b), "Hips": f(b), "Arm": f(b, side),
             "Leg": f(b, side)}: geometrie ADAUGATA in piesa (sectiunea 4)
   build    {"Head": f(b), ...}: INLOCUIESTE corpul piesei (rar)
@@ -150,8 +153,11 @@ Capul (spatiul Head):
   head_shell(b, az0, az1, el0, el1, slot, thickness)  coaja: par, barba, casca;
             az1 - az0 >= 360 = inel inchis
   face(b, brows=, mouth=, eye_az=, eye_el=, eye_size=, ..., lift=)  ochi,
-            sprancene (BROW_MOODS: neutral, angry, raised, soft), gura
-            (MOUTH_SHAPES: smile, grin, frown, flat)
+            sprancene (BROW_MOODS: neutral; angry; raised = se citeste
+            PRIETENOS; soft = se citeste INGRIJORAT; level = drepte, fara
+            expresie), gura (MOUTH_SHAPES: smile, grin, frown, flat).
+            brows=("level", "raised") = alta dispozitie pe fiecare ochi
+            (stanga, dreapta ale SOFERULUI): o spranceana ridicata
   mustache(b, slot, style="handlebar" | "walrus" | "pencil", el, half, thick)
   beard(b, slot, el_top, el_bottom, az_half, thickness)
 Corpul (le cheama build_driver_v2 din SPEC; direct doar in `build`):
@@ -962,8 +968,9 @@ def head_shell(b, az0, az1, el0, el1, slot, thickness=0.03, lift=-0.004,
 BROW_MOODS = {
     "neutral": (0.0, 0.0, 2.0),
     "angry": (-6.0, 3.0, 0.5),      # interiorul coborat spre nas
-    "raised": (3.5, 2.5, 4.0),      # mirare, sus si arcuit
-    "soft": (4.5, -3.0, 1.0),       # ingrijorat / bland: interiorul ridicat
+    "raised": (3.5, 2.5, 4.0),      # se citeste PRIETENOS (sus si arcuit)
+    "soft": (4.5, -3.0, 1.0),       # se citeste INGRIJORAT (interiorul ridicat)
+    "level": (0.0, 0.0, 0.0),       # drepte, fara arc: fata fara expresie (garda)
 }
 # Gura: curbura capetelor (grade; + = colturile in sus) si jumatatea latimii.
 MOUTH_SHAPES = {
@@ -980,7 +987,9 @@ def face(b, eye_slot=VOLCANIC_BLACK, brow_slot=None, mouth_slot=None,
          brow_w=0.018, mouth_el=-25.0, mouth_w=0.015, lift=FEATURE_LIFT,
          show_brows=True, show_mouth=True, mouth_shape=None):
     """Ochi ovali inchisi, sprancene, gura dintr-o singura forma. Toate in
-    relief (>= `lift` peste cap). brows: o cheie din BROW_MOODS; mouth: din
+    relief (>= `lift` peste cap). brows: o cheie din BROW_MOODS (neutral,
+    angry, raised = prietenos, soft = ingrijorat, level = fara expresie) sau o
+    pereche (stanga, dreapta) a SOFERULUI pentru o spranceana ridicata; mouth: din
     MOUTH_SHAPES (sau mouth_shape=(curbura, jumatate_latime)).
     brow_len = (az interior, az exterior) al sprancenei.
     Buget: ~ 2*32 (ochi) + 2*36 (sprancene) + 46 (gura)."""
@@ -992,7 +1001,10 @@ def face(b, eye_slot=VOLCANIC_BLACK, brow_slot=None, mouth_slot=None,
                                                eye_size[1], n=8),
                             eye_slot, lift=lift, bulge=0.003)
         if show_brows:
-            inner, outer, arch = BROW_MOODS[brows]
+            # brows: o dispozitie pentru ambele, sau (stanga, dreapta) ale
+            # SOFERULUI (stanga = -az), ex. ("level", "raised")
+            mood = brows if isinstance(brows, str) else brows[0 if side < 0 else 1]
+            inner, outer, arch = BROW_MOODS[mood]
             a0, a1 = brow_len
             line = []
             for k in range(4):
@@ -1250,7 +1262,13 @@ def body_leg(b, side, skin, trousers, length="long", shoe=VOLCANIC_BLACK,
     lens = {"long": 9.0, "shorts": LEG_S_KNEE - 0.02, "capri": LEG_S_KNEE + 0.12}
     s_tr = lens.get(length, length) if isinstance(length, str) else float(length)
     hem = 0.008 if s_tr < LEG_S_ANKLE - 0.02 else 0.0
-    rules.append(Band(-1.0, s_tr, trousers, bulge=hem))
+    # Tivul pantalonilor scurti / capri: pantalonul ramane la raza piciorului
+    # (coapsa atinge deja limita |x| 0.255 a scaunului), iar piciorul GOL de sub
+    # tiv se subtiaza cu `hem` — aceeasi treapta vizibila, fara sa iasa in afara.
+    # Cu pantaloni lungi (hem 0) geometria e cea dinainte.
+    rules.append(Band(-1.0, s_tr, trousers))
+    if hem:
+        rules.append(Band(s_tr, 9.0, None, bulge=-hem))
     if sock is not None:
         rules.append(Band(leg_s_at_z(sock_top), 9.0, sock, bulge=0.004))
     if boot_top is not None:

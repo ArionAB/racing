@@ -365,6 +365,13 @@ run_step "Quick Race: piste de lansare, fara bancuri de test" quick_race.log 'VE
 run_step "Id-uri de pista: explicite, unice, inghetate" track_ids.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTrackIds.tscn
 
+# Variantele GLB (nov 2026): ce o pista stinge cu `visible = false` pe copilul
+# unei instante se si STERGE la pornire (WorldProp._prune_variants). Pe telefon
+# suprascrierea nu s-a aplicat (12 oct 2026, ziduri dublate pe Okinawa). Toate
+# pistele din joc + doua sabotaje care trebuie sa pice.
+run_step "Variantele GLB stinse se sterg (telefonul nu le vede)" variants.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeVariants.tscn
+
 # Decorul asezat pe solul de la generare ramane sub teren cand terenul creste
 # dupa aceea: padurea Lerai ajunsese la 20-30 m sub peretele craterului.
 run_step "Serengeti: niciun decor ingropat sub teren" decor_buried.log 'VERDICT:|PICAT:' -- \

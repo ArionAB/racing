@@ -622,6 +622,8 @@ shape = SubResource("Box_cornisa")
 [node name="DecorManual" type="Node3D" parent="."]
 script = ExtResource("9_prop")
 """
+# Variantele stinse se si STERG la pornire (WorldProp._prune_variants, drop_variants):
+# pe telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026, ziduri dublate).
 for nm, xy, keep, sc, rot, ty in TOWERS:
     g = (xy[0], ty, -xy[1])
     c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
@@ -629,6 +631,7 @@ for nm, xy, keep, sc, rot, ty in TOWERS:
 [node name="{nm}" parent="DecorManual" instance=ExtResource("10_butte")]
 transform = Transform3D({c*sc:.5f}, 0, {-s_*sc:.5f}, 0, {sc}, 0, {s_*sc:.5f}, 0, {c*sc:.5f}, {g[0]:.2f}, {g[1]:.2f}, {g[2]:.2f})
 metadata/clasa_triplanara = "mv_sandstone"
+metadata/drop_variants = "{",".join(v for v in VARIANTS if v != keep)}"
 """
     for k, vn in enumerate(VARIANTS):
         if vn != keep:

@@ -723,8 +723,14 @@ func _print_node(node_name: String, model: String, pos: Vector3, yaw: float,
 	print("transform = %s" % var_to_str(t).replace("\n", " "))
 	if keep.is_empty():
 		return
-	# Variantele NEpastrate se sting prin override pe copilul instantei. Godot
-	# nu randeaza `visible = false`, deci nu intra nici in numaratoarea gardei.
+	# Variantele NEpastrate se STERG la pornire (WorldProp._prune_variants): pe
+	# telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026).
+	# Suprascrierile raman, ca editorul sa arate scena curata.
+	var gone := PackedStringArray()
+	for child in _glb_children(model):
+		if not child in keep:
+			gone.append(child)
+	print("metadata/drop_variants = \"%s\"" % ",".join(gone))
 	for child in _glb_children(model):
 		if child in keep:
 			continue

@@ -185,6 +185,8 @@ func _prop(group: String, nname: String, key: String, p: Vector3, yaw: float, sc
 	_count(key)
 
 
+## Suprascrierea tine editorul curat; stergerea o face `metadata/drop_variants`
+## pe instanta (WorldProp._prune_variants), pusa de apelant prin `extra`.
 func _hide_pose(inst: String, pose: String) -> void:
 	out.append('[node name="%s" parent="%s/Fauna/%s"]' % [pose, ZONE, inst])
 	out.append("visible = false")
@@ -383,14 +385,17 @@ func _generate(path: String) -> void:
 	var bs := Vector3(-bd2.z, 0, bd2.x)
 	var bp2 := cl_c + bd2 * 0.6
 	bp2.y = tr._terrain_mesh_y(bp2.x, bp2.z)
-	_prop("Fauna", "Bivol", "buffalo", bp2, atan2(bd2.x, bd2.z) + 2.2, 1.35)
+	_prop("Fauna", "Bivol", "buffalo", bp2, atan2(bd2.x, bd2.z) + 2.2, 1.35, 0.0,
+		'metadata/drop_variants = "Pose_Walk"')
 	_hide_pose("Bivol", "Pose_Walk")
 	var e1 := cl_c - bd2 * 3.4 + bs * 3.0
 	var e2 := cl_c + bd2 * 2.8 - bs * 3.6
 	e1.y = tr._terrain_mesh_y(e1.x, e1.z)
 	e2.y = tr._terrain_mesh_y(e2.x, e2.z)
-	_prop("Fauna", "Egreta0", "egret", e1, rng.randf() * TAU, 1.7)
-	_prop("Fauna", "Egreta1", "egret", e2, rng.randf() * TAU, 1.7)
+	_prop("Fauna", "Egreta0", "egret", e1, rng.randf() * TAU, 1.7, 0.0,
+		'metadata/drop_variants = "Pose_Fly"')
+	_prop("Fauna", "Egreta1", "egret", e2, rng.randf() * TAU, 1.7, 0.0,
+		'metadata/drop_variants = "Pose_Fly"')
 	_hide_pose("Egreta0", "Pose_Fly")
 	_hide_pose("Egreta1", "Pose_Fly")
 

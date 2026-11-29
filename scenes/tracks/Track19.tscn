@@ -414,6 +414,7 @@ transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000
 [node name="aCal41" parent="DecorManual/ZonaA" instance=ExtResource("11_horse_bay")]
 transform = Transform3D(0.823554, 0.000000, -0.567238, 0.000000, 1.000000, 0.000000, 0.567238, 0.000000, 0.823554, 333.598389, 11.666321, -46.838760)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCal41" index="1"]
 visible = false
@@ -421,6 +422,7 @@ visible = false
 [node name="aCal42" parent="DecorManual/ZonaA" instance=ExtResource("11_horse_pinto")]
 transform = Transform3D(-0.106910, 0.000000, -0.994269, 0.000000, 1.000000, 0.000000, 0.994269, 0.000000, -0.106910, 331.426208, 11.674271, -51.112461)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCal42" index="1"]
 visible = false
@@ -428,6 +430,7 @@ visible = false
 [node name="aCal43" parent="DecorManual/ZonaA" instance=ExtResource("s_horse_black")]
 transform = Transform3D(-0.977276, 0.000000, 0.211972, 0.000000, 1.000000, 0.000000, -0.211972, 0.000000, -0.977276, 335.397522, 11.660889, -53.456909)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCal43" index="1"]
 visible = false
@@ -435,6 +438,7 @@ visible = false
 [node name="aCalG44" parent="DecorManual/ZonaA" instance=ExtResource("11_horse_pinto")]
 transform = Transform3D(0.944995, 0.000000, -0.327083, 0.000000, 1.000000, 0.000000, 0.327083, 0.000000, 0.944995, 239.500000, 11.677597, -60.000000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCalG44" index="1"]
 visible = false
@@ -442,6 +446,7 @@ visible = false
 [node name="aCalG45" parent="DecorManual/ZonaA" instance=ExtResource("11_horse_bay")]
 transform = Transform3D(0.783780, 0.000000, -0.621038, 0.000000, 1.000000, 0.000000, 0.621038, 0.000000, 0.783780, 243.500000, 11.678925, -62.500000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCalG45" index="1"]
 visible = false
@@ -449,6 +454,7 @@ visible = false
 [node name="aCalG46" parent="DecorManual/ZonaA" instance=ExtResource("s_horse_black")]
 transform = Transform3D(0.999585, 0.000000, -0.028818, 0.000000, 1.000000, 0.000000, 0.028818, 0.000000, 0.999585, 247.000000, 11.688721, -59.500000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCalG46" index="1"]
 visible = false
@@ -456,6 +462,7 @@ visible = false
 [node name="aCalG47" parent="DecorManual/ZonaA" instance=ExtResource("11_horse_pinto")]
 transform = Transform3D(-0.690078, 0.000000, 0.723735, 0.000000, 1.000000, 0.000000, -0.723735, 0.000000, -0.690078, 236.000000, 11.669800, -59.500000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaA/aCalG47" index="1"]
 visible = false
@@ -7375,6 +7382,7 @@ transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.0000
 [node name="hCal64" parent="DecorManual/ZonaH" instance=ExtResource("11_horse_bay")]
 transform = Transform3D(0.600000, 0.000000, -0.800000, 0.000000, 1.000000, 0.000000, 0.800000, 0.000000, 0.600000, 147.492386, 9.153061, -66.000000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaH/hCal64" index="1"]
 visible = false
@@ -8177,6 +8185,7 @@ transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000
 [node name="gCal279" parent="DecorManual/ZonaGospodarie" instance=ExtResource("11_horse_bay")]
 transform = Transform3D(0.854645, 0.000000, 0.519213, 0.000000, 1.000000, 0.000000, -0.519213, 0.000000, 0.854645, 445.000000, 4.448914, 92.000000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gCal279" index="1"]
 visible = false
@@ -8184,6 +8193,7 @@ visible = false
 [node name="gCal280" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_horse_black")]
 transform = Transform3D(0.555631, 0.000000, 0.831429, 0.000000, 1.000000, 0.000000, -0.831429, 0.000000, 0.555631, 449.000000, 4.271622, 95.000000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gCal280" index="1"]
 visible = false
@@ -8191,6 +8201,7 @@ visible = false
 [node name="gCal281" parent="DecorManual/ZonaGospodarie" instance=ExtResource("11_horse_pinto")]
 transform = Transform3D(-0.793274, 0.000000, 0.608865, 0.000000, 1.000000, 0.000000, -0.608865, 0.000000, -0.793274, 431.000000, 4.276031, 92.000000)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gCal281" index="1"]
 visible = false
@@ -8198,6 +8209,7 @@ visible = false
 [node name="gOaie282" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-0.584135, 0.000000, 0.827381, 0.000000, 1.012804, 0.000000, -0.827381, 0.000000, -0.584135, 425.914337, 4.185593, 98.352989)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie282" index="1"]
 visible = false
@@ -8205,6 +8217,7 @@ visible = false
 [node name="gOaie283" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(0.858852, 0.000000, -0.578291, 0.000000, 1.035397, 0.000000, 0.578291, 0.000000, 0.858852, 427.729431, 4.217148, 95.138802)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie283" index="1"]
 visible = false
@@ -8212,6 +8225,7 @@ visible = false
 [node name="gOaie284" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(0.962592, 0.000000, -0.322872, 0.000000, 1.015298, 0.000000, 0.322872, 0.000000, 0.962592, 426.543579, 4.211746, 98.218872)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie284" index="1"]
 visible = false
@@ -8219,6 +8233,7 @@ visible = false
 [node name="gOaie285" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-0.032315, 0.000000, 1.000233, 0.000000, 1.000755, 0.000000, -1.000233, 0.000000, -0.032315, 433.167023, 4.460922, 94.374107)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie285" index="1"]
 visible = false
@@ -8226,6 +8241,7 @@ visible = false
 [node name="gOaie286" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-1.057241, 0.000000, 0.099528, 0.000000, 1.061915, 0.000000, -0.099528, 0.000000, -1.057241, 426.610260, 4.137741, 93.669235)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie286" index="1"]
 visible = false
@@ -8233,6 +8249,7 @@ visible = false
 [node name="gOaie287" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-0.902427, 0.000000, 0.403346, 0.000000, 0.988464, 0.000000, -0.403346, 0.000000, -0.902427, 427.327179, 4.175110, 93.816338)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie287" index="1"]
 visible = false
@@ -8240,6 +8257,7 @@ visible = false
 [node name="gOaie288" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-0.306480, 0.000000, 0.901196, 0.000000, 0.951884, 0.000000, -0.901196, 0.000000, -0.306480, 427.399902, 4.186172, 94.259575)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie288" index="1"]
 visible = false
@@ -8247,6 +8265,7 @@ visible = false
 [node name="gOaie289" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(0.959883, 0.000000, -0.132422, 0.000000, 0.968974, 0.000000, 0.132422, 0.000000, 0.959883, 426.471344, 4.134125, 93.855804)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie289" index="1"]
 visible = false
@@ -8254,6 +8273,7 @@ visible = false
 [node name="gOaie290" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(1.038334, 0.000000, -0.294710, 0.000000, 1.079347, 0.000000, 0.294710, 0.000000, 1.038334, 434.727539, 4.431915, 97.874847)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie290" index="1"]
 visible = false
@@ -8261,6 +8281,7 @@ visible = false
 [node name="gOaie291" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_sheep")]
 transform = Transform3D(-0.898054, 0.000000, -0.431001, 0.000000, 0.996124, 0.000000, 0.431001, 0.000000, -0.898054, 428.973145, 4.258163, 93.990128)
 metadata/coliziune = "none"
+metadata/drop_variants = "Pose_Walk"
 
 [node name="Pose_Walk" parent="DecorManual/ZonaGospodarie/gOaie291" index="1"]
 visible = false

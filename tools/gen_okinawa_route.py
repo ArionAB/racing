@@ -532,10 +532,13 @@ script = ExtResource("9_prop")
 
 [node name="Dig_tetrapozi" type="Node3D" parent="DecorManual"]
 """
+# Variantele stinse se si STERG la pornire (WorldProp._prune_variants, drop_variants):
+# pe telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026, ziduri dublate).
 for nm, g, yaw in tetra:
     tscn += f"""
 [node name="{nm}" parent="DecorManual/Dig_tetrapozi" instance=ExtResource("10_tetra")]
 transform = Transform3D({rot_y(yaw, 1.6)}, {g[0]:.2f}, {g[1] + 0.25:.2f}, {g[2]:.2f})
+metadata/drop_variants = "Tetrapod_04,Tetrapod_Stack_01"
 """
     for kk, vn in ((1, "Tetrapod_04"), (2, "Tetrapod_Stack_01")):
         tscn += f"""
@@ -549,6 +552,7 @@ for nm, g, yaw in gusuku:
     tscn += f"""
 [node name="{nm}" parent="DecorManual/Ziduri_D" instance=ExtResource("11_gusuku")]
 transform = Transform3D({rot_y(yaw, 1.3)}, {g[0]:.2f}, {g[1]:.2f}, {g[2]:.2f})
+metadata/drop_variants = "Gusuku_Wall_B,Gusuku_Wall_C"
 """
     for kk, vn in ((1, "Gusuku_Wall_B"), (2, "Gusuku_Wall_C")):
         tscn += f"""

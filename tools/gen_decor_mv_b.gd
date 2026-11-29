@@ -394,6 +394,9 @@ func _meta_last(line: String) -> void:
 
 ## Animalele statice au doua poze in acelasi GLB: o ascundem pe cea de mers.
 func _hide_pose() -> void:
+	# Poza nefolosita se si STERGE la pornire (WorldProp._prune_variants): pe
+	# telefon suprascrierea `visible = false` nu s-a aplicat (12 oct 2026).
+	_meta_last('metadata/drop_variants = "Pose_Walk"')
 	_cur.append('[node name="Pose_Walk" parent="%s/%s" index="1"]' % [_zone, _last_name])
 	_cur.append("visible = false")
 	_cur.append("")

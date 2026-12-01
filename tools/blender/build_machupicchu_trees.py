@@ -66,7 +66,11 @@ CORE_TINT = (0.60, 0.64, 0.50)
 # vaii o poarta pe exemplarele de peste 70 m de sosea (FlockProp.stipple_near_m). Pe slotul
 # 21 iesea mai verde decat cardurile vecine: (57, 98, 50) fata de (57, 88, 46), masurat pe
 # captura la frac 0,30. Tenta o trage spre gri-verdele cardurilor.
-CROWN_TINT = (1.0, 0.90, 0.92)
+# Coordonator, runda 6: (1.0, 0.90, 0.92) potrivea doar culoarea FRUNZEI (masurat pe 0.30:
+# carduri (62,114,47), masa (60,118,47)), dar un arbore cu carduri are si goluri si carduri
+# in umbra, deci citeste mai inchis decat o masa plina de aceeasi culoare: in vale cele doua
+# jumatati pareau specii diferite. Tenta e in lumina LINIARA (0,70 liniar ~ 0,85 pe ecran).
+CROWN_TINT = (0.70, 0.63, 0.64)
 
 clear_built()
 

@@ -595,12 +595,15 @@ func _trepte_si_semne() -> void:
 		k += 1
 		f += _step(11.0)
 	# Bornele de poteca, pe amandoua partile, rare - punctuatie, nu gard.
+	# `bump` din dec 2026 (decorul lovibil de pe margine): la 1,4-3 m de asfalt
+	# masina trecea prin ele; ca BumpProp le imprastie (1,3-1,8 m, sub pragul
+	# `BumpProp.MAX_HEIGHT_M`).
 	f = F_IN + 0.004
 	var j := 0
 	while f <= F_OUT:
 		var sgn := 1.0 if j % 2 == 0 else -1.0
 		_place("trail_marker", "borna", f, sgn, _rng.randf_range(1.4, 3.0),
-			_rng.randf_range(0.0, TAU), _rng.randf_range(1.1, 1.5), "none",
+			_rng.randf_range(0.0, TAU), _rng.randf_range(1.1, 1.5), "bump",
 			-0.15)
 		j += 1
 		f += _step(26.0)

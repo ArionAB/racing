@@ -45,10 +45,10 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 2,
-"frac": 0.22410000000000002,
+"frac": 0.0252,
 "gap": 1.2,
 "lying": true,
-"note": "open, viraj -11 grade",
+"note": "open, viraj 5 grade (mutat de pe 0.2241: cornisa de umar are corp din dec 2026 si fasia de acolo nu mai incape)",
 "pattern": "row",
 "piece": "jar",
 "side": -1
@@ -140,9 +140,9 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.9667,
+"frac": 0.9352,
 "gap": 1.2,
-"note": "open, viraj 15 grade",
+"note": "open, viraj 0 grade (mutat de pe 0.9667: buza taiata are corp din dec 2026)",
 "pattern": "row",
 "piece": "basket",
 "side": 1

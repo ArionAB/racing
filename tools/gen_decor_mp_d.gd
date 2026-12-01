@@ -1206,8 +1206,11 @@ func _water() -> void:
 		var f: float = fb + _step(3.0 * float(k % 8))
 		if k >= 8:
 			f = 0.498 + _step(3.0 * float(k % 8))
+		# Corp `hull` (implicitul lui WorldProp, ca la fantanile din piata) din
+		# dec 2026, decorul lovibil de pe margine: erau `none`, iar primele din
+		# sir stau la 1,5 m de asfalt — masina trecea prin bazinul de piatra.
 		_place("fountain_basin", "fantana", f, side,
-			WALL_NEAR_GAP + 1.0 + 0.8 * float(k % 8), 0.0, 1.0, "none", 0.0)
+			WALL_NEAR_GAP + 1.0 + 0.8 * float(k % 8), 0.0, 1.0, "", 0.0)
 
 
 ## COAMA raftului sub punctul (frac, sgn, lat), sau NAN daca acolo nu e raft.

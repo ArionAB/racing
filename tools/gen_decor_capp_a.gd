@@ -308,13 +308,19 @@ func _human_layer() -> void:
 			0.0, 1.0, "none", "along")
 	# Torte pe marginea piatei: 2,22 m, adica fix la inaltimea ochiului.
 	# Punctatie verticala marunta — in referinta rolul asta il fac stalpii si
-	# semnele. Fara coliziune: n-au ce cauta in traiectorie.
+	# semnele. Coliziune `hull` (dec 2026, decorul lovibil de pe margine): stau
+	# la 1,1 m de asfalt, deci SUNT in traiectoria unei masini care iese putin
+	# de pe banda — fantome, masina trecea prin ele. Nu `trunk`: torta e cu
+	# BRAT — stalpul sta la z local +0,3..+0,42, iar bratul cu flacara (1,1-1,6 m,
+	# inca la inaltimea caroseriei) se intinde pana la -0,42; cilindrul se pune
+	# pe centrul AABB (z~0) si rata stalpul (masurat cu SurveyGhosts). Nu `bump`:
+	# 2,22 m e peste `BumpProp.MAX_HEIGHT_M` (1,8) si ar cadea tacut pe hull.
 	for j in 7:
 		var f := 0.9968 + 0.0043 * float(j)
 		if f > 1.0:
 			f -= 1.0
 		_place("props/torch", "torta", f, -1.0 if j % 2 == 0 else 1.0,
-			1.1, 0.0, 1.0, "none")
+			1.1, 0.0, 1.0, "hull")
 
 
 ## Terasa cu covoare, porumbarul, plopii si viata marunta.

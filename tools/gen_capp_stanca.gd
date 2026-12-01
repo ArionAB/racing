@@ -304,9 +304,15 @@ func _ready() -> void:
 			# calcul ca la alcovuri, verificat cu dot in loc de ghicit
 			# (memoria `rotatii-in-builder-semnul`).
 			var yaw := PI * 0.5 - a
+			# Coliziune `mesh` (dec 2026, decorul lovibil de pe margine): fata
+			# zidului sta la r=35, adica 1 m dincolo de muchia asfaltului, iar
+			# `SurveyGhosts` il gasea fantoma pe toata elicea. Exact (trimesh),
+			# nu hull: hull-ul unui panou inclinat ar umple panta din fata lui.
+			# Buza de stanca (#509, `custom_parapets`) ramane primul perete;
+			# zidul e cel din spatele ei, pentru ce trece peste buza.
 			out += _node("Zid%d_%02d" % [etaj, k],
 				"DecorManual/G) Stanca goala/PereteInterior",
-				"40_cliff", p, yaw, Vector3(1.0, 1.05, 1.0), "none")
+				"40_cliff", p, yaw, Vector3(1.0, 1.05, 1.0), "mesh")
 			rings += 1
 
 	# --- 3. Creasta: acelasi panou, dar peste buza si la inaltimi diferite -

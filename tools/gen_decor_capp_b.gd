@@ -557,7 +557,12 @@ func _raw(model: String, base: String, pos: Vector3, yaw: float, scl: float,
 				_out.append("%s = %d" % [key, v])
 			else:
 				_out.append("%s = %f" % [key, v])
-	if mode != "hull":
+	# `hull` e implicitul lui WorldProp, deci de obicei nu se scrie. EXCEPTIE:
+	# `cracked_chimney_*` sunt `none` in `WorldProp.PROP_COLLISION` (pentru
+	# hornul-hazard de la POI D, care isi face singur colizorul), asa ca un
+	# ciot/trunchi asezat aici cu "hull" iesea FANTOMA. Gasit in dec 2026 de
+	# `SurveyGhosts` (hornCiot46 la 4,5 m de asfalt); se scrie explicit.
+	if mode != "hull" or model.begins_with("rocks/cracked_chimney"):
 		_out.append('metadata/coliziune = "%s"' % mode)
 	if blocker:
 		_out.append("metadata/camera_blocker = true")

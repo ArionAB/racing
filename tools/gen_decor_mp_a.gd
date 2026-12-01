@@ -1528,10 +1528,12 @@ func _verde() -> void:
 		var c := _pt(fr, float(sp[1]))
 		_at(String(sp[2]), "accent", c.x, c.y, _rng.randf_range(0.0, TAU),
 			_scale_for(String(sp[2]), float(sp[3])), "none", -0.02)
-	# Bornele de traseu (`trail_marker`, 1,20 m, `none`): punctuatie pe umar.
+	# Bornele de traseu (`trail_marker`, 1,20 m): punctuatie pe umar. `bump` din
+	# dec 2026 (decorul lovibil de pe margine): erau `none` si masina trecea prin
+	# ele la 2,5 m de asfalt; ca BumpProp le imprastie, nu le loveste ca pe un zid.
 	for fr: float in [-0.0070, 0.0030, 0.0130, 0.0230]:
 		var c := _pt(fr, -12.0)
-		_at("trail_marker", "borna", c.x, c.y, _yaw_at(fr), 1.0, "none", -0.05)
+		_at("trail_marker", "borna", c.x, c.y, _yaw_at(fr), 1.0, "bump", -0.05)
 
 
 ## ------------------------------------------------------------------ RUNDA 15

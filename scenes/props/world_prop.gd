@@ -449,7 +449,10 @@ const PROP_COLLISION := {
 	# sunt la 7,3 m de axa, adica pe margine. Sarma gardului: panou subtire, ca
 	# `shiba_fence` / `wooden_fence`. Semnul si stalpul de telegraf: cilindru pe
 	# stalp (bratul si traversa nu opresc masina).
-	"cattle_guard": "none", "wire_fence": "none",
+	# Dec 2026 (SurveyGhosts): gardul de sarma devine hull (panou subtire pe modul, 4,5+ m de
+	# asfalt) — masina trecea prin el; grila ramane plata si de trecut (`HULL_SKIP_PARTS`), iar
+	# stalpii de capat (un singur mesh peste 14,85 m) primesc TRIMESH: un hull ar inchide drumul.
+	"cattle_guard": "mesh", "wire_fence": "hull",
 	"open_range_sign": "trunk", "telegraph_pole": "trunk",
 	# Structuri si cladiri: solide (hull). Morii ii ramane hull-ul pe turn, iar
 	# jgheabul de 0,6 m e sub linia capotei dar nu stinge niciun traseu.
@@ -4168,6 +4171,8 @@ func _glow_spec(model: Node3D) -> String:
 ## respingea hull-ul la unele rotatii (`zid82_col`, 30 sep 2026). Vezi
 ## `TrackDecor.add_hull_collision`.
 const HULL_SKIP_PARTS := {
+	# Monument Valley: grila pentru vite sta PE asfalt si se trece peste ea; corp doar pe stalpi.
+	"cattle_guard": ["Guard_Steel"],
 	# Angkor, poarta-copac (kit §1.2): corp DOAR pe gresie. Radacinile se intind pe 20 m si ating
 	# solul langa intrarea in ramura; ProbeRace val 1 (16 seed-uri): 3 ejectari „perete” la 28 m/s pe
 	# masinile care intrau in scurtatura pe linia virajului. Radacinile sunt decor (datoria organica).

@@ -73,6 +73,9 @@ const HitStopScript := preload("res://scenes/race/hit_stop.gd")
 @export var kerb_trauma: float = 0.3
 ## Sub viteza asta (m/s) bordura nu misca ecranul.
 @export var kerb_min_speed: float = 6.0
+## Teren aspru (pietre fantoma sub roti, `Car.rough_wheels`): acelasi prag de
+## trauma ca bordura, scalat si cu adancimea in piatra. 0 = oprit.
+@export var rough_trauma: float = 0.35
 ## Turbo (turbo-event): la aprindere camera ramane o clipa in urma — un kick
 ## inapoi (metri), pe acelasi arc ca la izbituri. 0 = oprit.
 @export var turbo_lag_m: float = 0.8
@@ -134,14 +137,18 @@ func _physics_process(_delta: float) -> void:
 func _kerb_rumble() -> void:
 	if camera == null or not is_instance_valid(player) or kerb_trauma <= 0.0:
 		return
-	if not player.on_kerb or not racing.call():
+	var rough := rough_trauma > 0.0 and player.rough_wheels > 0
+	if not (player.on_kerb or rough) or not racing.call():
 		return
 	var v := Vector3(player.linear_velocity.x, 0.0, player.linear_velocity.z).length()
 	if v < kerb_min_speed:
 		return
 	var k := clampf(inverse_lerp(kerb_min_speed, maxf(player.max_speed, kerb_min_speed + 1.0), v),
 		0.0, 1.0)
-	camera.trauma = maxf(camera.trauma, kerb_trauma * (0.4 + 0.6 * k))
+	var floor_t := kerb_trauma if player.on_kerb else 0.0
+	if rough:
+		floor_t = maxf(floor_t, rough_trauma * clampf(0.5 + player.rough_depth, 0.5, 1.0))
+	camera.trauma = maxf(camera.trauma, floor_t * (0.4 + 0.6 * k))
 
 
 ## Turbo aprins: camera e trasa inapoi o clipa, apoi arcul o aduce la loc —

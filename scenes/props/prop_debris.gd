@@ -25,6 +25,10 @@ const PUFFS: int = 4
 const LEAF_SLOTS: int = 3
 const LEAVES: int = 18
 const LEAF_COOLDOWN_S: float = 0.12
+## Pietris (teren aspru, vezi SoftVegetation): 2 rafale proprii de aschii + praf,
+## cu pauza lor — o masina pe grohotis nu fura rafalele pieselor lovite.
+const STONE_SLOTS: int = 2
+const STONE_COOLDOWN_S: float = 0.1
 const MIN_DV: float = 1.8
 const FULL_DV: float = 14.0
 const COOLDOWN_S: float = 0.08
@@ -47,6 +51,9 @@ var _cooldown: float = 0.0
 var _leaf_slots: Array[CPUParticles3D] = []
 var _next_leaf: int = 0
 var _leaf_cooldown: float = 0.0
+var _stone_slots: Array[Dictionary] = []
+var _next_stone: int = 0
+var _stone_cooldown: float = 0.0
 ## Statistici pentru sonde.
 var bursts: int = 0
 var last_strength: float = 0.0
@@ -86,6 +93,15 @@ static func leaf_burst(tree: SceneTree, at: Vector3, dir: Vector3, k: float, tin
 	return mgr._leaves(at, dir, k, tint)
 
 
+## O rafala de pietris la `at` (teren aspru): aschii colorate `tint` si un puf de
+## praf, aruncate spre `dir`, scalate cu `k` (0..1). Aceleasi reguli ca frunzele.
+static func stone_burst(tree: SceneTree, at: Vector3, dir: Vector3, k: float, tint: Color) -> bool:
+	var mgr: Variant = _ensure(tree)
+	if not mgr.is_inside_tree():
+		return false
+	return mgr._stones(at, dir, k, tint)
+
+
 ## Managerul curent (sau null) — pentru sonde.
 static func instance() -> Node3D:
 	return _instance if is_instance_valid(_instance) else null
@@ -97,6 +113,13 @@ func _ready() -> void:
 		var le := _make_leaves()
 		add_child(le)
 		_leaf_slots.append(le)
+	for i in STONE_SLOTS:
+		var st := {}
+		st["chunks"] = _make_chunks()
+		st["dust"] = _make_dust()
+		add_child(st["chunks"])
+		add_child(st["dust"])
+		_stone_slots.append(st)
 	for i in SLOTS:
 		var slot := {}
 		slot["chunks"] = _make_chunks()
@@ -125,6 +148,7 @@ func _forget(body: RigidBody3D) -> void:
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_leaf_cooldown = maxf(_leaf_cooldown - delta, 0.0)
+	_stone_cooldown = maxf(_stone_cooldown - delta, 0.0)
 	var best_dv := 0.0
 	var best: RigidBody3D = null
 	for body in _awake:
@@ -184,6 +208,35 @@ func _burst(body: RigidBody3D, dv: float) -> void:
 
 
 var leaf_bursts: int = 0
+var stone_bursts: int = 0
+
+
+func _stones(at: Vector3, dir: Vector3, k: float, tint: Color) -> bool:
+	if _stone_cooldown > 0.0:
+		return false
+	_stone_cooldown = STONE_COOLDOWN_S
+	stone_bursts += 1
+	var st: Dictionary = _stone_slots[_next_stone]
+	_next_stone = (_next_stone + 1) % STONE_SLOTS
+	var d := dir.normalized() if dir.length_squared() > 1e-4 else Vector3.UP
+	var chunks := st["chunks"] as CPUParticles3D
+	chunks.global_position = at
+	chunks.direction = d
+	chunks.color = tint
+	chunks.initial_velocity_min = lerpf(1.2, 2.5, k)
+	chunks.initial_velocity_max = lerpf(2.5, 6.0, k)
+	chunks.scale_amount_min = 0.45
+	chunks.scale_amount_max = 0.9
+	(chunks.color_initial_ramp as Gradient).set_offset(1, lerpf(0.4, 1.0, k))
+	chunks.restart()
+	var dust := st["dust"] as CPUParticles3D
+	dust.global_position = at
+	dust.color = tint.lightened(0.2)
+	dust.initial_velocity_max = lerpf(1.0, 2.4, k)
+	dust.scale_amount_max = lerpf(0.8, 1.3, k)
+	(dust.color_initial_ramp as Gradient).set_offset(1, lerpf(0.35, 0.9, k))
+	dust.restart()
+	return true
 
 
 func _leaves(at: Vector3, dir: Vector3, k: float, tint: Color) -> bool:

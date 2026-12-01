@@ -557,10 +557,24 @@ var _spin_angle: float = 0.0
 ## masinilor la fel (si AI-ului), deci nu favorizeaza pe nimeni — dar muta
 ## timpii pe turele cu multa vegetatie langa drum.
 @export var bush_drag: float = 6.0
+## Teren aspru (pietrele mici lasate fantoma langa asfalt, vezi SoftVegetation):
+## franare la centrul pietrei, in m/s^2, scalata cu inaltimea ei. Mai mica decat
+## in tufa: piatra se simte prin zguduituri (ROUGH_NOISE_M), nu prin oprire.
+## Tuturor masinilor la fel. 0 = fara franare.
+@export var rough_drag: float = 3.0
+## Comutator pentru zguduiturile pe roti (sabotaj pentru sonda).
+@export var rough_shake_enabled: bool = true
+## De la ce viteza (m/s) sar aschii si se aude pietrisul.
+@export var rough_burst_min_speed: float = 5.0
 ## Radacina de unde se citesc tufele; null = pista. Pentru sonde.
 var soft_veg_root: Node3D = null
 var _veg_cooldown: float = 0.0
 var _veg_depth: float = 0.0
+var _rough_cooldown: float = 0.0
+## Cat de aspru e sub masina acum (0..1) — pentru sonde si zdranganeala.
+var rough_depth: float = 0.0
+## Cate roti au atins piatra in cadrul asta.
+var rough_wheels: int = 0
 ## Jucaria (toy-animation): antena cu arc si cheia de intors. Noduri copil ale
 ## lui `_visual` (se refac cu el la apply_data); null daca masina n-are model,
 ## are `toy_animation` stins sau modelul n-a avut unde sa le monteze.
@@ -594,6 +608,8 @@ const KEY_SPIN_MAX: float = 18.0
 @export var rattle_kerb: float = 1.0
 @export var rattle_steps: float = 0.9
 @export var rattle_loose: float = 0.45
+## Teren aspru (pietre fantoma): la adancime plina in piatra.
+@export var rattle_rough: float = 0.85
 ## Sub viteza asta (m/s) nu zdrangane pe teren; la `rattle_full_speed` e la maxim.
 @export var rattle_min_speed: float = 2.0
 @export var rattle_full_speed: float = 18.0
@@ -835,6 +851,19 @@ const RECOVER_S: float = 1.0
 ## 25 m/s e ~18 Hz — o vibratie, nu un hop. Amplitudinea creste cu viteza.
 const KERB_NOISE_M: float = 0.035
 const KERB_PITCH_M: float = 1.4
+## Teren aspru: roata care trece peste o piatra fantoma URCA pe ea — o cocoasa
+## in compresia arcului, cat de adanc e roata in piatra (con: 1 in centru, 0 la
+## margine) ori ROUGH_LIFT_M, scalata cu inaltimea pietrei. O singura roata pe
+## piatra apleaca masina pe partea ei, ca un bolovan adevarat; la 20 m/s cocoasa
+## tine ~0,1 s, adica o lovitura pe care caroseria o simte (o vibratie fina, ca
+## la bordura, ar fi filtrata de arc). Peste ea, putina textura neregulata
+## (doua sinusoide cu pasi neinruditi), ca grohotisul sa nu fie o cocoasa neteda.
+## Raza de atingere a unei roti e mica: piatra trebuie sa fie chiar sub ea.
+const ROUGH_LIFT_M: float = 0.12
+const ROUGH_NOISE_M: float = 0.025
+const ROUGH_PITCH_A_M: float = 0.55
+const ROUGH_PITCH_B_M: float = 0.23
+const ROUGH_WHEEL_REACH_M: float = 0.2
 ## Citibile de audio/camera: macar o roata pe bordura acum / cate roti.
 var on_kerb: bool = false
 var kerb_wheels: int = 0
@@ -1208,6 +1237,10 @@ func _apply_suspension() -> void:
 	fwd_along = fwd_along.normalized()
 	var steps_wheels := 0
 	var kerb_count := 0
+	var rough_count := 0
+	var rough_root: Node3D = soft_veg_root if soft_veg_root != null else track
+	var rough_on := (rough_shake_enabled and rough_root != null and race_active
+		and SoftVegetation.rough_count(rough_root) > 0)
 	var kerb_speed := Vector2(linear_velocity.x, linear_velocity.z).length()
 	# Rigiditatea pe roata din frecventa si masa pe roata (k = m(2*pi*f)^2),
 	# amortizarea din raport — tuning independent de cat cantareste masina.
@@ -1258,6 +1291,17 @@ func _apply_suspension() -> void:
 			compression = clampf(compression + KERB_NOISE_M
 				* clampf((kerb_speed - 2.0) / 18.0, 0.0, 1.0)
 				* sin(TAU * along_k / KERB_PITCH_M), 0.0, suspension_rest)
+		# Teren aspru: piatra fantoma chiar sub roata (vezi ROUGH_NOISE_M).
+		if rough_on and kerb_speed > 2.0:
+			var rd := SoftVegetation.rough_at(rough_root, hit.position as Vector3,
+				space, ROUGH_WHEEL_REACH_M)
+			if rd > 0.0:
+				rough_count += 1
+				var along_r := (hit.position as Vector3).dot(fwd_along) + 0.37 * i
+				var profile := 0.6 * sin(TAU * along_r / ROUGH_PITCH_A_M) 					+ 0.4 * sin(TAU * along_r / ROUGH_PITCH_B_M + 1.3)
+				compression = clampf(compression + ROUGH_LIFT_M * rd
+					+ ROUGH_NOISE_M * rd * clampf((kerb_speed - 2.0) / 16.0, 0.0, 1.0) * profile,
+					0.0, suspension_rest)
 		wheel_compression[i] = compression
 		var offset := attach - global_position
 		var point_vel := linear_velocity + angular_velocity.cross(offset)
@@ -1271,6 +1315,7 @@ func _apply_suspension() -> void:
 			apply_force(up * force_mag, offset)
 	kerb_wheels = kerb_count
 	on_kerb = kerb_count > 0
+	rough_wheels = rough_count
 	if (steps_wheels > 0) != on_steps:
 		on_steps = steps_wheels > 0
 		steps_changed.emit(self, on_steps)
@@ -3106,17 +3151,25 @@ var _drift_on_dirt: bool = false
 ## de vegetatie ale pistei; fara ele (sau headless) depth e mereu 0.
 func _update_soft_veg(delta: float) -> void:
 	_veg_cooldown = maxf(_veg_cooldown - delta, 0.0)
+	_rough_cooldown = maxf(_rough_cooldown - delta, 0.0)
 	var root: Node3D = soft_veg_root if soft_veg_root != null else track
 	if root == null or not race_active or wheels_on_ground == 0:
 		_veg_depth = 0.0
+		rough_depth = 0.0
 		return
 	if not SoftVegetation.is_scanned(root):
 		SoftVegetation.scan(root)
 	var speed := horizontal_speed()
-	if speed < 2.0 or SoftVegetation.count(root) == 0:
+	if speed < 2.0:
+		_veg_depth = 0.0
+		rough_depth = 0.0
+		return
+	var space := get_world_3d().direct_space_state
+	_update_rough(root, space, speed)
+	if SoftVegetation.count(root) == 0:
 		_veg_depth = 0.0
 		return
-	_veg_depth = SoftVegetation.depth_at(root, global_position)
+	_veg_depth = SoftVegetation.depth_at(root, global_position, space)
 	if _veg_depth <= 0.0:
 		return
 	var v := Vector3(velocity.x, 0.0, velocity.z)
@@ -3133,6 +3186,29 @@ func _update_soft_veg(delta: float) -> void:
 				v.normalized() * 0.5 + Vector3.UP, k, tint) and is_player:
 			# Fosnetul perdelei de liane (vine_curtain.gd): tufa se si aude, nu doar se vede.
 			AudioManager.play_sfx_at(&"roll_grass", global_position, 1.25, lerpf(-12.0, -7.0, k), 0)
+
+
+## Teren aspru: franare mica pe directia de mers, aschii si praf, pietris in
+## ureche. Zguduiturile sunt in suspensie (vezi ROUGH_NOISE_M), nu aici.
+func _update_rough(root: Node3D, space: PhysicsDirectSpaceState3D, speed: float) -> void:
+	if SoftVegetation.rough_count(root) == 0:
+		rough_depth = 0.0
+		return
+	rough_depth = SoftVegetation.rough_at(root, global_position, space)
+	if rough_depth <= 0.0:
+		return
+	var v := Vector3(velocity.x, 0.0, velocity.z)
+	apply_central_force(-v.normalized() * rough_drag * rough_depth * mass)
+	if speed >= rough_burst_min_speed and _rough_cooldown <= 0.0:
+		_rough_cooldown = 0.22
+		var k := clampf(inverse_lerp(rough_burst_min_speed, 28.0, speed), 0.0, 1.0) 			* clampf(rough_depth * 1.5, 0.4, 1.0)
+		var tint := Color(0.55, 0.52, 0.47)
+		if track != null:
+			tint = tint.lerp(track.theme_ground_tint, 0.35)
+		if PropDebris.stone_burst(get_tree(), global_position + Vector3.UP * 0.25,
+				v.normalized() * 0.6 + Vector3.UP, k, tint) and is_player:
+			AudioManager.play_sfx_at(&"roll_gravel", global_position,
+				randf_range(1.05, 1.3), lerpf(-11.0, -5.0, k), 0)
 
 
 ## Fumul de cauciuc dupa alunecare (0..1): cate pufuri se vad, cat de opace si
@@ -4601,6 +4677,8 @@ func _update_rattle(dt: float, fwd_speed: float) -> Vector2:
 			surface = maxf(surface, rattle_steps)
 		if _toy_loose:
 			surface = maxf(surface, rattle_loose)
+		if rough_depth > 0.0:
+			surface = maxf(surface, rattle_rough * clampf(rough_depth * 2.0, 0.0, 1.0))
 	var speed_k := clampf(inverse_lerp(rattle_min_speed, rattle_full_speed,
 		absf(fwd_speed)), 0.0, 1.0)
 	var drive := surface * speed_k

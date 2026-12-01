@@ -60,6 +60,9 @@ var dropped: Dictionary = {"off": 0, "rate": 0, "idle": 0}
 @export var kerb_min_speed: float = 6.0
 @export var kerb_interval_s: float = 0.18
 @export var kerb_amp: Vector2 = Vector2(0.15, 0.3)
+## Teren aspru: un puls la fiecare piatra noua sub roti (`Car.rough_wheels`
+## trece de la 0 la >0), cu aceleasi praguri de viteza ca bordura. 0 amp = oprit.
+@export var rough_amp: Vector2 = Vector2(0.2, 0.45)
 ## Un puls care trece de ultimul cu factorul asta ocoleste limita de rata:
 ## o izbitura imediat dupa un tic de bordura nu se pierde.
 @export var override_ratio: float = 1.5
@@ -67,6 +70,7 @@ var dropped: Dictionary = {"off": 0, "rate": 0, "idle": 0}
 var _last_t: float = -1.0e9
 var _last_amp: float = 0.0
 var _kerb_t: float = -1.0e9
+var _rough_prev: int = 0
 var _player: Car
 
 
@@ -98,7 +102,10 @@ func _on_boost(_c: Car) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not is_instance_valid(_player) or not _player.on_kerb or kerb_amp.y <= 0.0:
+	if not is_instance_valid(_player):
+		return
+	_rough_pulse()
+	if not _player.on_kerb or kerb_amp.y <= 0.0:
 		return
 	var v := Vector3(_player.linear_velocity.x, 0.0, _player.linear_velocity.z).length()
 	if v < kerb_min_speed:
@@ -110,6 +117,22 @@ func _physics_process(_delta: float) -> void:
 	var k := clampf(inverse_lerp(kerb_min_speed, maxf(_player.max_speed, kerb_min_speed + 1.0), v),
 		0.0, 1.0)
 	pulse(min_ms, lerpf(kerb_amp.x, kerb_amp.y, k), &"kerb")
+
+
+## Piatra noua sub roti: un puls, mai tare cu viteza. Nu foloseste ceasul
+## bordurii: o bordura urmata de grohotis le simte pe amandoua.
+func _rough_pulse() -> void:
+	var now_wheels := _player.rough_wheels
+	var fresh := now_wheels > 0 and _rough_prev == 0
+	_rough_prev = now_wheels
+	if not fresh or rough_amp.y <= 0.0:
+		return
+	var v := Vector3(_player.linear_velocity.x, 0.0, _player.linear_velocity.z).length()
+	if v < kerb_min_speed:
+		return
+	var k := clampf(inverse_lerp(kerb_min_speed, maxf(_player.max_speed, kerb_min_speed + 1.0), v),
+		0.0, 1.0)
+	pulse(min_ms, lerpf(rough_amp.x, rough_amp.y, k), &"rough")
 
 
 ## UNICUL punct de iesire. Intoarce true daca pulsul a plecat spre `output`.

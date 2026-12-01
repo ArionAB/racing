@@ -57,12 +57,12 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 # Cardurile: (frunza, sclipirile de pe crestete). Potrivite pe captura „inainte”:
 # maslinul vechi iesea pe ecran (167, 135, 59) in soare, smochinul (67-87, 106-127, 56-72).
 OLIVE_CARDS = ("A88B43", "B8B48C")
-FIG_CARDS = ("69A848", "A6C860")
+FIG_CARDS = ("74A444", "AEC85E")
 # Miezul, dupa `card_post` (tonul punctelor din umbra, nu CORE_SHADE-ul rosu al artarilor).
-OLIVE_CORE_TINT = (0.62, 0.56, 0.36)
+OLIVE_CORE_TINT = (0.72, 0.64, 0.40)
 FIG_CORE_TINT = (0.42, 0.60, 0.36)
 # Dungile trunchiului de maslin: inmultitorul culorii de varf pe fiecare fel de fata.
-TRUNK_TONE = {CREST: 1.0, GROOVE: 0.52, BARK: 0.78}
+TRUNK_TONE = {CREST: 1.0, GROOVE: 0.38, BARK: 0.74}
 
 CARD_AREA = {}
 
@@ -97,14 +97,14 @@ def build_olive(variant):
     r0 = 0.40 * k
     lean = Vector((0.32 * k, 0.12 * k, 0.0))
     path, radii = [], []
-    n = 6
+    n = 8
     for i in range(n):
         u = i / (n - 1.0)
         kink = Vector((0.10 * k * math.sin(u * math.pi * 2.1), 0.08 * k * math.sin(u * math.pi * 1.3 + 0.7), 0.0))
         path.append(lean * (u ** 1.3) + kink * (1.0 - 0.3 * u) + Vector((0.0, 0.0, split_z * u)))
         radii.append(r0 * (1.0 - 0.30 * u) * (1.0 + 0.08 * math.sin(u * 8.0)))
-    twisted_trunk(tr, path, radii, GROOVE, CREST, segments=12, flutes=3, depth=0.22,
-                  turns=0.9, crest=0.35, phase=0.6 + variant)
+    twisted_trunk(tr, path, radii, GROOVE, CREST, segments=12, flutes=3, depth=0.26,
+                  turns=0.9, crest=0.10, phase=0.6 + variant)
     root_flare(tr, r0, 4, BARK, seed=71 + variant, height=0.45 * k, reach=1.7, thick=0.17 * k,
                segments=5, toe=True)
     # noduri (umflaturi) pe trunchi: lemnul batran de maslin e plin de ele
@@ -128,7 +128,7 @@ def build_olive(variant):
         top = crown_c + d * (0.95 * k) + Vector((0.0, 0.0, 3.05 * k + rnd() * 0.25 * k))
         sp = [head - Vector((0, 0, 0.15 * k)), head.lerp(top, 0.45) + d * (0.25 * k), top]
         twisted_trunk(tr, sp, [radii[-1] * 0.72, radii[-1] * 0.55, radii[-1] * 0.36], GROOVE,
-                      CREST, segments=9, flutes=3, depth=0.18, turns=0.8, crest=0.20,
+                      CREST, segments=9, flutes=3, depth=0.20, turns=0.8, crest=0.05,
                       phase=1.7 * s, flat_start=False)
         tops.append(top)
 
@@ -140,12 +140,18 @@ def build_olive(variant):
     rings = ((zc + 0.55 * k, R * 0.62, 5 if big else 4),
              (zc - 0.02 * k, R * 1.00, 8 if big else 6),
              (zc - 0.62 * k, R * 0.78, 6 if big else 5))
-    gap_ring = 1                        # in etajul de mijloc lasam un gol (crengi la vedere)
+    # goluri: in etajul de mijloc unul (A) sau doua (B) smocuri lipsa, in cel de jos
+    # unul -- prin ele se vad crengile (coroana „usor rara”, nu glob plin)
     for ri, (z, r, m) in enumerate(rings):
         off = rnd() * 2.0 * math.pi
-        skip = int(rnd() * m) if (ri == gap_ring) else -1
+        first = int(rnd() * m)
+        skip = set()
+        if ri == 1:
+            skip = {first, (first + m // 2) % m} if big else {first}
+        elif ri == 2:
+            skip = {first}
         for i in range(m):
-            if i == skip:
+            if i in skip:
                 continue
             a = off + 2.0 * math.pi * i / m + (rnd() - 0.5) * 0.35
             rr = r * (0.88 + rnd() * 0.22)
@@ -265,8 +271,10 @@ def _post_with(core_tint):
                 ca = me.color_attributes.get("AO")
                 for i, d in enumerate(ca.data):
                     f = acc[i] / cnt[i] if cnt[i] else 1.0
-                    c = d.color
-                    d.color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
+                    # AO-ul copt se pastreaza doar pe jumatate: dungile (f) trebuie sa
+                    # bata umbrirea de contact, altfel sub clasa `bark` nu se citesc
+                    a = 0.50 + 0.50 * d.color[0]
+                    d.color = (a * f, a * f, a * f, 1.0)
     return _post
 
 

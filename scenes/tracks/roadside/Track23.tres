@@ -55,7 +55,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 5,
-"frac": 0.20600000000000002,
+"frac": 0.215,
 "gap": 1.2,
 "note": "exit, viraj 132 grade",
 "pattern": "cluster",

@@ -289,10 +289,29 @@ def build_rata():
             co.to_object("Rata_Core"), lv.to_object("Rata_Leaves"))
 
 
+# Miezul fagilor, mai deschis decat CORE_SHADE (care trage spre rosu-inchis, pentru artari):
+# in runda 3 pernele se ating si miezul continuu da masa padurii, dar cu tenta implicita iesea
+# aproape negru si se citea ca lespezi orizontale intunecate intre straturile de carduri
+# (portalul, 0.60). Aici ia tonul punctelor din umbra, deci se topeste in frunzis. Rata ramane
+# pe tenta implicita (acceptata asa). Acelasi mecanism ca CORE_TINT din build_jodhpur_trees.py.
+BEECH_CORE_TINT = (0.60, 0.64, 0.50)
+
+
+def _post(objs):
+    card_post(objs)
+    for o in objs:
+        if o.name.startswith("Beech_") and o.name.endswith("_Core"):
+            ca = o.data.color_attributes.get("AO")
+            for d in ca.data:
+                v = d.color[0] / CORE_SHADE[0]      # AO-ul copt, inainte de CORE_SHADE
+                d.color = (v * BEECH_CORE_TINT[0], v * BEECH_CORE_TINT[1],
+                           v * BEECH_CORE_TINT[2], 1.0)
+
+
 def _emit_tree(fn, name, budget):
     clear_built()
     emit_sf(list(fn()), "plants/%s.glb" % name, AO_TREE, smooth=SMOOTH_TREE, budget=budget,
-            post=card_post, blend="fio_%s.blend" % name, kit="fiordland")
+            post=_post, blend="fio_%s.blend" % name, kit="fiordland")
 
 
 for v in range(3):

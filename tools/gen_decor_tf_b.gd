@@ -745,10 +745,12 @@ func _lot_spec(key: String) -> Dictionary:
 			return {"model": "b_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "tf_jneapan", "nm": "B_Molid_" + parts[1] + "_" + parts[2]}
 		"pinea":
 			return {"model": "b_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "", "nm": "B_MolidA_" + parts[1] + "_" + parts[2]}
+		# Coroana punctata (dec 2026): UN stol pe tot fagul (`mesh` gol), FlockProp._stipple_parts
+		# adauga miezul + cardurile sau masa de departe; lotul de coroana separat nu se mai scrie.
 		"fag":
-			return {"model": "b_beech_a", "mesh": "Beech_Leaves", "cls": "tf_beech", "nm": "B_FagFrunze_" + parts[2]}
+			return {}
 		"fagb":
-			return {"model": "b_beech_a", "mesh": "Beech_Bark", "cls": "", "nm": "B_FagScoarta_" + parts[2]}
+			return {"model": "b_beech_a", "mesh": "", "cls": "", "nm": "B_FagScoarta_" + parts[2]}
 		"trunk":
 			return {"model": "b_pines", "mesh": "Trunk_" + parts[1].to_upper(), "cls": "", "nm": "B_Trunchi_" + parts[1] + "_" + parts[2]}
 		"rock":
@@ -789,7 +791,7 @@ func _flock_block(key: String) -> Array[String]:
 	var lines: Array[String] = []
 	var d: Dictionary = _flocks[key]
 	var spec := _lot_spec(key)
-	if (d["pos"] as PackedVector3Array).is_empty():
+	if spec.is_empty() or (d["pos"] as PackedVector3Array).is_empty():
 		return lines
 	lines.append_array(_block(spec["nm"], spec["model"], spec["mesh"], spec["cls"], d))
 	# scoarta jneapanului: pe `tf_jneapan` (atlasul o iese portocalie), aceleasi instante

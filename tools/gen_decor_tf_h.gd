@@ -716,10 +716,12 @@ func _lot_specs(key: String) -> Array:
 			return [{"model": "h_pines", "mesh": "Pine_" + parts[1], "cls": "", "nm": "H_MolidM_%s_%s" % [parts[1], parts[2]]}]
 		"trunk":
 			return [{"model": "h_pines", "mesh": "Trunk_" + parts[1], "cls": "", "nm": "H_Trunchi_%s_%s" % [parts[1], parts[2]]}]
+		# Coroana punctata (dec 2026): UN stol pe tot fagul (`mesh` gol), FlockProp._stipple_parts
+		# adauga miezul + cardurile sau masa de departe; lotul de coroana separat nu se mai scrie.
 		"fag":
-			return [{"model": "h_beech_" + parts[1], "mesh": "Beech_Leaves", "cls": "tf_beech", "nm": "H_FagCoroana_%s_%s" % [parts[1], parts[2]]}]
+			return []
 		"fagb":
-			return [{"model": "h_beech_" + parts[1], "mesh": "Beech_Bark", "cls": "", "nm": "H_FagScoarta_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "h_beech_" + parts[1], "mesh": "", "cls": "", "nm": "H_FagScoarta_%s_%s" % [parts[1], parts[2]]}]
 		"afin":
 			return [
 				{"model": "h_afin", "mesh": "Afin_Leaves", "cls": "", "nm": "H_AfinFrunze_" + parts[1]},

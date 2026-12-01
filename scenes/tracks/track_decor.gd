@@ -1458,11 +1458,10 @@ const STROMBOLI_CLASSES := {
 	"Pier_Fittings": Palette.TRI_PREFIX + "rust_metal",
 	# --- Scoarta: `bark` --------------------------------------------------
 	#
-	# Trunchiuri de maslin si de smochin (slot 9). Coroanele raman pe atlas:
-	# verdele argintiu al maslinului e slotul 13, si e chiar identitatea
-	# etajului de jos. `Olive_Trunk_` prinde ambele variante A/B.
-	"Olive_Trunk_": Palette.TRI_PREFIX + "bark",
-	"Fig_Trunk": Palette.TRI_PREFIX + "bark",
+	# Trunchiurile de maslin si de smochin (`Olive_Trunk_`, `Fig_Trunk`) au iesit
+	# de aici in dec 2026: arborii au COROANA PUNCTATA (noduri `StrOlive_*` /
+	# `StrFig_*`, tools/blender/build_stromboli_trees.py) si maparea lor, cu tot
+	# cu scoarta, e `WorldProp.STR_OLIVE` / `STR_FIG` (vezi `_stromboli_classes`).
 	# --- Frunzisul: `macchia` ---------------------------------------------
 	#
 	# Pana in august 2026 TOT frunzisul pistei statea pe atlas, adica pe o
@@ -1485,8 +1484,8 @@ const STROMBOLI_CLASSES := {
 	#
 	#   Cane_Clump      slot 21 = 100%
 	#   Caper_Bush      slot 13 = 100%
-	#   Fig_Canopy      slot 21 = 100%
-	#   Olive_Canopy_A  slot 13 = 100%      (la fel B)
+	#   Fig_Canopy      slot 21 = 100%      (pana in dec 2026, vezi mai jos)
+	#   Olive_Canopy_A  slot 13 = 100%      (la fel B; idem)
 	#   Ginestra_A      slot 21 =  87%, slot 13 = 13%    (la fel B: 86/14)
 	#   Prickly_A       slot 21 =  98%, slot 23 =  2%
 	#   Prickly_B       slot 21 =  91%, slot 23 =  9%
@@ -1523,10 +1522,11 @@ const STROMBOLI_CLASSES := {
 	# suculent (slot 21) si tufa arsa de soare (slot 13). Costa zero
 	# triunghiuri si un material, si e chiar ce spune un flanc mediteranean
 	# despre cat de uscata e panta.
-	"Fig_Canopy": Palette.TRI_PREFIX + "macchia",           # slot 21
+	# Coroanele maslinului si smochinului (`Olive_Canopy_` -> macchia_dry,
+	# `Fig_Canopy` -> macchia) au iesit in dec 2026: sunt carduri punctate, cu
+	# culoarea in varf (maslinul pastreaza familia galben-oliv a lui macchia_dry).
 	"Prickly_": Palette.TRI_PREFIX + "macchia",             # slot 21, ambele
 	"Ginestra_": Palette.TRI_PREFIX + "macchia",            # 87% slot 21
-	"Olive_Canopy_": Palette.TRI_PREFIX + "macchia_dry",    # slot 13, ambele
 	"Caper_Bush": Palette.TRI_PREFIX + "macchia_dry",       # slot 13
 	# --- Lemnaria: `wood` -------------------------------------------------
 	#
@@ -1919,14 +1919,22 @@ static func _place_alpine_prop(parent: Node3D, spec: TrackDecorSpec,
 ##    de zece ori mai scump.
 const SCATTER_STROMBOLI: Array[Dictionary] = [
 	# --- etajul de jos: terase, masline, vita ---------------------------------
-	{"glb": "stromboli/trees/olive_tree", "node": "Olive_Trunk_A",
-		"extra": ["Olive_Canopy_A"], "bands": ["mid", "back"],
+	# Arborii au coroana punctata (dec 2026): trunchi + miez + carduri. Masa de
+	# departe (`*_Crown`) NU se ia: in MultiMesh nu exista LOD pe instanta, deci
+	# arborele poarta mereu infatisarea de aproape, ca arborii pusi ca nod (unde
+	# WorldProp o ascunde). Ascunsa n-ar fi ajuns: `TrackDecorBatch.bake` coace
+	# si nodurile ascunse — pe captura ieseau perne galbene pline.
+	{"glb": "stromboli/trees/olive_tree", "node": "StrOlive_A_Trunk",
+		"extra": ["StrOlive_A_Core", "StrOlive_A_Leaves"],
+		"bands": ["mid", "back"],
 		"weight": 1.4, "scale": [0.85, 1.15], "collide": "trunk"},
-	{"glb": "stromboli/trees/olive_tree", "node": "Olive_Trunk_B",
-		"extra": ["Olive_Canopy_B"], "bands": ["back", "far"],
+	{"glb": "stromboli/trees/olive_tree", "node": "StrOlive_B_Trunk",
+		"extra": ["StrOlive_B_Core", "StrOlive_B_Leaves"],
+		"bands": ["back", "far"],
 		"weight": 1.0, "scale": [0.85, 1.20], "collide": "trunk"},
-	{"glb": "stromboli/trees/fig_tree", "node": "Fig_Trunk",
-		"extra": ["Fig_Canopy"], "bands": ["mid", "back"],
+	{"glb": "stromboli/trees/fig_tree", "node": "StrFig_Trunk",
+		"extra": ["StrFig_Core", "StrFig_Leaves"],
+		"bands": ["mid", "back"],
 		"weight": 0.8, "scale": [0.85, 1.15], "collide": "trunk"},
 	# --- tufaris: ieftin, deci des ---------------------------------------------
 	{"glb": "stromboli/plants/caper_bush", "node": "Caper_Bush",
@@ -2101,6 +2109,18 @@ static func _place_from_set(parent: Node3D, set: Array, band_name: String,
 	return true
 
 
+## Maparea scatter-ului Stromboli: STROMBOLI_CLASSES plus arborii punctati
+## (`WorldProp.STR_OLIVE` / `STR_FIG`, aceeasi mapare ca nodurile din scena).
+static var _str_classes: Dictionary = {}
+
+static func _stromboli_classes() -> Dictionary:
+	if _str_classes.is_empty():
+		_str_classes = STROMBOLI_CLASSES.duplicate()
+		_str_classes.merge(WorldProp.STR_OLIVE)
+		_str_classes.merge(WorldProp.STR_FIG)
+	return _str_classes
+
+
 ## Iarna pe Baikal: piesele vin din SCATTER_BAIKAL (lista de mai sus). Ce urmeaza
 ## dupa primul `if` e plasatorul vechi — aceleasi piese ca la alpin, fara ce nu
 ## are ce cauta in februarie — si ramane DOAR ca rezerva pentru un checkout fara
@@ -2116,7 +2136,7 @@ static func _place_stromboli_prop(parent: Node3D, spec: TrackDecorSpec,
 		band: Dictionary, rng: RandomNumberGenerator, mat: Callable,
 		satellite: bool) -> void:
 	if _place_from_set(parent, SCATTER_STROMBOLI, String(band["name"]),
-			spec.position, rng, satellite, STROMBOLI_CLASSES):
+			spec.position, rng, satellite, _stromboli_classes()):
 		return
 	_add_scatter(parent, spec.position, rng, mat)
 

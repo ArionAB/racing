@@ -886,6 +886,28 @@ const SF_CYPRESS_CLASSES := {
 	"Cypress_Core": Palette.CORE_PREFIX, "Cypress_Leaves": Palette.LEAF_PREFIX,
 }
 
+## Maslinul si smochinul Stromboli (dec 2026): arbori cu COROANA PUNCTATA
+## (tools/blender/build_stromboli_trees.py). Trunchiurile isi pastreaza scoarta
+## (`bark`, ca `Olive_Trunk_` / `Fig_Trunk` din kitul vechi); dungile deschise de
+## pe crestele trunchiului de maslin sunt in culoarea de varf, deci clasa
+## triplanara nu le sterge. Culoarea coroanei e in carduri (galben-oliv la maslin,
+## familia vechii `macchia_dry`; verde cald la smochin). Scrise o data, citite si
+## de `CLASSES_BY_MODEL` (nodurile din Track11.tscn), si de scatter-ul
+## `TrackDecor.SCATTER_STROMBOLI` (MultiMesh).
+const STR_OLIVE := {
+	"StrOlive_A_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrOlive_A_Crown": Palette.CROWN_PREFIX, "StrOlive_A_Core": Palette.CORE_PREFIX,
+	"StrOlive_A_Leaves": Palette.LEAF_PREFIX,
+	"StrOlive_B_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrOlive_B_Crown": Palette.CROWN_PREFIX, "StrOlive_B_Core": Palette.CORE_PREFIX,
+	"StrOlive_B_Leaves": Palette.LEAF_PREFIX,
+}
+const STR_FIG := {
+	"StrFig_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrFig_Crown": Palette.CROWN_PREFIX, "StrFig_Core": Palette.CORE_PREFIX,
+	"StrFig_Leaves": Palette.LEAF_PREFIX,
+}
+
 ## Cheia e numele fisierului .glb (fara extensie); valoarea, o mapare
 ## nume-de-parte -> clasa, aplicata DOAR instantelor modelului aluia.
 const CLASSES_BY_MODEL := {
@@ -1567,16 +1589,25 @@ const CLASSES_BY_MODEL := {
 		"Fever_Crown": Palette.CROWN_PREFIX, "Fever_Core": Palette.CORE_PREFIX,
 		"Fever_Leaves": Palette.LEAF_PREFIX,
 	},
-	# fig_tree: nodurile sunt `SerFig_*`, nu `Fig_*` — stem-ul "fig_tree" e si
-	# smochinul de Stromboli (Fig_Trunk / Fig_Canopy, din track_decor.gd), iar
-	# maparea cheie pe stem: numele de nod diferite le tin despartite. Lichenii
-	# stau in nodul trunchiului si iau scoarta, ca in kitul vechi (pe atlas,
-	# FOAM_WHITE curat, ieseau turturi albi in toata padurea de ceata).
+	# fig_tree: stem-ul e al DOUA fisiere — smochinul padurii de ceata
+	# (serengeti/plants/, noduri `SerFig_*`) si smochinul de pe flancul
+	# Stromboli (stromboli/trees/, noduri `StrFig_*`, dec 2026). Maparea cheie pe
+	# stem si potriveste pe prefix de nod, deci prefixele diferite le tin
+	# despartite in aceeasi intrare. Lichenii Serengeti stau in nodul
+	# trunchiului si iau scoarta, ca in kitul vechi (pe atlas, FOAM_WHITE curat,
+	# ieseau turturi albi in toata padurea de ceata).
 	"fig_tree": {
 		"SerFig_Trunk": Palette.TRI_PREFIX + "bark",
 		"SerFig_Crown": Palette.CROWN_PREFIX, "SerFig_Core": Palette.CORE_PREFIX,
 		"SerFig_Leaves": Palette.LEAF_PREFIX,
+		"StrFig_Trunk": Palette.TRI_PREFIX + "bark",
+		"StrFig_Crown": Palette.CROWN_PREFIX, "StrFig_Core": Palette.CORE_PREFIX,
+		"StrFig_Leaves": Palette.LEAF_PREFIX,
 	},
+	# Stromboli: maslinul batran (dec 2026, coroana punctata, doua variante A/B in
+	# acelasi fisier). Scris o data in `STR_OLIVE`, citit si de scatter-ul din
+	# `TrackDecor.SCATTER_STROMBOLI` (vezi `TrackDecor._stromboli_classes`).
+	"olive_tree": STR_OLIVE,
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},

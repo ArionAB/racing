@@ -148,8 +148,9 @@ func _grid() -> void:
 	_meta_last("metadata/peste_asfalt = true")
 
 
-## Semne cu calul, pe DREAPTA (vest), la 2,0 m de bordura, fara coliziune, cu
-## fata spre masinile care vin: unul la 15 m inainte de grila, unul la ~80 m.
+## Semne cu calul, pe DREAPTA (vest), la 2,0 m de bordura, cu fata spre masinile
+## care vin: unul la 15 m inainte de grila, unul la ~80 m. Coliziune "trunk" (dec 2026):
+## cilindru subtire pe stalp; pentru "bump" semnul (2,6 m) trece de MAX_HEIGHT_M.
 func _signs() -> void:
 	for back in [15.0, 80.0]:
 		var ss: float = _s_grid - back
@@ -157,7 +158,7 @@ func _signs() -> void:
 		var half: float = qs["half"]
 		var sp := _on(ss, -(half + 2.0))
 		var from: Vector3 = _at(ss - 25.0)["p"]
-		_raw("open_range_sign", "cSemn", sp, _face(from.x - sp.x, from.z - sp.z), 1.0, "none")
+		_raw("open_range_sign", "cSemn", sp, _face(from.x - sp.x, from.z - sp.z), 1.0, "trunk")
 
 
 var _pole_pos := PackedVector3Array()
@@ -195,7 +196,7 @@ func _poles() -> void:
 
 
 ## Gardul lui B (est, 11,5 m de axa) continua de la s = 246 si se opreste cu 3 m
-## inainte de grila.
+## inainte de grila. Solid ("hull" pe instanta), ca gardul lui B.
 func _fence() -> void:
 	var s := 246.0
 	while s + 4.0 <= _s_grid - 3.0:
@@ -203,7 +204,7 @@ func _fence() -> void:
 		var b := _off(_at(s + 4.0), 11.5)
 		var m := (a + b) * 0.5
 		_raw("wire_fence", "cGard", Vector3(m.x, _sol(m.x, m.z), m.z),
-			atan2(b.x - a.x, b.z - a.z), 1.0, "")
+			atan2(b.x - a.x, b.z - a.z), 1.0, "hull")
 		s += 4.0
 
 

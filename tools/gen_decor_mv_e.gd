@@ -229,7 +229,11 @@ func _talus() -> void:
 
 ## CIORCHINI de vegetatie (runda 2): 3-5 plante = 1 ienupar/tufa inalta + 1-2 salvii
 ## + 1 rabbitbrush. 6 pe parte pe valea deschisa; 3 chiar la 1-3 m de bordura
-## (intra in cadrul camerei). Toate fara coliziune.
+## (intra in cadrul camerei). Fara coliziune, cu o exceptie (dec 2026): ienuperul de
+## la >= JUNIPER_TRUNK_GAP de bordura isi primeste trunchiul (`trunk`), ca in B/C/F/G;
+## cel lipit de bordura ramane fantoma (regula de 2,5-3,8 m a celorlalte zone).
+const JUNIPER_TRUNK_GAP := 3.8
+
 func _clusters() -> void:
 	var n := _track.baked.size()
 	var made := 0
@@ -251,7 +255,8 @@ func _clusters() -> void:
 				var qq: Vector3 = _track.baked[i] + _track._side_at(i) * sg * d
 				qq.y = _sol_real(qq.x, qq.z, true) - 0.05
 				var sc := _rng.randf_range(0.9, 1.3) if pl == "juniper" else _rng.randf_range(1.3, 2.0)
-				_emit(pl, "Ciorchine", qq, _rng.randf_range(0.0, TAU), Vector3.ONE * sc, "none")
+				var mode := "trunk" if pl == "juniper" and d - _hw_eff(i) >= JUNIPER_TRUNK_GAP else "none"
+				_emit(pl, "Ciorchine", qq, _rng.randf_range(0.0, TAU), Vector3.ONE * sc, mode)
 				made += 1
 	print("; ciorchini: %d plante in 12 ciorchini" % made)
 

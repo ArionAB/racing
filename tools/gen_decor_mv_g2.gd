@@ -184,7 +184,8 @@ func _grid() -> void:
 	var half: float = qs["half"]
 	var sp := _on(ss, -(half + 2.5))
 	var from := _at(ss - 25.0)["p"] as Vector3
-	_raw("open_range_sign", "g2Semn", sp, _face(from.x - sp.x, from.z - sp.z), 1.0, "none")
+	# "trunk" (dec 2026): stalpul semnului opreste masina, ca la ZonaC.
+	_raw("open_range_sign", "g2Semn", sp, _face(from.x - sp.x, from.z - sp.z), 1.0, "trunk")
 
 
 var _pole_pos := PackedVector3Array()

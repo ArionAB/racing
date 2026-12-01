@@ -138,7 +138,9 @@ ITEMS = [
     ('A_CiobL4', 'rocks/marble_block_b.glb', _F0, -8.2, -25.0, {'coliziune': 'none', 'along': 20.0, 'scale': 0.4}),
     ('A_CiobL5', 'rocks/rubble_pile_a.glb', _F0, -8.4, 70.0, {'coliziune': 'none', 'along': 27.0, 'scale': 0.45}),
     ('A_CiobL6', 'rocks/marble_block_a.glb', _F0, -7.6, 10.0, {'coliziune': 'none', 'along': 32.0, 'scale': 0.6}),
-    ('A_CiobL7', 'rocks/block_informe_a.glb', _F0, -8.0, -40.0, {'coliziune': 'none', 'along': 49.0, 'scale': 0.5}),
+    # A_CiobL7 nu e ciob: block_informe_a la 0,5 iese 2,1 x 1,5 m (peste pragul de 0,8 m de mai sus), deci are
+    # hull (dec 2026, „ce s-ar lovi realist pe margine").
+    ('A_CiobL7', 'rocks/block_informe_a.glb', _F0, -8.0, -40.0, {'along': 49.0, 'scale': 0.5}),
     ('A_CiobL8', 'rocks/marble_block_a.glb', _F0, -9.5, 35.0, {'coliziune': 'none', 'along': 53.0, 'scale': 0.45}),
     ('A_CiobL9', 'rocks/rubble_pile_b.glb', _F0, -7.8, 120.0, {'coliziune': 'none', 'along': 58.0, 'scale': 0.5}),
     ('A_CiobL10', 'rocks/marble_block_b.glb', _F0, -8.2, 15.0, {'coliziune': 'none', 'along': 70.0, 'scale': 0.45}),

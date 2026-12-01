@@ -1580,6 +1580,12 @@ const CLASSES_BY_MODEL := {
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},
+	# Monument Valley: ienuparul de Utah (dec 2026) e arbore cu COROANA PUNCTATA
+	# (tools/blender/build_monument_trees.py). Trunchiul ramane pe atlas (scoarta
+	# maro cu fasii argintii si ciotul uscat sunt sloturi, nu clasa). Culoarea
+	# coroanei — verde-oliv inchis, rece — e in carduri. Covorul de vegetatie
+	# (`TrackDecor.MV_PLANT_CLASSES`) foloseste aceeasi mapare.
+	"juniper": MV_JUNIPER,
 
 	# --- Serengeti: PIELEA elefantului -------------------------------------
 	#
@@ -2111,6 +2117,13 @@ const CLASSES_BY_MODEL := {
 	# cenotaful (22/29, marmura), animalele, bazarul, candelele, tuk-tuk-ul,
 	# copacii (`Crown`/`Trunk` — niciun prefix global nu-i prinde, verificat
 	# cu tools/ProbeJodClase.tscn), orizontul (clasa lui vine din tema).
+}
+
+## Ienuparul punctat (dec 2026): masa de departe, miezul si cardurile. Scris o data,
+## citit si de `CLASSES_BY_MODEL["juniper"]`, si de covorul `TrackDecor.MV_PLANT_CLASSES`.
+const MV_JUNIPER := {
+	"Juniper_Crown": Palette.CROWN_PREFIX, "Juniper_Core": Palette.CORE_PREFIX,
+	"Juniper_Leaves": Palette.LEAF_PREFIX,
 }
 
 ## Clasele pieselor de stanca Monument Valley (vezi `CLASSES_BY_THEME`).

@@ -596,8 +596,13 @@ const MV_TALUS: Array[String] = ["rocks/talus_boulders_a.glb",
 
 ## Aceeasi clasa de salvie ca la DecorManual (`WorldProp.CLASSES_BY_THEME`), ca
 ## scatterul si piesele puse de mana sa fie aceeasi planta.
+## Ienuparul (dec 2026) e arbore cu coroana punctata: aceeasi mapare ca DecorManual
+## (`WorldProp.MV_JUNIPER`). In MultiMesh nu exista LOD pe instanta, deci covorul
+## poarta infatisarea de aproape (miez + carduri); masa de departe se ascunde in
+## `_mv_parts`, ca la arborii pusi ca nod.
 const MV_PLANT_CLASSES := {
 	"sagebrush": {"Sagebrush_Foliage": Palette.TRI_PREFIX + "mv_sage"},
+	"juniper": WorldProp.MV_JUNIPER,
 }
 const MV_TALUS_CLASSES := {"Talus_Scree": Palette.TRI_PREFIX + "mv_sandstone"}
 
@@ -1010,11 +1015,22 @@ static func _mv_parts(key: String) -> Array:
 			else:
 				Palette.apply_class_materials(node, MV_PLANT_CLASSES.get(
 					key.get_file().get_basename(), {}))
+				_mv_hide_crowns(node)
 	if node != null:
 		_mv_collect(node, Transform3D.IDENTITY, true, parts)
 		node.free()
 	_mv_tpl[key] = parts
 	return parts
+
+
+## Arbore punctat in covor: masa de departe (`*_Crown`) nu intra in MultiMesh
+## (`_mv_collect` sare nodurile ascunse), ramane miezul + cardurile.
+static func _mv_hide_crowns(n: Node) -> void:
+	for c in n.get_children():
+		_mv_hide_crowns(c)
+	var mi := n as MeshInstance3D
+	if mi != null and Palette.is_crown_material(mi.material_override):
+		mi.visible = false
 
 
 static func _mv_collect(n: Node3D, xf: Transform3D, is_root: bool,

@@ -1865,6 +1865,18 @@ const CLASSES_BY_MODEL := {
 	"sf_street_tree": {"StreetTree_Trunk": Palette.ATLAS_PREFIX,
 		"StreetTree_Crown": Palette.CROWN_PREFIX, "StreetTree_Core": Palette.CORE_PREFIX,
 		"StreetTree_Leaves": Palette.LEAF_PREFIX},
+	# Jodhpur, arborii (dec 2026): COROANA PUNCTATA (tools/blender/build_jodhpur_trees.py),
+	# khejri rar si prafuit, neem lat si des. Pana atunci erau `Trunk` + `Crown` pe atlas,
+	# fara nicio mapare; numele de nod au acum prefixul speciei (`Trunk`/`Crown` goale sunt
+	# si fagii din Fiordland). Trunchiul ramane pe atlas (scoarta din kitul vechi), scris
+	# explicit ca nicio mapare globala de prefix sa nu-l prinda. Culoarea coroanei e in
+	# carduri, deci nicio remapare de slot / VERTEX_DIM pe aceste modele.
+	"neem_tree": {"Neem_Trunk": Palette.ATLAS_PREFIX,
+		"Neem_Crown": Palette.CROWN_PREFIX, "Neem_Core": Palette.CORE_PREFIX,
+		"Neem_Leaves": Palette.LEAF_PREFIX},
+	"khejri_tree": {"Khejri_Trunk": Palette.ATLAS_PREFIX,
+		"Khejri_Crown": Palette.CROWN_PREFIX, "Khejri_Core": Palette.CORE_PREFIX,
+		"Khejri_Leaves": Palette.LEAF_PREFIX},
 	"blue_house_a": {
 		"House_Wall": Palette.TRI_PREFIX + "blue_lime_light",
 		"House_Rail": Palette.ATLAS_PREFIX, "House_Trim": Palette.ATLAS_PREFIX,

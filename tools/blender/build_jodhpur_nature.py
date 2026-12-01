@@ -6,12 +6,12 @@ docs/asset_briefs/jodhpur_kit.md).
   jodhpur/rocks/rhyolite_boulder_c.glb   bolovan de riolit 2,5 x 2,0 x 1,6 m
   jodhpur/rocks/rock_slab.glb            lespede joasa 4,0 x 2,5 x 0,8 m
   jodhpur/plants/euphorbia.glb           euforbia-candelabru 2,2 m, <= 300 tri
-  jodhpur/plants/neem_tree.glb           neem 7 m, Trunk + Crown, <= 400 tri
-  jodhpur/plants/khejri_tree.glb         khejri 6 m, Trunk + Crown, <= 400 tri
   jodhpur/props/diya.glb                 candela de lut, O SINGURA plasa, <= 24 tri
   jodhpur/props/floating_diya.glb        candela pe frunza, O SINGURA plasa, <= 40 tri
 
 Fundalul (`rocks/jodhpur_horizon.glb`) NU e aici: `build_jodhpur_horizon.py`.
+Arborii (neem, khejri) NU mai sunt aici din dec 2026: au coroana punctata si se
+construiesc in `build_jodhpur_trees.py` (o rulare a acestui script nu-i mai suprascrie).
 
 **Stancile sunt ANVELOPE CONVEXE**, nu elipsoide perturbate. Planșa le deseneaza
 cu fatete mari, plate si muchii drepte (brief: "nu rotunjite"); `rock()`/
@@ -35,10 +35,8 @@ from mathutils import Vector, Matrix
 
 # Sloturile (brief §0.4)
 RHYOLITE = ROCK_DARK        # riolit: corect aici (nu bazalt), clasa `rhyolite`
-LEAF = CACTUS_GREEN         # coroane, euforbia
-LEAF_TOP = TROPICAL_GREEN   # fetele de sus ale coroanelor / capacele coloanelor
-BARK = LOG_DARK
-BARK_LIGHT = WOOD
+LEAF = CACTUS_GREEN         # euforbia
+LEAF_TOP = TROPICAL_GREEN   # capacele coloanelor euforbiei
 SOIL = ROCK_DARK            # movila de pamant de sub euforbie (brun-roscat)
 CLAY = TILE_TERRACOTTA      # lut ars: corect pe candela (brief §1.7)
 OIL = RUST                  # interiorul candelei, lut ars mai inchis / ulei
@@ -46,8 +44,6 @@ LEAF_PLATE = TROPICAL_GREEN  # talgerul de frunza al candelei plutitoare
 
 AO_ROCK = dict(samples=24, dist=1.6, gradient="vertical",
                low=0.62, high=1.00, power=0.9, floor=0.30)
-AO_TREE = dict(samples=16, dist=3.0, gradient="vertical",
-               low=0.55, high=1.00, power=0.85, floor=0.25)
 AO_SMALL = dict(samples=16, dist=0.8, gradient="vertical",
                 low=0.60, high=1.00, power=0.9, floor=0.28)
 AO_TINY = dict(samples=8, dist=0.05, gradient="vertical",
@@ -310,113 +306,6 @@ def euphorbia():
     return b.to_object("Euphorbia")
 
 
-def neem_tree():
-    """`neem_tree.png` -- lista de elemente:
-
-      TRUNK
-      - trunchi gros, scurt, maro mediu (WOOD), cu talpa evazata pe sol
-      - se desface la ~1/3 din inaltime (~2,1 m) in 3 CRENGI principale:
-        stanga, dreapta si una spre spate, toate in V, intra in coroana;
-        se vad sub coroana
-      CROWN
-      - coroana PLINA, ROTUNDA, un singur nor compact, FARA goluri de cer
-      - o masa centrala + 7 umflaturi pe contur (5-7 volume in silueta):
-        2 laterale joase, 1 in fata, 2 in spate, 2 sus (varful e cocoasat,
-        nu o calota neteda)
-      - baza coroanei la ~37% din inaltime pe margini (trunchiul se vede
-        ~2,5 m), latimea coroanei ~1,2 x inaltimea ei (h/l total 0,81)
-      - verde plin; fetele de sus TROPICAL_GREEN
-    Cote: 7 m inaltime, ~8,6 m latime. Buget <= 400 tri.
-    """
-    bt = Builder()
-    bt.taper_sweep([(0, 0, -0.05), (0, 0, 0.45), (0.05, 0.0, 2.2)],
-                   [0.66, 0.42, 0.36], BARK_LIGHT, segments=6, cap_start=False,
-                   cap_end=False)
-    fork = Vector((0.05, 0.0, 2.05))
-    for tip in ((0.30, -2.0, 3.7), (0.25, 1.9, 3.6), (-1.5, 0.2, 3.9)):
-        bt.taper_sweep([fork, Vector(tip)], [0.28, 0.15], BARK_LIGHT, segments=5,
-                       cap_start=False, cap_end=False)
-    trunk = bt.to_object("Trunk")
-
-    bc = Builder()
-    # masa centrala: tine coroana PLINA (nicio gaura intre umflaturi)
-    bc.boulder((0.0, 0.0, 5.0), (7.0, 7.2, 3.9), LEAF, seed=701,
-               segments=8, rings=5, deviation=0.06)
-    bumps = [  # (centru, marime)
-        ((0.4, -3.0, 4.0), (3.2, 2.8, 2.9)),      # stanga, jos
-        ((0.3, 3.0, 4.0), (3.2, 2.8, 2.9)),       # dreapta, jos
-        ((2.6, 0.2, 4.6), (2.8, 3.4, 2.6)),       # fata
-        ((-2.3, -1.6, 4.9), (3.0, 3.0, 2.8)),     # spate-stanga
-        ((-2.2, 1.8, 4.8), (3.0, 3.0, 2.8)),      # spate-dreapta
-        ((0.6, -1.3, 6.0), (3.2, 3.0, 1.9)),      # sus-stanga
-        ((0.2, 1.5, 6.1), (3.0, 3.0, 1.8)),       # sus-dreapta
-    ]
-    for k, (c, s) in enumerate(bumps):
-        bc.boulder(c, s, LEAF, seed=733 + k * 13, segments=6, rings=3,
-                   deviation=0.10)
-    top_faces_to(bc, LEAF, LEAF_TOP, nz=0.8)
-    crown = bc.to_object("Crown")
-    return [trunk, crown]
-
-
-def khejri_tree():
-    """`khejri_tree.png` -- lista de elemente:
-
-      TRUNK
-      - trunchi RASUCIT, scurt (~1,6 m), maro mediu, talpa evazata
-      - se desface JOS in 2 BRATE mari in V larg; fiecare brat se mai
-        desface -> 5 crengi care urca oblic in placile coroanei; crengile
-        se VAD printre placi si sub ele
-      CROWN
-      - coroana RARA, TURTITA, in UMBRELA: 5 PLACI late de frunzis, la cote
-        diferite, cu CERUL VIZIBIL printre ele (spre deosebire de neem)
-      - placa din mijloc cea mai sus; cele laterale mai jos (streasina
-        umbrelei); coroana mult mai lata decat groasa
-      - baza coroanei la ~55% din inaltime; trunchiul si bratele se vad pe
-        ~3,3 m
-      - verde (acelasi slot ca la neem; diferenta e silueta)
-    Cote: 6 m inaltime, ~7,4 m latime (h/l 0,81). Buget <= 400 tri.
-    """
-    bt = Builder()
-    # trunchiul rasucit: S usor pe Y si X
-    bt.taper_sweep([(0, 0, -0.05), (0.10, -0.12, 0.6), (-0.08, 0.06, 1.15),
-                    (0.05, 0.0, 1.6)], [0.44, 0.30, 0.27, 0.25], BARK_LIGHT,
-                   segments=6, cap_start=False, cap_end=False)
-    fork = Vector((0.05, 0.0, 1.55))
-    arm_l = Vector((0.2, -1.5, 3.2))
-    arm_r = Vector((0.0, 1.45, 3.1))
-    bt.taper_sweep([fork, arm_l], [0.24, 0.17], BARK_LIGHT, segments=5,
-                   cap_start=False, cap_end=False)
-    bt.taper_sweep([fork, arm_r], [0.24, 0.17], BARK_LIGHT, segments=5,
-                   cap_start=False, cap_end=False)
-    plates = [  # (centru, marime) -- placi late, turtite
-        ((0.0, 0.1, 5.3), (4.2, 3.8, 1.3)),       # mijloc, sus
-        ((0.3, -2.2, 4.55), (3.8, 3.4, 1.2)),     # stanga
-        ((0.1, 2.2, 4.6), (3.8, 3.4, 1.2)),       # dreapta
-        ((1.9, -0.5, 4.25), (3.4, 3.0, 1.1)),     # fata
-        ((-1.9, 0.6, 4.5), (3.4, 3.0, 1.1)),      # spate
-    ]
-    for c, s in plates:
-        if c[1] < -1.0:
-            src = arm_l
-        elif c[1] > 1.0:
-            src = arm_r
-        else:
-            src = arm_l if c[0] > 0.5 else arm_r
-        tip = Vector((c[0] * 0.8, c[1] * 0.8, c[2] - s[2] * 0.2))
-        bt.taper_sweep([src, tip], [0.15, 0.08], BARK_LIGHT, segments=5,
-                       cap_start=False, cap_end=False)
-    trunk = bt.to_object("Trunk")
-
-    bc = Builder()
-    for k, (c, s) in enumerate(plates):
-        bc.boulder(c, s, LEAF, seed=811 + k * 17, segments=8, rings=3,
-                   deviation=0.12)
-    top_faces_to(bc, LEAF, LEAF_TOP, nz=0.8)
-    crown = bc.to_object("Crown")
-    return [trunk, crown]
-
-
 # ===========================================================================
 # 3. CANDELELE
 # ===========================================================================
@@ -512,10 +401,6 @@ if __name__ == "__main__":
     # plantele: coloanele raman muchiate (unghi mic), coroanele netede
     run(euphorbia, "plants/euphorbia.glb", AO_SMALL, "jodhpur_euphorbia.blend", 300,
         smooth_angle=30.0)
-    run(neem_tree, "plants/neem_tree.glb", AO_TREE, "jodhpur_neem_tree.blend", 400,
-        smooth_angle=65.0)
-    run(khejri_tree, "plants/khejri_tree.glb", AO_TREE, "jodhpur_khejri_tree.blend", 400,
-        smooth_angle=65.0)
     run(diya, "props/diya.glb", AO_TINY, "jodhpur_diya.blend", 24)
     run(floating_diya, "props/floating_diya.glb", AO_TINY, "jodhpur_floating_diya.blend", 40)
 

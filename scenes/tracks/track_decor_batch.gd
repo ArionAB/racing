@@ -179,7 +179,12 @@ static func _emit(groups: Dictionary, holder: Node3D, sway: SwayDriver) -> int:
 		mmi.multimesh = mm
 		mmi.material_override = g["mat"]
 		mmi.cast_shadow = g["shadow"]
-		holder.add_child(mmi)
+		# Nume LIZIBIL si la coliziune (`true`): doua GLB-uri cu acelasi nume de
+		# nod (talus_boulders_a/_b -> Talus_Scree) in aceeasi celula dadeau al
+		# doilea chunk „@MultiMeshInstance3D@N", orb pentru oricine citeste
+		# numele (probe_decor._source_of, SoftVegetation). Copiii stau intr-un
+		# HashMap pe nume, deci verificarea e ieftina.
+		holder.add_child(mmi, true)
 		instances += xforms.size()
 		if sway != null:
 			for idx: int in g["sway"]:

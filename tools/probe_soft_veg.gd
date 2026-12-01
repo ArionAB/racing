@@ -173,6 +173,13 @@ func _test_rough_registry() -> void:
 		"plantele joase care scapau: Euphorbia, Beach_Grass, Flowers, Tussock, Bromeliad, Fan")
 	_check(not SoftVeg.is_bush_name("Fanion_0_0") and not SoftVeg.is_bush_name("Grass_6_-"),
 		"...dar nu Fanion, nici iarba densa")
+	_check(SoftVeg.is_rock_name("Driftwood_2_1") and SoftVeg.is_rock_name("Coral_Pebbles_0_0")
+		and SoftVeg.is_rock_name("Rock_002_Accente_1_1") and SoftVeg.is_rock_name("Rock_3_-1")
+		and not SoftVeg.is_rock_name("Rocket_0_0") and not SoftVeg.is_rock_name("Rock_Wall_0_0"),
+		"lemn plutit, pietris de coral, Rock_<n>; nu Rocket, nu Rock_Wall")
+	_check(SoftVeg.is_bush_name("Rosette_A_0_0") and SoftVeg.is_bush_name("F_Flori_s1_2_2")
+		and SoftVeg.is_bush_name("Yucca_0_0") and SoftVeg.is_bush_name("F_JnAce_a_s0_1_1"),
+		"rozete, flori, yucca, jneapan")
 	var root := Node3D.new()
 	add_child(root)
 	SoftVeg.add_rock(root, Vector3(300, 0, 0), 0.8, 0.9) # bolovan

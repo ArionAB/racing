@@ -22,10 +22,11 @@ extends RefCounted
 ## CE E DEJA SOLID NU INTRA. Acelasi mesh poate fi solid intr-un loc si fantoma
 ## in altul (stanca a doua dintr-un pachet ramane fantoma, prima are corp; un
 ## ienupar are trunchi). Registrul nu stie din chunk care e care, asa ca intreaba
-## fizica: prima data cand o masina ajunge langa o celula, fiecare intrare a ei e
-## verificata cu o sfera mica deasupra bazei (`solid_at`); daca acolo e un corp
-## static, intrarea pleaca. O data pe celula, doar pe celulele prin care trece
-## cineva — fara cost la incarcare.
+## fizica: prima data cand o masina ATINGE o intrare, ea e verificata cu o sfera
+## mica deasupra bazei (`solid_at`); daca acolo e un corp static, intrarea e
+## marcata solida si nu mai conteaza. O singura interogare per intrare, doar pe
+## intrarile prin care trece cineva — fara cost la incarcare si fara rafala de
+## interogari cand sase masini pleaca de pe grila prin aceeasi celula.
 ##
 ## CE NU INTRA, cu buna stiinta: iarba densa (`Grass*` din TrackGrass — mii de
 ## fire pe metru, ar fi un nor continuu), copacii si stancile mari (au coliziune
@@ -39,10 +40,10 @@ extends RefCounted
 ## `add_bush` / `add_rock` pun intrari direct.
 
 const CELL_M: float = 6.0
-const NAME_RE: String = "(?i)bush|shrub|scrub|sage|brush|fern|hibiscus|caper|ginestra|cane|tuft|broadleaf|karikomi|jneapan|euphorbia|beach_grass|bujor|flower|prickly|tussock|bromeliad|leaf_pile|vine_row|bougainvillea|^fan_"
+const NAME_RE: String = "(?i)bush|shrub|scrub|sage|brush|fern|hibiscus|caper|ginestra|cane|tuft|broadleaf|karikomi|jneapan|euphorbia|beach_grass|bujor|flower|prickly|tussock|bromeliad|leaf_pile|vine_row|bougainvillea|^fan_|rosette|flori|afin|yucca|jnace|jnscoarta"
 ## Pietre mici lasate fantoma: kitul de stanci S, clusterele, coralul, grohotisul,
 ## moloz, pietris. Explicit, ca sa nu prinda pavajul si statuile (`*_Stone`).
-const ROCK_RE: String = "(?i)^(kit_s|canyon_s|cluster_s|coral_rock|gneiss_block|talus_scree|scoria|pebbles|moss_boulder|rubble_|scree_|kopje_boulder)"
+const ROCK_RE: String = "(?i)^(kit_s|canyon_s|cluster_s|coral_rock|gneiss_block|talus_scree|scoria|pebbles|moss_boulder|rubble_|scree_|kopje_boulder|driftwood|coral_pebbles|iceshards|rock(_-?[0-9]|$))"
 ## Latura tufei = jumatate din cutia mesh-ului, cu un factor: cutia include
 ## frunzele rare de la margine.
 const RADIUS_FRACTION: float = 0.7
@@ -59,8 +60,11 @@ const ROUGH_MIN_K: float = 0.3
 ## bazei, ca sa nu atinga solul pe o panta obisnuita.
 const SOLID_PROBE_LIFT: float = 0.6
 const SOLID_PROBE_R: float = 0.25
+## O intrare: x, y, z, raza, inaltime, stare (0 = neverificata, 1 = moale,
+## -1 = sta pe un corp static).
+const STRIDE: int = 6
 
-## root.get_instance_id() -> {cells, count, rough, rough_count, scanned, settled}
+## root.get_instance_id() -> {cells, count, rough, rough_count, scanned}
 static var _cache: Dictionary = {}
 static var _regex: RegEx = null
 static var _rock_regex: RegEx = null
@@ -75,7 +79,7 @@ static func _entry(root: Node3D) -> Dictionary:
 			if not is_instance_id_valid(k):
 				_cache.erase(k)
 		_cache[id] = {"cells": {}, "count": 0, "rough": {}, "rough_count": 0,
-			"scanned": false, "settled": {}}
+			"scanned": false}
 	return _cache[id]
 
 
@@ -99,7 +103,7 @@ static func _put(e: Dictionary, key: String, pos: Vector3, radius: float, height
 	var cell := Vector2i(floori(pos.x / CELL_M), floori(pos.z / CELL_M))
 	var cells: Dictionary = e[key]
 	var arr: PackedFloat32Array = cells.get(cell, PackedFloat32Array())
-	arr.append_array(PackedFloat32Array([pos.x, pos.y, pos.z, radius, height]))
+	arr.append_array(PackedFloat32Array([pos.x, pos.y, pos.z, radius, height, 0.0]))
 	cells[cell] = arr
 
 
@@ -206,32 +210,35 @@ static func solid_at(space: PhysicsDirectSpaceState3D, base: Vector3) -> bool:
 	return false
 
 
-## Scoate din celula intrarile care stau pe un corp static. O data pe celula si
-## fel; fara `space` (sonde fara fizica) nu face nimic si nu marcheaza.
-static func _settle(e: Dictionary, key: String, cell: Vector2i,
-		space: PhysicsDirectSpaceState3D) -> void:
-	if space == null:
-		return
-	var settled: Dictionary = e["settled"]
-	var tag := Vector3i(cell.x, cell.y, 0 if key == "cells" else 1)
-	if settled.has(tag):
-		return
-	settled[tag] = true
-	var cells: Dictionary = e[key]
-	if not cells.has(cell):
-		return
-	var arr: PackedFloat32Array = cells[cell]
-	var kept := PackedFloat32Array()
-	var i := 0
-	while i < arr.size():
-		if not solid_at(space, Vector3(arr[i], arr[i + 1], arr[i + 2])):
-			kept.append_array(arr.slice(i, i + 5))
-		i += 5
-	var dropped := (arr.size() - kept.size()) / 5
-	if dropped > 0:
+## Verifica TOATE intrarile deodata (unelte de masurat; jocul verifica lenes, in
+## `_deepest`). Intoarce cate au iesit solide.
+static func settle_all(root: Node3D, space: PhysicsDirectSpaceState3D) -> int:
+	var e := _entry(root)
+	var solid := 0
+	for key: String in ["cells", "rough"]:
+		var cells: Dictionary = e[key]
+		for cell: Vector2i in cells.keys():
+			var arr: PackedFloat32Array = cells[cell]
+			var i := 0
+			while i < arr.size():
+				if arr[i + 5] == 0.0:
+					solid += _resolve(e, key, arr, i, space)
+				i += STRIDE
+			cells[cell] = arr
+	return solid
+
+
+## Hotaraste starea intrarii de la `i` (scrie in `arr`, apelantul il pune inapoi).
+## Intoarce 1 daca a iesit solida.
+static func _resolve(e: Dictionary, key: String, arr: PackedFloat32Array, i: int,
+		space: PhysicsDirectSpaceState3D) -> int:
+	if solid_at(space, Vector3(arr[i], arr[i + 1], arr[i + 2])):
+		arr[i + 5] = -1.0
 		var ck := "count" if key == "cells" else "rough_count"
-		e[ck] = int(e[ck]) - dropped
-	cells[cell] = kept
+		e[ck] = int(e[ck]) - 1
+		return 1
+	arr[i + 5] = 1.0
+	return 0
 
 
 ## Cea mai adanca intrare din `key` la `pos`: 0 = in afara, 1 = in centru.
@@ -247,21 +254,25 @@ static func _deepest(e: Dictionary, key: String, pos: Vector3, reach_pad: float,
 			var cell := Vector2i(cx + dx, cz + dz)
 			if not cells.has(cell):
 				continue
-			_settle(e, key, cell, space)
 			var arr: PackedFloat32Array = cells[cell]
 			var i := 0
 			while i < arr.size():
 				var ex := pos.x - arr[i]
 				var ez := pos.z - arr[i + 2]
 				var reach: float = arr[i + 3] + reach_pad
-				if ex * ex + ez * ez < reach * reach:
+				if arr[i + 5] >= 0.0 and ex * ex + ez * ez < reach * reach:
 					var dy := pos.y - arr[i + 1]
 					if dy > -0.6 and dy < arr[i + 4] + 0.3:
-						var d := 1.0 - sqrt(ex * ex + ez * ez) / reach
-						if rock:
-							d *= clampf(arr[i + 4] / ROUGH_FULL_H, ROUGH_MIN_K, 1.0)
-						best = maxf(best, d)
-				i += 5
+						if arr[i + 5] == 0.0 and space != null:
+							# Prima atingere: intreaba fizica o data, tine minte.
+							_resolve(e, key, arr, i, space)
+							cells[cell] = arr
+						if arr[i + 5] >= 0.0:
+							var d := 1.0 - sqrt(ex * ex + ez * ez) / reach
+							if rock:
+								d *= clampf(arr[i + 4] / ROUGH_FULL_H, ROUGH_MIN_K, 1.0)
+							best = maxf(best, d)
+				i += STRIDE
 	return best
 
 

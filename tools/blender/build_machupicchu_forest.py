@@ -1,7 +1,6 @@
 """Machu Picchu — PADUREA DE NORI SI TABARA (plansa de inventar, randurile 9 si 10).
 
-  machupicchu/plants/polylepis_a.glb      quenual de 4 m, trunchi rasucit
-  machupicchu/plants/polylepis_b.glb      quenual de 7 m, doua trunchiuri din aceeasi baza
+  (polylepis_a / polylepis_b: din dec 2026 in build_machupicchu_trees.py, coroana punctata)
   machupicchu/plants/tree_fern.glb        feriga arborescenta, 4 m, 8 frunze in evantai
   machupicchu/plants/bromeliad.glb        rozeta de 0.6 m (se aseaza inclinat pe pereti)
   machupicchu/plants/orchid_cluster.glb   0.4 m, 5 flori pe tije — singura planta saturata
@@ -72,170 +71,10 @@ PACK_SLOTS = (PAINTED, RUST, LOG_DARK, CACTUS_GREEN)
 
 # --- polylepis (quenual) -----------------------------------------------------
 #
-# Specia se recunoaste dupa DOUA lucruri, si amandoua sunt geometrie, nu
-# culoare: trunchiul RASUCIT (nu un stalp drept) si scoarta care se desprinde
-# in foi. Un `taper_sweep` pe o cale sinuoasa da primul; niste placi subtiri
-# lipite tangential dau al doilea.
-#
-# Coroana e din bulgari TURTITI: un elipsoid rotund ar fi un stejar. Quenualul
-# de altitudine are coroana marunta si neregulata, asezata in cateva mase.
-
-def _twisted_trunk(b, base, height, r_base, r_top, seed, lean=0.35,
-                   segments=7, slot=BARK):
-    """Trunchi care se rasuceste: o cale sinuoasa in XY, nu un stalp.
-
-    Intoarce punctele de pe axa, ca ramurile si coroana sa plece de pe ele.
-    Rasucirea se face cu un unghi care AVANSEAZA cu cota (nu cu zgomot pur):
-    asa iese o spirala lenta, care e exact cum creste quenualul batut de vant,
-    in loc de un trunchi care serpuieste aleator.
-    """
-    rand = _lcg(seed)
-    n = 5
-    a0 = rand() * 6.28
-    pts, radii = [], []
-    for i in range(n):
-        t = i / float(n - 1)
-        # spirala: unghiul avanseaza constant, raza creste cu cota
-        a = a0 + t * 2.6
-        r = lean * height * 0.11 * (t ** 1.2)
-        pts.append(Vector((base[0] + math.cos(a) * r,
-                           base[1] + math.sin(a) * r,
-                           base[2] + height * t)))
-        radii.append(r_base + (r_top - r_base) * (t ** 0.85))
-    b.taper_sweep(pts, radii, slot, segments=segments)
-    return pts
-
-
-def _bark_peels(b, axis, count, seed, width=0.18, slot=BARK_PEEL):
-    """Foi de scoarta desprinse: placi subtiri, tangente la trunchi, cu capatul
-    de jos departat de el.
-
-    Sunt semnatura quenualului. Se fac cu `blade` (lamela cu GROSIME), nu cu
-    plane: o foaie de scoarta e vazuta si din spate cand treci pe langa copac,
-    iar un plan ar disparea la culling.
-    """
-    rand = _lcg(seed)
-    for k in range(count):
-        t = 0.18 + 0.62 * (k / max(count - 1.0, 1.0)) + rand() * 0.08
-        i = min(int(t * (len(axis) - 1)), len(axis) - 2)
-        f = t * (len(axis) - 1) - i
-        p = axis[i].lerp(axis[i + 1], f)
-        a = rand() * 6.28
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        h = 0.55 + rand() * 0.55
-        # Foaia pleaca lipita de trunchi si se DESPRINDE in jos: capatul de jos
-        # iese in afara cu cativa centimetri. Asta e ce citeste ca scoarta care
-        # se cojeste, nu ca o aripioara lipita.
-        #
-        # Desprinderea e MARE (0.34 la capat, nu 0.22) si foaia mai lunga:
-        # masurat pe plansa, la 0.22 m foile nu se distingeau deloc de trunchi
-        # — costau triunghiuri fara sa aduca semnatura speciei. Daca un detaliu
-        # nu se vede, ori se mareste pana se vede, ori se scoate.
-        path = [p + d * 0.05, p + d * 0.14 - Vector((0, 0, h * 0.55)),
-                p + d * 0.34 - Vector((0, 0, h))]
-        b.blade(path, [width * 0.8, width * 1.25, width * 0.6], 0.03, slot,
-                up=d.cross(Vector((0, 0, 1))))
-
-
-def _crown_mass(b, center, radius, lumps, seed, squash=0.95):
-    """Coroana: bulgari cu centrele DECALATE (nu coaxiale).
-
-    Uniformitatea rotationala citeste a plastic (lectia valului 1), deci
-    fiecare bulgare isi are unghiul, raza si marimea lui, iar unul din trei ia
-    slotul de varf decolorat.
-
-    `squash` e aproape 1 DELIBERAT, si e diferenta dintre quenual si acacie.
-    Prima versiune folosea 0.55 (bulgari turtiti, reteta acaciei de la
-    Serengeti) si in plansa quenualul iesea leit o acacie-umbrela: coroana
-    plata, lata, asezata sus pe un trunchi gol. Quenualul de altitudine are
-    coroana NEREGULATA si ADUNATA — o masa aproape sferica, spartita in
-    cateva bucati de marimi diferite. Turtirea e ce face umbrela, deci se
-    scoate.
-    """
-    rand = _lcg(seed)
-    for k in range(lumps):
-        a = 2.0 * math.pi * k / lumps + rand() * 0.8
-        r = 0.0 if k == 0 else radius * (0.42 + rand() * 0.42)
-        # marimi mult mai INEGALE intre bulgari (0.45..1.05 din raza): o
-        # coroana din bucati egale citeste ca un ciorchine de bile
-        size = radius * (0.82 if k == 0 else 0.45 + rand() * 0.60)
-        z = center[2] + (rand() - 0.5) * radius * 0.80
-        slot = LEAF_TIP if k % 3 == 2 else LEAF
-        b.boulder((center[0] + math.cos(a) * r, center[1] + math.sin(a) * r, z),
-                  (size, size * (0.82 + rand() * 0.24), size * squash), slot,
-                  seed=seed + k * 13, segments=6, rings=3, deviation=0.17)
-
-
-def _polylepis_branches(b, top, height, count, seed, radius):
-    """Ramurile: pleaca din varful trunchiului si urca in afara, cu o
-    ramificatie pe fiecare. Fara ele coroana pluteste peste un bat."""
-    rand = _lcg(seed)
-    for k in range(count):
-        a = 2.0 * math.pi * k / count + rand() * 0.7
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        L = radius * (0.72 + rand() * 0.5)
-        mid = top + d * (L * 0.45) + Vector((0, 0, height * 0.07))
-        tip = top + d * L + Vector((0, 0, height * 0.12 + rand() * height * 0.05))
-        b.taper_sweep([top, mid, tip],
-                      [height * 0.022, height * 0.014, height * 0.006],
-                      BARK, segments=5)
-        # o ramificatie scurta pe fiecare ramura: densitatea e ce face coroana
-        # sa nu citeasca a umbrela de sarma
-        a2 = a + (rand() - 0.5) * 1.4
-        d2 = Vector((math.cos(a2), math.sin(a2), 0.0))
-        b.taper_sweep([mid, mid + d2 * (L * 0.38) + Vector((0, 0, L * 0.30))],
-                      [height * 0.012, height * 0.004], BARK, segments=4)
-
-
-def build_polylepis(variant):
-    """`a` = 4 m, un trunchi. `b` = 7 m, DOUA trunchiuri din aceeasi baza."""
-    b = Builder()
-    if variant == 0:
-        H = 4.0
-        axis = _twisted_trunk(b, (0.0, 0.0, 0.0), H * 0.62, 0.17, 0.09,
-                              seed=3101, lean=0.42)
-        _bark_peels(b, axis, 3, seed=3111)
-        _polylepis_branches(b, axis[-1], H, 4, 3121, H * 0.30)
-        # Coroana coboara la 0.76 din inaltime si e mai lata: la 0.84 statea ca
-        # o palarie deasupra unui bat (silueta de acacie). Quenualul are
-        # coroana care INCEPE aproape de varful trunchiului si inghite
-        # ramurile.
-        _crown_mass(b, (axis[-1].x, axis[-1].y, H * 0.76), H * 0.38, 6, 3131)
-        # radacini la baza: quenualul creste pe stanca, cu radacini la vedere
-        rnd = _lcg(3141)
-        for k in range(4):
-            a = 2.0 * math.pi * k / 4 + rnd() * 0.6
-            d = Vector((math.cos(a), math.sin(a), 0.0))
-            b.taper_sweep([Vector((0, 0, 0.30)), d * 0.22 + Vector((0, 0, 0.12)),
-                           d * 0.42 + Vector((0, 0, 0.0))],
-                          [0.09, 0.06, 0.02], BARK, segments=5)
-        name = "Polylepis_A"
-    else:
-        H = 7.0
-        # Doua trunchiuri din ACEEASI baza: pleaca amandoua din origine si se
-        # departeaza cu cota. E ce cere brief-ul si e si silueta reala a
-        # quenualului batran (creste in tufa, nu cu un singur fus).
-        tops = []
-        for k, (dx, dy, h, seed) in enumerate(
-                ((0.0, 0.0, H * 0.60, 3201), (0.34, 0.16, H * 0.50, 3211))):
-            axis = _twisted_trunk(b, (dx * 0.25, dy * 0.25, 0.0), h,
-                                  0.21 - k * 0.04, 0.10 - k * 0.02,
-                                  seed=seed, lean=0.55 + k * 0.3)
-            _bark_peels(b, axis, 3 if k == 0 else 2, seed=seed + 7)
-            tops.append((axis[-1], h))
-        for k, (top, h) in enumerate(tops):
-            _polylepis_branches(b, top, H, 4, 3221 + k * 17, H * 0.26)
-            _crown_mass(b, (top.x, top.y, h + H * 0.12), H * 0.30, 6,
-                        3241 + k * 23)
-        rnd = _lcg(3261)
-        for k in range(5):
-            a = 2.0 * math.pi * k / 5 + rnd() * 0.6
-            d = Vector((math.cos(a), math.sin(a), 0.0))
-            b.taper_sweep([Vector((0, 0, 0.42)), d * 0.30 + Vector((0, 0, 0.16)),
-                           d * 0.58 + Vector((0, 0, 0.0))],
-                          [0.11, 0.07, 0.02], BARK, segments=5)
-        name = "Polylepis_B"
-    return b.to_object(name)
+# Din dec 2026 quenualul (polylepis_a / polylepis_b) NU se mai construieste aici:
+# a trecut pe COROANA PUNCTATA (stilul Kyoto / San Francisco) in
+# tools/blender/build_machupicchu_trees.py. O rulare a acestui script nu-l mai
+# suprascrie. Constantele BARK / LEAF raman: le folosesc feriga, bromelia, bambusul.
 
 
 # --- tree_fern ---------------------------------------------------------------
@@ -651,10 +490,6 @@ LEAF_TINT = ((0.52, 0.60, 0.50), (1.06, 1.02, 0.84))
 #
 # Alternativa (mai putine frunze) ar fi platit aceeasi factura din SILUETA,
 # adica exact ce nu avem voie sa cedam.
-built.append(emit(build_polylepis(0), "plants/polylepis_a.glb", AO_TREE,
-                  bevel=0.0, tint=LEAF_TINT))
-built.append(emit(build_polylepis(1), "plants/polylepis_b.glb", AO_TREE,
-                  bevel=0.0, tint=LEAF_TINT))
 built.append(emit(build_tree_fern(), "plants/tree_fern.glb", AO_TREE,
                   bevel=0.0, tint=LEAF_TINT))
 built.append(emit(build_bromeliad(), "plants/bromeliad.glb", AO_SMALL,

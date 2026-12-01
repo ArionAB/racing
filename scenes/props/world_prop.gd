@@ -62,6 +62,12 @@ const TRUNK_RADIUS := {
 	# Stalpii si arborele de strada: raza fusului (O 0,35 / 0,25 / ~0,4).
 	"sf_cypress_a": 0.75, "sf_cypress_b": 0.9, "sf_cypress_c": 0.7,
 	"sf_signal_mast": 0.2, "sf_street_lamp": 0.14, "sf_street_tree": 0.2,
+	# Machu Picchu, quenualul cu coroana punctata (dec 2026): originea GLB-ului e talpa
+	# tulpinii (inainte era centrul casetei), iar coroana nu e centrata pe ea, deci axa
+	# trebuie sa fie a modelului. Raze masurate pe `Polylepis_*_Trunk` la y 0,3..1 m
+	# (canelurile + umerii radacinilor): a 0,28, b 0,43 (doua tulpini din aceeasi talpa).
+	# Din AABB ar fi iesit 0,33 / 0,60, centrate pe coroana.
+	"polylepis_a": 0.28, "polylepis_b": 0.43,
 }
 
 ## Numele metadatei prin care o INSTANTA anume iese din regula generala.
@@ -264,6 +270,7 @@ const PROP_COLLISION := {
 	# Rapoartele raza-baza/semi-latime masurate sunt sub pragul de 0,5 —
 	# bamboo_clump 0,40, polylepis_a 0,41, polylepis_b 0,47 — adica coroana
 	# depaseste masiv baza, iar hull-ul ar fi un bloc care te opreste in aer.
+	# (Quenualul punctat, dec 2026: raza din TRUNK_RADIUS, pe axa tulpinii.)
 	"bamboo_clump": "trunk", "polylepis_a": "trunk", "polylepis_b": "trunk",
 	# Feriga arborescenta, raportul cel mai extrem din kit (0,30/2,07 = 0,15):
 	# stipa de 0,30 m sub o coroana de 4,13 m. ATENTIE, cilindrul automat e
@@ -1323,6 +1330,23 @@ const CLASSES_BY_MODEL := {
 	# "House_Stone" prinde si "House_Stone_001" — verificat pe fisier.
 	"inca_house_a": {"House_Stone": Palette.TRI_PREFIX + "inca_stone"},
 	"guardhouse": {"House_Stone": Palette.TRI_PREFIX + "inca_stone"},
+	# Quenualul (polylepis_a / _b), DEC 2026: COROANA PUNCTATA (stilul Kyoto /
+	# San Francisco, vezi `Palette.CROWN_PREFIX`). Pana atunci era un singur
+	# nod (`Polylepis_A` / `Polylepis_B`) pe atlas, fara clasa: tulpina pe
+	# LARCH_RUST, coroana din bulgari pe 21/12. GLB-urile din tools/blender/
+	# build_machupicchu_trees.py au tulpinile, masa de departe, miezul si
+	# cardurile pe noduri separate; scoarta ramane pe atlas (ruginiu, crestele
+	# rasucite pe TILE_TERRACOTTA), culoarea frunzisului e in carduri.
+	"polylepis_a": {
+		"Polylepis_A_Trunk": Palette.ATLAS_PREFIX,
+		"Polylepis_A_Crown": Palette.CROWN_PREFIX, "Polylepis_A_Core": Palette.CORE_PREFIX,
+		"Polylepis_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"polylepis_b": {
+		"Polylepis_B_Trunk": Palette.ATLAS_PREFIX,
+		"Polylepis_B_Crown": Palette.CROWN_PREFIX, "Polylepis_B_Core": Palette.CORE_PREFIX,
+		"Polylepis_B_Leaves": Palette.LEAF_PREFIX,
+	},
 	# inca_house_b (ruina) si fountain_basin NU intra: vezi nota de respingere
 	# de sub CLASS_TEXTURES["inca_stone"] din palette.gd.
 	#

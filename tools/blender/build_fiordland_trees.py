@@ -57,10 +57,10 @@ RATA_CARDS = ("2E5030", "B0172F")
 # Cotele vechi (verify_glb pe kitul din nov 2026): latime X, adancime Y, inaltime, cota
 # de unde incepe coroana.
 BEECH_DIMS = ((6.0, 5.6, 7.5, 2.1), (8.0, 7.4, 10.6, 3.2), (11.0, 10.2, 14.3, 3.0))
-BEECH_TIERS = (3, 4, 5)
+BEECH_TIERS = (4, 5, 6)
 # Aria cardurilor (m2) e costul: 304 fagi in scena. Tinta 350-450 m2 pe fag in medie.
-BEECH_CARDS_N = (330, 400, 450)
-BEECH_CARD_SIZE = ((0.75, 0.95), (0.85, 1.05), (0.90, 1.15))
+BEECH_CARDS_N = (305, 365, 410)
+BEECH_CARD_SIZE = ((0.77, 0.97), (0.87, 1.08), (0.92, 1.17))
 
 CARD_AREA = {}
 
@@ -102,47 +102,49 @@ def _card_area(b):
 
 def beech_layout(variant):
     """Etajele, in unitati nescalate (latime ~= W, inaltime ~= H): lista de perne
-    (cx, cy, cz, ax, ay, azu, azd) + indicele etajului fiecareia."""
+    (cx, cy, cz, ax, ay, azu, azd) + indicele etajului fiecareia.
+
+    Runda 3 (verdictul coordonatorului pe capturi): padurea umeda din Fiordland e o
+    MASA inchisa cu contur valurit, nu etaje pe bat. Etajele raman doar ca LOBI pe
+    contur: se ating intre ele (perne groase, pas vertical mic), inconjoara trunchiul
+    pe tot cercul (nu un arc deschis intr-o parte), iar coroana e lata pe aproape
+    toata inaltimea ei, rotunjita doar sus."""
     W, D, H, z0 = BEECH_DIMS[variant]
     R = W * 0.5
     T = BEECH_TIERS[variant]
     rnd = _lcg(6101 + variant * 53)
     s = H / 10.6
-    asym = (0.22, 0.38, 0.30)[variant]
+    asym = (0.14, 0.24, 0.20)[variant]
     pads, tier_of = [], []
-    z_first = z0 + 0.35 * s
-    z_last = H - 0.45 * s
+    z_first = z0 - 0.15 * s
+    z_last = H - 0.55 * s
     base_ang = rnd() * 2.0 * math.pi
+    gap = (z_last - z_first) / (T - 1)
     for i in range(T):
         t = i / (T - 1)
-        # widest low-middle, narrow at the top: rafturi, nu con
-        rt = R * (0.50 + 0.50 * math.sin(math.pi * (0.25 + 0.75 * t))) * (0.90 + 0.18 * rnd())
+        # lata pe aproape toata inaltimea, rotunjita sus
+        rt = R * (0.80 + 0.20 * math.sin(math.pi * (0.25 + 0.75 * t))) * (0.92 + 0.14 * rnd())
         if i == T - 1:
-            rt = R * (0.42 + 0.08 * rnd())
-        gap = (z_last - z_first) / (T - 1)
-        z = z_first + gap * i + (rnd() - 0.5) * 0.30 * gap
+            rt = R * (0.66 + 0.08 * rnd())
+        z = z_first + gap * i + (rnd() - 0.5) * 0.20 * gap
         if i == T - 1:
-            # crestetul sta aproape de raftul de sub el: altfel ramane o palarie pe un bat
-            z -= 0.50 * gap
-        # etajele se decaleaza: fiecare isi muta centrul in alta parte a trunchiului
+            z -= 0.25 * gap
+        # lobii etajelor se decaleaza (contur valurit), dar centrul ramane langa trunchi
         a_t = base_ang + i * 2.3 + rnd() * 0.8
         off = rt * asym * (0.6 + 0.6 * rnd())
         tcx, tcy = math.cos(a_t) * off, math.sin(a_t) * off
-        n = 2 if i == T - 1 else (2 if rt < R * 0.62 else 3 + (rnd() > 0.55))
-        # perne pe un ARC de ~210 de grade in jurul directiei etajului: raftul iese
-        # intr-o parte, nu e o farfurie centrata pe trunchi
+        n = 3 if i == T - 1 else 4
+        a0 = a_t + rnd() * 0.6
         for j in range(n):
-            if n == 1:
-                px, py, pr = tcx * 0.5, tcy * 0.5, 0.0
-            else:
-                a = a_t + (j / (n - 1) - 0.5) * math.radians(210.0) + (rnd() - 0.5) * 0.5
-                pr = rt * (0.40 + 0.16 * rnd())
-                px, py = tcx + math.cos(a) * pr, tcy + math.sin(a) * pr
-            ax = rt * ((0.56 if n > 1 else 0.85) + 0.14 * rnd())
-            ay = ax * (0.80 + 0.28 * rnd())
-            azu = (0.40 + 0.10 * rnd()) * s
-            azd = (0.20 + 0.05 * rnd()) * s
-            pads.append((px, py, z + (rnd() - 0.5) * 0.20 * s, ax, ay, azu, azd))
+            # perne pe TOT cercul: din niciun unghi arborele nu e o jumatate
+            a = a0 + 2.0 * math.pi * j / n + (rnd() - 0.5) * 0.45
+            pr = rt * (0.38 + 0.14 * rnd())
+            px, py = tcx + math.cos(a) * pr, tcy + math.sin(a) * pr
+            ax = rt * (0.56 + 0.14 * rnd())
+            ay = ax * (0.85 + 0.25 * rnd())
+            azu = (0.58 + 0.12 * rnd()) * s
+            azd = (0.32 + 0.06 * rnd()) * s
+            pads.append((px, py, z + (rnd() - 0.5) * 0.25 * s, ax, ay, azu, azd))
             tier_of.append(i)
     return pads, tier_of
 
@@ -177,8 +179,11 @@ def build_beech(variant):
                     return a.lerp(b, (z - a.z) / max(b.z - a.z, 1e-6))
             return tpts[-1].copy()
 
-        # crengi aproape ORIZONTALE (rafturile fagului), cate una spre fiecare perna
-        for p in pads:
+        # crengi aproape ORIZONTALE, doar spre pernele celor doua etaje de jos: de sus
+        # le ascunde miezul continuu, iar triunghiurile lor ar trece de buget
+        for p, ti in zip(pads, tier_of):
+            if ti > 1:
+                continue
             c = Vector((p[0], p[1], p[2] - p[6] * 0.6))
             src = trunk_at(max(c.z - 0.55 * s, 0.5))
             if (Vector((c.x, c.y, 0)) - Vector((src.x, src.y, 0))).length < 0.4:
@@ -187,8 +192,17 @@ def build_beech(variant):
             limb(tr, [src, mid, src.lerp(c, 0.88)], 0.10 * s, 0.04 * s, TRUNK, segments=4)
 
         for i, p in enumerate(pads):
-            pad_mass(cr, p, GREEN, seg=8, seed=300 + i + variant * 40, lobe=0.16)
-        core_lens(co, pads, GREEN, shrink=0.86, seg=11)
+            pad_mass(cr, p, GREEN, seg=6, seed=300 + i + variant * 40, lobe=0.16)
+        core_lens(co, pads, GREEN, shrink=0.86, seg=9)
+        # MIEZUL CONTINUU de-a lungul trunchiului, in interiorul coroanei: opac,
+        # intunecat si ieftin (80 tri), el da masa de la distanta, nu cardurile.
+        # Fara el, intre etaje se vedea trunchiul gol si fundalul.
+        zl = min(p[2] - p[6] for p in pads)
+        zh = max(p[2] + p[5] for p in pads)
+        rx = sum(abs(p[0]) + p[3] * 0.5 for p in pads) / len(pads)
+        ry = sum(abs(p[1]) + p[4] * 0.5 for p in pads) / len(pads)
+        core_blob(co, (lean.x * 0.6, lean.y * 0.6, (zl + zh) * 0.5), rx * 0.80, ry * 0.80,
+                  (zh - zl) * 0.42, GREEN)
         made = sf_leaf_cards(lv, pads, GREEN, BEECH_CARDS_N[variant], BEECH_CARDS[0],
                              accent_hex=BEECH_CARDS[1], seed=610 + variant,
                              size=BEECH_CARD_SIZE[variant], shell=(0.80, 1.08),

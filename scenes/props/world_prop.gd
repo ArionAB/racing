@@ -55,8 +55,11 @@ const TRUNK_RADIUS := {
 	# Okinawa: coroana fukugi (2,8 m) si evantaiele palmierului nu sunt trunchi.
 	# Raze masurate pe nodul `*_Bark` la y < 1 m (fukugi 0,21-0,23; palmier 0,35;
 	# pinul are baza evazata, r 1,35 la y < 1, dar trunchiul real e ~0,7).
+	# Dec 2026 (coroana punctata, build_okinawa_trees.py): ciotul fukugi e acelasi;
+	# pinul are trunchi inalt si mai zvelt, r 0,60 la baza (contraforturile apar abia
+	# sub 0,65 m), deci raza a coborat pe trunchiul nou.
 	"fukugi_tree_a": 0.25, "fukugi_tree_b": 0.25, "fukugi_tree_c": 0.25,
-	"ryukyu_pine": 0.7, "fan_palm": 0.35, "convex_mirror": 0.1,
+	"ryukyu_pine": 0.6, "fan_palm": 0.35, "convex_mirror": 0.1,
 	# San Francisco, valul 2: coroana chiparosului are 10-13 m (AABB-ul ar da un stalp de
 	# 3 m); raza pe trunchiul de la baza (O 1,76-2,34 cu contraforturi, measure_sf_plants.py).
 	# Stalpii si arborele de strada: raza fusului (O 0,35 / 0,25 / ~0,4).
@@ -1347,6 +1350,37 @@ const CLASSES_BY_MODEL := {
 		"Polylepis_B_Crown": Palette.CROWN_PREFIX, "Polylepis_B_Core": Palette.CORE_PREFIX,
 		"Polylepis_B_Leaves": Palette.LEAF_PREFIX,
 	},
+	# Okinawa, fukugi (a/b/c) si pinul Ryukyu, DEC 2026: COROANA PUNCTATA (stilul
+	# Kyoto / San Francisco, vezi `Palette.CROWN_PREFIX`). Pana atunci frunzisul era
+	# din ciorchini pe doua noduri (`Fukugi_Leaves` cu tenta `ok_leaves`,
+	# `Fukugi_Leaves_Tip` pe atlas) si trunchiul `Fukugi_Bark` / `Pine_Bark` pe atlas.
+	# GLB-urile din tools/blender/build_okinawa_trees.py au trunchiul, masa de
+	# departe, miezul si cardurile pe noduri separate; trunchiul ramane pe atlas,
+	# culoarea frunzisului e in carduri (verdele inchis pe care il dadea tenta).
+	# Nodurile au prefixul variantei / speciei: `Pine_*` e si pinul niwaki (Kyoto).
+	# Maparea e AICI, nu in `CLASSES_OKINAWA`: stolurile (`FlockProp._stipple_parts`)
+	# citesc doar CLASSES_BY_MODEL, iar covorul (`TrackDecor._oki_template`) le
+	# citeste pe amandoua.
+	"fukugi_tree_a": {
+		"Fukugi_A_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_A_Crown": Palette.CROWN_PREFIX, "Fukugi_A_Core": Palette.CORE_PREFIX,
+		"Fukugi_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"fukugi_tree_b": {
+		"Fukugi_B_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_B_Crown": Palette.CROWN_PREFIX, "Fukugi_B_Core": Palette.CORE_PREFIX,
+		"Fukugi_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	"fukugi_tree_c": {
+		"Fukugi_C_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_C_Crown": Palette.CROWN_PREFIX, "Fukugi_C_Core": Palette.CORE_PREFIX,
+		"Fukugi_C_Leaves": Palette.LEAF_PREFIX,
+	},
+	"ryukyu_pine": {
+		"RyukyuPine_Trunk": Palette.ATLAS_PREFIX,
+		"RyukyuPine_Crown": Palette.CROWN_PREFIX, "RyukyuPine_Core": Palette.CORE_PREFIX,
+		"RyukyuPine_Leaves": Palette.LEAF_PREFIX,
+	},
 	# inca_house_b (ruina) si fountain_basin NU intra: vezi nota de respingere
 	# de sub CLASS_TEXTURES["inca_stone"] din palette.gd.
 	#
@@ -2230,10 +2264,8 @@ const CLASSES_OKINAWA := {
 	"tetrapod": {"Tetrapod": _OK_LIME},
 	"coral_stone_wall": {"Coral_Wall_Coral": _OK_CORAL},
 	"vending_machine": {"Vending_Plaster": _OK_PLASTER},
-	"fukugi_tree_a": {"Fukugi_Leaves": _OK_LEAVES},
-	"fukugi_tree_b": {"Fukugi_Leaves": _OK_LEAVES},
-	"fukugi_tree_c": {"Fukugi_Leaves": _OK_LEAVES},
-	"ryukyu_pine": {"Pine_Leaves": _OK_LEAVES},
+	# fukugi_tree_a/b/c si ryukyu_pine: din dec 2026 arbori cu coroana punctata,
+	# mapati in CLASSES_BY_MODEL (vezi nota de acolo).
 	"cycad": {"Cycad_Leaves": _OK_LEAVES},
 	# `Palm_Bark` e cheie GLOBALA (`bark`, non-triplanar, deci un singur texel pe
 	# UV-urile colapsate): trunchiul palmierului revine explicit pe atlas.

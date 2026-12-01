@@ -2056,8 +2056,13 @@ const CLASSES_BY_MODEL := {
 		"Ginkgo_Core": Palette.CORE_PREFIX,
 		"Ginkgo_Leaves": Palette.LEAF_PREFIX,
 		"Ginkgo_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
-	"niwaki_pine": {"Pine_Crown": Palette.TRI_PREFIX + "cedar_needles",
-		"Pine_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
+	# Pinul niwaki, COROANA PUNCTATA din dec 2026 (tools/blender/build_kyoto_niwaki.py):
+	# nori de ace despartiti, fiecare cu miezul lui. Nodurile vechi `Pine_*` (coroana pe
+	# `cedar_needles`) nu mai exista; prefixul `Niwaki_` le tine departe de `Pine*`.
+	"niwaki_pine": {"Niwaki_Crown": Palette.CROWN_PREFIX,
+		"Niwaki_Core": Palette.CORE_PREFIX,
+		"Niwaki_Leaves": Palette.LEAF_PREFIX,
+		"Niwaki_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
 	# Cedrul: 97% slot 21 + 3% slot 28 (piciorul trunchiului, sub prag — ca
 	# `beech_dead`, 5.6%). Tot nodul ia acele.
 	"cedar_dark": {"Cedar_Dark": Palette.TRI_PREFIX + "cedar_needles"},

@@ -5280,27 +5280,27 @@ metadata/coliziune = "none"
 
 [node name="BancaCoama1" parent="DecorManual/Mobilier" instance=ExtResource("v3_bench")]
 transform = Transform3D(-1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, -1.00000, 62.000, 52.970, 123.800)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="BancaCoama2" parent="DecorManual/Mobilier" instance=ExtResource("v3_bench")]
 transform = Transform3D(-1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, -1.00000, 90.500, 52.970, 123.800)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="RastelCoama" parent="DecorManual/Mobilier" instance=ExtResource("v3_rack")]
 transform = Transform3D(-1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, -1.00000, 76.000, 52.970, 123.800)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="BancaChei1" parent="DecorManual/Mobilier" instance=ExtResource("v3_bench")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 30.000, 2.606, -446.600)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="BancaChei2" parent="DecorManual/Mobilier" instance=ExtResource("v3_bench")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 44.000, 2.728, -446.600)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="RastelChei" parent="DecorManual/Mobilier" instance=ExtResource("v3_rack")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 37.000, 2.688, -446.600)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="PodZidMoale" type="Node3D" parent="DecorManual"]
 

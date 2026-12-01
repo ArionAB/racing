@@ -4120,8 +4120,11 @@ if V3_MOBILIER and B200 and _p7_glb("props/sf_bench.glb", "v3_bench") and _p7_gl
             raise SystemExit("valul 3: %s la (%.1f, %.1f): %s" % (nm_, mx, my, why))
         g_, _sl = v2_base(mx, my, 0.9, nm_)
         X_, Z_ = _v3_frame(f_)
-        _v3_inst("Mobilier", nm_, rel_, rid_, _v3_xf(X_, Z_, (mx, g_ - 0.03, -my)))
-    print("banci si rastele: %d (coama 3, chei 3), fara coliziune" % len(furn))
+        # dec 2026 (coliziunea de pe margine, decizia dezvoltatorului): bancile si rastelele stau la
+        # 0,8-1,4 m de carosabil si masina trecea prin ele; devin `bump` (BumpProp: banca 1,8 x 0,86 m,
+        # rastelul 1,44 x 0,93 m, sub plafonul de 2 m / 1,8 m). +6 corpuri (64 -> 70, plafonul e 128).
+        _v3_inst("Mobilier", nm_, rel_, rid_, _v3_xf(X_, Z_, (mx, g_ - 0.03, -my)), coll="bump")
+    print("banci si rastele: %d (coama 3, chei 3), lovibile (bump)" % len(furn))
 
 # --- I: zidurile moi ale podului pe blocuri ---
 if V3_CAPS and B200 and CAPS_SPANS and _p7_glb("props/sf_median_block.glb", "p7_bloc"):

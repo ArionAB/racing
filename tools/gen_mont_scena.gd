@@ -273,6 +273,15 @@ func _zone(zname: String) -> void:
 	_out.append('[node name="%s" type="Node3D" parent="DecorManual"]\n' % zname)
 
 
+## Modul de coliziune scris PE INSTANTA (metadata `coliziune`), peste tabela
+## PROP_COLLISION din world_prop.gd. Jaloanele (dec 2026, coliziunea de pe
+## margine): tabela le tine fantome ("snow_pole": "none", scris pentru jalonul
+## Fiordland), dar stau la 0,9 m de asfalt si masina trecea prin ele. Devin
+## `bump` (BumpProp: 1 kg, cutie de 16 cm din BUMP_OPTS["snow_pole"]). Limita
+## stiuta: talpa de piatra (`Pole_Stone`, 0,92 m) e in acelasi GLB, frate cu
+## stalpul, deci zboara odata cu el (cutia de coliziune e doar a stalpului).
+const COLLISION := {"snow_pole": "bump"}
+
 ## Emite o instanta. `keep` = copiii-varianta pastrati (GLB multi-varianta);
 ## `variants` = toti copiii-radacina ai GLB-ului: ceilalti primesc si
 ## `visible = false`, ca editorul (unde curatarea nu ruleaza) sa arate scena
@@ -292,6 +301,8 @@ func _put(zone: String, model: String, nm: String, pos: Vector3, yaw: float,
 		# corpul trece pe CAMERA_BLOCKER_LAYER, iar ChaseCamera o scoate afara
 		lines += 'metadata/camera_blocker = true
 '
+	if COLLISION.has(model):
+		lines += 'metadata/coliziune = "%s"\n' % COLLISION[model]
 	_out.append(lines)
 	for v in variants:
 		if not keep.has(v):

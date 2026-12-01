@@ -375,21 +375,18 @@ transform = Transform3D(0.329333, 0, 0.944214, 0, 1, 0, -0.944214, 0, 0.329333, 
 
 [node name="cheiDriftwood9" parent="DecorManual/ZoneA_Chei" unique_id=1576125003 instance=ExtResource("s_driftwood")]
 transform = Transform3D(0.357255, 0, 0.934007, 0, 1, 0, -0.934007, 0, 0.357255, -14.869993, -0.265762, 11.758759)
-metadata/coliziune = "none"
 
 [node name="cheiGuardRock10" parent="DecorManual/ZoneA_Chei" unique_id=1729623277 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.999956, 0, 0.009368, 0, 1, 0, -0.009368, 0, 0.999956, -3.571467, -0.248856, 0.089391)
 
 [node name="cheiDriftwood11" parent="DecorManual/ZoneA_Chei" unique_id=1779945963 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.879159, 0, 0.476528, 0, 1, 0, -0.476528, 0, -0.879159, 2.684303, -0.279221, -25.715117)
-metadata/coliziune = "none"
 
 [node name="cheiGuardRock12" parent="DecorManual/ZoneA_Chei" unique_id=1545858657 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.232373, 0, -0.972627, 0, 1, 0, 0.972627, 0, 0.232373, -8.837805, -0.298721, -58.573082)
 
 [node name="cheiDriftwood13" parent="DecorManual/ZoneA_Chei" unique_id=505157413 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.552842, 0, 0.833286, 0, 1, 0, -0.833286, 0, -0.552842, -19.076578, -0.285919, -88.54644)
-metadata/coliziune = "none"
 
 [node name="penguin14" parent="DecorManual/ZoneA_Chei" unique_id=487384316 instance=ExtResource("s_penguin_tawaki")]
 transform = Transform3D(-0.996223, 0, 0.086837, 0, 1, 0, -0.086837, 0, -0.996223, -28.820229, -0.37381375, -3.1785192)
@@ -6248,51 +6245,135 @@ transform = Transform3D(-0.075061, 0, 0.941683, 0, 0.944669, 0, -0.941683, 0, -0
 
 [node name="chevron1" parent="DecorManual/ZoneE_Portal" unique_id=1650684009 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.167991, 0, -0.985788, 0, 1, 0, 0.985788, 0, 0.167991, -413.6758, 16.114182, -597.26556)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron1"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron1"]
+visible = false
 
 [node name="chevron2" parent="DecorManual/ZoneE_Portal" unique_id=743679352 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(-0.343472, 0, 0.939163, 0, 1, 0, -0.939163, 0, -0.343472, -382.3233, 17.2146, -605.86096)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron2"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron2"]
+visible = false
 
 [node name="chevron3" parent="DecorManual/ZoneE_Portal" unique_id=1635999896 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.33634, 0, -0.941741, 0, 1, 0, 0.941741, 0, 0.33634, -365.2335, 18.152664, -582.5323)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron3"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron3"]
+visible = false
 
 [node name="chevron4" parent="DecorManual/ZoneE_Portal" unique_id=1431238192 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.094184, 0, 0.995555, 0, 1, 0, -0.995555, 0, 0.094184, -335.41714, 19.469147, -590.3445)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron4"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron4"]
+visible = false
 
 [node name="chevron5" parent="DecorManual/ZoneE_Portal" unique_id=881539743 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(-0.234107, 0, -0.972211, 0, 1, 0, 0.972211, 0, -0.234107, -306.70374, 22.13617, -580.01013)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron5"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron5"]
+visible = false
 
 [node name="chevron6" parent="DecorManual/ZoneE_Portal" unique_id=617080833 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.227757, 0, 0.973718, 0, 1, 0, -0.973718, 0, 0.227757, -287.1196, 24.53453, -601.5696)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron6"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron6"]
+visible = false
 
 [node name="chevron7" parent="DecorManual/ZoneE_Portal" unique_id=1775701379 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.234713, 0, -0.972065, 0, 1, 0, 0.972065, 0, 0.234713, -257.73117, 27.610275, -583.8263)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron7"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron7"]
+visible = false
 
 [node name="chevron8" parent="DecorManual/ZoneE_Portal" unique_id=188386069 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(-0.230173, 0, 0.97315, 0, 1, 0, -0.97315, 0, -0.230173, -224.76682, 30.62828, -592.6489)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron8"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron8"]
+visible = false
 
 [node name="chevron9" parent="DecorManual/ZoneE_Portal" unique_id=2019705588 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.627487, 0, -0.778627, 0, 1, 0, 0.778627, 0, 0.627487, -207.67049, 33.31584, -567.8857)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron9"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron9"]
+visible = false
 
 [node name="chevron10" parent="DecorManual/ZoneE_Portal" unique_id=196126411 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(-0.605025, 0, 0.796207, 0, 1, 0, -0.796207, 0, -0.605025, -177.37437, 36.01143, -565.1374)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron10"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron10"]
+visible = false
 
 [node name="chevron11" parent="DecorManual/ZoneE_Portal" unique_id=568930867 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(0.662931, 0, -0.748681, 0, 1, 0, 0.748681, 0, 0.662931, -167.08974, 38.66635, -537.0057)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron11"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron11"]
+visible = false
 
 [node name="chevron12" parent="DecorManual/ZoneE_Portal" unique_id=708884304 instance=ExtResource("s_chevron_sign")]
 transform = Transform3D(-0.777381, 0, 0.62903, 0, 1, 0, -0.62903, 0, -0.777381, -139.45322, 40.982285, -530.35516)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
+metadata/keep_variants = PackedStringArray("Chevron_B")
+
+[node name="Chevron_A" parent="DecorManual/ZoneE_Portal/chevron12"]
+visible = false
+
+[node name="Chevron_C" parent="DecorManual/ZoneE_Portal/chevron12"]
+visible = false
 
 [node name="jalon13" parent="DecorManual/ZoneE_Portal" unique_id=2002376699 instance=ExtResource("s_snow_pole")]
 transform = Transform3D(-0.740561, 0, 0.67199, 0, 1, 0, -0.67199, 0, -0.740561, -405.0809, 16.514206, -611.195)
@@ -6480,7 +6561,7 @@ metadata/coliziune = "bump"
 
 [node name="grohotis59" parent="DecorManual/ZoneE_Portal" unique_id=473532833 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.306375, 0, 0.951911, 0, 1, 0, -0.951911, 0, -0.306375, -415.11108, 16.23616, -588.8434)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock60" parent="DecorManual/ZoneE_Portal" unique_id=2056976579 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.879884, 0, -0.122441, 0, 0.888362, 0, 0.122441, 0, 0.879884, -410.83905, 16.381302, -613.9119)
@@ -6491,11 +6572,11 @@ transform = Transform3D(-0.219738, 0, 0.857736, 0, 0.885435, 0, -0.857736, 0, -0
 
 [node name="grohotis62" parent="DecorManual/ZoneE_Portal" unique_id=1486212088 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.712673, 0, -0.701497, 0, 1, 0, 0.701497, 0, -0.712673, -403.47275, 16.526276, -589.6297)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis63" parent="DecorManual/ZoneE_Portal" unique_id=1687240060 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.218049, 0, 0.975938, 0, 1, 0, -0.975938, 0, -0.218049, -406.41928, 16.636871, -585.82043)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock64" parent="DecorManual/ZoneE_Portal" unique_id=784854036 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.133918, 0, -0.92712, 0, 0.936742, 0, 0.92712, 0, -0.133918, -403.1164, 16.522293, -612.1059)
@@ -6503,19 +6584,19 @@ metadata/coliziune = "none"
 
 [node name="grohotis65" parent="DecorManual/ZoneE_Portal" unique_id=408320339 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.056289, 0, 0.998415, 0, 1, 0, -0.998415, 0, -0.056289, -389.98874, 17.053436, -617.5407)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis66" parent="DecorManual/ZoneE_Portal" unique_id=225322714 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.00093, 0, 1, 0, 1, 0, -1, 0, 0.00093, -381.67343, 17.162766, -611.5827)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis67" parent="DecorManual/ZoneE_Portal" unique_id=1548746510 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.546674, 0, 0.837345, 0, 1, 0, -0.837345, 0, -0.546674, -378.36005, 17.314575, -611.7415)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis68" parent="DecorManual/ZoneE_Portal" unique_id=1147506731 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.064575, 0, 0.997913, 0, 1, 0, -0.997913, 0, 0.064575, -374.13632, 17.47084, -613.5596)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock69" parent="DecorManual/ZoneE_Portal" unique_id=1033620781 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.145473, 0, -0.995638, 0, 1.006209, 0, 0.995638, 0, 0.145473, -374.63226, 17.521759, -604.32587)
@@ -6526,11 +6607,11 @@ transform = Transform3D(0.814912, 0, -0.818459, 0, 1.154971, 0, 0.818459, 0, 0.8
 
 [node name="grohotis71" parent="DecorManual/ZoneE_Portal" unique_id=789767842 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.381001, 0, 0.924575, 0, 1, 0, -0.924575, 0, 0.381001, -364.0436, 17.905075, -610.7243)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis72" parent="DecorManual/ZoneE_Portal" unique_id=1997472219 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.399689, 0, -0.916651, 0, 1, 0, 0.916651, 0, 0.399689, -366.05777, 17.82051, -610.4892)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock73" parent="DecorManual/ZoneE_Portal" unique_id=1526085409 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.84436, 0, 0.316042, 0, 0.901569, 0, -0.316042, 0, -0.84436, -366.77444, 17.831833, -603.0896)
@@ -6538,7 +6619,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis74" parent="DecorManual/ZoneE_Portal" unique_id=1313643973 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.572051, 0, 0.820218, 0, 1, 0, -0.820218, 0, -0.572051, -356.08173, 18.28505, -602.5768)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock75" parent="DecorManual/ZoneE_Portal" unique_id=740342043 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.701115, 0, 0.927694, 0, 1.162833, 0, -0.927694, 0, -0.701115, -360.43454, 18.114014, -600.557)
@@ -6546,11 +6627,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis76" parent="DecorManual/ZoneE_Portal" unique_id=1130798107 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.655448, 0, -0.75524, 0, 1, 0, 0.75524, 0, 0.655448, -348.83655, 18.687256, -605.0325)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis77" parent="DecorManual/ZoneE_Portal" unique_id=406371185 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.998682, 0, 0.051317, 0, 1, 0, -0.051317, 0, 0.998682, -349.76636, 18.626175, -602.453)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock78" parent="DecorManual/ZoneE_Portal" unique_id=1073340586 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.882307, 0, 0.443548, 0, 0.987522, 0, -0.443548, 0, -0.882307, -354.5805, 18.36502, -596.5183)
@@ -6558,7 +6639,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis79" parent="DecorManual/ZoneE_Portal" unique_id=681691492 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.092441, 0, 0.995718, 0, 1, 0, -0.995718, 0, 0.092441, -344.12405, 18.981186, -601.79175)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock80" parent="DecorManual/ZoneE_Portal" unique_id=171120074 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.447864, 0, -0.773425, 0, 0.893738, 0, 0.773425, 0, 0.447864, -344.38974, 18.822311, -594.3927)
@@ -6569,11 +6650,11 @@ transform = Transform3D(-1.051539, 0, 0.387527, 0, 1.120674, 0, -0.387527, 0, -1
 
 [node name="grohotis82" parent="DecorManual/ZoneE_Portal" unique_id=1484618696 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.439029, 0, -0.898473, 0, 1, 0, 0.898473, 0, 0.439029, -338.35165, 19.31041, -599.79315)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis83" parent="DecorManual/ZoneE_Portal" unique_id=803265600 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.999295, 0, -0.037551, 0, 1, 0, 0.037551, 0, 0.999295, -338.40942, 19.29004, -599.4513)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock84" parent="DecorManual/ZoneE_Portal" unique_id=143764322 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.926187, 0, 0.272724, 0, 0.965505, 0, -0.272724, 0, 0.926187, -339.63974, 19.056503, -592.17065)
@@ -6581,7 +6662,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis85" parent="DecorManual/ZoneE_Portal" unique_id=1783796946 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.445909, 0, -0.895078, 0, 1, 0, 0.895078, 0, -0.445909, -333.35245, 19.670395, -568.5199)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock86" parent="DecorManual/ZoneE_Portal" unique_id=631667825 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-1.146163, 0, -0.276739, 0, 1.179099, 0, 0.276739, 0, -1.146163, -330.17102, 19.7807, -572.6184)
@@ -6589,11 +6670,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis87" parent="DecorManual/ZoneE_Portal" unique_id=1498768487 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.68948, 0, -0.724305, 0, 1, 0, 0.724305, 0, 0.68948, -318.6926, 20.883224, -567.6931)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis88" parent="DecorManual/ZoneE_Portal" unique_id=1434534052 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.264989, 0, 0.964252, 0, 1, 0, -0.964252, 0, 0.264989, -316.20288, 21.083221, -570.1548)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock89" parent="DecorManual/ZoneE_Portal" unique_id=1198598337 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.969924, 0, 0.643902, 0, 1.1642, 0, -0.643902, 0, -0.969924, -317.7361, 20.987274, -575.7585)
@@ -6601,7 +6682,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis90" parent="DecorManual/ZoneE_Portal" unique_id=2039012383 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.346477, 0, -0.938058, 0, 1, 0, 0.938058, 0, -0.346477, -312.1675, 21.464767, -569.9044)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock91" parent="DecorManual/ZoneE_Portal" unique_id=415163411 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.894275, 0, -0.166893, 0, 0.909715, 0, 0.166893, 0, -0.894275, -316.66373, 21.530518, -595.7403)
@@ -6612,15 +6693,15 @@ transform = Transform3D(0.476571, 0, -0.901078, 0, 1.019343, 0, 0.901078, 0, 0.4
 
 [node name="grohotis93" parent="DecorManual/ZoneE_Portal" unique_id=708390461 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.420446, 0, -0.907318, 0, 1, 0, 0.907318, 0, 0.420446, -300.79013, 22.628967, -573.3432)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis94" parent="DecorManual/ZoneE_Portal" unique_id=521973992 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.951113, 0, 0.308844, 0, 1, 0, -0.308844, 0, -0.951113, -301.9659, 22.4897, -571.61993)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis95" parent="DecorManual/ZoneE_Portal" unique_id=2077289527 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.974296, 0, -0.225274, 0, 1, 0, 0.225274, 0, -0.974296, -297.44055, 22.991882, -575.1121)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock96" parent="DecorManual/ZoneE_Portal" unique_id=1352485014 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.351068, 0, 0.906379, 0, 0.971993, 0, -0.906379, 0, 0.351068, -301.98184, 23.070541, -600.1814)
@@ -6628,11 +6709,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis97" parent="DecorManual/ZoneE_Portal" unique_id=1182696667 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.999951, 0, -0.00987, 0, 1, 0, 0.00987, 0, -0.999951, -286.85236, 24.129532, -574.9416)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis98" parent="DecorManual/ZoneE_Portal" unique_id=973595033 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.959318, 0, -0.282329, 0, 1, 0, 0.282329, 0, 0.959318, -287.73874, 24.041, -578.5242)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock99" parent="DecorManual/ZoneE_Portal" unique_id=1090480078 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(1.01995, 0, 0.598341, 0, 1.182501, 0, -0.598341, 0, 1.01995, -286.4854, 24.207733, -582.0804)
@@ -6640,34 +6721,34 @@ metadata/coliziune = "none"
 
 [node name="grohotis100" parent="DecorManual/ZoneE_Portal" unique_id=989985648 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.30654, 0, 0.951858, 0, 1, 0, -0.951858, 0, -0.30654, -279.26086, 25.0699, -578.58124)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="parapetStanca101" parent="DecorManual/ZoneE_Portal" unique_id=1720740621 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.070573, 0, 0.872726, 0, 0.875575, 0, -0.872726, 0, -0.070573, -284.6519, 24.810547, -606.0376)
 
 [node name="grohotis102" parent="DecorManual/ZoneE_Portal" unique_id=1198769684 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.53738, 0, 0.84334, 0, 1, 0, -0.84334, 0, -0.53738, -276.4283, 25.514862, -612.9787)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis103" parent="DecorManual/ZoneE_Portal" unique_id=1916483373 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.760482, 0, -0.649359, 0, 1, 0, 0.649359, 0, -0.760482, -272.48737, 25.832077, -609.641)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis104" parent="DecorManual/ZoneE_Portal" unique_id=1683569824 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.618191, 0, -0.786028, 0, 1, 0, 0.786028, 0, -0.618191, -260.6618, 26.841782, -608.09375)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis105" parent="DecorManual/ZoneE_Portal" unique_id=91761782 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.679335, 0, -0.733828, 0, 1, 0, 0.733828, 0, -0.679335, -249.22136, 27.967682, -604.717)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis106" parent="DecorManual/ZoneE_Portal" unique_id=1907457334 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.749125, 0, -0.662429, 0, 1, 0, 0.662429, 0, 0.749125, -249.746, 27.853516, -609.1382)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis107" parent="DecorManual/ZoneE_Portal" unique_id=263813714 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.392503, 0, -0.919751, 0, 1, 0, 0.919751, 0, -0.392503, -243.52681, 28.505157, -605.8352)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock108" parent="DecorManual/ZoneE_Portal" unique_id=1916718054 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-1.166118, 0, 0.190718, 0, 1.181611, 0, -0.190718, 0, -1.166118, -242.15079, 28.82808, -597.2517)
@@ -6678,11 +6759,11 @@ transform = Transform3D(-0.971904, 0, -0.118895, 0, 0.979149, 0, 0.118895, 0, -0
 
 [node name="grohotis110" parent="DecorManual/ZoneE_Portal" unique_id=281696045 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.995059, 0, 0.099289, 0, 1, 0, -0.099289, 0, -0.995059, -240.26645, 29.745163, -568.1769)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis111" parent="DecorManual/ZoneE_Portal" unique_id=334043821 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.233867, 0, -0.972269, 0, 1, 0, 0.972269, 0, 0.233867, -240.23982, 29.744522, -568.2874)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock112" parent="DecorManual/ZoneE_Portal" unique_id=865826654 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.476419, 0, 0.770305, 0, 0.905729, 0, -0.770305, 0, -0.476419, -231.79655, 29.854523, -596.7295)
@@ -6690,7 +6771,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis113" parent="DecorManual/ZoneE_Portal" unique_id=90499661 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.710574, 0, -0.703622, 0, 1, 0, 0.703622, 0, 0.710574, -227.82767, 30.963242, -570.19904)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock114" parent="DecorManual/ZoneE_Portal" unique_id=314356217 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.476542, 0, -1.089948, 0, 1.189571, 0, 1.089948, 0, 0.476542, -228.77696, 30.667236, -575.6944)
@@ -6698,11 +6779,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis115" parent="DecorManual/ZoneE_Portal" unique_id=249546122 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.368651, 0, 0.929568, 0, 1, 0, -0.929568, 0, 0.368651, -224.23383, 31.651932, -564.7942)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis116" parent="DecorManual/ZoneE_Portal" unique_id=318103818 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.124144, 0, 0.992264, 0, 1, 0, -0.992264, 0, -0.124144, -224.0686, 31.63823, -565.372)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock117" parent="DecorManual/ZoneE_Portal" unique_id=1209067128 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.547395, 0, -0.885057, 0, 1.040657, 0, 0.885057, 0, 0.547395, -218.33678, 31.246735, -591.7274)
@@ -6710,18 +6791,18 @@ metadata/coliziune = "none"
 
 [node name="grohotis118" parent="DecorManual/ZoneE_Portal" unique_id=489353376 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.774142, 0, 0.633012, 0, 1, 0, -0.633012, 0, 0.774142, -201.18079, 32.53401, -594.2363)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="parapetStanca119" parent="DecorManual/ZoneE_Portal" unique_id=567313308 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.223078, 0, 0.880166, 0, 0.907996, 0, -0.880166, 0, -0.223078, -215.81328, 32.256332, -571.0309)
 
 [node name="grohotis120" parent="DecorManual/ZoneE_Portal" unique_id=2089638890 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.692462, 0, 0.721455, 0, 1, 0, -0.721455, 0, -0.692462, -192.99744, 33.301483, -590.0321)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis121" parent="DecorManual/ZoneE_Portal" unique_id=996587756 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.751903, 0, -0.659274, 0, 1, 0, 0.659274, 0, 0.751903, -193.40686, 33.479477, -585.58496)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock122" parent="DecorManual/ZoneE_Portal" unique_id=1188185793 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(1.140619, 0, 0.462287, 0, 1.23074, 0, -0.462287, 0, 1.140619, -208.99681, 33.29602, -566.23987)
@@ -6729,7 +6810,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis123" parent="DecorManual/ZoneE_Portal" unique_id=562438266 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.978114, 0, -0.20807, 0, 1, 0, 0.20807, 0, 0.978114, -185.85817, 34.144882, -585.0378)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock124" parent="DecorManual/ZoneE_Portal" unique_id=515587473 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-1.054083, 0, 0.217836, 0, 1.076356, 0, -0.217836, 0, -1.054083, -189.21321, 34.352264, -576.2115)
@@ -6737,11 +6818,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis125" parent="DecorManual/ZoneE_Portal" unique_id=67652147 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.427066, 0, -0.90422, 0, 1, 0, 0.90422, 0, -0.427066, -171.86409, 35.854324, -574.9397)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis126" parent="DecorManual/ZoneE_Portal" unique_id=1115261976 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.973125, 0, 0.230279, 0, 1, 0, -0.230279, 0, -0.973125, -178.63916, 35.315643, -574.74176)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock127" parent="DecorManual/ZoneE_Portal" unique_id=1012223671 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.873349, 0, 0.797275, 0, 1.182534, 0, -0.797275, 0, 0.873349, -194.08974, 35.300323, -554.4221)
@@ -6749,7 +6830,7 @@ metadata/coliziune = "none"
 
 [node name="grohotis128" parent="DecorManual/ZoneE_Portal" unique_id=236911364 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.143207, 0, -0.989693, 0, 1, 0, 0.989693, 0, -0.143207, -193.1339, 35.999664, -544.398)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock129" parent="DecorManual/ZoneE_Portal" unique_id=523743355 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-0.085927, 0, -1.11246, 0, 1.115773, 0, 1.11246, 0, -0.085927, -186.51645, 36.199326, -550.10504)
@@ -6760,15 +6841,15 @@ transform = Transform3D(-0.277046, 0, -0.860546, 0, 0.904043, 0, 0.860546, 0, -0
 
 [node name="grohotis131" parent="DecorManual/ZoneE_Portal" unique_id=226572569 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.162157, 0, -0.986765, 0, 1, 0, 0.986765, 0, 0.162157, -185.06029, 37.123352, -537.7281)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis132" parent="DecorManual/ZoneE_Portal" unique_id=947972658 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.30754, 0, 0.951535, 0, 1, 0, -0.951535, 0, -0.30754, -184.08345, 37.11432, -539.0144)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis133" parent="DecorManual/ZoneE_Portal" unique_id=1451145992 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.947227, 0, -0.320564, 0, 1, 0, 0.320564, 0, 0.947227, -177.44847, 37.676147, -538.69446)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock134" parent="DecorManual/ZoneE_Portal" unique_id=276233392 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(-1.037991, 0, -0.394003, 0, 1.110254, 0, 0.394003, 0, -1.037991, -163.01303, 37.760696, -556.1411)
@@ -6776,11 +6857,11 @@ metadata/coliziune = "none"
 
 [node name="grohotis135" parent="DecorManual/ZoneE_Portal" unique_id=1360282758 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.935939, 0, -0.352163, 0, 1, 0, 0.352163, 0, 0.935939, -170.62411, 38.954178, -529.1233)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis136" parent="DecorManual/ZoneE_Portal" unique_id=1336108894 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.623236, 0, 0.782034, 0, 1, 0, -0.782034, 0, -0.623236, -173.5708, 38.660294, -529.6863)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="tussock137" parent="DecorManual/ZoneE_Portal" unique_id=2045335149 instance=ExtResource("s_tussock_clump")]
 transform = Transform3D(0.061687, 0, -1.210962, 0, 1.212532, 0, 1.210962, 0, 0.061687, -154.37372, 38.845367, -548.4413)
@@ -6788,22 +6869,22 @@ metadata/coliziune = "none"
 
 [node name="grohotis138" parent="DecorManual/ZoneE_Portal" unique_id=1878169907 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.979615, 0, -0.200882, 0, 1, 0, 0.200882, 0, 0.979615, -140.78685, 39.69008, -548.2441)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="parapetStanca139" parent="DecorManual/ZoneE_Portal" unique_id=330923397 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.65414, 0, 0.850775, 0, 1.073181, 0, -0.850775, 0, 0.65414, -161.55313, 39.82144, -527.3136)
 
 [node name="grohotis140" parent="DecorManual/ZoneE_Portal" unique_id=827593366 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.797795, 0, 0.602929, 0, 1, 0, -0.602929, 0, 0.797795, -135.69586, 40.46974, -540.6005)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis141" parent="DecorManual/ZoneE_Portal" unique_id=1209706968 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(-0.764023, 0, -0.645189, 0, 1, 0, 0.645189, 0, -0.764023, -133.23967, 40.825073, -537.5851)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotis142" parent="DecorManual/ZoneE_Portal" unique_id=195013644 instance=ExtResource("s_scree_slab")]
 transform = Transform3D(0.783124, 0, -0.621866, 0, 1, 0, 0.621866, 0, 0.783124, -127.829124, 41.73828, -528.64655)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="grohotisGramada143" parent="DecorManual/ZoneE_Portal" unique_id=280252418 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(0.545567, 0, 0.444678, 0, 0.703833, 0, -0.444678, 0, 0.545567, -412.27084, 16.280472, -590.77356)
@@ -7106,7 +7187,6 @@ transform = Transform3D(-0.277004, 0, 0.68062, 0, 0.73483, 0, -0.68062, 0, -0.27
 
 [node name="grohotisMic233" parent="DecorManual/ZoneE_Portal" unique_id=584256474 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(0.206215, 0, 0.239504, 0, 0.316048, 0, -0.239504, 0, 0.206215, -258.83453, 27.041, -602.88275)
-metadata/coliziune = "none"
 
 [node name="grohotisMic234" parent="DecorManual/ZoneE_Portal" unique_id=1513745084 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(-0.327392, 0, -0.163373, 0, 0.365891, 0, 0.163373, 0, -0.327392, -261.53748, 27.21576, -583.80774)
@@ -7293,7 +7373,6 @@ metadata/coliziune = "none"
 
 [node name="grohotisMic289" parent="DecorManual/ZoneE_Portal" unique_id=2147009577 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(-0.012438, 0, -0.342628, 0, 0.342854, 0, 0.342628, 0, -0.012438, -207.34741, 33.495285, -565.4064)
-metadata/coliziune = "none"
 
 [node name="grohotisGramada290" parent="DecorManual/ZoneE_Portal" unique_id=628806189 instance=ExtResource("s_moss_boulder_a")]
 transform = Transform3D(-0.247651, 0, 0.839254, 0, 0.87503, 0, -0.839254, 0, -0.247651, -191.51001, 34.07515, -577.61975)
@@ -7366,7 +7445,6 @@ transform = Transform3D(0.226013, 0, 0.488749, 0, 0.538477, 0, -0.488749, 0, 0.2
 
 [node name="grohotisMic311" parent="DecorManual/ZoneE_Portal" unique_id=2006384498 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(0.15037, 0, 0.314638, 0, 0.348724, 0, -0.314638, 0, 0.15037, -180.25351, 35.58049, -568.26013)
-metadata/coliziune = "none"
 
 [node name="grohotisMic312" parent="DecorManual/ZoneE_Portal" unique_id=1478995627 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.089927, 0, -0.237765, 0, 0.254203, 0, 0.237765, 0, 0.089927, -188.37407, 35.851944, -553.21606)
@@ -7515,11 +7593,9 @@ transform = Transform3D(-0.280718, 0, -0.626765, 0, 0.686758, 0, 0.626765, 0, -0
 
 [node name="grohotisMic356" parent="DecorManual/ZoneE_Portal" unique_id=1845343514 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(-0.220501, 0, 0.26751, 0, 0.346673, 0, -0.26751, 0, -0.220501, -147.85745, 39.690933, -541.90247)
-metadata/coliziune = "none"
 
 [node name="grohotisMic357" parent="DecorManual/ZoneE_Portal" unique_id=210975094 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(0.148314, 0, -0.336637, 0, 0.367861, 0, 0.336637, 0, 0.148314, -162.05513, 39.650146, -529.1687)
-metadata/coliziune = "none"
 
 [node name="grohotisGramada358" parent="DecorManual/ZoneE_Portal" unique_id=214031603 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.855317, 0, 0.749613, 0, 1.137315, 0, -0.749613, 0, 0.855317, -147.2327, 39.690857, -542.4628)
@@ -7816,7 +7892,6 @@ metadata/coliziune = "none"
 
 [node name="grohotisMic444" parent="DecorManual/ZoneE_Portal" unique_id=2128495585 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(0.091755, 0, 0.423971, 0, 0.433786, 0, -0.423971, 0, 0.091755, -139.25781, 43.239594, -496.72528)
-metadata/coliziune = "none"
 
 [node name="grohotisGramada445" parent="DecorManual/ZoneE_Portal" unique_id=1191506993 instance=ExtResource("s_gneiss_block")]
 transform = Transform3D(-0.488731, 0, 0.081316, 0, 0.495449, 0, -0.081316, 0, -0.488731, -139.84073, 43.210022, -496.21912)
@@ -8862,11 +8937,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock154" parent="DecorManual/ZoneF_Coborare" unique_id=358734322 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.8718, 0, 0.3002, 0, 0.922, 0, -0.3002, 0, -0.8718, -85.123, 24.8971, -324.1936)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock155" parent="DecorManual/ZoneF_Coborare" unique_id=2044932510 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.5772, 0, 0.6281, 0, 0.8531, 0, -0.6281, 0, -0.5772, -85.609, 24.853, -323.6652)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock156" parent="DecorManual/ZoneF_Coborare" unique_id=1886274340 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.0481, 0, 0.3911, 0, 0.3941, 0, -0.3911, 0, 0.0481, -88.5191, 24.7928, -320.5013)
@@ -8882,11 +8957,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock159" parent="DecorManual/ZoneF_Coborare" unique_id=713371816 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.0405, 0, -0.9393, 0, 0.9402, 0, 0.9393, 0, 0.0405, -81.2103, 24.5802, -320.4709)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock160" parent="DecorManual/ZoneF_Coborare" unique_id=1554579200 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.9541, 0, -0.1435, 0, 0.9649, 0, 0.1435, 0, -0.9541, -80.9286, 24.6253, -320.7654)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock161" parent="DecorManual/ZoneF_Coborare" unique_id=1625318584 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.3504, 0, 0.1912, 0, 0.3992, 0, -0.1912, 0, 0.3504, -84.6667, 24.3154, -316.8563)
@@ -8898,11 +8973,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock163" parent="DecorManual/ZoneF_Coborare" unique_id=1848644501 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0232, 0, -0.1228, 0, 1.0306, 0, 0.1228, 0, -1.0232, -74.2208, 23.6797, -315.6716)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock164" parent="DecorManual/ZoneF_Coborare" unique_id=695979740 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.0848, 0, -1.0262, 0, 1.0297, 0, 1.0262, 0, -0.0848, -74.5498, 23.6717, -315.3278)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock165" parent="DecorManual/ZoneF_Coborare" unique_id=1954147893 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.3874, 0, 0.2588, 0, 0.4659, 0, -0.2588, 0, -0.3874, -78.091, 23.5985, -311.6258)
@@ -8918,11 +8993,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock168" parent="DecorManual/ZoneF_Coborare" unique_id=293060170 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.9082, 0, -0.1516, 0, 0.9208, 0, 0.1516, 0, -0.9082, -70.4704, 23.1863, -312.0958)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock169" parent="DecorManual/ZoneF_Coborare" unique_id=1870659901 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0664, 0, -0.1813, 0, 1.0817, 0, 0.1813, 0, -1.0664, -70.522, 23.185, -312.0419)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock170" parent="DecorManual/ZoneF_Coborare" unique_id=1732520328 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.0001, 0, -0.392, 0, 0.392, 0, 0.392, 0, 0.0001, -74.5252, 23.1555, -307.8616)
@@ -8934,11 +9009,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock172" parent="DecorManual/ZoneF_Coborare" unique_id=2059703526 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(1.0504, 0, -0.0662, 0, 1.0525, 0, 0.0662, 0, 1.0504, -65.91, 22.5633, -306.9935)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock173" parent="DecorManual/ZoneF_Coborare" unique_id=122777002 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7639, 0, 0.4148, 0, 0.8692, 0, -0.4148, 0, -0.7639, -66.2061, 22.5642, -306.6841)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock174" parent="DecorManual/ZoneF_Coborare" unique_id=392856955 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.0809, 0, 0.3505, 0, 0.3597, 0, -0.3505, 0, 0.0809, -69.5923, 22.5742, -303.1454)
@@ -8954,11 +9029,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock177" parent="DecorManual/ZoneF_Coborare" unique_id=939960381 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.2556, 0, -0.8377, 0, 0.8758, 0, 0.8377, 0, 0.2556, -62.1484, 22.1053, -302.9418)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock178" parent="DecorManual/ZoneF_Coborare" unique_id=1372898532 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.5983, 0, -0.6058, 0, 0.8515, 0, 0.6058, 0, 0.5983, -62.1015, 22.1051, -302.9881)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock179" parent="DecorManual/ZoneF_Coborare" unique_id=1478663434 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.1191, 0, 0.3448, 0, 0.3648, 0, -0.3448, 0, -0.1191, -65.5414, 22.1176, -299.594)
@@ -8970,11 +9045,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock181" parent="DecorManual/ZoneF_Coborare" unique_id=793341576 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(1.04, 0, 0.3284, 0, 1.0906, 0, -0.3284, 0, 1.04, -56.1817, 21.3688, -298.2886)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock182" parent="DecorManual/ZoneF_Coborare" unique_id=74252950 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.5133, 0, -0.7675, 0, 0.9233, 0, 0.7675, 0, -0.5133, -56.2066, 21.369, -298.2592)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock183" parent="DecorManual/ZoneF_Coborare" unique_id=1763916900 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.1351, 0, 0.4082, 0, 0.43, 0, -0.4082, 0, -0.1351, -59.6004, 21.3918, -294.2516)
@@ -8990,11 +9065,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock186" parent="DecorManual/ZoneF_Coborare" unique_id=845395480 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.5346, 0, -0.8857, 0, 1.0346, 0, 0.8857, 0, -0.5346, -52.2215, 20.891, -295.3705)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock187" parent="DecorManual/ZoneF_Coborare" unique_id=1469040391 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7001, 0, -0.6111, 0, 0.9293, 0, 0.6111, 0, -0.7001, -52.9459, 20.8959, -294.3516)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock188" parent="DecorManual/ZoneF_Coborare" unique_id=1912315013 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.448, 0, 0.0369, 0, 0.4496, 0, -0.0369, 0, -0.448, -55.739, 20.8913, -290.4231)
@@ -9006,11 +9081,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock190" parent="DecorManual/ZoneF_Coborare" unique_id=1350070635 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.8861, 0, 0.5185, 0, 1.0267, 0, -0.5185, 0, 0.8861, -48.6787, 20.4058, -292.2823)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock191" parent="DecorManual/ZoneF_Coborare" unique_id=1100861875 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0113, 0, 0.0255, 0, 1.0117, 0, -0.0255, 0, -1.0113, -48.8212, 20.404, -292.0294)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock192" parent="DecorManual/ZoneF_Coborare" unique_id=660577513 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.1506, 0, 0.4178, 0, 0.4441, 0, -0.4178, 0, -0.1506, -51.272, 20.3733, -287.6805)
@@ -9026,11 +9101,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock195" parent="DecorManual/ZoneF_Coborare" unique_id=216786679 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.4507, 0, -0.9057, 0, 1.0116, 0, 0.9057, 0, -0.4507, -44.7199, 19.9787, -290.7463)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock196" parent="DecorManual/ZoneF_Coborare" unique_id=608366054 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7842, 0, 0.7301, 0, 1.0715, 0, -0.7301, 0, -0.7842, -44.8055, 19.9734, -290.5284)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock197" parent="DecorManual/ZoneF_Coborare" unique_id=247197906 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.1456, 0, -0.3609, 0, 0.3892, 0, 0.3609, 0, -0.1456, -46.7074, 19.8852, -285.6861)
@@ -9046,11 +9121,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock200" parent="DecorManual/ZoneF_Coborare" unique_id=839330890 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0837, 0, 0.0228, 0, 1.0839, 0, -0.0228, 0, -1.0837, -38.5976, 19.3896, -288.4395)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock201" parent="DecorManual/ZoneF_Coborare" unique_id=1302361384 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.7318, 0, 0.6929, 0, 1.0078, 0, -0.6929, 0, 0.7318, -38.6376, 19.3881, -288.3486)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock202" parent="DecorManual/ZoneF_Coborare" unique_id=337974155 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.3728, 0, -0.1769, 0, 0.4126, 0, 0.1769, 0, -0.3728, -40.9147, 19.3643, -283.1727)
@@ -9066,11 +9141,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock205" parent="DecorManual/ZoneF_Coborare" unique_id=724690095 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.3428, 0, -1.0239, 0, 1.0797, 0, 1.0239, 0, 0.3428, -30.8016, 18.6454, -284.9495)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock206" parent="DecorManual/ZoneF_Coborare" unique_id=1499419793 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.8457, 0, 0.2333, 0, 0.8773, 0, -0.2333, 0, 0.8457, -30.9886, 18.6439, -284.515)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock207" parent="DecorManual/ZoneF_Coborare" unique_id=954375655 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.3406, 0, 0.1609, 0, 0.3767, 0, -0.1609, 0, 0.3406, -33.0845, 18.6273, -279.6436)
@@ -9082,7 +9157,7 @@ metadata/coliziune = "none"
 
 [node name="chasmRock209" parent="DecorManual/ZoneF_Coborare" unique_id=808089841 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(1.2906, 0, -0.1559, 0, 1.3, 0, 0.1559, 0, 1.2906, -84.5375, 24.9893, -324.8303)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="driftwood210" parent="DecorManual/ZoneF_Coborare" unique_id=906446553 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-1.2637, 0.1355, -1.4726, 0.2073, 1.9341, 0, 1.4642, -0.157, -1.271, 18.5531, 12.4899, -232.7011)
@@ -9090,11 +9165,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock211" parent="DecorManual/ZoneF_Coborare" unique_id=1960826487 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.7374, 0, -0.6704, 0, 0.9966, 0, 0.6704, 0, 0.7374, 17.2882, 12.4891, -230.629)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock212" parent="DecorManual/ZoneF_Coborare" unique_id=1360818936 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.3787, 0, -1.0034, 0, 1.0725, 0, 1.0034, 0, 0.3787, 17.4495, 12.4676, -230.8415)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock213" parent="DecorManual/ZoneF_Coborare" unique_id=846681054 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.3173, 0, -0.2251, 0, 0.389, 0, 0.2251, 0, -0.3173, 20.6178, 12.4658, -235.0147)
@@ -9110,11 +9185,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock216" parent="DecorManual/ZoneF_Coborare" unique_id=2134184111 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.8954, 0, 0.2112, 0, 0.92, 0, -0.2112, 0, 0.8954, 22.1145, 11.8914, -227.0689)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock217" parent="DecorManual/ZoneF_Coborare" unique_id=90730576 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.8066, 0, -0.3513, 0, 0.8797, 0, 0.3513, 0, 0.8066, 22.8129, 11.8911, -227.988)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock218" parent="DecorManual/ZoneF_Coborare" unique_id=1783650122 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.4483, 0, 0.0138, 0, 0.4485, 0, -0.0138, 0, 0.4483, 25.3783, 11.89, -231.3641)
@@ -9126,11 +9201,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock220" parent="DecorManual/ZoneF_Coborare" unique_id=2034383901 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0304, 0, -0.172, 0, 1.0447, 0, 0.172, 0, -1.0304, 28.7904, 11.0509, -221.5846)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock221" parent="DecorManual/ZoneF_Coborare" unique_id=1621227065 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.6608, 0, 0.5632, 0, 0.8683, 0, -0.5632, 0, -0.6608, 29.0985, 11.0527, -221.9898)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock222" parent="DecorManual/ZoneF_Coborare" unique_id=1031015385 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.1642, 0, -0.3347, 0, 0.3727, 0, 0.3347, 0, 0.1642, 32.5366, 11.0616, -226.5115)
@@ -9146,11 +9221,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock225" parent="DecorManual/ZoneF_Coborare" unique_id=311011853 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(1.0245, 0, 0.0616, 0, 1.0263, 0, -0.0616, 0, 1.0245, 33.5177, 10.5485, -219.1319)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock226" parent="DecorManual/ZoneF_Coborare" unique_id=924589475 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7394, 0, 0.5221, 0, 0.9052, 0, -0.5221, 0, -0.7394, 33.4579, 10.5483, -219.0523)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock227" parent="DecorManual/ZoneF_Coborare" unique_id=1993963098 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.4832, 0, -0.1163, 0, 0.497, 0, 0.1163, 0, -0.4832, 36.5664, 10.5613, -223.193)
@@ -9162,11 +9237,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock229" parent="DecorManual/ZoneF_Coborare" unique_id=368173062 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.5679, 0, -0.927, 0, 1.0871, 0, 0.927, 0, -0.5679, 38.6642, 9.8936, -214.9141)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock230" parent="DecorManual/ZoneF_Coborare" unique_id=1957059844 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-1.0382, 0, -0.0539, 0, 1.0396, 0, 0.0539, 0, -1.0382, 38.8083, 9.8959, -215.1005)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock231" parent="DecorManual/ZoneF_Coborare" unique_id=602850238 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.3238, 0, 0.2971, 0, 0.4394, 0, -0.2971, 0, -0.3238, 41.822, 9.9103, -218.9982)
@@ -9178,11 +9253,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock233" parent="DecorManual/ZoneF_Coborare" unique_id=723435110 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7384, 0, -0.4877, 0, 0.8849, 0, 0.4877, 0, -0.7384, 43.4975, 9.3537, -212.223)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock234" parent="DecorManual/ZoneF_Coborare" unique_id=171810651 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.8647, 0, 0.5526, 0, 1.0262, 0, -0.5526, 0, -0.8647, 42.7427, 9.3433, -211.1938)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock235" parent="DecorManual/ZoneF_Coborare" unique_id=1698211794 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.1735, 0, -0.4419, 0, 0.4748, 0, 0.4419, 0, 0.1735, 46.2693, 9.3916, -216.0023)
@@ -9194,11 +9269,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock237" parent="DecorManual/ZoneF_Coborare" unique_id=234464075 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.9034, 0, -0.4933, 0, 1.0293, 0, 0.4933, 0, 0.9034, 47.8263, 8.6487, -207.5066)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock238" parent="DecorManual/ZoneF_Coborare" unique_id=19175261 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.5405, 0, -0.8522, 0, 1.0091, 0, 0.8522, 0, 0.5405, 47.744, 8.6493, -207.4266)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock239" parent="DecorManual/ZoneF_Coborare" unique_id=2118566721 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.2783, 0, 0.3521, 0, 0.4489, 0, -0.3521, 0, -0.2783, 52.0341, 8.6213, -211.5969)
@@ -9214,11 +9289,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock242" parent="DecorManual/ZoneF_Coborare" unique_id=830468809 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.3299, 0, -0.8464, 0, 0.9085, 0, 0.8464, 0, 0.3299, 50.983, 8.2759, -205.6903)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock243" parent="DecorManual/ZoneF_Coborare" unique_id=579036024 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.6983, 0, -0.4892, 0, 0.8526, 0, 0.4892, 0, 0.6983, 50.9402, 8.2767, -205.659)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock244" parent="DecorManual/ZoneF_Coborare" unique_id=539016450 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.2986, 0, -0.3898, 0, 0.491, 0, 0.3898, 0, 0.2986, 54.6968, 8.2051, -208.4117)
@@ -9234,11 +9309,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock247" parent="DecorManual/ZoneF_Coborare" unique_id=1057355214 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.0221, 0, -0.8543, 0, 0.8546, 0, 0.8543, 0, 0.0221, 54.087, 7.7272, -200.738)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock248" parent="DecorManual/ZoneF_Coborare" unique_id=1542342511 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.4173, 0, -0.7919, 0, 0.8951, 0, 0.7919, 0, 0.4173, 53.6139, 7.7387, -200.4485)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock249" parent="DecorManual/ZoneF_Coborare" unique_id=2135760735 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.0715, 0, -0.4138, 0, 0.4199, 0, 0.4138, 0, -0.0715, 58.0257, 7.6551, -203.148)
@@ -9254,11 +9329,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock252" parent="DecorManual/ZoneF_Coborare" unique_id=317237306 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.9858, 0, -0.1826, 0, 1.0025, 0, 0.1826, 0, -0.9858, 56.1751, 7.3467, -196.8252)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock253" parent="DecorManual/ZoneF_Coborare" unique_id=1823187155 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.7947, 0, 0.3618, 0, 0.8732, 0, -0.3618, 0, 0.7947, 56.4004, 7.3399, -196.9448)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock254" parent="DecorManual/ZoneF_Coborare" unique_id=1868770589 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.3034, 0, 0.2488, 0, 0.3923, 0, -0.2488, 0, -0.3034, 60.5083, 7.301, -199.1262)
@@ -9274,11 +9349,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock257" parent="DecorManual/ZoneF_Coborare" unique_id=318917563 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.4085, 0, -0.9927, 0, 1.0734, 0, 0.9927, 0, -0.4085, 59.5773, 6.7077, -188.7458)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock258" parent="DecorManual/ZoneF_Coborare" unique_id=1709293460 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.7151, 0, 0.709, 0, 1.007, 0, -0.709, 0, -0.7151, 60.0365, 6.7041, -188.993)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock259" parent="DecorManual/ZoneF_Coborare" unique_id=452966869 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.0276, 0, -0.4255, 0, 0.4264, 0, 0.4255, 0, -0.0276, 64.5243, 6.6683, -191.4087)
@@ -9294,11 +9369,11 @@ metadata/coliziune = "none"
 
 [node name="chasmRock262" parent="DecorManual/ZoneF_Coborare" unique_id=984543877 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(-0.4144, 0, 0.9533, 0, 1.0395, 0, -0.9533, 0, -0.4144, 62.5846, 6.2738, -183.5473)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="chasmRock263" parent="DecorManual/ZoneF_Coborare" unique_id=791232957 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(0.8909, 0, -0.4202, 0, 0.9851, 0, 0.4202, 0, 0.8909, 62.6846, 6.2729, -183.6011)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock264" parent="DecorManual/ZoneF_Coborare" unique_id=1738830242 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.4054, 0, -0.1275, 0, 0.425, 0, 0.1275, 0, 0.4054, 67.3867, 6.2524, -186.1323)
@@ -9310,7 +9385,7 @@ metadata/coliziune = "none"
 
 [node name="chasmRock266" parent="DecorManual/ZoneF_Coborare" unique_id=165641430 instance=ExtResource("s_chasm_rock")]
 transform = Transform3D(1.2999, 0, -0.0188, 0, 1.3, 0, 0.0188, 0, 1.2999, 63.259, 6.0858, -180.9093)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="guardRock267" parent="DecorManual/ZoneF_Coborare" unique_id=1708358426 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(0.5011, 0, 0.9338, 0, 1.0597, 0, -0.9338, 0, 0.5011, -91.5825, 26.9722, -334.4571)
@@ -10403,19 +10478,15 @@ metadata/coliziune = "none"
 
 [node name="poolDrift267" parent="DecorManual/ZoneG_Bowen" unique_id=1513118156 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-1.049524, 0, 0.411199, 0, 1.127202, 0, -0.411199, 0, -1.049524, 88.74295, 2.440796, -96.75151)
-metadata/coliziune = "none"
 
 [node name="poolDrift268" parent="DecorManual/ZoneG_Bowen" unique_id=845028315 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.178378, 0, 1.038054, 0, 1.053269, 0, -1.038054, 0, -0.178378, 97.36175, -4.98468, -56.88614)
-metadata/coliziune = "none"
 
 [node name="poolDrift269" parent="DecorManual/ZoneG_Bowen" unique_id=145640044 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.902483, 0, 0.465938, 0, 1.015664, 0, -0.465938, 0, -0.902483, 64.48346, -1.246384, -38.796005)
-metadata/coliziune = "none"
 
 [node name="poolDrift270" parent="DecorManual/ZoneG_Bowen" unique_id=1001889539 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.14898, 0, -0.991873, 0, 1.002999, 0, 0.991873, 0, -0.14898, 51.57805, -0.324921, 0.920617)
-metadata/coliziune = "none"
 
 [node name="ZoneH_Mal" type="Node3D" parent="DecorManual" unique_id=649466956]
 
@@ -10537,7 +10608,6 @@ stick_to_ground = false
 
 [node name="malDriftwood27" parent="DecorManual/ZoneH_Mal" unique_id=1199617984 instance=ExtResource("s_driftwood")]
 transform = Transform3D(-0.331032, 0, -0.943619, 0, 1, 0, 0.943619, 0, -0.331032, 28.575531, 0.415115, 21.112875)
-metadata/coliziune = "none"
 
 [node name="malGuard28" parent="DecorManual/ZoneH_Mal" unique_id=509127416 instance=ExtResource("s_guard_rock")]
 transform = Transform3D(-0.993613, 0, 0.112845, 0, 1, 0, -0.112845, 0, -0.993613, 25.294685, 0.357422, 27.577948)

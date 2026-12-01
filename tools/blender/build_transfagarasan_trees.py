@@ -38,10 +38,12 @@ from mathutils import Vector
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                        "sf_plant_shapes.py"), encoding="utf-8").read())
 
-BARK = PAINTED              # 11: #7692A8; sub soarele cald al temei (1, .85, .66) albastrul se
-                               # neutralizeaza spre gri-argintiu (~118,124,111, vezi tabla din
-                               # world_prop SLOT_REMAP_BY_THEME). ASPHALT_EDGE iesea brun-mov.
-BARK_LIGHT = MARBLE_GREY       # 29: petele argintii de pe trunchi (dungile `twisted_trunk`)
+# Trunchiul: runda 1 pe ASPHALT_EDGE (#696765) iesea brun-mov sub soarele cald al temei; runda 3
+# pe PAINTED (#7692A8, care in soare se neutralizeaza spre gri) iesea albastru-otel in umbra
+# padurii (0.61). Acum corpul pe MARBLE_GREY (#B8B4AC: in soare gri-argintiu cald, sub coroana
+# AO-ul il coboara spre gri mediu) cu dungi PAINTED: gri-argintiu cu pete reci, ca scoarta de fag.
+BARK = MARBLE_GREY             # 29: corpul trunchiului si bratele
+BARK_LIGHT = PAINTED           # 11: dungile `twisted_trunk` (petele reci ale scoartei)
 TWIG = ASPHALT_EDGE            # 6: crengile subtiri (griurile reci ies albastrui in umbra pe
                                # piese subtiri, lectia valului 1)
 GREEN = CACTUS_GREEN           # 12: masa de departe (verde cald, ca tf_beech #5E8A3A)
@@ -226,7 +228,7 @@ def build_beech(variant):
         rx = sum(abs(p[0] - mx) + p[3] * 0.5 for p in pads) / len(pads)
         ry = sum(abs(p[1] - my) + p[4] * 0.5 for p in pads) / len(pads)
         core_blob(co, (mx, my, (zl + zh) * 0.5 + 0.2 * kz), rx * 0.82, ry * 0.82,
-                  (zh - zl) * 0.38, CORE_GREEN)
+                  (zh - zl) * 0.34, CORE_GREEN)
         made = sf_leaf_cards(lv, pads, GREEN, BEECH_CARDS_N[variant], BEECH_CARDS[0],
                              accent_hex=BEECH_CARDS[1], seed=2410 + variant,
                              size=BEECH_CARD_SIZE[variant], shell=(0.82, 1.08), spray=0.05,

@@ -464,9 +464,13 @@ func _zone_liziba() -> void:
 		var fr: float = LIZIBA_FRAC + spec[0]
 		var q := _off(fr, spec[1])
 		var d: String = "props/" + spec[2]
+		# Peretele de cutii postale (0,6 x 1,4 x 1,5 m, prins de stalp) e zid, nu
+		# fantoma: hol220 statea la 2,5 m de marginea asfaltului si masina trecea
+		# prin el (tools/SurveyGhosts, dec 2026). Bicicletele raman cum erau.
 		_node("chongqing/" + d, "hol",
 			Vector3(q.x, (_at(fr)[0] as Vector3).y, q.z),
-			_yaw_side(fr) + spec[4], 1.0, "none")
+			_yaw_side(fr) + spec[4], 1.0,
+			"hull" if spec[2] == "mailbox_wall" else "none")
 	# Pasarela de iesire spre piata (brief §2 G: „iesirea pe o pasarela").
 	#
 	# [b]Nu peste sosea.[/b] Prima versiune o punea perpendicular pe drum, ca sa
@@ -481,9 +485,15 @@ func _zone_liziba() -> void:
 	# ramane exact ce spune briefingul — iesirea pietonala din bloc.
 	var fp := LIZIBA_FRAC + 0.022
 	var pq := _off(fp, 19.0)
+	#
+	# Coliziunea: "mesh", nu "hull" si nu "none". In scena pasarela a fost mutata
+	# PESTE drum (50719f29: tablier la 5,6 m, gabarit liber dedesubt), cu cadrele
+	# in V si talpile de beton la 0,5 m de marginea asfaltului — pile prin care
+	# masina trecea ca prin aer. Hull-ul ar fi un bloc plin peste sosea (vezi
+	# PROP_COLLISION: `mesh` e pentru piesele PRIN/PE SUB care se trece).
 	_node("chongqing/structures/footbridge", "pasarela",
 		Vector3(pq.x, (_at(fp)[0] as Vector3).y + 1.2, pq.z), _yaw_fwd(fp), 1.0,
-		"none")
+		"mesh")
 	# LAMPI IN HOL. Blocul e singurul loc din tur cu tavan, deci si singurul in
 	# care lumina lunii nu ajunge: fara ele holul e o pata neagra in care nu se
 	# vede nici bariera, nici trenul (masurat in captura de la 0.88, unde

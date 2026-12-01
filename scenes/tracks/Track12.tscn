@@ -827,7 +827,7 @@ metadata/coliziune = "none"
 
 [node name="neonF607" parent="DecorManual/6) Nodul Huangjuewan" unique_id=280293192 instance=ExtResource("41_neonc")]
 transform = Transform3D(0.658763, 0, 0.752351, 0, 1, 0, -0.752351, 0, 0.658763, 242.65327, 25.93602, 89.891304)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="felinarF608" parent="DecorManual/6) Nodul Huangjuewan" unique_id=1813222607 instance=ExtResource("21_lamp")]
 transform = Transform3D(-0.620728, 0, 0.784026, 0, 1, 0, -0.784026, 0, -0.620728, 251.35582, 26.313782, 76.31779)
@@ -1492,11 +1492,11 @@ metadata/camera_blocker = true
 
 [node name="hol219" parent="DecorManual/7) Liziba" unique_id=1381394882 instance=ExtResource("35_mailbox")]
 transform = Transform3D(-0.269328, 0, 0.963048, 0, 1, 0, -0.963048, 0, -0.269328, 255.79185, 52.92787, 26.927963)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="hol220" parent="DecorManual/7) Liziba" unique_id=2020777685 instance=ExtResource("35_mailbox")]
 transform = Transform3D(0.282666, 0, -0.959218, 0, 1, 0, 0.959218, 0, 0.282666, 229.94336, 55.3, 5.86706)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="hol221" parent="DecorManual/7) Liziba" unique_id=523991892 instance=ExtResource("36_bike")]
 transform = Transform3D(-0.302852, 0, 0.953038, 0, 1, 0, -0.953038, 0, -0.302852, 252.75012, 53.968796, 14.952752)
@@ -1512,7 +1512,7 @@ metadata/coliziune = "bump"
 
 [node name="pasarela224" parent="DecorManual/7) Liziba" unique_id=657184219 instance=ExtResource("34_footbridge")]
 transform = Transform3D(-0.416164, 0, 0.909289, 0, 1, 0, -0.909289, 0, -0.416164, 195.4529, 63.47395, -101.20495)
-metadata/coliziune = "none"
+metadata/coliziune = "mesh"
 
 [node name="pasarela_palier02" parent="DecorManual/7) Liziba" unique_id=1601975189 instance=ExtResource("36_stairs")]
 transform = Transform3D(0.46377468, 0, -0.88595253, 0, 1, 0, 0.88595253, 0, 0.46377468, 173.5815, 63.970047, -91.350685)
@@ -1949,11 +1949,11 @@ metadata/coliziune = "none"
 
 [node name="container32" parent="DecorManual" unique_id=910964328 instance=ExtResource("22_box")]
 transform = Transform3D(0.997344, 0, -0.072838, 0, 1, 0, 0.072838, 0, 0.997344, 28.196583, 4.8209047, 210.81595)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="container33" parent="DecorManual" unique_id=2012187353 instance=ExtResource("22_box")]
 transform = Transform3D(0.997344, 0, -0.072838, 0, 1, 0, 0.072838, 0, 0.997344, 34.196095, 4.8493295, 210.73854)
-metadata/coliziune = "none"
+metadata/coliziune = "hull"
 
 [node name="slep_dana34" parent="DecorManual" unique_id=421713055 instance=ExtResource("20_ship")]
 transform = Transform3D(0.029665, 0, -0.849482, 0, 0.85, 0, 0.849482, 0, 0.029665, 6, 1.301686, 236)

@@ -877,15 +877,15 @@ static func themes() -> Dictionary:
 			# din familia calda. RUST_METAL (#91461E) trecut prin water_desat
 			# devine gri-maroniu de pamant ud (reteta Yangtze, § water_tint);
 			# ASPHALT_EDGE tine adancul putin mai inchis.
-			"water_shallow_slot": Palette.RUST_METAL,
-			"water_deep_slot": Palette.ASPHALT_EDGE,
+			"water_shallow_slot": Palette.REEF_SHALLOW,
+			"water_deep_slot": Palette.SEA_DEEP,
 			# Masurat pe C_r1_apa5.png: cu desat 0.58 / dim 0.86 apa iesea
 			# (189,174,151) S0.20 V0.74 — cea mai DESCHISA si cea mai
 			# spalacita suprafata din cadru, langa drum S0.59 V0.64 si iarba
 			# S0.61 V0.72. In referinta raul e mai INCHIS decat malurile si
 			# clar brun. Tinta: S ~0.35, V ~0.45.
-			"water_desat": 0.30,
-			"water_mul": Color(1.0, 0.93, 0.82),
+			"water_desat": 0.0,
+			"water_mul": Color(1.0, 1.0, 1.0),
 			# INTEGRARE RUNDA 2 — APA IESEA NEAGRA la POI C (vad) si POI G (lac).
 			# Criticul a presupus (si eu la fel) ca apa a fost reglata de C sub
 			# ambientul vechi, inainte ca H sa-l schimbe, si a cerut A/B cu
@@ -912,8 +912,8 @@ static func themes() -> Dictionary:
 			# Nuanta nu se misca (H 29 -> 30), deci reglajul de noroi cald al
 			# lui C din runda 3 se pastreaza intreg — se schimba doar cata
 			# lumina cade pe el.
-			"water_dim": 0.85,
-			"water_split": 1.0,
+			"water_dim": 1.0,
+			"water_split": 0.0,
 			"water_split_dir": Vector2(0.0, 1.0),
 			"water_split_offset": 60.0,
 			"water_split_soft": 30.0,
@@ -986,7 +986,7 @@ static func themes() -> Dictionary:
 			"water_ripple": 0.18,
 			# fatete: pete mari de valoare cu MUCHII, ce se vede in diorama
 			# cand te uiti la apa mica. Pe namol sunt banci de mal, nu unde.
-			"water_facet": 0.30,
+			"water_facet": 0.0,
 			"water_facet_count": 7,
 			"water_facet_scale": 0.38,
 			"water_facet_wobble": 0.40,
@@ -1000,7 +1000,7 @@ static func themes() -> Dictionary:
 			# fiecare sinusoida se citea ca o dunga de umbra de-a latul apei —
 			# velur, masurat pe t14_0.145 v2. Sub 1.5 m lungime de unda si cu
 			# panta la o treime, undele se topesc in textura de la 10 m.
-			"water_lit_rough": 0.30,
+			"water_lit_rough": 0.10,
 			"water_lit_rough_b": 0.10,
 			"water_lit_normal": 0.35,
 			"water_lit_wave_len": 1.4,
@@ -1450,11 +1450,11 @@ static func themes() -> Dictionary:
 			# medie pe 3 dreptunghiuri de apa deschisa):
 			#   dim 0.70 / desat 0.65 -> H192 S0.20 V0.22, rgb (45,54,56)
 			# in intervalul tinta pe toate trei canale H/S/V.
-			"water_shallow_slot": Palette.SEA_DEEP,
+			"water_shallow_slot": Palette.REEF_SHALLOW,
 			"water_deep_slot": Palette.SEA_DEEP,
-			"water_shore_slot": Palette.SEA_DEEP,
-			"water_dim": 0.70,
-			"water_desat": 0.65,
+			"water_shore_slot": Palette.REEF_SHALLOW,
+			"water_dim": 0.85,
+			"water_desat": 0.0,
 			"water_deep_gain": 1.0,
 			# Spuma/scanteiere/hula OPRITE: fiordul e apa moarta intre pereti,
 			# nu recif cu valuri — spuma alba ar readuce turcoazul in amestec
@@ -1468,7 +1468,7 @@ static func themes() -> Dictionary:
 			# water_facet_count mic si water_facet_scale mare fata de
 			# implicitul de recif (5 / 0.10), ca petele sa acopere zeci de
 			# metri, nu sa graneze marea.
-			"water_facet": 0.55,
+			"water_facet": 0.0,
 			"water_facet_count": 4,
 			"water_facet_scale": 0.55,
 			"water_facet_wobble": 0.20,
@@ -3200,7 +3200,12 @@ static func themes() -> Dictionary:
 			# atunci reflexiile chiar trebuie sa o ocupe. Masurat pe pixelii
 			# peste mediana+25: fractia AURIE urca de la 0.2-1% la 2.3-5.1%
 			# (diorama 2.9%), fara ca acoperirea totala sa creasca.
-			"water_glint": 0.62,
+			#
+			# DEC 2026: STINS (0.0), decizia dezvoltatorului dupa A/B la volan:
+			# petele aurii „arata a apa cu glitch", nu a lumina pe unda. Restul
+			# reglajelor de reflexie raman, ca sa se poata reaprinde dintr-o
+			# singura cheie; fatetele raman (varianta B din comparatie).
+			"water_glint": 0.0,
 			"water_glint_horizon": 0.30,
 			"water_glint_sharp": 16.0,
 			# CAT de mult din apa e reflexie. Masurat in diorama
@@ -9599,6 +9604,10 @@ func _build_channel_respawn(ch: Dictionary, water_y: float) -> void:
 
 
 ## Largul: doua triunghiuri. Nu are nevoie de mai mult.
+func _sea_far_on() -> bool:
+	return bool(theme_flag("sea_far", true))
+
+
 func _build_sea_far(root: Node3D, sea_y: float) -> void:
 	# `sea_far` (implicit true) = exista larg deschis dincolo de tarm. Pe o
 	# insula placa asta sta oricum sub teren si nu se vede. Pe Serengeti apa e
@@ -9609,7 +9618,7 @@ func _build_sea_far(root: Node3D, sea_y: float) -> void:
 	# cadru cu o campie gri — exact ce se vedea in C_r2_ab_nosea.png (cu Sea
 	# stins drumul trece uscat pana la orizont). SeaNear ramane si deseneaza
 	# raul, fiindca el chiar testeaza adancimea per celula.
-	if not bool(theme_flag("sea_far", true)):
+	if not _sea_far_on():
 		return
 	var c := _centroid()
 	var h := SEA_FAR_EXTENT * 0.5
@@ -9716,7 +9725,18 @@ func _build_sea_near(root: Node3D, sea_y: float) -> void:
 			# celula cade sub linia de plaja. Pe Serengeti apa e un rau de
 			# 0,03-0,63 m intr-un bazin aproape plat, deci franjurul ramane
 			# in aer deasupra tavii.
-			if wet < 3:
+			#
+			# DAR doar unde nu exista larg (`sea_far` false, adica Serengeti).
+			# Pe o pista cu mare, sub toata grila sta placa SeaFar, la cateva
+			# cm sub `sea_y`, colorata cu adancimea MAXIMA. O celula de franjur
+			# sarita lasa o gaura in apa de mal, iar prin ea se vede SeaFar
+			# peste nisipul de sub linia apei: un PATRAT albastru inchis, cu
+			# muchii drepte, chiar langa laguna turcoaz (raportat de
+			# dezvoltator pe Okinawa: „se vad patrate in apa"; atribuit cu
+			# --hide=SeaFar, patratul devine nisip). Acolo franjurul e
+			# inofensiv: partea lui uscata sta SUB terenul care urca peste
+			# `sea_y`, deci testul de adancime o ascunde.
+			if wet < 3 and not _sea_far_on():
 				continue # doar un colt/o muchie uda: franjur peste mal
 			if d_min > SEA_NEAR_DEPTH:
 				continue # larg curat — il acopera cvadrilaterul de dedesubt

@@ -53,8 +53,11 @@ check "rocks/carcass_vultures.glb" 2400
 
 echo
 echo "== vegetatie =="
-for n in acacia_umbrella_a acacia_umbrella_b acacia_umbrella_c fever_tree; do check "plants/$n.glb" 1600; done
-check "plants/fig_tree.glb" 3800
+# Coroana punctata (dec 2026, build_serengeti_trees.py): bugetul numara si masa
+# de departe (`*_Crown`), pe care WorldProp o ascunde pe arborii pusi ca nod.
+for n in acacia_umbrella_a acacia_umbrella_b acacia_umbrella_c; do check "plants/$n.glb" 3000 --origin=assembly; done
+check "plants/fever_tree.glb" 2000 --origin=assembly
+check "plants/fig_tree.glb" 3600 --origin=assembly
 check "plants/euphorbia.glb" 1700
 check "plants/baobab.glb" 1600
 check "plants/dead_tree.glb" 500

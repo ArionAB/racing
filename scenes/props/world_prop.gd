@@ -1581,6 +1581,26 @@ const CLASSES_BY_MODEL := {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},
 
+	# --- Ha Long: ficusul de carst, COROANA PUNCTATA (dec 2026) -------------
+	#
+	# tools/blender/build_halong_trees.py. Pana atunci `Ficus_Wood` + `Ficus_Leaf`
+	# stateau pe atlasul gol (nicio intrare nicaieri, nici in CLASSES_HALONG).
+	# Trunchiul ramane pe atlas (`ATLAS_PREFIX`: pista n-are clasa de scoarta),
+	# masa de departe se ascunde, miezul si cardurile iau materialele comune.
+	# Prefixul `HlFicus_` tine nodurile departe de numele generice ale altor kituri.
+	# Pe GLOBAL, nu pe tema: stem-ul `karst_ficus_*` exista doar pe Ha Long, iar
+	# maparea de aici ruleaza sincron, deci masa ascunsa nu intra in coliziune.
+	"karst_ficus_a": {
+		"HlFicus_A_Trunk": Palette.ATLAS_PREFIX,
+		"HlFicus_A_Crown": Palette.CROWN_PREFIX, "HlFicus_A_Core": Palette.CORE_PREFIX,
+		"HlFicus_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"karst_ficus_b": {
+		"HlFicus_B_Trunk": Palette.ATLAS_PREFIX,
+		"HlFicus_B_Crown": Palette.CROWN_PREFIX, "HlFicus_B_Core": Palette.CORE_PREFIX,
+		"HlFicus_B_Leaves": Palette.LEAF_PREFIX,
+	},
+
 	# --- Serengeti: PIELEA elefantului -------------------------------------
 	#
 	# Vezi ACCENT_SPLIT["Elephant_Mesh"] pentru ruptura si nota lunga din

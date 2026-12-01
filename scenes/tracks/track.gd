@@ -1450,11 +1450,11 @@ static func themes() -> Dictionary:
 			# medie pe 3 dreptunghiuri de apa deschisa):
 			#   dim 0.70 / desat 0.65 -> H192 S0.20 V0.22, rgb (45,54,56)
 			# in intervalul tinta pe toate trei canale H/S/V.
-			"water_shallow_slot": Palette.REEF_SHALLOW,
+			"water_shallow_slot": Palette.SEA_DEEP,
 			"water_deep_slot": Palette.SEA_DEEP,
-			"water_shore_slot": Palette.REEF_SHALLOW,
-			"water_dim": 0.85,
-			"water_desat": 0.0,
+			"water_shore_slot": Palette.SEA_DEEP,
+			"water_dim": 0.70,
+			"water_desat": 0.65,
 			"water_deep_gain": 1.0,
 			# Spuma/scanteiere/hula OPRITE: fiordul e apa moarta intre pereti,
 			# nu recif cu valuri — spuma alba ar readuce turcoazul in amestec
@@ -1468,7 +1468,7 @@ static func themes() -> Dictionary:
 			# water_facet_count mic si water_facet_scale mare fata de
 			# implicitul de recif (5 / 0.10), ca petele sa acopere zeci de
 			# metri, nu sa graneze marea.
-			"water_facet": 0.0,
+			"water_facet": 0.55,
 			"water_facet_count": 4,
 			"water_facet_scale": 0.55,
 			"water_facet_wobble": 0.20,

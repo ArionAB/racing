@@ -680,6 +680,66 @@ msgstr "Amarillo"
 msgid "Green"
 msgstr "Verde"
 
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_cowboy.tres:9
+msgid "Cowboy"
+msgstr "Vaquero"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_samurai.tres:9
+msgid "Samurai"
+msgstr "Samurái"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_bavarian.tres:9
+msgid "Bavarian"
+msgstr "Bávaro"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_royal_guard.tres:9
+msgid "Royal Guard"
+msgstr "Guardia Real"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_artist.tres:9
+msgid "Artist"
+msgstr "Artista"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_lumberjack.tres:9
+msgid "Lumberjack"
+msgstr "Leñador"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_swagman.tres:9
+msgid "Swagman"
+msgstr "Swagman"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_centurion.tres:9
+msgid "Centurion"
+msgstr "Centurión"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_footballer.tres:9
+msgid "Footballer"
+msgstr "Futbolista"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_flamenco.tres:9
+msgid "Flamenco"
+msgstr "Bailaor"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_luchador.tres:9
+msgid "Luchador"
+msgstr "Luchador"
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_cricketer.tres:9
+msgid "Cricketer"
+msgstr "Bateador"
+
 #: scenes/ui/credits_panel.gd:66
 msgid "CREDITS"
 msgstr "CRÉDITOS"

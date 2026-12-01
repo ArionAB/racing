@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/cars/driver_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/driver_v2_cowboy.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cowboy"
+display_name = "Cowboy"
+color = Color(0.29, 0.21, 0.15, 1)
+model = ExtResource("2")

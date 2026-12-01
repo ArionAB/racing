@@ -16,6 +16,8 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeEject.tscn
 ## Cu fereastra, salveaza si o captura a momentului in snapshots/eject_probe.png:
 ##   godot --fixed-fps 60 --path . res://tools/ProbeEject.tscn -- --capture
+## Cu alt sofer decat cel implicit (id din scenes/cars/data/drivers/*.tres):
+##   ... res://tools/ProbeEject.tscn -- --driver=cowboy
 
 const STEP: float = 1.0 / 60.0
 const BUGGY: CarData = preload("res://scenes/cars/data/buggy.tres")
@@ -29,6 +31,8 @@ var _cam: Camera3D
 ## Scrise de lambda-uri: MEMBRI, nu locale (lambda captureaza prin valoare).
 var _hits: int = 0
 var _landed_speed: float = 0.0
+## Skinul cerut cu `--driver=<id>`; null = soferul implicit al masinii.
+var _driver_scene: PackedScene
 
 
 class ScriptDriver:
@@ -47,6 +51,18 @@ class ScriptDriver:
 
 func _ready() -> void:
 	_capture = "--capture" in OS.get_cmdline_user_args()
+	# `--driver=<id>`: skinul de sofer (GameState.DRIVER_DATA) pus pe masina in
+	# locul celui implicit — regulile aruncarii trebuie sa tina pe orice figurina.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--driver="):
+			var want := StringName(arg.substr(9))
+			for res in GameState.DRIVER_DATA:
+				var skin := res as DriverData
+				if skin.id == want:
+					_driver_scene = skin.model
+			if _driver_scene == null:
+				push_error("ProbeEject: sofer necunoscut: %s" % want)
+				_failed = true
 	_build_world()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -120,7 +136,7 @@ func _build_world() -> void:
 func _spawn(pos: Vector3, throttle: float) -> Car:
 	var car := Car.new()
 	add_child(car)
-	car.apply_data(BUGGY)
+	car.apply_data(BUGGY, Car.NO_COLOR, _driver_scene)
 	car.global_position = pos
 	car.race_active = true
 	var drv := ScriptDriver.new()

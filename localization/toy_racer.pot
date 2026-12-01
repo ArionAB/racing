@@ -680,6 +680,66 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_cowboy.tres:9
+msgid "Cowboy"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_samurai.tres:9
+msgid "Samurai"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_bavarian.tres:9
+msgid "Bavarian"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_royal_guard.tres:9
+msgid "Royal Guard"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_artist.tres:9
+msgid "Artist"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_lumberjack.tres:9
+msgid "Lumberjack"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_swagman.tres:9
+msgid "Swagman"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_centurion.tres:9
+msgid "Centurion"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_footballer.tres:9
+msgid "Footballer"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_flamenco.tres:9
+msgid "Flamenco"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_luchador.tres:9
+msgid "Luchador"
+msgstr ""
+
+#. Driver name (garage driver bar): a toy character, one per country.
+#: scenes/cars/data/drivers/driver_cricketer.tres:9
+msgid "Cricketer"
+msgstr ""
+
 #: scenes/ui/credits_panel.gd:66
 msgid "CREDITS"
 msgstr ""

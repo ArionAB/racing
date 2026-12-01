@@ -163,6 +163,23 @@ pur plus haosul fizic, nu proiectilele.
   japoneză — altfel înalță fiecare rând și în engleză. Text nou pe ecran =
   intrare nouă în `.pot` și în toate cele șase `.po`. Garda: `ProbeLocalization`
   (catalog, text netradus, glife, încadrare, limbă; cinci sabotaje).
+- **Șoferi v2: 12 figurine, câte una per țară** ✔ (nov 2026, cererea
+  dezvoltatorului): Cowboy, Samurai, Bavarian, Royal Guard, Artist, Lumberjack,
+  Swagman, Centurion, Footballer, Flamenco, Luchador, Cricketer — arhetipuri
+  afectuoase (costum și meserie, niciodată trăsături ale feței), în stil de
+  figurină de vinil rotunjită, după foi de concept
+  (`docs/asset_briefs/img/drivers/`). Se aleg în GARAGE, pe bara DRIVER, lângă
+  cele patru culori vechi; toate deschise, fără reguli de deblocare. Tot 7
+  piese rigide (`driver.gd`, `toy_ragdoll.gd` neschimbate): jocul citește
+  articulațiile din GLB, deci scheletul v2 are proporțiile din foi. Corpul comun
+  e `tools/blender/toy_driver_v2_parts.py`; un șofer nou = un
+  `build_driver_<id>.py` + un `.tres` în `GameState.DRIVER_DATA` + numele în
+  `.pot` și în cele șase `.po`. Pălăriile sunt tăiate pe **gabaritul măsurat**
+  al celor 10 mașini (`tools/blender/probe_driver_fit.py`: `--envelope` măsoară
+  spațiul din jurul capului, `--fit` cere „fits all cars at rest”; în mișcare
+  orice șofer, și cel vechi, intră 10–40 cm în mașină). Contractul și capcanele:
+  `docs/asset_briefs/soferi_v2_constructor.md`. Figurina veche, din cutii,
+  rămâne pe mașinile AI și ca implicită.
 - **Bonusul carierei „NO RETRY”** ✔ (19 nov 2026, în locul provocărilor per
   pistă, scoase): +1 pe orice pistă dacă termini cursa fără să fii aruncat
   (`Car.ejected`) și fără un RESET cerut care a pornit o repunere. Izbiturile,

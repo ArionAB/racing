@@ -2,12 +2,13 @@
 
   carrara/buildings/stone_tower.glb       turnul patrat de cariera, zidarie de piatra, 3,6 x 3,6 m, 8,1 m
   carrara/buildings/tin_shed.glb          magazia cu acoperis de tabla, 6 x 4,4 m + sopron lipit, coama 3,7 m
-  carrara/plants/chestnut_tree_a.glb      castan (Castanea sativa), coroana lata rotunda, 10,5 m
-  carrara/plants/chestnut_tree_b.glb      castan batran, aplecat, cu o craca rupta, 9 m
   carrara/plants/ginestra_fiorita.glb     ginestra INFLORITA (Spartium junceum), 1,7 m, galbena sus
 
 Referinta: docs/track_briefs/img/bar_carrara/bara_poi_A.png (turnul in stanga, magazia in
 mijloc) si bara_poi_G.png (castanii si ginestra galbena pe versant).
+
+Castanii (chestnut_tree_a / _b) s-au mutat in dec 2026 in build_carrara_trees.py (coroana
+punctata, stilul Kyoto / San Francisco).
 
 Rulare:
     D:/Blender/blender.exe --background --factory-startup \\
@@ -36,10 +37,6 @@ dat peste maparea Jodhpur, iar un `Ginestra_*` peste `macchia` de la Stromboli.
   TinShed_Roof       PAINTED 11 (tabla) + RUST 10 (doua foi ruginite)       atlas
   TinShed_Wood       WOOD 9 / LOG_DARK 28   usile, sina usii glisante
   TinShed_Void       VOLCANIC_BLACK 20      ferestrele
-  Chestnut_Bark      LOG_DARK 28      trunchi gros, brazdat in spirala
-  Chestnut_Leaves    CACTUS_GREEN 12  coroana -> clasa `macchia`; oliv-ul vine din tenta
-                                      coapta in vertex color (`_leaf_tint`), masurata in joc
-                                      (vezi CLASSES_CARRARA in world_prop.gd)
   GinestraBloom_Stems    TROPICAL_GREEN 21  tijele (clasa `macchia`, ca ginestra Stromboli)
   GinestraBloom_Flowers  DRY_VEGETATION 13  florile, pe ATLAS: slotul 13 iese galben-auriu
                                             sub soarele temei (ca vopseaua excavatorului)
@@ -360,38 +357,9 @@ def build_tin_shed():
 
 
 # ---------------------------------------------------------------------------
-# chestnut_tree_a / _b
+# chestnut_tree_a / _b: MUTATI in build_carrara_trees.py (dec 2026, coroana punctata).
+# Scriptul asta nu-i mai scrie: o rulare ar fi suprascris castanii punctati cu cei vechi.
 # ---------------------------------------------------------------------------
-
-CN_BARK = LOG_DARK        # 28: scoarta gri-bruna, inchisa
-CN_LEAF = CACTUS_GREEN    # 12: verde-oliv (TROPICAL_GREEN 21 e verde de brocoli)
-
-
-def _spiral_ridges(bark, base_r, top_z, n=6, turns=0.35, seed=0):
-    """Coaste de scoarta rasucite: castanul batran are brazde adanci care urca in SPIRALA
-    (semnul lui, fata de fagul neted). Tuburi subtiri lipite de trunchi, de la sol la
-    ramificare; de aproape dau umbra in dungi oblice, de departe ingroasa trunchiul."""
-    r = _rnd(seed)
-    for i in range(n):
-        a0 = 2.0 * math.pi * (i + 0.3 * r()) / n
-        pts, rad = [], []
-        for k in range(5):
-            f = k / 4.0
-            a = a0 + turns * 2.0 * math.pi * f
-            rr = base_r * (1.0 - 0.28 * f) * (1.04 if k == 0 else 0.97)
-            pts.append(Vector((math.cos(a) * rr, math.sin(a) * rr, 0.05 + f * (top_z - 0.15))))
-            rad.append(0.11 - 0.05 * f)
-        bark.taper_sweep(pts, rad, CN_BARK, segments=4)
-
-
-def _cn_flare(bark, r0, seed, n=5):
-    r = _rnd(seed)
-    for i in range(n):
-        a = 2.0 * math.pi * (i + 0.25 * r()) / n
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        bark.taper_sweep([d * (r0 * 0.3) + Vector((0, 0, 0.9)), d * (r0 * 0.95) + Vector((0, 0, 0.25)),
-                          d * (r0 * 1.6) + Vector((0, 0, 0.0))],
-                         [r0 * 0.55, r0 * 0.40, r0 * 0.10], CN_BARK, segments=5)
 
 
 def _clamp_floor(b):
@@ -400,122 +368,6 @@ def _clamp_floor(b):
     for v in b.bm.verts:
         if v.co.z < 0.0:
             v.co.z = 0.0
-
-
-def _leaf_tint(obj):
-    """Coroana pe clasa `macchia` (verde H ~115 in joc): verdele se TAIE spre oliv inchis.
-    Multiplicativ peste AO, liniar (FLOAT_COLOR): G si B scad, rosul ramane, deci nuanta
-    coboara spre ~80 si saturatia scade. Masurat in joc (--vitrina pe Carrara, coroana):
-    (0,55/0,25/0,25 -> 1/0,50/0,42) a dat H 78 S 0,61 V50 0,15 (prea inchis); valorile de
-    acum dau H 84 S 0,57 V50 0,16, langa bara_poi_G.png (H ~70, S ~0,40, V ~0,18)."""
-    tint_gradient(obj, base=(0.70, 0.34, 0.34), tip=(1.0, 0.56, 0.52), power=0.9)
-
-
-def build_chestnut_tree_a():
-    """Castanul A (`chestnut_tree_a`): Castanea sativa, ~10,5 m inalt, coroana ~11 m.
-
-    LISTA DE ELEMENTE (bara_poi_G.png, padurea de pe flancul Colonnatei; scrisa INAINTE
-    de geometrie):
-     a) TRUNCHI SCURT si FOARTE GROS (O 1,0 m la baza), pinteni de radacina, COASTE DE
-        SCOARTA RASUCITE in spirala (semnul castanului batran), ramificare JOASA la 2,6 m.
-     b) 4 BRATE GROASE in evantai, aproape orizontale spre capete, care intra in coroana
-        la ~3,6-4 m de axa -- se vad sub coroana, intre sol si frunzis.
-     c) COROANA LATA si ROTUNDA, mai lata decat inalta (h coroana / l ~0,75): un DOM
-        din 9 MASE grupate -- 5 jos pe capetele bratelor (inel larg), 3 la mijloc, 1 sus
-        turtita; ciorchini MARI si NODUROSI (castanul se citeste "bulbucat", nu neted).
-     d) GOLURI in partea de jos a coroanei, intre masele inelului, prin care se vad
-        bratele (in bara: lumina printre coroane).
-     e) CULOAREA: verde-OLIV inchis (CACTUS_GREEN 12), varfurile maselor spre galben-oliv
-        (tenta in vertex color), baza umbrita -- nu verdele saturat al fagului.
-    Noduri: Chestnut_Bark (LOG_DARK 28), Chestnut_Leaves (CACTUS_GREEN 12)."""
-    bark, lv = Builder(), Builder()
-    bark.taper_sweep([(0, 0, 0.0), (0.03, 0.02, 1.3), (0.06, 0.03, 2.8)], [0.50, 0.44, 0.40],
-                     CN_BARK, segments=9)
-    _cn_flare(bark, 0.58, 7, n=5)
-    _spiral_ridges(bark, 0.50, 2.7, n=6, turns=0.30, seed=11)
-    fork = Vector((0.06, 0.03, 2.6))
-    ring = []
-    for k, az in enumerate((10.0, 82.0, 158.0, 230.0, 300.0)):
-        a = math.radians(az)
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        reach = 3.6 + 0.5 * ((k * 37) % 3) / 2.0
-        end = d * reach + Vector((0.0, 0.0, 4.5 + 0.25 * (k % 2)))
-        mid = fork.lerp(end, 0.45) + Vector((0.0, 0.0, 0.35))
-        if k < 4:
-            branch(bark, [fork, mid, end], 0.27, 0.12, CN_BARK, seg=7)
-        ring.append(((end.x * 1.05, end.y * 1.05, end.z + 0.4), (2.6, 2.6, 1.8)))
-    mid_m = [((1.6, 1.3, 7.0), (2.6, 2.6, 2.0)), ((-1.9, 0.9, 7.1), (2.5, 2.5, 1.9)),
-             ((0.2, -2.0, 6.9), (2.6, 2.6, 2.0))]
-    top = [((0.0, 0.1, 8.7), (3.0, 3.0, 1.6))]
-    _limbs_to(bark, (0.06, 0.03, 3.0), mid_m, frac=0.55, r0=0.17, r1=0.08, seed=13)
-    for i, (c, rad) in enumerate(ring):
-        crown_mass(lv, c, rad, CN_LEAF, seed=500 + i * 7, n=8, clump_size=2.1, el_lo=-0.15,
-                   squash=0.75, core_scale=0.62)
-    for i, (c, rad) in enumerate(mid_m + top):
-        crown_mass(lv, c, rad, CN_LEAF, seed=560 + i * 7, n=8, clump_size=2.2, el_lo=-0.30,
-                   squash=0.72, core_scale=0.72)
-    _clamp_floor(bark)
-    return [bark.to_object("Chestnut_Bark"), lv.to_object("Chestnut_Leaves")]
-
-
-def build_chestnut_tree_b():
-    """Castanul B (`chestnut_tree_b`): castan BATRAN de margine, ~9 m, coroana ~10 m.
-
-    LISTA DE ELEMENTE (alta silueta decat A, ca padurea sa nu fie clone):
-     a) TRUNCHI si mai GROS si mai SCURT (O 1,15 m), coaste rasucite mai tare, aplecat
-        ~6 grade spre +X (spre lumina, marginea padurii).
-     b) Ramificare la 2,2 m in TREI conducatori; unul spre -X e RUPT (ciot gol, fara
-        frunzis) -- castanii batrani din Apuani au aproape toti o craca moarta.
-     c) COROANA ASIMETRICA, turtita, mai multa masa pe +X: 7 mase, una joasa iesita spre
-        +X (aproape pana la 3 m de sol), sus o masa lata.
-     d) Culoarea ca la A (oliv inchis, varfuri galben-oliv).
-    Noduri: Chestnut_Bark (LOG_DARK 28), Chestnut_Leaves (CACTUS_GREEN 12)."""
-    bark, lv = Builder(), Builder()
-    bark.taper_sweep([(0, 0, 0.0), (0.02, 0.0, 1.2), (0.05, 0.0, 2.3)], [0.58, 0.50, 0.45],
-                     CN_BARK, segments=9)
-    _cn_flare(bark, 0.66, 19, n=6)
-    _spiral_ridges(bark, 0.57, 2.2, n=7, turns=0.42, seed=23)
-    fork = Vector((0.05, 0.0, 2.2))
-    lead1 = [fork, Vector((1.3, 0.3, 3.4)), Vector((2.9, 0.4, 4.6))]
-    lead2 = [fork, Vector((0.1, -1.0, 3.8)), Vector((0.4, -2.0, 5.6))]
-    lead3 = [fork, Vector((-0.6, 1.0, 3.9)), Vector((-0.9, 1.6, 5.9))]
-    stub = [fork, Vector((-1.2, -0.2, 3.0)), Vector((-2.0, -0.3, 3.5))]   # craca rupta
-    for p in (lead1, lead2, lead3):
-        branch(bark, p, 0.30, 0.15, CN_BARK, seg=7)
-    branch(bark, stub, 0.24, 0.13, CN_BARK, seg=6)
-    bark.taper_sweep([Vector((-2.0, -0.3, 3.5)), Vector((-2.25, -0.32, 3.62))], [0.13, 0.0],
-                     CN_BARK, segments=6)
-    m = [((3.4, 0.5, 4.9), (2.6, 2.4, 1.7)), ((1.8, -1.6, 6.3), (2.5, 2.4, 1.8)),
-         ((2.0, 1.7, 6.4), (2.4, 2.4, 1.8)), ((0.5, -2.4, 5.8), (2.2, 2.1, 1.6)),
-         ((-1.0, 1.9, 6.6), (2.3, 2.2, 1.7)), ((-1.3, -0.6, 7.2), (2.2, 2.2, 1.6)),
-         ((0.7, 0.2, 7.9), (3.0, 2.8, 1.5))]
-    _limbs_to(bark, lead1[1], m[:3], frac=0.55, r0=0.14, r1=0.07, seed=29)
-    _limbs_to(bark, lead3[1], m[4:6], frac=0.55, r0=0.13, r1=0.07, seed=31)
-    for i, (c, rad) in enumerate(m):
-        crown_mass(lv, c, rad, CN_LEAF, seed=640 + i * 7, n=8, clump_size=2.1,
-                   el_lo=-0.2 if i else -0.05, squash=0.74, core_scale=0.66)
-    _shear([bark, lv], 6.0)
-    _clamp_floor(bark)
-    return [bark.to_object("Chestnut_Bark"), lv.to_object("Chestnut_Leaves")]
-
-
-def _shear(builders, lean_deg, axis=(1.0, 0.0)):
-    """Aplecarea arborelui (ca la fagul B): x += z * tan(lean); baza ramane pe origine."""
-    k = math.tan(math.radians(lean_deg))
-    for b in builders:
-        for v in b.bm.verts:
-            v.co.x += v.co.z * k * axis[0]
-            v.co.y += v.co.z * k * axis[1]
-
-
-def _limbs_to(bark, start, masses, frac=0.72, r0=0.17, r1=0.07, seed=0):
-    """Cate un brat din `start` spre centrul fiecarei mase (ca la fag): se vad prin goluri."""
-    r = _rnd(seed)
-    s = Vector(start)
-    for (c, _rad) in masses:
-        c = Vector(c)
-        mid = s.lerp(c, 0.45) + Vector(((r() - 0.5) * 0.4, (r() - 0.5) * 0.4, -0.3))
-        branch(bark, [s, mid, s.lerp(c, frac)], r0, r1, CN_BARK, seg=6)
 
 
 # ---------------------------------------------------------------------------
@@ -586,18 +438,6 @@ if _want("stone_tower"):
     clear_built()
 if _want("tin_shed"):
     emit_post(build_tin_shed(), "buildings/tin_shed.glb", ao_for(3.9))
-    clear_built()
-if _want("chestnut_tree_a"):
-    emit_post(build_chestnut_tree_a(), "plants/chestnut_tree_a.glb",
-              dict(samples=24, dist=1.6, gradient="vertical", low=0.42, high=1.0,
-                   power=0.7, floor=0.30, z_range=(-0.01, 10.5)),
-              post=lambda o: _leaf_tint(o) if o.name == "Chestnut_Leaves" else None)
-    clear_built()
-if _want("chestnut_tree_b"):
-    emit_post(build_chestnut_tree_b(), "plants/chestnut_tree_b.glb",
-              dict(samples=24, dist=1.6, gradient="vertical", low=0.42, high=1.0,
-                   power=0.7, floor=0.30, z_range=(-0.01, 9.0)),
-              post=lambda o: _leaf_tint(o) if o.name == "Chestnut_Leaves" else None)
     clear_built()
 if _want("ginestra_fiorita"):
     emit_post(build_ginestra_fiorita(), "plants/ginestra_fiorita.glb",

@@ -42,9 +42,9 @@ const TRUNK_MIN_RADIUS: float = 0.22
 ## de 12 m ar da 12 x 0,13 = 1,6 m raza (stalp invizibil de 3,2 m). Valorile sunt
 ## masurate pe nodul de trunchi din GLB (baza evazata, Ø ~1-1,9 m la artar).
 const TRUNK_RADIUS := {
-	# Carrara: castanii (build_crr_kit_a_lipsa.py) au coroana de 10-13 m pe un trunchi de
-	# O 1,0-1,15 m; raza masurata pe `Chestnut_Bark` sub 1 m (fara pintenii de radacina).
-	"chestnut_tree_a": 0.5, "chestnut_tree_b": 0.58,
+	# Carrara: castanii (build_carrara_trees.py) au coroana de 10-13 m pe un trunchi de
+	# O 1,1-1,25 m; raza masurata pe `CrrChestnut_*_Trunk` (fara pintenii de radacina).
+	"chestnut_tree_a": 0.56, "chestnut_tree_b": 0.62,
 	"momiji_a": 0.6, "momiji_b": 0.55, "momiji_c": 0.55,
 	"ginkgo": 0.6, "niwaki_pine": 0.5,
 	"moso_culm": 0.16, "bamboo_crown": 1.2,
@@ -2335,16 +2335,19 @@ const CLASSES_CARRARA := {
 	# (ca `ginestra_bush`), florile raman pe atlas, galbene. Zero materiale noi: toate exista pe pista.
 	"stone_tower": {"StoneTower_Stone": _CRR_MARBLE},
 	"ginestra_fiorita": {"GinestraBloom_Stems": Palette.TRI_PREFIX + "macchia"},
-	# Castanul (inlocuieste fagul Transfagarasan pe Carrara). Masurat pe captura de joc (--vitrina,
-	# fractia 0,01), pixelii coroanei: fagul pe `tf_beech` iese H 112 / S 0,69 (verde saturat,
-	# „blob verde"), bara_poi_G.png are coroanele la H ~70 / S ~0,40. Castanul pe atlas
-	# (CACTUS_GREEN 12) iesea H 95 / S 0,82 si cu stratul de detaliu al atlasului in dungi drepte.
-	# Pe `macchia` (frunza lata, deja pe pista prin ginestra) cu tenta oliv COAPTA in vertex color
-	# (G si B taiate, build_crr_kit_a_lipsa.py `_leaf_tint`): H 84 / S 0,57, varfurile galben-oliv.
-	# Zero materiale noi (macchia exista); clasa `tf_beech` nu poate ajunge la oliv: dala ei n-are
-	# rosu, iar vertex color-ul doar intuneca.
-	"chestnut_tree_a": {"Chestnut_Leaves": Palette.TRI_PREFIX + "macchia"},
-	"chestnut_tree_b": {"Chestnut_Leaves": Palette.TRI_PREFIX + "macchia"},
+	# Castanul (inlocuieste fagul Transfagarasan pe Carrara). COROANA PUNCTATA din dec 2026
+	# (tools/blender/build_carrara_trees.py, vezi `Palette.CROWN_PREFIX`): de aproape miezul
+	# `*_Core` + cardurile `*_Leaves`, de departe (padurea `MeshForest`, peste `lod_m`) masa
+	# `*_Crown` pe culoarea plata a slotului. Trunchiul ramane pe atlas (LOG_DARK 28 cu dungi
+	# WOOD 9 in spirala). Pana atunci coroana era un singur nod `Chestnut_Leaves` pe clasa
+	# `macchia` cu tenta oliv coapta (H 84 / S 0,57 pe captura); oliv-ul inchis e acum in
+	# culoarea absoluta a cardurilor, potrivita pe capturile de dinainte.
+	"chestnut_tree_a": {"CrrChestnut_A_Crown": Palette.CROWN_PREFIX,
+		"CrrChestnut_A_Core": Palette.CORE_PREFIX,
+		"CrrChestnut_A_Leaves": Palette.LEAF_PREFIX},
+	"chestnut_tree_b": {"CrrChestnut_B_Crown": Palette.CROWN_PREFIX,
+		"CrrChestnut_B_Core": Palette.CORE_PREFIX,
+		"CrrChestnut_B_Leaves": Palette.LEAF_PREFIX},
 }
 ## Clasele kitului Ha Long (Track22): piatra de carst, pe FISIER si pe numele
 ## nodului. Pana la #598 pista n-avea NICIO intrare aici, deci turnurile,

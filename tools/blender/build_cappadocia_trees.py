@@ -227,15 +227,15 @@ def build_poplar(variant):
         t = z / H
         r = _prof(t) * R
         jx, jy = (rnd() - 0.5) * 0.12 * r, (rnd() - 0.5) * 0.12 * r
-        ax = max(0.26 * k, r * 0.64)
+        ax = max(0.26 * k, r * 0.70)
         pads.append((jx, jy, z, ax, ax * (0.90 + rnd() * 0.15),
                      0.85 * k, 0.70 * k))
         if r > 0.45 * R:
             ph = rnd() * 0.6 + lvl * 2.4
             for j in range(2):
                 a = ph + j * math.pi * (0.85 + rnd() * 0.3)
-                off = r * (0.28 + rnd() * 0.06)
-                sa = r * (0.44 + rnd() * 0.08)
+                off = r * (0.30 + rnd() * 0.06)
+                sa = r * (0.48 + rnd() * 0.08)
                 pads.append((jx + math.cos(a) * off, jy + math.sin(a) * off,
                              z + (rnd() - 0.3) * 0.5 * k, sa, sa * (0.9 + rnd() * 0.15),
                              0.75 * k, 0.60 * k))
@@ -249,7 +249,7 @@ def build_poplar(variant):
     cr.revolve(prof, GREEN, segments=8, cap_bottom=True)
     # miezul: acelasi fus, strans, continuu de la baza coroanei pana sub varf
     core_prof = [(0.10 * k, H * 0.14)] + \
-        [(_prof(t) * R * 0.56, H * t) for t in (0.22, 0.34, 0.46, 0.58, 0.70, 0.80)] + \
+        [(_prof(t) * R * 0.62, H * t) for t in (0.22, 0.34, 0.46, 0.58, 0.70, 0.80)] + \
         [(0.0, H * 0.92)]
     co.revolve(core_prof, GREEN, segments=8, cap_bottom=True)
 

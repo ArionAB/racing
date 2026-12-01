@@ -7,7 +7,7 @@
   cappadocia/props/pottery_cart.glb            caruta cu oale (POI A)
   cappadocia/props/pot_stack.glb               stiva de oale
   cappadocia/props/chevron_post.glb            stalp de chevron — REUSE, vezi mai jos
-  cappadocia/plants/poplar_{a,b}.glb           plopi 12-16 m
+  (plopii poplar_{a,b}.glb: din dec 2026 in build_cappadocia_trees.py, coroana punctata)
   cappadocia/plants/vine_row.glb               rand de vie pe araci, 10 m
   cappadocia/plants/shrub_dry.glb              tufa uscata
   cappadocia/plants/pigeon.glb                 porumbel (decor, POI B)
@@ -41,8 +41,6 @@ AO_HOUSE = dict(samples=24, dist=6.0, gradient="vertical",
                 low=0.40, high=1.00, power=0.88, floor=0.13)
 AO_PROP = dict(samples=26, dist=2.2, gradient="vertical",
                low=0.46, high=1.00, power=0.9, floor=0.17)
-AO_TREE = dict(samples=16, dist=6.0, gradient="vertical",
-               low=0.52, high=1.00, power=0.85, floor=0.22)
 AO_SMALL = dict(samples=20, dist=1.2, gradient="vertical",
                 low=0.54, high=1.00, power=0.9, floor=0.24)
 
@@ -59,7 +57,6 @@ CARPET_A = KERB_RED
 CARPET_B = TILE_TERRACOTTA
 CARPET_C = LARCH_RUST
 VINE = CACTUS_GREEN
-POPLAR = TROPICAL_GREEN
 DRY = DRY_VEGETATION
 STONE = ROCK_LIGHT
 BIRD = MARBLE_GREY
@@ -359,27 +356,6 @@ def build_pottery_cart():
     return b.to_object("Pottery_Cart")
 
 
-def build_poplar(variant):
-    """Plopul: coloana ingusta de frunzis. Silueta e TOT — un plop lat e un
-    stejar. Raportul inaltime/latime e 6:1 (masurat pe fotografii de Cappadocia).
-
-    Frunzisul e un `revolve` cu profil ascutit, cu doua sloturi de verde ca sa
-    nu iasa o pana uniforma.
-    """
-    b = Builder()
-    H = (12.5, 15.5)[variant]
-    R = H / 6.2 * 0.5
-    b.taper_sweep([(0.0, 0.0, 0.0), (0.0, 0.0, H * 0.22), (0.0, 0.0, H * 0.5)],
-                  [0.30, 0.20, 0.13], TIMBER, segments=7)
-    prof = [(0.18, H * 0.12), (R * 0.72, H * 0.26), (R, H * 0.46),
-            (R * 0.92, H * 0.66), (R * 0.58, H * 0.84), (0.0, H)]
-    faces = b.revolve(prof, POPLAR, segments=8, cap_bottom=False)
-    # jumatatea de jos mai inchisa: volum fara triunghiuri
-    b.retag(faces, DRY, where=lambda c, n: c.z < H * 0.30)
-    b.retag(faces, CACTUS_GREEN, where=lambda c, n: H * 0.34 < c.z < H * 0.58)
-    return b.to_object("Poplar_" + "AB"[variant])
-
-
 def build_vine_row():
     """Rand de vie pe araci, 10 m — **suprafata lenta cu geometrie** (brief §2
     POI E): se trece PRIN ea, deci geometria trebuie sa fie joasa (1.5 m) si
@@ -475,8 +451,9 @@ emit(build_farmhouse(), "buildings/farmhouse.glb", AO_HOUSE, bevel=0.035)
 emit(build_carpet_terrace(), "props/carpet_terrace.glb", AO_PROP, bevel=0.02)
 emit(build_pottery_cart(), "props/pottery_cart.glb", AO_PROP, bevel=0.018)
 emit(build_pot_stack(), "props/pot_stack.glb", AO_PROP, bevel=0.015)
-for v in range(2):
-    emit(build_poplar(v), "plants/poplar_%s.glb" % "ab"[v], AO_TREE, bevel=0.03)
+# Plopii (poplar_a/b) NU se mai scriu aici: din dec 2026 au coroana punctata si ii
+# construieste tools/blender/build_cappadocia_trees.py. O rulare a acestui script nu-i
+# mai suprascrie cu fusul vechi.
 emit(build_vine_row(), "plants/vine_row.glb", AO_SMALL, origin="base_axis",
      bevel=0.02)
 emit(build_shrub_dry(), "plants/shrub_dry.glb", AO_SMALL, bevel=0.012)

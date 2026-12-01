@@ -58,13 +58,17 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 
 # Cardurile: (verde de baza, sclipirile), culoare ABSOLUTA (sRGB hex). Fukugi: verde foarte
 # inchis, iar frunza groasa e LUCIOASA, deci sclipirile sunt luciul de pe crestete (verde
-# deschis, putin galbui). Pinul: verde inchis spre albastrui, sclipiri gri-verzi.
-FUKUGI_CARDS = ("2B5128", "6E9A4A")
-PINE_CARDS = ("2E5546", "7C9A80")
+# mai deschis, nu galben: runda 1, 2B5128 / 6E9A4A, iesea cu ~12% peste coroana veche pe
+# captura si cu pete lime pe crestete). Pinul: verde inchis spre albastrui, sclipiri
+# gri-verzi (runda 1, 2E5546, iesea cu 15% prea deschis pe coasta, frac 0,51).
+FUKUGI_CARDS = ("264A25", "5C8A46")
+PINE_CARDS = ("25463D", "62846F")
 
 # Miezul: `card_post` il coace la AO x CORE_SHADE (umbra calda a artarilor), prea inchis
-# pe verde (lectia Jodhpur/Fiordland). Tonul punctelor din umbra, verde-neutru.
-CORE_TINT = {"Fukugi": (0.52, 0.58, 0.44), "RyukyuPine": (0.52, 0.58, 0.52)}
+# pe verde (lectia Jodhpur/Fiordland). Tonul punctelor din umbra, verde-neutru. Runda 2
+# (0,52 / 0,58 / 0,44) iesea pe partea umbrita a randului de fukugi ca blocuri aproape
+# negre intre carduri (frac 0,15).
+CORE_TINT = {"Fukugi": (0.62, 0.68, 0.52), "RyukyuPine": (0.60, 0.66, 0.60)}
 # Masa de departe: pe arborii pusi ca nod si in covor e ascunsa; o poarta doar
 # exemplarele de stol de peste `FlockProp.stipple_near_m` (azi niciunul pe Okinawa).
 # Liniar; trage slotul 21 spre tonul arborelui cu carduri (mai inchis decat frunza).
@@ -244,7 +248,7 @@ def build_fukugi(variant):
     made = sf_leaf_cards(lv, pads, GREEN, spec["cards"], FUKUGI_CARDS[0],
                          accent_hex=FUKUGI_CARDS[1], seed=spec["seed"] * 3,
                          size=FUKUGI_CARD_SIZE, shell=(0.84, 1.08), spray=0.05,
-                         below=0.30, accent=0.30, radial=0.45, shade_lo=0.40)
+                         below=0.30, accent=0.22, radial=0.45, shade_lo=0.40)
     print("  fukugi %s: %d perne, %d etaje, %d carduri" % (variant, len(pads), len(levels),
                                                           made))
     nm = "Fukugi_" + variant.upper()

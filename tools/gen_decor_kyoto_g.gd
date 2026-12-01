@@ -294,8 +294,10 @@ func _curv(s: float) -> float:
 ##   respecta regula „nimic cu coliziune la < hw + 3 pe exteriorul S-urilor"
 ##   (bara pentru H se incarca aici). Tulpinile MultiMesh incep de la
 ##   bordura + 3 (edge_clear_m al zonei, reparat in mesh_forest.gd).
-## - RICSA (jinrikisha, `none`): oprita pe dreapta, in golul de gard de pe
-##   dreapta dintre S1 si S2 (s ~1492, curbura ~0), paralela cu drumul.
+## - RICSA (jinrikisha, `hull`): oprita pe dreapta, in golul de gard de pe
+##   dreapta dintre S1 si S2 (s ~1492, curbura ~0), paralela cu drumul. Era
+##   `none` fara motiv scris; masina trecea prin ea (SurveyGhosts, dec 2026).
+##   Nu `bump`: are 2,8 m in diagonala, peste `BumpProp.MAX_FOOTPRINT_M`.
 ## - TRENUL (sagano_train pe PathMover, collide = false, -Z inainte): pe axa X
 ##   a podului, pe puntea de la +7,45 (Truss_Deck: 6,75 + 0,7). G2 NU e un
 ##   defileu: solul pe axa podului e la -0,4..+0,1 fata de baza culeelor pe
@@ -502,8 +504,10 @@ func _rickshaw() -> void:
 	var right: Vector3 = f[2]
 	var p: Vector3 = (f[0] as Vector3) + right * (float(f[3]) + 1.35)
 	# -Z inainte, cu fata spre sensul de mers; usor intoarsa spre golul din gard.
+	# `hull` (dec 2026): o caruta parcata e un obstacol, ca gardul in al carui gol
+	# sta (shiba_fence, hull, la bordura + 1,7); sta pe dreapta, pe drept.
 	_raw("jinrikisha", "vehicles", "gRicsa", Vector3(p.x, _sol_real(p.x, p.z) - 0.02, p.z),
-		atan2(-tan.x, -tan.z) - 0.35, 1.0, "none")
+		atan2(-tan.x, -tan.z) - 0.35, 1.0, "hull")
 
 
 func _train() -> void:

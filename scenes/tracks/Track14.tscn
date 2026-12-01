@@ -6957,11 +6957,9 @@ transform = Transform3D(0.254124, 0, 0.91538, 0, 0.95, 0, -0.91538, 0, 0.254124,
 
 [node name="molozIntrare19" parent="DecorManual/ZoneH_Spartura" unique_id=709696060 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(1.013167, 0, 0.42836, 0, 1.1, 0, -0.42836, 0, 1.013167, 22.090992, 0.562851, 105.18007)
-metadata/coliziune = "none"
 
 [node name="molozIntrare20" parent="DecorManual/ZoneH_Spartura" unique_id=592904838 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.848, 0, 0.301489, 0, 0.9, 0, -0.301489, 0, -0.848, 15.820997, 0.531464, 128.44148)
-metadata/coliziune = "none"
 
 [node name="euphorbiaIntrare21" parent="DecorManual/ZoneH_Spartura" unique_id=872846590 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 28.733236, 0.471054, 105.78318)
@@ -6980,11 +6978,9 @@ transform = Transform3D(-0.588279, 0, -0.681122, 0, 0.9, 0, 0.681122, 0, -0.5882
 
 [node name="molozIesire25" parent="DecorManual/ZoneH_Spartura" unique_id=1877383922 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.128845, 0, 0.991665, 0, 1, 0, -0.991665, 0, -0.128845, 90.77852, -0.297867, 136.68553)
-metadata/coliziune = "none"
 
 [node name="molozIesire26" parent="DecorManual/ZoneH_Spartura" unique_id=374725033 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.833057, 0, 0.168869, 0, 0.85, 0, -0.168869, 0, 0.833057, 89.26012, -0.25621, 116.16546)
-metadata/coliziune = "none"
 
 [node name="euphorbiaIesire27" parent="DecorManual/ZoneH_Spartura" unique_id=1027494197 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, 84.62009, -0.283035, 138.41275)
@@ -7113,7 +7109,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere65" parent="DecorManual/ZoneH_Spartura" unique_id=1444061378 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.601659, 0, -0.261094, 0, 0.655869, 0, 0.261094, 0, -0.601659, -13.400104, 1.301971, 86.158516)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere66" parent="DecorManual/ZoneH_Spartura" unique_id=1448573617 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.519546, 0, -0.35789, 0, 0.630883, 0, 0.35789, 0, -0.519546, -16.322979, 1.350159, 85.799225)
@@ -7173,7 +7168,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere80" parent="DecorManual/ZoneH_Spartura" unique_id=378581341 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.338695, 0, -0.567626, 0, 0.660994, 0, 0.567626, 0, -0.338695, -13.007515, 1.006805, 115.5304)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere81" parent="DecorManual/ZoneH_Spartura" unique_id=1234689139 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.463385, 0, 0.012475, 0, 0.463553, 0, -0.012475, 0, -0.463385, -12.451176, 1.011353, 114.61956)
@@ -7185,7 +7179,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere83" parent="DecorManual/ZoneH_Spartura" unique_id=1030758164 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.231335, 0, 0.613455, 0, 0.655624, 0, -0.613455, 0, -0.231335, 6.74504, 0.884781, 98.85905)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere84" parent="DecorManual/ZoneH_Spartura" unique_id=1276991546 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.537142, 0, -0.075181, 0, 0.542378, 0, 0.075181, 0, -0.537142, 6.446611, 0.920746, 95.171814)
@@ -7209,7 +7202,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere89" parent="DecorManual/ZoneH_Spartura" unique_id=105523645 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.455423, 0, -0.484487, 0, 0.664934, 0, 0.484487, 0, 0.455423, 7.561395, 0.860931, 99.92732)
-metadata/coliziune = "none"
 
 [node name="tufaApropiere90" parent="DecorManual/ZoneH_Spartura" unique_id=1518877292 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.141326, 0, -0.57806, 0, 0.595085, 0, 0.57806, 0, -0.141326, 12.131786, 0.792374, 98.58378)
@@ -7221,7 +7213,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere92" parent="DecorManual/ZoneH_Spartura" unique_id=259733214 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.386814, 0, 0.562061, 0, 0.682303, 0, -0.562061, 0, -0.386814, -2.697162, 0.663666, 127.76381)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere93" parent="DecorManual/ZoneH_Spartura" unique_id=887263800 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.455417, 0, -0.11244, 0, 0.469092, 0, 0.11244, 0, -0.455417, -2.152541, 0.712097, 126.692116)
@@ -7233,11 +7224,9 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere95" parent="DecorManual/ZoneH_Spartura" unique_id=348313615 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.719394, 0, 0.009722, 0, 0.719459, 0, -0.009722, 0, -0.719394, 13.540798, 0.739655, 102.56883)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere96" parent="DecorManual/ZoneH_Spartura" unique_id=791403088 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.368818, 0, 0.469985, 0, 0.597422, 0, -0.469985, 0, 0.368818, 3.304875, 0.607483, 128.28635)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere97" parent="DecorManual/ZoneH_Spartura" unique_id=1695237790 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.276805, 0, -0.318905, 0, 0.422281, 0, 0.318905, 0, 0.276805, 1.976718, 0.746323, 122.55758)
@@ -7253,7 +7242,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere100" parent="DecorManual/ZoneH_Spartura" unique_id=831306894 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.628829, 0, 0.010648, 0, 0.628919, 0, -0.010648, 0, -0.628829, 18.531403, 0.686249, 97.334694)
-metadata/coliziune = "none"
 
 [node name="tufaApropiere101" parent="DecorManual/ZoneH_Spartura" unique_id=1100106679 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.414022, 0, 0.380769, 0, 0.562494, 0, -0.380769, 0, -0.414022, 9.645329, 0.647278, 125.89209)
@@ -7261,7 +7249,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere102" parent="DecorManual/ZoneH_Spartura" unique_id=974394080 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.020843, 0, 0.605202, 0, 0.605561, 0, -0.605202, 0, -0.020843, 13.344767, 0.544815, 129.1422)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere103" parent="DecorManual/ZoneH_Spartura" unique_id=1833483113 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.313029, 0, 0.117938, 0, 0.33451, 0, -0.117938, 0, 0.313029, 10.125511, 0.488556, 131.96376)
@@ -7281,7 +7268,6 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere107" parent="DecorManual/ZoneH_Spartura" unique_id=461477734 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.133021, 0, -0.734502, 0, 0.74645, 0, 0.734502, 0, -0.133021, 18.887413, 0.492493, 129.00769)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere108" parent="DecorManual/ZoneH_Spartura" unique_id=1960399740 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.225929, 0, -0.239907, 0, 0.329544, 0, 0.239907, 0, 0.225929, 24.677351, 0.520264, 107.02579)
@@ -7297,11 +7283,9 @@ metadata/coliziune = "none"
 
 [node name="piatraApropiere111" parent="DecorManual/ZoneH_Spartura" unique_id=646890589 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.179957, 0, 0.62394, 0, 0.649374, 0, -0.62394, 0, -0.179957, 22.608541, 0.449692, 129.60075)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere112" parent="DecorManual/ZoneH_Spartura" unique_id=179111998 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.565235, 0, -0.021878, 0, 0.565658, 0, 0.021878, 0, -0.565235, 22.554058, 0.445953, 129.91609)
-metadata/coliziune = "none"
 
 [node name="piatraApropiere113" parent="DecorManual/ZoneH_Spartura" unique_id=1493760411 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.442868, 0, 0.063509, 0, 0.447398, 0, -0.063509, 0, 0.442868, 29.621223, 0.476349, 101.01242)
@@ -7321,19 +7305,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan117" parent="DecorManual/ZoneH_Spartura" unique_id=1215496860 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.321819, 0, -0.361651, 0, 1.3704, 0, 0.361651, 0, 1.321819, -19.223928, 1.481201, 76.89325)
-metadata/coliziune = "none"
 
 [node name="primPlan118" parent="DecorManual/ZoneH_Spartura" unique_id=538729254 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-1.231384, 0, 0.071122, 0, 1.233436, 0, -0.071122, 0, -1.231384, -16.580837, 1.44838, 76.41158)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan119" parent="DecorManual/ZoneH_Spartura" unique_id=2111842194 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.208681, 0, 0.728234, 0, 0.757544, 0, -0.728234, 0, -0.208681, -17.694468, 1.445084, 78.12192)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan120" parent="DecorManual/ZoneH_Spartura" unique_id=962942431 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.2879, 0, 0.521949, 0, 0.596085, 0, -0.521949, 0, -0.2879, -19.396254, 1.481964, 77.16232)
-metadata/coliziune = "none"
 
 [node name="tufaPodea121" parent="DecorManual/ZoneH_Spartura" unique_id=1243769209 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.317577, 0, 0.319264, 0, 0.450316, 0, -0.319264, 0, 0.317577, -20.195065, 1.485428, 78.4096)
@@ -7349,7 +7329,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan124" parent="DecorManual/ZoneH_Spartura" unique_id=576480656 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.23307, 0, 1.161573, 0, 1.184725, 0, -1.161573, 0, -0.23307, -40.21349, 2.199753, 109.666725)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan125" parent="DecorManual/ZoneH_Spartura" unique_id=1902905374 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.216325, 0, 0.412976, 0, 0.466204, 0, -0.412976, 0, 0.216325, -40.77359, 2.505081, 110.541275)
@@ -7357,7 +7336,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan126" parent="DecorManual/ZoneH_Spartura" unique_id=2111836360 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.619072, 0, 0.511218, 0, 0.802866, 0, -0.511218, 0, 0.619072, -40.03623, 2.179504, 109.38995)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan127" parent="DecorManual/ZoneH_Spartura" unique_id=977852091 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.00273, 0, 0.566434, 0, 0.566441, 0, -0.566434, 0, -0.00273, -38.01597, 1.905884, 109.332115)
@@ -7377,15 +7355,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan131" parent="DecorManual/ZoneH_Spartura" unique_id=661311443 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.801572, 0, 0.44169, 0, 0.91521, 0, -0.44169, 0, -0.801572, -15.566659, 1.420441, 77.60789)
-metadata/coliziune = "none"
 
 [node name="primPlan132" parent="DecorManual/ZoneH_Spartura" unique_id=325231160 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.362581, 0, 0.784487, 0, 0.864225, 0, -0.784487, 0, -0.362581, -11.53056, 1.363922, 77.4413)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan133" parent="DecorManual/ZoneH_Spartura" unique_id=1276670506 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.034609, 0, -0.83806, 0, 0.838774, 0, 0.83806, 0, -0.034609, -14.606978, 1.400284, 78.121544)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan134" parent="DecorManual/ZoneH_Spartura" unique_id=1251245541 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.146034, 0, -0.522807, 0, 0.54282, 0, 0.522807, 0, -0.146034, -15.406747, 1.421234, 77.35336)
@@ -7405,11 +7380,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan138" parent="DecorManual/ZoneH_Spartura" unique_id=44644365 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.631286, 0, -0.725075, 0, 0.961382, 0, 0.725075, 0, 0.631286, -34.396187, 1.438339, 107.57878)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan139" parent="DecorManual/ZoneH_Spartura" unique_id=1035202179 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.606686, 0, 0.067085, 0, 0.610384, 0, -0.067085, 0, -0.606686, -33.26341, 1.346344, 109.46089)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan140" parent="DecorManual/ZoneH_Spartura" unique_id=441122260 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.500643, 0, -0.065708, 0, 0.504936, 0, 0.065708, 0, -0.500643, -32.74261, 1.350662, 108.586044)
@@ -7429,7 +7402,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan144" parent="DecorManual/ZoneH_Spartura" unique_id=941041170 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.735035, 0, 0.670204, 0, 0.994711, 0, -0.670204, 0, 0.735035, -12.899324, 1.358383, 79.828415)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan145" parent="DecorManual/ZoneH_Spartura" unique_id=1684618666 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.371883, 0, -0.304835, 0, 0.480855, 0, 0.304835, 0, 0.371883, -9.780751, 1.311371, 79.92375)
@@ -7453,15 +7425,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan150" parent="DecorManual/ZoneH_Spartura" unique_id=1219826234 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.70724, 0, 0.599579, 0, 0.927191, 0, -0.599579, 0, 0.70724, -32.244175, 1.42511, 113.565605)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan151" parent="DecorManual/ZoneH_Spartura" unique_id=1304194543 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.280217, 0, -0.840039, 0, 0.885543, 0, 0.840039, 0, -0.280217, -30.18033, 1.387421, 115.064445)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan152" parent="DecorManual/ZoneH_Spartura" unique_id=968011739 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.666722, 0, 0.268938, 0, 0.71892, 0, -0.268938, 0, 0.666722, -32.354042, 1.431427, 113.75722)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan153" parent="DecorManual/ZoneH_Spartura" unique_id=1130500946 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.198344, 0, -0.48915, 0, 0.527833, 0, 0.48915, 0, -0.198344, -29.644764, 1.378525, 114.14187)
@@ -7481,19 +7450,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan157" parent="DecorManual/ZoneH_Spartura" unique_id=1063276022 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.227874, 0, -0.110863, 0, 1.232868, 0, 0.110863, 0, 1.227874, -7.795122, 1.2827, 79.977745)
-metadata/coliziune = "none"
 
 [node name="primPlan158" parent="DecorManual/ZoneH_Spartura" unique_id=907992668 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(1.063481, 0, -0.457484, 0, 1.157706, 0, 0.457484, 0, 1.063481, -4.818955, 1.253113, 78.75205)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan159" parent="DecorManual/ZoneH_Spartura" unique_id=152099919 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.609129, 0, 0.285554, 0, 0.67274, 0, -0.285554, 0, -0.609129, -9.232133, 1.313309, 78.97869)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan160" parent="DecorManual/ZoneH_Spartura" unique_id=1474293787 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.338951, 0, 0.576012, 0, 0.668339, 0, -0.576012, 0, -0.338951, -9.158383, 1.313553, 78.85165)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan161" parent="DecorManual/ZoneH_Spartura" unique_id=2048345882 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.495479, 0, -0.447955, 0, 0.667955, 0, 0.447955, 0, 0.495479, -6.43327, 1.248398, 81.44251)
@@ -7513,15 +7478,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan165" parent="DecorManual/ZoneH_Spartura" unique_id=998588082 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.604002, 0, -1.090104, 0, 1.246252, 0, 1.090104, 0, 0.604002, -27.589424, 1.264221, 113.347824)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan166" parent="DecorManual/ZoneH_Spartura" unique_id=1453024657 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.83526, 0, 0.169527, 0, 0.852291, 0, -0.169527, 0, 0.83526, -27.578465, 1.264023, 113.329346)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan167" parent="DecorManual/ZoneH_Spartura" unique_id=842944928 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.22889, 0, -0.535685, 0, 0.582537, 0, 0.535685, 0, -0.22889, -28.441963, 1.34343, 112.0699)
-metadata/coliziune = "none"
 
 [node name="tufaPodea168" parent="DecorManual/ZoneH_Spartura" unique_id=891545012 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.184503, 0, -0.426327, 0, 0.464538, 0, 0.426327, 0, -0.184503, -29.027227, 1.289734, 115.771736)
@@ -7537,7 +7499,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan171" parent="DecorManual/ZoneH_Spartura" unique_id=1417880106 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.596393, 0, -0.773624, 0, 0.97682, 0, 0.773624, 0, -0.596393, -6.668895, 1.208878, 85.358635)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan172" parent="DecorManual/ZoneH_Spartura" unique_id=405545646 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.480353, 0, -0.082767, 0, 0.487431, 0, 0.082767, 0, -0.480353, -7.45302, 1.245392, 83.14206)
@@ -7565,19 +7526,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan178" parent="DecorManual/ZoneH_Spartura" unique_id=539968326 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.455082, 0, 0.730971, 0, 0.861056, 0, -0.730971, 0, -0.455082, -25.302044, 1.064194, 116.42242)
-metadata/coliziune = "none"
 
 [node name="primPlan179" parent="DecorManual/ZoneH_Spartura" unique_id=1580631197 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.301698, 0, 1.153311, 0, 1.192119, 0, -1.153311, 0, -0.301698, -25.030811, 0.976974, 118.981804)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan180" parent="DecorManual/ZoneH_Spartura" unique_id=1198836881 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.582631, 0, -0.074309, 0, 0.58735, 0, 0.074309, 0, -0.582631, -24.228214, 1.035217, 117.64317)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan181" parent="DecorManual/ZoneH_Spartura" unique_id=244792531 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.730172, 0, 0.531559, 0, 0.903165, 0, -0.531559, 0, 0.730172, -25.861519, 1.044342, 117.35513)
-metadata/coliziune = "none"
 
 [node name="tufaPodea182" parent="DecorManual/ZoneH_Spartura" unique_id=804709699 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.396624, 0, -0.059014, 0, 0.40099, 0, 0.059014, 0, -0.396624, -24.486797, 1.021667, 118.074455)
@@ -7593,7 +7550,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan185" parent="DecorManual/ZoneH_Spartura" unique_id=971263505 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.029559, 0, 0.550205, 0, 1.167355, 0, -0.550205, 0, 1.029559, 1.01106, 1.084763, 85.809235)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan186" parent="DecorManual/ZoneH_Spartura" unique_id=1765214644 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.240159, 0, 0.480152, 0, 0.536863, 0, -0.480152, 0, 0.240159, -1.112793, 1.137222, 84.2173)
@@ -7601,7 +7557,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan187" parent="DecorManual/ZoneH_Spartura" unique_id=408043453 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.319826, 0, -0.495035, 0, 0.589363, 0, 0.495035, 0, -0.319826, 2.986002, 1.056595, 85.52255)
-metadata/coliziune = "none"
 
 [node name="tufaPodea188" parent="DecorManual/ZoneH_Spartura" unique_id=1511081054 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.447128, 0, 0.104824, 0, 0.459251, 0, -0.104824, 0, 0.447128, 0.787394, 1.083923, 86.182365)
@@ -7617,15 +7572,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan191" parent="DecorManual/ZoneH_Spartura" unique_id=242262709 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.987287, 0, 0.328392, 0, 1.040469, 0, -0.328392, 0, -0.987287, -18.517483, 1.005219, 118.38729)
-metadata/coliziune = "none"
 
 [node name="primPlan192" parent="DecorManual/ZoneH_Spartura" unique_id=1932622866 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(0.690985, 0, 0.942558, 0, 1.168707, 0, -0.942558, 0, 0.690985, -19.743889, 0.911102, 120.43321)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan193" parent="DecorManual/ZoneH_Spartura" unique_id=390996459 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.375643, 0, -0.584361, 0, 0.694683, 0, 0.584361, 0, 0.375643, -20.892916, 1.040771, 117.217995)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan194" parent="DecorManual/ZoneH_Spartura" unique_id=1573094819 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.350611, 0, 0.353415, 0, 0.497825, 0, -0.353415, 0, -0.350611, -19.06726, 0.963013, 119.30444)
@@ -7645,15 +7597,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan198" parent="DecorManual/ZoneH_Spartura" unique_id=859085329 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.006138, 0, -0.019096, 0, 1.006319, 0, 0.019096, 0, 1.006138, 2.129025, 1.022827, 90.74882)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan199" parent="DecorManual/ZoneH_Spartura" unique_id=951880570 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.653463, 0, 0.578753, 0, 0.872909, 0, -0.578753, 0, -0.653463, 1.029797, 1.056519, 88.7853)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan200" parent="DecorManual/ZoneH_Spartura" unique_id=1364290607 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.19049, 0, -0.794987, 0, 0.81749, 0, 0.794987, 0, -0.19049, 4.335668, 0.987183, 91.13094)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan201" parent="DecorManual/ZoneH_Spartura" unique_id=2124481664 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.390868, 0, 0.128351, 0, 0.411402, 0, -0.128351, 0, -0.390868, 3.070843, 0.990524, 93.13302)
@@ -7673,15 +7622,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan205" parent="DecorManual/ZoneH_Spartura" unique_id=1162617475 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.237911, 0, 1.059031, 0, 1.085425, 0, -1.059031, 0, -0.237911, -17.950119, 0.788559, 123.62245)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan206" parent="DecorManual/ZoneH_Spartura" unique_id=1545176480 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.192145, 0, -0.558054, 0, 0.590207, 0, 0.558054, 0, -0.192145, -18.486988, 0.752258, 124.50141)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan207" parent="DecorManual/ZoneH_Spartura" unique_id=1445370830 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.606336, 0, 0.364898, 0, 0.707668, 0, -0.364898, 0, 0.606336, -19.383606, 0.814499, 122.83276)
-metadata/coliziune = "none"
 
 [node name="pietricicaPodea208" parent="DecorManual/ZoneH_Spartura" unique_id=1167098226 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.220545, 0, -0.260407, 0, 0.341251, 0, 0.260407, 0, 0.220545, -20.00653, 0.89093, 120.87135)
@@ -7697,11 +7643,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan211" parent="DecorManual/ZoneH_Spartura" unique_id=863291795 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.25514, 0, 1.095284, 0, 1.124608, 0, -1.095284, 0, 0.25514, 5.792615, 0.958023, 92.01457)
-metadata/coliziune = "none"
 
 [node name="primPlan212" parent="DecorManual/ZoneH_Spartura" unique_id=504721844 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.018172, 0, -0.046976, 0, 1.019255, 0, 0.046976, 0, 1.018172, 9.07184, 0.910507, 90.856766)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan213" parent="DecorManual/ZoneH_Spartura" unique_id=994200294 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.137456, 0, 0.510468, 0, 0.528651, 0, -0.510468, 0, 0.137456, 8.469009, 0.91272, 91.847626)
@@ -7709,7 +7653,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan214" parent="DecorManual/ZoneH_Spartura" unique_id=2000645695 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.628414, 0, -0.453935, 0, 0.775217, 0, 0.453935, 0, -0.628414, 4.013605, 0.988037, 91.64073)
-metadata/coliziune = "none"
 
 [node name="tufaPodea215" parent="DecorManual/ZoneH_Spartura" unique_id=941590260 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.289203, 0, -0.306493, 0, 0.421398, 0, 0.306493, 0, 0.289203, 4.30354, 0.987259, 91.18179)
@@ -7725,19 +7668,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan218" parent="DecorManual/ZoneH_Spartura" unique_id=1583818067 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.145163, 0, 1.269083, 0, 1.277358, 0, -1.269083, 0, 0.145163, -13.050383, 0.852295, 121.2711)
-metadata/coliziune = "none"
 
 [node name="primPlan219" parent="DecorManual/ZoneH_Spartura" unique_id=1353993430 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.939439, 0, 0.266538, 0, 0.976519, 0, -0.266538, 0, -0.939439, -11.529984, 0.772491, 124.71962)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan220" parent="DecorManual/ZoneH_Spartura" unique_id=943024437 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.663582, 0, 0.095609, 0, 0.670434, 0, -0.095609, 0, -0.663582, -13.002048, 0.854553, 121.19605)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan221" parent="DecorManual/ZoneH_Spartura" unique_id=456196469 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.355099, 0, -0.596895, 0, 0.694535, 0, 0.596895, 0, -0.355099, -10.691949, 0.813721, 123.34216)
-metadata/coliziune = "none"
 
 [node name="tufaPodea222" parent="DecorManual/ZoneH_Spartura" unique_id=217139853 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.398888, 0, 0.240919, 0, 0.465998, 0, -0.240919, 0, 0.398888, -9.560596, 0.632309, 128.12021)
@@ -7753,15 +7692,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan225" parent="DecorManual/ZoneH_Spartura" unique_id=1335450009 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.71234, 0, -0.447387, 0, 0.84118, 0, 0.447387, 0, 0.71234, 10.636843, 0.853043, 94.05455)
-metadata/coliziune = "none"
 
 [node name="primPlan226" parent="DecorManual/ZoneH_Spartura" unique_id=1315545566 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.604555, 0, 0.767649, 0, 0.977124, 0, -0.767649, 0, -0.604555, 11.378719, 0.852112, 92.637886)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan227" parent="DecorManual/ZoneH_Spartura" unique_id=1299990452 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.272202, 0, 0.641175, 0, 0.696562, 0, -0.641175, 0, 0.272202, 11.345074, 0.852142, 92.70214)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan228" parent="DecorManual/ZoneH_Spartura" unique_id=1960460548 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.465919, 0, 0.236933, 0, 0.522702, 0, -0.236933, 0, -0.465919, 9.837113, 0.874405, 93.31019)
@@ -7781,15 +7717,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan232" parent="DecorManual/ZoneH_Spartura" unique_id=1814697274 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.86961, 0, 0.074556, 0, 0.8728, 0, -0.074556, 0, -0.86961, -6.896151, 0.663406, 127.53497)
-metadata/coliziune = "none"
 
 [node name="primPlan233" parent="DecorManual/ZoneH_Spartura" unique_id=254599563 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-1.018463, 0, -0.216664, 0, 1.041254, 0, 0.216664, 0, -1.018463, -8.05267, 0.549438, 129.74342)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan234" parent="DecorManual/ZoneH_Spartura" unique_id=1911061092 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.417743, 0, 0.815326, 0, 0.916115, 0, -0.815326, 0, 0.417743, -8.617266, 0.719681, 126.42735)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan235" parent="DecorManual/ZoneH_Spartura" unique_id=1773943221 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.201862, 0, -0.438502, 0, 0.482734, 0, 0.438502, 0, -0.201862, -8.919342, 0.691696, 126.969444)
@@ -7809,11 +7742,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan239" parent="DecorManual/ZoneH_Spartura" unique_id=940687795 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.249816, 0, 1.25078, 0, 1.275483, 0, -1.25078, 0, 0.249816, 13.475105, 0.787582, 95.94043)
-metadata/coliziune = "none"
 
 [node name="primPlan240" parent="DecorManual/ZoneH_Spartura" unique_id=1443729204 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.191162, 0, -0.881773, 0, 0.902257, 0, 0.881773, 0, 0.191162, 14.251125, 0.78418, 94.41339)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan241" parent="DecorManual/ZoneH_Spartura" unique_id=1291578331 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.181355, 0, -0.523409, 0, 0.553937, 0, 0.523409, 0, -0.181355, 13.262325, 0.788483, 96.35913)
@@ -7821,7 +7752,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan242" parent="DecorManual/ZoneH_Spartura" unique_id=2052197155 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.504396, 0, 0.248142, 0, 0.56213, 0, -0.248142, 0, -0.504396, 12.257956, 0.819931, 94.441734)
-metadata/coliziune = "none"
 
 [node name="pietricicaPodea243" parent="DecorManual/ZoneH_Spartura" unique_id=70683630 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.349532, 0, -0.04908, 0, 0.352961, 0, 0.04908, 0, 0.349532, 13.003994, 0.771469, 99.46798)
@@ -7837,15 +7767,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan246" parent="DecorManual/ZoneH_Spartura" unique_id=1066475693 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.122867, 0, 0.970776, 0, 0.978521, 0, -0.970776, 0, 0.122867, -1.965763, 0.727493, 126.324585)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan247" parent="DecorManual/ZoneH_Spartura" unique_id=1036771702 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.41498, 0, 0.493085, 0, 0.64447, 0, -0.493085, 0, 0.41498, -0.512241, 0.651993, 127.76912)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan248" parent="DecorManual/ZoneH_Spartura" unique_id=846607608 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.235307, 0, -0.598003, 0, 0.642633, 0, 0.598003, 0, -0.235307, -0.049365, 0.692825, 126.79992)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan249" parent="DecorManual/ZoneH_Spartura" unique_id=1149088837 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.409403, 0, 0.073664, 0, 0.415978, 0, -0.073664, 0, 0.409403, 0.441637, 0.73613, 125.77183)
@@ -7865,11 +7792,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan253" parent="DecorManual/ZoneH_Spartura" unique_id=577020008 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.012984, 0, -1.345888, 0, 1.345951, 0, 1.345888, 0, 0.012984, 15.580931, 0.739456, 97.44305)
-metadata/coliziune = "none"
 
 [node name="primPlan254" parent="DecorManual/ZoneH_Spartura" unique_id=1577646999 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.030944, 0, -0.135342, 0, 1.039789, 0, 0.135342, 0, 1.030944, 17.66026, 0.707733, 96.63448)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan255" parent="DecorManual/ZoneH_Spartura" unique_id=1241840730 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.229561, 0, 0.462595, 0, 0.516423, 0, -0.462595, 0, 0.229561, 16.148539, 0.739105, 96.016945)
@@ -7877,7 +7802,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan256" parent="DecorManual/ZoneH_Spartura" unique_id=1996101372 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.010758, 0, -0.639362, 0, 0.639452, 0, 0.639362, 0, 0.010758, 15.411377, 0.739563, 97.86905)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan257" parent="DecorManual/ZoneH_Spartura" unique_id=1729010311 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.594328, 0, -0.277179, 0, 0.655784, 0, 0.277179, 0, -0.594328, 16.924625, 0.705307, 98.80157)
@@ -7897,7 +7821,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan261" parent="DecorManual/ZoneH_Spartura" unique_id=538689182 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.501173, 0, -0.739938, 0, 0.89369, 0, 0.739938, 0, 0.501173, 1.592777, 0.458847, 132.58795)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan262" parent="DecorManual/ZoneH_Spartura" unique_id=1390893839 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.474837, 0, -0.194782, 0, 0.513235, 0, 0.194782, 0, -0.474837, 5.115948, 0.450409, 133.58842)
@@ -7905,7 +7828,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan263" parent="DecorManual/ZoneH_Spartura" unique_id=2050550202 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.879316, 0, 0.166873, 0, 0.895011, 0, -0.166873, 0, 0.879316, 1.214871, 0.426041, 133.53743)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan264" parent="DecorManual/ZoneH_Spartura" unique_id=1810714279 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.441189, 0, -0.289406, 0, 0.527639, 0, 0.289406, 0, 0.441189, 5.390514, 0.478043, 132.77959)
@@ -7925,19 +7847,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan268" parent="DecorManual/ZoneH_Spartura" unique_id=295232002 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.088596, 0, 1.107137, 0, 1.110676, 0, -1.107137, 0, 0.088596, 19.626434, 0.656296, 98.14765)
-metadata/coliziune = "none"
 
 [node name="primPlan269" parent="DecorManual/ZoneH_Spartura" unique_id=688459349 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.428624, 0, -1.005003, 0, 1.092589, 0, 1.005003, 0, -0.428624, 21.225014, 0.644333, 95.93987)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan270" parent="DecorManual/ZoneH_Spartura" unique_id=1785255395 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.596817, 0, -0.143777, 0, 0.613891, 0, 0.143777, 0, 0.596817, 19.657288, 0.656708, 98.03784)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan271" parent="DecorManual/ZoneH_Spartura" unique_id=2065746371 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.379814, 0, 0.442059, 0, 0.582816, 0, -0.442059, 0, 0.379814, 19.93445, 0.660263, 97.05135)
-metadata/coliziune = "none"
 
 [node name="tufaPodea272" parent="DecorManual/ZoneH_Spartura" unique_id=1795610946 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.179525, 0, 0.368431, 0, 0.409842, 0, -0.368431, 0, -0.179525, 18.758043, 0.645142, 101.23847)
@@ -7953,19 +7871,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan275" parent="DecorManual/ZoneH_Spartura" unique_id=621042975 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.308372, 0, 1.34707, 0, 1.381916, 0, -1.34707, 0, 0.308372, 10.301053, 0.500229, 131.33896)
-metadata/coliziune = "none"
 
 [node name="primPlan276" parent="DecorManual/ZoneH_Spartura" unique_id=152727131 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.035302, 0, -0.925036, 0, 0.925709, 0, 0.925036, 0, 0.035302, 9.914135, 0.474533, 132.7161)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan277" parent="DecorManual/ZoneH_Spartura" unique_id=216064229 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.852773, 0, 0.045755, 0, 0.854, 0, -0.045755, 0, -0.852773, 10.099552, 0.486847, 132.05615)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan278" parent="DecorManual/ZoneH_Spartura" unique_id=1204418694 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.233828, 0, 0.583092, 0, 0.628229, 0, -0.583092, 0, -0.233828, 12.78422, 0.500992, 131.50398)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan279" parent="DecorManual/ZoneH_Spartura" unique_id=1923081263 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.201914, 0, 0.614075, 0, 0.646418, 0, -0.614075, 0, 0.201914, 12.87371, 0.508011, 131.12694)
@@ -7985,11 +7899,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan283" parent="DecorManual/ZoneH_Spartura" unique_id=1461113495 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.388088, 0, 0.854616, 0, 0.938606, 0, -0.854616, 0, -0.388088, 22.872784, 0.584808, 99.365265)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan284" parent="DecorManual/ZoneH_Spartura" unique_id=1443128245 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.186301, 0, 0.907418, 0, 0.926345, 0, -0.907418, 0, 0.186301, 21.002995, 0.62178, 98.83713)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan285" parent="DecorManual/ZoneH_Spartura" unique_id=827301475 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.52014, 0, 0.09168, 0, 0.528158, 0, -0.09168, 0, 0.52014, 21.090046, 0.624649, 98.33982)
@@ -8009,11 +7921,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan289" parent="DecorManual/ZoneH_Spartura" unique_id=1300099399 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.915811, 0, 0.469277, 0, 1.029044, 0, -0.469277, 0, -0.915811, 18.033918, 0.34494, 135.35582)
-metadata/coliziune = "none"
 
 [node name="primPlan290" parent="DecorManual/ZoneH_Spartura" unique_id=1764896810 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.978522, 0, -0.541324, 0, 1.118274, 0, 0.541324, 0, -0.978522, 17.84625, 0.27478, 136.75166)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan291" parent="DecorManual/ZoneH_Spartura" unique_id=436153271 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.522079, 0, -0.016798, 0, 0.522349, 0, 0.016798, 0, 0.522079, 18.014046, 0.337509, 135.50363)
@@ -8021,7 +7931,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan292" parent="DecorManual/ZoneH_Spartura" unique_id=704361991 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.326516, 0, -0.804692, 0, 0.868413, 0, 0.804692, 0, 0.326516, 14.661021, 0.381577, 135.06833)
-metadata/coliziune = "none"
 
 [node name="pietricicaPodea293" parent="DecorManual/ZoneH_Spartura" unique_id=1150419969 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.217011, 0, 0.150321, 0, 0.263989, 0, -0.150321, 0, -0.217011, 12.607648, 0.487152, 132.24794)
@@ -8037,11 +7946,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan296" parent="DecorManual/ZoneH_Spartura" unique_id=646322978 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.363428, 0, 1.061463, 0, 1.121955, 0, -1.061463, 0, 0.363428, 27.652132, 0.508606, 100.408356)
-metadata/coliziune = "none"
 
 [node name="primPlan297" parent="DecorManual/ZoneH_Spartura" unique_id=81395485 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.76743, 0, 0.631669, 0, 0.993959, 0, -0.631669, 0, 0.76743, 28.048029, 0.518066, 98.116905)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan298" parent="DecorManual/ZoneH_Spartura" unique_id=1547900843 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.018707, 0, 0.510381, 0, 0.510724, 0, -0.510381, 0, -0.018707, 25.778376, 0.539795, 99.61214)
@@ -8049,7 +7956,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan299" parent="DecorManual/ZoneH_Spartura" unique_id=825556971 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.595602, 0, -0.237668, 0, 0.64127, 0, 0.237668, 0, -0.595602, 27.687717, 0.50946, 100.20239)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan300" parent="DecorManual/ZoneH_Spartura" unique_id=1708257481 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.300251, 0, -0.586128, 0, 0.658556, 0, 0.586128, 0, 0.300251, 29.433504, 0.473114, 102.02096)
@@ -8069,19 +7975,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan304" parent="DecorManual/ZoneH_Spartura" unique_id=560284192 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.914257, 0, -0.93877, 0, 1.310403, 0, 0.93877, 0, 0.914257, 21.924055, 0.405121, 133.56256)
-metadata/coliziune = "none"
 
 [node name="primPlan305" parent="DecorManual/ZoneH_Spartura" unique_id=1527474775 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(0.914241, 0, -0.849208, 0, 1.247795, 0, 0.849208, 0, 0.914241, 23.215431, 0.310028, 135.42792)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan306" parent="DecorManual/ZoneH_Spartura" unique_id=2117970961 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.12435, 0, -0.771487, 0, 0.781444, 0, 0.771487, 0, 0.12435, 21.978752, 0.407959, 133.24597)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan307" parent="DecorManual/ZoneH_Spartura" unique_id=1580658912 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.35802, 0, 0.793732, 0, 0.870741, 0, -0.793732, 0, -0.35802, 21.670208, 0.344162, 135.03183)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan308" parent="DecorManual/ZoneH_Spartura" unique_id=969851880 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.283792, 0, 0.390161, 0, 0.482455, 0, -0.390161, 0, 0.283792, 23.737602, 0.39624, 132.62253)
@@ -8101,19 +8003,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan312" parent="DecorManual/ZoneH_Spartura" unique_id=1578339398 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.154928, 0, -1.106314, 0, 1.117109, 0, 1.106314, 0, -0.154928, 31.464607, 0.448853, 101.051704)
-metadata/coliziune = "none"
 
 [node name="primPlan313" parent="DecorManual/ZoneH_Spartura" unique_id=1075350327 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.895125, 0, 0.868442, 0, 1.247173, 0, -0.868442, 0, -0.895125, 33.307068, 0.42952, 99.62996)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan314" parent="DecorManual/ZoneH_Spartura" unique_id=1364969247 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.778427, 0, 0.293821, 0, 0.832033, 0, -0.293821, 0, 0.778427, 32.895935, 0.424545, 101.83279)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan315" parent="DecorManual/ZoneH_Spartura" unique_id=683302216 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.543383, 0, 0.279823, 0, 0.6112, 0, -0.279823, 0, 0.543383, 31.686535, 0.451553, 99.86088)
-metadata/coliziune = "none"
 
 [node name="pietricicaPodea316" parent="DecorManual/ZoneH_Spartura" unique_id=758553078 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.327045, 0, 0.197502, 0, 0.382055, 0, -0.197502, 0, -0.327045, 31.241386, 0.446396, 102.24949)
@@ -8129,7 +8027,6 @@ metadata/coliziune = "none"
 
 [node name="primPlan319" parent="DecorManual/ZoneH_Spartura" unique_id=1763553313 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.067542, 0, 0.382892, 0, 1.134131, 0, -0.382892, 0, 1.067542, 24.290134, 0.121811, 139.54903)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan320" parent="DecorManual/ZoneH_Spartura" unique_id=1191834025 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.478187, 0, -0.074721, 0, 0.48399, 0, 0.074721, 0, -0.478187, 25.634975, 0.077011, 140.73651)
@@ -8153,11 +8050,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan325" parent="DecorManual/ZoneH_Spartura" unique_id=1505938492 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.128114, 0, 1.356507, 0, 1.362544, 0, -1.356507, 0, -0.128114, 35.990444, 0.391022, 99.65257)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan326" parent="DecorManual/ZoneH_Spartura" unique_id=1512119432 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.905622, 0, 0.150903, 0, 0.918109, 0, -0.150903, 0, 0.905622, 36.065254, 0.391922, 99.25181)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan327" parent="DecorManual/ZoneH_Spartura" unique_id=1706956725 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.368213, 0, 0.415827, 0, 0.555421, 0, -0.415827, 0, -0.368213, 35.98904, 0.391006, 99.660095)
@@ -8181,19 +8076,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan332" parent="DecorManual/ZoneH_Spartura" unique_id=1213242179 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.074213, 0, -0.40975, 0, 1.149709, 0, 0.40975, 0, 1.074213, 28.943127, 0.193161, 137.40504)
-metadata/coliziune = "none"
 
 [node name="primPlan333" parent="DecorManual/ZoneH_Spartura" unique_id=689792497 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.200906, 0, 1.186595, 0, 1.203483, 0, -1.186595, 0, -0.200906, 31.198027, 0.087631, 139.74391)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan334" parent="DecorManual/ZoneH_Spartura" unique_id=882452248 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.729245, 0, 0.505051, 0, 0.88706, 0, -0.505051, 0, 0.729245, 31.258368, 0.096878, 139.42026)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan335" parent="DecorManual/ZoneH_Spartura" unique_id=1633517025 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.021818, 0, -0.706802, 0, 0.707139, 0, 0.706802, 0, -0.021818, 26.285128, 0.20224, 137.25304)
-metadata/coliziune = "none"
 
 [node name="tufaPodea336" parent="DecorManual/ZoneH_Spartura" unique_id=893636121 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(0.218324, 0, 0.22099, 0, 0.310647, 0, -0.22099, 0, 0.218324, 33.65346, 0.22995, 135.02191)
@@ -8209,15 +8100,12 @@ metadata/coliziune = "none"
 
 [node name="primPlan339" parent="DecorManual/ZoneH_Spartura" unique_id=1354139957 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-1.124482, 0, 0.582657, 0, 1.266471, 0, -0.582657, 0, -1.124482, 39.78734, 0.324661, 102.07988)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan340" parent="DecorManual/ZoneH_Spartura" unique_id=1465954311 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.166284, 0, 0.643229, 0, 0.664375, 0, -0.643229, 0, 0.166284, 41.46833, 0.298203, 102.95178)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan341" parent="DecorManual/ZoneH_Spartura" unique_id=993075031 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.719746, 0, 0.499974, 0, 0.876361, 0, -0.499974, 0, -0.719746, 39.899704, 0.325577, 101.476425)
-metadata/coliziune = "none"
 
 [node name="tufaPodea342" parent="DecorManual/ZoneH_Spartura" unique_id=1575789197 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.010892, 0, 0.447849, 0, 0.447982, 0, -0.447849, 0, -0.010892, 37.69884, 0.347153, 104.87323)
@@ -8233,11 +8121,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan345" parent="DecorManual/ZoneH_Spartura" unique_id=137727726 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(-0.40575, 0, -0.939518, 0, 1.023391, 0, 0.939518, 0, -0.40575, 32.974022, 0.111969, 138.67085)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan346" parent="DecorManual/ZoneH_Spartura" unique_id=1352119975 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.773001, 0, -0.52106, 0, 0.93222, 0, 0.52106, 0, -0.773001, 32.938034, 0.106415, 138.86412)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan347" parent="DecorManual/ZoneH_Spartura" unique_id=1767007430 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.432859, 0, -0.149302, 0, 0.457885, 0, 0.149302, 0, -0.432859, 33.06932, 0.126633, 138.15904)
@@ -8261,11 +8147,9 @@ metadata/coliziune = "none"
 
 [node name="primPlan352" parent="DecorManual/ZoneH_Spartura" unique_id=1895296709 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(1.282152, 0, 0.211207, 0, 1.299432, 0, -0.211207, 0, 1.282152, 45.084076, 0.24971, 101.84877)
-metadata/coliziune = "none"
 
 [node name="primPlan353" parent="DecorManual/ZoneH_Spartura" unique_id=1537054310 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.843385, 0, -0.185303, 0, 0.863501, 0, 0.185303, 0, 0.843385, 45.43375, 0.252609, 99.96635)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan354" parent="DecorManual/ZoneH_Spartura" unique_id=1809822374 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.111686, 0, 0.480739, 0, 0.493542, 0, -0.480739, 0, -0.111686, 47.55484, 0.21228, 102.9732)
@@ -8273,7 +8157,6 @@ metadata/coliziune = "none"
 
 [node name="molozPrimPlan355" parent="DecorManual/ZoneH_Spartura" unique_id=2038030532 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.558868, 0, 0.282753, 0, 0.626324, 0, -0.282753, 0, 0.558868, 43.672874, 0.273483, 101.00943)
-metadata/coliziune = "none"
 
 [node name="pietricicaPodea356" parent="DecorManual/ZoneH_Spartura" unique_id=1780920443 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.314882, 0, 0.220375, 0, 0.384338, 0, -0.220375, 0, -0.314882, 44.712315, 0.249756, 103.85008)
@@ -8289,19 +8172,15 @@ metadata/coliziune = "none"
 
 [node name="primPlan359" parent="DecorManual/ZoneH_Spartura" unique_id=344516158 instance=ExtResource("s_kopje_boulder_c")]
 transform = Transform3D(0.040147, 0, 0.877399, 0, 0.878317, 0, -0.877399, 0, 0.040147, 38.132015, 0.06543, 139.2741)
-metadata/coliziune = "none"
 
 [node name="primPlan360" parent="DecorManual/ZoneH_Spartura" unique_id=568213259 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(0.816449, 0, -0.652604, 0, 1.045218, 0, 0.652604, 0, 0.816449, 40.41428, 4.6e-05, 141.4474)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan361" parent="DecorManual/ZoneH_Spartura" unique_id=771525552 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.732096, 0, -0.044921, 0, 0.733473, 0, 0.044921, 0, -0.732096, 38.051907, 0.053619, 139.70535)
-metadata/coliziune = "none"
 
 [node name="molozPrimPlan362" parent="DecorManual/ZoneH_Spartura" unique_id=921139397 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.660691, 0, -0.031429, 0, 0.661438, 0, 0.031429, 0, -0.660691, 36.512638, 0.072586, 139.51987)
-metadata/coliziune = "none"
 
 [node name="tufaPrimPlan363" parent="DecorManual/ZoneH_Spartura" unique_id=746220871 instance=ExtResource("s_euphorbia")]
 transform = Transform3D(-0.348546, 0, 0.326594, 0, 0.477648, 0, -0.326594, 0, -0.348546, 40.928463, 0.059937, 138.67691)
@@ -8400,15 +8279,12 @@ transform = Transform3D(-0.73722, 0, -0.19091, 0, 0.761537, 0, 0.19091, 0, -0.73
 
 [node name="piatraCazuta387" parent="DecorManual/ZoneH_Spartura" unique_id=1057380382 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.444744, 0, 0.601581, 0, 0.748129, 0, -0.601581, 0, -0.444744, 94.524025, 0.507385, 108.78367)
-metadata/coliziune = "none"
 
 [node name="piatraCazuta388" parent="DecorManual/ZoneH_Spartura" unique_id=651570313 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(-0.727507, 0, -0.370475, 0, 0.816406, 0, 0.370475, 0, -0.727507, 109.945305, -0.296951, 137.32152)
-metadata/coliziune = "none"
 
 [node name="piatraCazuta389" parent="DecorManual/ZoneH_Spartura" unique_id=697017547 instance=ExtResource("s_kopje_boulder_b")]
 transform = Transform3D(-0.13437, 0, 0.697585, 0, 0.710408, 0, -0.697585, 0, -0.13437, 114.91966, 0.245636, 105.58953)
 
 [node name="piatraCazuta390" parent="DecorManual/ZoneH_Spartura" unique_id=2097850636 instance=ExtResource("s_kopje_boulder_a")]
 transform = Transform3D(0.439995, 0, 0.584136, 0, 0.731307, 0, -0.584136, 0, 0.439995, 128.99277, -0.299652, 131.27335)
-metadata/coliziune = "none"

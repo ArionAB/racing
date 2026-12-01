@@ -2257,51 +2257,39 @@ transform = Transform3D(-0.994202, 0.000000, -0.107524, 0.000000, 1.000000, 0.00
 
 [node name="bTreapta104" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.055886, 0.000000, 0.098990, 0.000000, 0.177904, 0.000000, -0.006391, 0.000000, 0.865570, 27.735554, 4.337363, -181.493103)
-metadata/coliziune = "none"
 
 [node name="bTreapta105" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.055886, 0.000000, 0.098990, 0.000000, 0.211049, 0.000000, -0.006391, 0.000000, 0.865570, 28.182642, 4.358817, -181.544235)
-metadata/coliziune = "none"
 
 [node name="bTreapta106" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.055886, 0.000000, 0.098990, 0.000000, 0.244194, 0.000000, -0.006391, 0.000000, 0.865570, 28.629728, 4.380270, -181.595352)
-metadata/coliziune = "none"
 
 [node name="bTreapta107" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.055886, 0.000000, 0.098990, 0.000000, 0.277335, 0.000000, -0.006391, 0.000000, 0.865570, 29.076815, 4.401740, -181.646484)
-metadata/coliziune = "none"
 
 [node name="bTreapta108" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056091, 0.000000, 0.065447, 0.000000, 0.313725, 0.000000, -0.004226, 0.000000, 0.868750, 29.242065, 4.409628, -181.658646)
-metadata/coliziune = "none"
 
 [node name="bTreapta109" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(2.062215, 0.000000, 0.014476, 0.000000, 0.234704, 0.000000, -0.034269, 0.000000, 0.871092, 37.282570, 4.739935, -181.727432)
-metadata/coliziune = "none"
 
 [node name="bTreapta110" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056226, 0.000000, 0.025603, 0.000000, 0.176179, 0.000000, -0.001653, 0.000000, 0.870836, 45.848251, 5.078574, -181.959091)
-metadata/coliziune = "none"
 
 [node name="bTreapta111" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056226, 0.000000, 0.025603, 0.000000, 0.210156, 0.000000, -0.001653, 0.000000, 0.870836, 46.298058, 5.096549, -181.972321)
-metadata/coliziune = "none"
 
 [node name="bTreapta112" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056226, 0.000000, 0.025603, 0.000000, 0.244130, 0.000000, -0.001653, 0.000000, 0.870836, 46.747864, 5.114539, -181.985550)
-metadata/coliziune = "none"
 
 [node name="bTreapta113" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056226, 0.000000, 0.025603, 0.000000, 0.278121, 0.000000, -0.001653, 0.000000, 0.870836, 47.197670, 5.132452, -181.998779)
-metadata/coliziune = "none"
 
 [node name="bTreapta114" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(0.056226, 0.000000, 0.025347, 0.000000, 0.312161, 0.000000, -0.001637, 0.000000, 0.870843, 47.645317, 5.150168, -182.011871)
-metadata/coliziune = "none"
 
 [node name="bTreapta115" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_cyclopean_wall")]
 transform = Transform3D(2.061915, 0.000000, -0.020743, 0.000000, 0.235155, 0.000000, 0.049107, 0.000000, 0.870965, 55.729313, 5.472052, -182.068878)
-metadata/coliziune = "none"
 
 [node name="bTreaptaFelinar116" parent="DecorManual/ZoneB_Sannenzaka" instance=ExtResource("poib_stone_lantern_a")]
 transform = Transform3D(0.992326, 0.000000, 0.123651, 0.000000, 1.000000, 0.000000, -0.123651, 0.000000, 0.992326, 26.313507, 4.530383, -179.555161)
@@ -3108,15 +3096,19 @@ transform = Transform3D(0.247959, 0.000000, -0.968770, 0.000000, 1.000000, 0.000
 
 [node name="eToriiVotive14" parent="DecorManual/ZoneE_Inari" instance=ExtResource("poie_votive_torii_cluster")]
 transform = Transform3D(-0.996801, 0.000000, -0.079921, 0.000000, 1.000000, 0.000000, 0.079921, 0.000000, -0.996801, 366.507843, 20.044634, 350.515839)
+metadata/coliziune = "mesh"
 
 [node name="eToriiVotive15" parent="DecorManual/ZoneE_Inari" instance=ExtResource("poie_votive_torii_cluster")]
 transform = Transform3D(-0.501913, 0.000000, -0.864918, 0.000000, 1.000000, 0.000000, 0.864918, 0.000000, -0.501913, 369.520325, 19.376299, 377.052399)
+metadata/coliziune = "mesh"
 
 [node name="eToriiVotive16" parent="DecorManual/ZoneE_Inari" instance=ExtResource("poie_votive_torii_cluster")]
 transform = Transform3D(-0.718580, 0.000000, -0.695444, 0.000000, 1.000000, 0.000000, 0.695444, 0.000000, -0.718580, 350.240051, 17.335375, 382.498810)
+metadata/coliziune = "mesh"
 
 [node name="eToriiVotive17" parent="DecorManual/ZoneE_Inari" instance=ExtResource("poie_votive_torii_cluster")]
 transform = Transform3D(-0.888733, 0.000000, -0.458425, 0.000000, 1.000000, 0.000000, 0.458425, 0.000000, -0.888733, 326.359528, 14.898607, 384.075378)
+metadata/coliziune = "mesh"
 
 [node name="eAltar18" parent="DecorManual/ZoneE_Inari" instance=ExtResource("poie_small_shrine")]
 transform = Transform3D(-0.280112, 0.000000, -0.959967, 0.000000, 1.000000, 0.000000, 0.959967, 0.000000, -0.280112, 397.830811, 18.814054, 310.038361)
@@ -4335,7 +4327,6 @@ metadata/contact = "none"
 
 [node name="gRicsa93" parent="DecorManual/ZoneG_Bambus" instance=ExtResource("poig_jinrikisha")]
 transform = Transform3D(-0.555404, 0.000000, 0.831581, 0.000000, 1.000000, 0.000000, -0.831581, 0.000000, -0.555404, 80.653870, 1.511143, 431.105621)
-metadata/coliziune = "none"
 
 [node name="gViaduct94" parent="DecorManual/ZoneG_Bambus" instance=ExtResource("poig_iron_truss_bridge")]
 transform = Transform3D(0.995638, 0.000000, 0.093302, 0.000000, 1.000000, 0.000000, -0.093302, 0.000000, 0.995638, -86.606834, 4.874973, 412.978821)

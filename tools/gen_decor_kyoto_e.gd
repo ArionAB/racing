@@ -162,7 +162,10 @@ func _scan_map() -> void:
 ##   acolo ar fi o capcana noua). Vulpile cutie din torii_tunnel.gd se sting
 ##   (`foxes_enabled = false` in gen_kyoto_route.py).
 ## - SIRURI DE TORII VOTIVE pe ambele flancuri ale U-ului, la ~30° de drum,
-##   pornind de la ~3,6 m de bordura si urcand in cedri (fara corp).
+##   pornind de la ~3,6 m de bordura si urcand in cedri. Dupa palnie (f >= 0,52)
+##   au corp `mesh` (stalpii solizi, golul portilor liber; dec 2026, masina
+##   trecea prin ei — SurveyGhosts); in palnie (0,47-0,52) raman fara corp, dupa
+##   regula coordonatorului de mai sus.
 ## - ALTARASE: altarel + doua felinare de piatra + ema, in grupuri, pe
 ##   exteriorul si interiorul U-ului dupa creasta; chozuya langa Romon.
 ## - ARTARI rosii ca accente in spatele altaraselor (masa e PadureMasa).
@@ -379,6 +382,9 @@ func _br_sample(br: TrackRoute, d: float) -> Array:
 ## drum (grade; sirul se departeaza de drum spre inainte)].
 const VOTIVE := [[0.5005, -1.0, 32.0], [0.5115, 1.0, 28.0], [0.5175, -1.0, 36.0],
 	[0.5390, 1.0, 30.0], [0.5440, -1.0, 34.0], [0.5525, -1.0, 30.0], [0.5620, -1.0, 28.0]]
+## Capatul palniei E′ („nimic cu coliziune intre 0,47 si 0,52"): sirurile de dinainte
+## raman fara corp, cele de dupa primesc `mesh`.
+const VOTIVE_PALNIE := 0.52
 
 
 func _votive_rows() -> void:
@@ -396,8 +402,12 @@ func _votive_rows() -> void:
 		var e := p0 + dir * 11.5
 		var y := minf(minf(_sol_real(p0.x, p0.z), _sol_real(c.x, c.z)), _sol_real(e.x, e.z))
 		# poarta mare (-X local) langa drum, cele mici urca in cedri: +X pe dir.
+		# Corp: `mesh` (exact) in afara palniei E′ — stalpii opresc, golul portilor
+		# (pe sub care trece poteca) ramane liber; un hull ar fi un bloc plin.
+		# In palnie (VOTIVE_PALNIE) nimic cu corp: acolo AI-ul taie coltul.
+		var mode := "" if f < VOTIVE_PALNIE else "mesh"
 		_raw("votive_torii_cluster", "structures", "eToriiVotive", Vector3(c.x, y - 0.08, c.z),
-			_yaw_x_along(dir), 1.0, "")
+			_yaw_x_along(dir), 1.0, mode)
 		var cc: Vector3 = c + r * side * 3.0
 		_clearings.append(Vector3(cc.x, cc.z, 10.0))
 

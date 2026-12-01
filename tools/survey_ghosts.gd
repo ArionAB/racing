@@ -42,6 +42,8 @@ var _report: Dictionary = {}
 var _bodies: Dictionary = {}
 var _rids: Array[RID] = []
 var _shape_cache: Dictionary = {}
+## Buffere MultiMesh sarite fiindca instantele lor nu se pot citi headless (vezi _add_multimesh).
+var _mm_blind: int = 0
 
 
 func _ready() -> void:
@@ -84,6 +86,7 @@ func _survey(stem: String) -> void:
 	var space := track.get_world_3d().direct_space_state
 	_bodies.clear()
 	_rids.clear()
+	_mm_blind = 0
 	var n_mesh := _register_visuals(track, track, space)
 	for _k in 2:
 		await get_tree().physics_frame
@@ -174,6 +177,8 @@ func _survey(stem: String) -> void:
 	print("")
 	print("=== %s: %d mesh-uri vizibile inregistrate, %d puncte, %d surse fantoma, %d ms ===" % [
 		stem, n_mesh, samples, keys.size(), Time.get_ticks_msec() - t0])
+	if _mm_blind > 0:
+		print("  (%d buffere MultiMesh sarite: headless nu le pastreaza instantele — CityFill, paduri)" % _mm_blind)
 	print("  hits  edge   fel   sursa  |  mesh  |  exemplu (x,z) frac  |  fractii")
 	var rows: Array = []
 	for k in keys:
@@ -278,6 +283,15 @@ func _add_multimesh(track: Track, mmi: MultiMeshInstance3D) -> int:
 	var body := RID()
 	var added := 0
 	var count := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+	# HEADLESS, serverul de randare e cel „dummy" si NU pastreaza transformarile instantelor:
+	# `get_instance_transform` intoarce identitatea pentru toate. Fara garda, fiecare casa din
+	# CityFill aparea in centrul bufferului ei — asa a „gasit" sonda case din Kyoto la 0,5 m de
+	# asfalt, aflate de fapt la 7,6 m+. Un buffer care nu-si poate citi instantele se sare (si se
+	# numara), nu se ghiceste.
+	if count > 1 and mm.get_instance_transform(0) == mm.get_instance_transform(1) \
+			and mm.get_instance_transform(0) == Transform3D.IDENTITY:
+		_mm_blind += 1
+		return 0
 	for k in count:
 		var xf := mmi.global_transform * mm.get_instance_transform(k)
 		var aabb := xf * local_aabb

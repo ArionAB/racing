@@ -61,7 +61,10 @@ const TRUNK_RADIUS := {
 	# 3 m); raza pe trunchiul de la baza (O 1,76-2,34 cu contraforturi, measure_sf_plants.py).
 	# Stalpii si arborele de strada: raza fusului (O 0,35 / 0,25 / ~0,4).
 	"sf_cypress_a": 0.75, "sf_cypress_b": 0.9, "sf_cypress_c": 0.7,
-	"sf_signal_mast": 0.2, "sf_street_lamp": 0.14, "sf_street_tree": 0.2,
+	"sf_signal_mast": 0.2, "sf_street_lamp": 0.14,
+	# Arborele de strada: scoarta are 0,26-0,27 m raza (SurveyGhosts, dec 2026); la 0,2 masina
+	# intra 7 cm in trunchi inainte sa-l atinga.
+	"sf_street_tree": 0.27,
 }
 
 ## Numele metadatei prin care o INSTANTA anume iese din regula generala.
@@ -446,7 +449,10 @@ const PROP_COLLISION := {
 	# sunt la 7,3 m de axa, adica pe margine. Sarma gardului: panou subtire, ca
 	# `shiba_fence` / `wooden_fence`. Semnul si stalpul de telegraf: cilindru pe
 	# stalp (bratul si traversa nu opresc masina).
-	"cattle_guard": "none", "wire_fence": "none",
+	# Dec 2026 (SurveyGhosts): gardul de sarma devine hull (panou subtire pe modul, 4,5+ m de
+	# asfalt) — masina trecea prin el; grila ramane plata si de trecut (`HULL_SKIP_PARTS`), iar
+	# stalpii de capat (un singur mesh peste 14,85 m) primesc TRIMESH: un hull ar inchide drumul.
+	"cattle_guard": "mesh", "wire_fence": "hull",
 	"open_range_sign": "trunk", "telegraph_pole": "trunk",
 	# Structuri si cladiri: solide (hull). Morii ii ramane hull-ul pe turn, iar
 	# jgheabul de 0,6 m e sub linia capotei dar nu stinge niciun traseu.
@@ -4165,6 +4171,8 @@ func _glow_spec(model: Node3D) -> String:
 ## respingea hull-ul la unele rotatii (`zid82_col`, 30 sep 2026). Vezi
 ## `TrackDecor.add_hull_collision`.
 const HULL_SKIP_PARTS := {
+	# Monument Valley: grila pentru vite sta PE asfalt si se trece peste ea; corp doar pe stalpi.
+	"cattle_guard": ["Guard_Steel"],
 	# Angkor, poarta-copac (kit §1.2): corp DOAR pe gresie. Radacinile se intind pe 20 m si ating
 	# solul langa intrarea in ramura; ProbeRace val 1 (16 seed-uri): 3 ejectari „perete” la 28 m/s pe
 	# masinile care intrau in scurtatura pe linia virajului. Radacinile sunt decor (datoria organica).

@@ -49,15 +49,16 @@ check "rocks/guard_rock.glb"         200
 check "rocks/scree_slab.glb"        3300
 
 echo "== padurea (brief §1.4, val 2) =="
-# beech_a/b/c: DOUA noduri (Trunk+Crown, brief §0.6) cu origine comuna —
-# aceeasi exceptie ca stirling_ledge, si pentru acelasi motiv (Crown nu
-# atinge solul prin constructie, deci finish() per nod l-ar re-centra si
-# ansamblul s-ar desface).
-check "plants/beech_a.glb"         1050 --origin=assembly
-check "plants/beech_b.glb"          950 --origin=assembly
-check "plants/beech_c.glb"         1020 --origin=assembly
+# beech_a/b/c, rata_tree: arbori cu COROANA PUNCTATA (dec 2026,
+# build_fiordland_trees.py), patru noduri (*_Trunk, *_Crown, *_Core, *_Leaves)
+# cu origine comuna la baza trunchiului — coroana nu atinge solul, deci
+# --origin=assembly, ca la stirling_ledge. Bugetul numara si masa de departe
+# (`*_Crown`), pe care WorldProp o ascunde pe arborii pusi ca nod.
+check "plants/beech_a.glb"         2600 --origin=assembly
+check "plants/beech_b.glb"         2600 --origin=assembly
+check "plants/beech_c.glb"         2600 --origin=assembly
 check "plants/beech_dead.glb"       990
-check "plants/rata_tree.glb"       880
+check "plants/rata_tree.glb"       1600 --origin=assembly
 check "plants/tussock_clump.glb"   1850
 check "props/stump.glb"             660
 check "props/driftwood.glb"         280

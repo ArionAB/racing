@@ -42,7 +42,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(_HERE, "sf_plant_shapes.py"), encoding="utf-8").read())
 exec(open(os.path.join(_HERE, "conifer_shapes.py"), encoding="utf-8").read())
 
-BARK = LARCH_RUST              # 27: trunchiul ruginiu (sub etaje AO-ul il duce spre brun-inchis)
+# Runda 1 pe LARCH_RUST (#A8683A): bete portocalii sub fiecare molid, pe captura. Acum
+# LOG_DARK (#4A3526): brun-ruginiu inchis, cat se vede sub etajul de jos.
+BARK = LOG_DARK                # 28
 GREEN = TROPICAL_GREEN         # 21: masa de departe si miezul (tentate mai jos)
 
 AO_TREE = dict(gradient="vertical", samples=16, dist=3.0, low=0.50, high=1.0,
@@ -51,15 +53,22 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Core": 80.0}
 
 # Cardurile: (verde de baza, sclipirile de pe marginile etajelor), culoare ABSOLUTA (sRGB).
 # Verde foarte inchis, rece (ace de molid); sclipiri verde-albastrui, nu galbui ca la fag.
-SPRUCE_CARDS = ("2F5638", "5A8458")
+# Runda 1 ("2F5638", "5A8458") iesea mai deschisa decat conurile vechi (V 0,24 -> 0,35 pe
+# frac 0,69): molidul trebuie sa fie cel mai inchis verde din padure.
+# Runda 2 ("2A4E34", "527C54"): tot mai deschis decat conurile vechi pe aceleasi capturi.
+SPRUCE_CARDS = ("23452E", "4A7350")
 
+# Bugetul (ProbePerf --mobile, mediana GPU 0,83 ms inainte): runda 3 (290/400/500/190 de
+# carduri, 87-341 m2, 9-11 etaje) dadea 1,12 ms, iar frac 0,90 (padurea deasa de la 0,93) se
+# dubla, 0,58 -> 1,17. Runda 4: mai putine etaje (mai hotarate), cardurile impinse spre
+# marginea etajului (`edge_bias`), interiorul il tine miezul.
 # Taliile: (litera, inaltime H, latimea coroanei W, cota de jos a coroanei, etaje, carduri,
 # marimea cardului (min, max), samanta). Cotele vechi: verify_glb pe alpine_pines.glb.
 SPRUCES = (
-    ("A", 7.00, 2.50, 0.63, 7, 230, (0.62, 0.86), 11),
-    ("B", 9.98, 3.09, 0.88, 9, 320, (0.66, 0.92), 23),
-    ("C", 12.98, 3.68, 1.02, 11, 400, (0.70, 0.96), 37),
-    ("D", 5.00, 2.13, 0.29, 6, 150, (0.56, 0.80), 41),
+    ("A", 7.00, 2.50, 0.63, 6, 220, (0.70, 0.98), 11),
+    ("B", 9.98, 3.09, 0.88, 7, 300, (0.75, 1.05), 23),
+    ("C", 12.98, 3.68, 1.02, 8, 370, (0.80, 1.10), 37),
+    ("D", 5.00, 2.13, 0.29, 5, 140, (0.64, 0.92), 41),
 )
 
 # Miezul: tonul punctelor din UMBRA, nu CORE_SHADE (rosu-inchis, pentru artari): pe verde
@@ -69,7 +78,18 @@ CORE_TINT = (0.62, 0.78, 0.92)
 CORE_AO_KEEP = 0.25
 # Masa de departe: pe tonul ARBORELUI cu carduri intreg (goluri, carduri in umbra), nu al
 # frunzei. TROPICAL_GREEN (#3F7A3C) e prea deschis si prea cald pentru molid. Tenta LINIARA.
-CROWN_TINT = (0.42, 0.50, 0.62)
+# Runda 1 (0,42; 0,50; 0,62): masa iesea (24, 60, 26) langa molizii cu carduri (34, 67, 48),
+# mai inchisa si mai calda (frac 0,93, aceeasi distanta). Albastrul slotului 21 e mic, deci
+# canalul B ramane la 1.
+# Runda 2 (0,72; 0,50; 1,0): masa (32, 59, 32) langa cardurile (32, 65, 47). Runda 3
+# coboara cardurile ~12%, masa la fel.
+# Runda 4: masa (29, 55, 30) langa cardurile (29, 60, 44): aceeasi luminozitate, mai calda.
+CROWN_TINT = (0.52, 0.44, 1.0)
+
+# Raza etajului de jos, ca fractie din jumatatea latimii vechi.
+KR = 0.95
+# Raza masei de departe fata de raza etajelor cu carduri (silueta, nu axa crengilor).
+MASS_R = 1.25
 
 CARD_AREA = {}
 
@@ -96,32 +116,39 @@ def build_spruce(spec):
 
     def assemble(kr, kz0):
         R = W * 0.5 * kr
-        tiers = conifer_tiers(H, R, zb + kz0, n, top=0.97, overlap=0.60, droop=0.18,
+        tiers = conifer_tiers(H, R, zb + kz0, n, top=0.97, overlap=0.50, droop=0.24,
                               rise_top=0.14, taper=1.05, r_tip=0.08, seed=seed)
-        # masa de departe: jumatate din etaje (pe distanta zimtii mari ajung)
-        mass_tiers = conifer_tiers(H, R, zb + kz0, max(3, (n + 1) // 2), top=0.97,
+        # masa de departe: un etaj mai putin decat cardurile (cu jumatate, runda 5, iesea o
+        # coloana cu noduri, fara zimti), la raza
+        # SILUETEI cu carduri (varfurile crengilor si jumatatea de card ies peste raza
+        # etajului): pe raza etajului iesea un fus mai ingust decat vecinii (runda 4, frac 0,93)
+        mass_tiers = conifer_tiers(H, R * MASS_R, zb + kz0, max(3, n - 1), top=0.97,
                                    overlap=0.40, droop=0.18, rise_top=0.10, taper=1.05,
                                    r_tip=0.08, seed=seed + 1)
         tr, cr, co, lv = Builder(), Builder(), Builder(), Builder()
         conifer_trunk(tr, H, max(0.10, R * 0.10), BARK, z_top=H * 0.55, segments=6)
-        conifer_mass(cr, mass_tiers, GREEN, seg=10, jag=0.16, seed=seed)
-        conifer_core(co, tiers, GREEN, shrink=0.72, seg=8, rings=6)
+        conifer_mass(cr, mass_tiers, GREEN, seg=10, jag=0.16, fill=0.76, seed=seed)
+        conifer_core(co, tiers, GREEN, shrink=0.82, seg=8, rings=6)
         made = conifer_cards(lv, tiers, GREEN, count, SPRUCE_CARDS[0],
                              accent_hex=SPRUCE_CARDS[1], seed=seed, size=size,
                              shell=(0.86, 1.05), branches=(7, 9), clump=0.55,
-                             tip_out=0.12, under=0.08, accent=0.14, shade_lo=0.40)
+                             tip_out=0.12, under=0.08, accent=0.14, shade_lo=0.36,
+                             edge_light=0.70, height_light=0.45, edge_bias=1.6)
         return [tr, cr, co, lv], made
 
-    # potrivire: latimea coroanei (cardurile + masa) pe W, cota de jos pe zb
-    kr, kz0 = 1.0, 0.0     # kz0: cat urca etajul de jos ca marginea (cu caderea) sa stea pe zb
-    for _ in range(4):
+    # Raza etajului de jos = raza conului vechi (W / 2), nu cutia cardurilor pe W: runda 2
+    # potrivea cutia (cu varfurile de crengi si jumatatea de card care ies peste contur) si
+    # molidul iesea cu ~40% mai ingust decat conul vechi, cu trunchiul la vedere si stanca
+    # prin coroana (frac 0,06). Cutia iese acum cu ~0,5 m mai lata; silueta plina e a conului.
+    kr = KR
+    # cota de jos: etajul de jos urca pana cand marginea lui (cu caderea) sta pe zb
+    kz0 = 0.0
+    for _ in range(3):
         bs, made = assemble(kr, kz0)
         lo, hi = _measure(bs[1:])
-        w = max(hi[0] - lo[0], hi[1] - lo[1])
         zl = lo[2]
         for b in bs:
             b.bm.free()
-        kr *= W / max(w, 1e-6)
         kz0 += zb - zl
     bs, made = assemble(kr, kz0)
     lo, hi = _measure(bs)

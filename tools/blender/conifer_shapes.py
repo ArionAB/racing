@@ -130,12 +130,14 @@ def conifer_trunk(b, H, r0, slot, z_top=None, segments=6, flare=1.35):
                          cap_start=False, cap_end=True)
 
 
-def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, seed=0):
+def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0):
     """MASA DE DEPARTE: fiecare etaj e un trunchi de con deschis jos, cu marginea zimtata
     (varfurile pare atarna `jag` x h, cele impare se retrag la `notch` din raza: coltii
     crengilor in contur), plus o fusta interioara care inchide etajul catre ax (din profil
     nu se vede cer prin el). `seg` PAR (alternanta varf/crestatura). Etajul de sus se
-    inchide in varf. Triunghiuri: ~4 * seg pe etaj."""
+    inchide in varf. `fill`: raza inelului de la mijlocul etajului, ca fractie din raza la
+    margine (0,70 = etaj plin, conul vechi; mai mic = etaj subtire, arborele pare mai ingust
+    decat acelasi arbore cu carduri). Triunghiuri: ~4 * seg pe etaj."""
     rnd = _lcg(seed * 97 + 5)
     bm = b.bm
     verts = []
@@ -155,7 +157,7 @@ def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, seed=0):
             if d < 0.0:                     # varfuri ridicate: marginea urca
                 zz -= h * d * 0.6
             rim.append(bm.verts.new((ca * rr, sa * rr, zz)))
-            rm = r * (1.0 - 0.45 * (1.0 - TOP_FRAC))
+            rm = r * fill
             mid.append(bm.verts.new((ca * rm, sa * rm, z + h * 0.45)))
             if not last:
                 rt = r * TOP_FRAC
@@ -194,7 +196,7 @@ def conifer_core(b, tiers, slot, shrink=0.70, seg=8, rings=6, z_from=None, tip=0
 def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
                   size=(0.55, 0.80), shell=(0.86, 1.06), branches=(7, 9), clump=0.55,
                   tip_out=0.12, under=0.10, accent=0.16, shade_lo=0.42, edge_light=0.55,
-                  height_light=0.45, axis_mix=0.25, snow_hex=None, snow=0.0,
+                  height_light=0.45, axis_mix=0.25, edge_bias=1.0, snow_hex=None, snow=0.0,
                   snow_band=(0.15, 0.55), snow_min_nz=0.25):
     """Cardurile punctate ale unei conifere, pe suprafata etajelor.
 
@@ -203,6 +205,9 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
     iar raza creste spre varful crengii (`tip_out`): marginea etajului e din smocuri, nu
     un cerc. `u` = pozitia pe etaj (0 = marginea, 1 = sub etajul de deasupra).
     `under`: fractia de carduri pe burta etajului (normala in jos, umbra).
+    `edge_bias` > 1 impinge cardurile spre marginea etajului (zimtii mai hotarati, interiorul
+    il tine miezul, care e opac si ieftin): pe un arbore de masa cu mii de exemplare e cel
+    mai ieftin loc de unde se poate lua arie.
 
     Normala masei = normala CORPULUI DE REVOLUTIE a etajului (radiala din ax, aplecata dupa
     panta etajului), amestecata cu `axis_mix` din normala conului intreg: lumina curge pe
@@ -256,7 +261,7 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
             ca, sa = math.cos(a), math.sin(a)
             is_under = rnd() < under and not last
             # u: mai multe carduri spre margine (acolo e conturul); sqrt -> uniform pe arie
-            u = 1.0 - math.sqrt(rnd())
+            u = (1.0 - math.sqrt(rnd())) ** edge_bias
             u = u * 0.92
             s = shell[0] + rnd() * (shell[1] - shell[0])
             rr = (r + (rt - r) * u) * s * (1.0 + tip_out * near_branch * (1.0 - u))

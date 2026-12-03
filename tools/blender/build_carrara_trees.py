@@ -44,7 +44,9 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BARK = LOG_DARK                # 28: corpul trunchiului si bratele (scoarta bruna, inchisa)
 BARK_LIGHT = WOOD              # 9: crestele brazdelor rasucite (dungile deschise)
 GREEN = CACTUS_GREEN           # 12: masa de departe
-CORE_GREEN = CACTUS_GREEN      # 12: miezul (pe 21 iesea verde saturat (18, 59, 18), runda 1)
+CORE_GREEN = MARBLE_GREY       # 29: miezul, pe gri NEUTRU colorat din CORE_TINT. Pe 21 iesea
+                               # verde saturat (18, 59, 18) (runda 1), pe 12 brun (40, 29, 6)
+                               # (runda 2): niciun slot verde n-are destul rosu SI albastru
 
 AO_TREE = dict(gradient="vertical", samples=20, dist=4.0, low=0.55, high=1.0,
                power=0.8, floor=0.30)
@@ -55,7 +57,9 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 # media (34-47, 41-56, 18-25), V 0,16-0,22 -- oliv inchis, pata lizibila pe marmura.
 # Runda 1 ("3F5520" / "8C9C3A") iesea (35-43, 60-67, 21), V 0,24-0,27: prea verde si prea
 # deschis (umbra rece a cardurilor, `sf_leaf_cards`, impinge nuanta spre verde).
-CHESTNUT_CARDS = ("3E4220", "8A8E38")
+# Runda 2 ("3E4220" / "8A8E38"): (40-49, 47-55, 24-27), cu ~12 % peste tinta si khaki.
+# Runda 3 ("384020" / "7E8A34"): tot cu ~17 % peste tinta; sclipirile dau cea mai mare parte.
+CHESTNUT_CARDS = ("343C1C", "6E7A2E")
 
 # Cotele vechi (masurate pe kitul din oct 2026, axe Blender): latime X, adancime Y, inaltime.
 CHESTNUT_DIMS = ((13.01, 13.41, 10.66), (10.20, 9.02, 10.01))
@@ -64,14 +68,20 @@ CHESTNUT_CARD_SIZE = ((1.00, 1.30), (0.95, 1.25))
 
 # Miezul: tonul punctelor din umbra (lectia valului 1), nu CORE_SHADE (rosu-inchis, artari).
 # Runda 1 (slot 21, (0.95, 0.84, 1.0)) iesea (18, 59, 18) langa cardurile din umbra
-# (28-32, 40-43, 18-22): lespezi verzi saturate. Acum slot 12 (oliv), verdele taiat.
-CORE_TINT = (0.98, 0.35, 1.0)
+# (28-32, 40-43, 18-22): lespezi verzi saturate; runda 2 (slot 12, (0.98, 0.35, 1.0)) brun
+# (40, 29, 6); runda 3 (slot 29, (0.16, 0.22, 0.27)) albastru-ardezie (30, 38, 41).
+# Runda 4 (0.18, 0.20, 0.075): oliv bun, dar mai inchis decat cardurile din umbra, cu
+# muchiile lentilelor vizibile. Tinta (33, 36, 18); tenta pe gri neutru, potrivita pe captura.
+# Runda 5 (0.22, 0.25, 0.09): (37-41, 40-44, 12-13), usor brun langa cardurile din umbra.
+CORE_TINT = (0.22, 0.28, 0.12)
 CORE_AO_KEEP = 0.20
 # Masa de departe: un arbore cu carduri are goluri si carduri in umbra, deci citeste mai
 # inchis decat o masa plina de aceeasi culoare (lectia Machu Picchu). Tenta LINIARA.
 # Runda 1 (1, 1, 1): fetele luminate (80-118, 92-136, 13-25), cu mult peste arborele cu
 # carduri (39, 46, 21 tinta).
-CROWN_TINT = (0.42, 0.32, 1.0)
+# Runda 2 (0.42, 0.32, 1.0): pe tonul arborelui cu carduri (47, 53, 27 / 26 la 0,87).
+# Runda 4 (0.38, 0.30, 0.90): (43, 50, 23) fata de (41, 46, 18) cu carduri, prea albastru.
+CROWN_TINT = (0.37, 0.28, 0.70)
 # Perna de departe fata de perna cardurilor: n-are grosimea cojii de carduri, se umfla putin.
 FAR_XY_K, FAR_UP_K, FAR_DN_K = 1.10, 1.15, 1.10
 
@@ -135,20 +145,20 @@ def chestnut_layout(variant):
     pads = []
     if variant == 0:
         cx, cy = -0.35, 0.10
-        _ring(pads, rnd, cx, cy, 5.20, 4.35, 4.45, 9, 2.15, 1.20, 0.90)
-        _ring(pads, rnd, cx, cy, 7.05, 3.25, 3.30, 7, 2.10, 1.15, 0.85, phase=0.35)
-        _ring(pads, rnd, cx, cy, 8.65, 1.85, 1.85, 5, 1.95, 1.05, 0.80, phase=0.9)
-        pads.append((cx, cy, 9.55, 1.95, 1.85, 1.00, 0.80))
+        _ring(pads, rnd, cx, cy, 5.20, 4.35, 4.45, 9, 2.15, 1.50, 1.00)
+        _ring(pads, rnd, cx, cy, 7.05, 3.25, 3.30, 7, 2.10, 1.45, 0.95, phase=0.35)
+        _ring(pads, rnd, cx, cy, 8.65, 1.85, 1.85, 5, 1.95, 1.35, 0.90, phase=0.9)
+        pads.append((cx, cy, 9.55, 1.95, 1.85, 1.30, 0.90))
     else:
         # castan batran de margine: mai multa masa spre +X (lumina), o perna joasa iesita pe
         # +X (aproape pana la 4 m de sol), crestet lat; latura -X are craca rupta, deci
         # coroana e mai scurta acolo
         cx, cy = 1.35, -0.05
-        _ring(pads, rnd, cx, cy, 5.10, 3.20, 2.85, 8, 1.95, 1.10, 0.85)
-        _ring(pads, rnd, cx, cy, 6.85, 2.35, 2.05, 6, 1.90, 1.05, 0.80, phase=0.5)
-        pads.append((cx - 0.30, cy + 0.20, 8.35, 1.85, 1.65, 0.95, 0.75))
-        pads.append((cx + 0.85, cy - 0.30, 8.05, 1.70, 1.55, 0.95, 0.75))
-        pads.append((cx + 3.20, cy + 0.15, 4.45, 1.65, 1.45, 0.90, 0.70))
+        _ring(pads, rnd, cx, cy, 5.10, 3.20, 2.85, 8, 1.95, 1.40, 0.95)
+        _ring(pads, rnd, cx, cy, 6.85, 2.35, 2.05, 6, 1.90, 1.35, 0.90, phase=0.5)
+        pads.append((cx - 0.30, cy + 0.20, 8.35, 1.85, 1.65, 1.25, 0.85))
+        pads.append((cx + 0.85, cy - 0.30, 8.05, 1.70, 1.55, 1.25, 0.85))
+        pads.append((cx + 3.20, cy + 0.15, 4.45, 1.65, 1.45, 1.15, 0.80))
     return pads
 
 
@@ -242,7 +252,7 @@ def build_chestnut(variant):
                 pad_mass(cr, (cx_ + sgn * ax_ * 0.25, cy_ - sgn * ay_ * 0.20, cz_, ax_ * 0.55,
                               ay_ * 0.55, azu_ * 0.55, azd_ * 0.55), GREEN, seg=6,
                          seed=1900 + i * 3 + j + variant * 90, lobe=0.10)
-        core_lens(co, pads, CORE_GREEN, shrink=0.74, seg=11)
+        core_lens(co, pads, CORE_GREEN, shrink=0.66, seg=11)
         # MIEZUL CONTINUU in interiorul domului: opac, pe tonul umbrei si ieftin (80 tri);
         # el da masa de departe, nu cardurile (lectia Fiordland).
         zl = min(p[2] - p[6] for p in pads)
@@ -251,8 +261,8 @@ def build_chestnut(variant):
         my = sum(p[1] for p in pads) / len(pads)
         rx = sum(abs(p[0] - mx) + p[3] * 0.5 for p in pads) / len(pads)
         ry = sum(abs(p[1] - my) + p[4] * 0.5 for p in pads) / len(pads)
-        core_blob(co, (mx, my, (zl + zh) * 0.5 + 0.2 * kz), rx * 0.82, ry * 0.82,
-                  (zh - zl) * 0.34, CORE_GREEN)
+        core_blob(co, (mx, my, (zl + zh) * 0.5 + 0.2 * kz), rx * 0.70, ry * 0.70,
+                  (zh - zl) * 0.30, CORE_GREEN)
         made = sf_leaf_cards(lv, pads, GREEN, CHESTNUT_CARDS_N[variant], CHESTNUT_CARDS[0],
                              accent_hex=CHESTNUT_CARDS[1], seed=3410 + variant,
                              size=CHESTNUT_CARD_SIZE[variant], shell=(0.82, 1.08), spray=0.05,

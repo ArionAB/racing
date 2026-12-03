@@ -41,6 +41,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BARK = WOOD                    # sloturile conteaza doar ca eticheta: nodul ia clasa `bark`
 GREEN = TROPICAL_GREEN         # masa de departe si miezul
 BARK_UV_M = 1.3                # metri pe repetitia texturii, ca la `Banyan_Bark`
+ROOT_DIM = 0.80                # tenta (liniara) a radacinilor aeriene, fata de stalp
+ROOT_DIM_R = 1.05              # de la ce raza (m) incep radacinile (stalpul + contraforturi)
 
 AO_TREE = dict(gradient="vertical", samples=24, dist=2.6, low=0.48, high=1.0,
                power=0.85, floor=0.22)
@@ -50,12 +52,12 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 # groasa si LUCIOASA: sclipirile sunt luciul de pe crestete (verde deschis, nu galben).
 # Pe ecran, coroana veche (atlas TROPICAL/CACTUS) iesea cu nuanta ~95 grade, mai galbuie
 # decat fukugi (~110), la aceeasi luminozitate.
-CARDS = ("2F5222", "6C9A4E")
+CARDS = ("32541A", "74A048")
 CARD_COUNT = 420
 CARD_SIZE = (0.92, 1.26)
 
 # Miezul pe tonul punctelor din umbra (lectia Jodhpur / Fiordland), liniar, dupa AO.
-CORE_TINT = (0.62, 0.68, 0.48)
+CORE_TINT = (0.54, 0.60, 0.40)
 # Masa de departe: pe arborii pusi ca nod si in covor e ascunsa / scoasa.
 CROWN_TINT = (0.52, 0.54, 0.48)
 
@@ -151,8 +153,9 @@ def aerial_roots(b, limbs, rnd):
             foot = Vector((top.x, top.y, 0.0)) + drift
             mid = top.lerp(foot, 0.5) + drift * 0.3
             # stalpul: se ingroasa spre sol (radacina devenita trunchi), talpa pe sol
-            b.taper_sweep([foot, foot + Vector((0, 0, 0.25)), mid, top],
-                          [r * 1.45, r * 1.15, r, r * 0.85], BARK, segments=7)
+            b.taper_sweep([foot, foot + Vector((0, 0, 0.12)), foot + Vector((0, 0, 0.45)),
+                           mid, top],
+                          [r * 1.75, r * 1.35, r * 1.12, r, r * 0.85], BARK, segments=7)
             pillars += 1
             # firul subtire alaturi, lipit de stalp
             off = Vector((math.cos(li * 2.1 + k), math.sin(li * 2.1 + k), 0.0)) * (r * 1.9)
@@ -162,18 +165,22 @@ def aerial_roots(b, limbs, rnd):
                           [0.05, 0.045, 0.04, 0.035], BARK, segments=5)
             strands += 1
         # perdeaua: fire care atarna, nu ajung la sol
-        for k in range(7):
-            t = 0.28 + 0.70 * (k + rnd()) / 7.0
+        for k in range(8):
+            t = 0.28 + 0.70 * (k + rnd()) / 8.0
             top = _on_limb(pts, t) - Vector((0, 0, 0.08))
             spread = Vector(((rnd() - 0.5) * 0.55, (rnd() - 0.5) * 0.55, 0.0))
             top = top + spread
-            length = 0.7 + rnd() * 1.9
-            z1 = max(0.35, top.z - length)
-            drift = Vector(((rnd() - 0.5) * 0.18, (rnd() - 0.5) * 0.18, 0.0))
-            r = 0.042 + 0.022 * rnd()
-            b.taper_sweep([top, Vector((top.x, top.y, (top.z + z1) * 0.5)) + drift,
-                           Vector((top.x, top.y, z1)) + drift * 1.5],
-                          [r, r * 0.75, 0.0], BARK, segments=5)
+            # cele mai multe fire sunt scurte (perdea sub creanga); unul din cinci coboara
+            # aproape de sol -- lungimile diferite tin perdeaua sa nu para gard
+            longf = rnd() < 0.2
+            length = (1.9 + rnd() * 1.0) if longf else (0.5 + rnd() * 1.2)
+            z1 = max(0.45, top.z - length)
+            drift = Vector(((rnd() - 0.5) * 0.22, (rnd() - 0.5) * 0.22, 0.0))
+            r = (0.040 + 0.012 * rnd()) if longf else (0.028 + 0.016 * rnd())
+            b.taper_sweep([top, Vector((top.x, top.y, top.z * 0.6 + z1 * 0.4)) + drift,
+                           Vector((top.x, top.y, (top.z + z1) * 0.5)) + drift * 1.2,
+                           Vector((top.x, top.y, z1)) + drift * 0.8],
+                          [r, r * 0.85, r * 0.65, 0.0], BARK, segments=5)
             strands += 1
     return pillars, strands
 
@@ -191,7 +198,7 @@ def curtain_from_crown(b, pads, rnd, n=16):
         y = p[1] + math.sin(a) * p[4] * rr
         z0 = p[2] - p[6] * 0.55
         length = 0.6 + rnd() * 1.3
-        r = 0.038 + 0.018 * rnd()
+        r = 0.028 + 0.014 * rnd()
         drift = Vector(((rnd() - 0.5) * 0.15, (rnd() - 0.5) * 0.15, 0.0))
         b.taper_sweep([Vector((x, y, z0)), Vector((x, y, z0 - length * 0.5)) + drift,
                        Vector((x, y, z0 - length)) + drift * 1.4],
@@ -275,7 +282,7 @@ def core_column(b, rings, slot, top, bottom, seg=10, lobes=0, lobe=0.0):
 def _fit(pads):
     """Scaleaza pernele pe orizontala ca marginea cardurilor sa cada pe cotele vechi
     (coaja 1,08 + cat ies cardurile peste ea: ~0,2 m, masurat pe prima rulare)."""
-    margin = 0.20
+    margin = 0.15
     ex = max(abs(p[0]) + p[3] * 1.08 for p in pads)
     ey = max(abs(p[1]) + p[4] * 1.08 for p in pads)
     sx = (TARGET_HX - margin) / ex
@@ -296,7 +303,7 @@ def build_banyan():
         pad_mass(cr, p, GREEN, seg=7, seed=900 + i, lobe=0.14)
     made = sf_leaf_cards(lv, pads, GREEN, CARD_COUNT, CARDS[0], accent_hex=CARDS[1],
                          seed=4473, size=CARD_SIZE, shell=(0.84, 1.08), spray=0.06,
-                         below=0.32, accent=0.24, radial=0.30, shade_lo=0.42)
+                         below=0.32, accent=0.26, radial=0.30, shade_lo=0.34)
     print("  banyan_tree: %d perne, %d carduri, %d stalpi de radacina, %d fire"
           % (len(pads), made, pillars, strands))
     objs = (tr.to_object("OkiBanyan_Trunk"), cr.to_object("OkiBanyan_Crown"),
@@ -327,6 +334,23 @@ def _post(objs):
         if o.name.endswith("_Trunk"):
             # UV-uri reale pentru clasa `bark` (finish a pus UV-urile pe sloturi)
             _box_uvs(o, BARK_UV_M)
+            # radacinile aeriene stau in umbra coroanei: putin mai inchise decat stalpul
+            # central, ca sa nu iasa ca un gard de bete deschise (lectia lichenilor)
+            ca = o.data.color_attributes.get("AO")
+            me = o.data
+            for lp in me.loops:
+                co = me.vertices[lp.vertex_index].co
+                if math.hypot(co.x, co.y) > ROOT_DIM_R and co.z < 3.0:
+                    c = ca.data[lp.index].color if ca.domain == "CORNER" else None
+                    if c is not None:
+                        ca.data[lp.index].color = (c[0] * ROOT_DIM, c[1] * ROOT_DIM,
+                                                   c[2] * ROOT_DIM, 1.0)
+            if ca.domain != "CORNER":
+                for i, v in enumerate(me.vertices):
+                    if math.hypot(v.co.x, v.co.y) > ROOT_DIM_R and v.co.z < 3.0:
+                        c = ca.data[i].color
+                        ca.data[i].color = (c[0] * ROOT_DIM, c[1] * ROOT_DIM, c[2] * ROOT_DIM,
+                                            1.0)
         elif o.name.endswith("_Core"):
             ca = o.data.color_attributes.get("AO")
             for d in ca.data:

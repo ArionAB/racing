@@ -131,7 +131,7 @@ def build_pine(spec):
         tr, cr, co, lv = Builder(), Builder(), Builder(), Builder()
         conifer_trunk(tr, H, max(0.12, R * 0.11), BARK, z_top=H * 0.55, segments=6)
         conifer_mass(cr, mass_tiers, GREEN, seg=10, jag=0.14, fill=0.76, seed=seed,
-                     snow_slot=SNOW, snow_t=(0.10, 0.75), snow_lift=0.06)
+                     snow_slot=SNOW, snow_t=(0.04, 0.30), snow_lift=0.06)
         conifer_core(co, tiers, CORE_SLOT, shrink=0.88, seg=8, rings=7)
         made = conifer_cards(lv, tiers, GREEN, count, PINE_CARDS[0],
                              accent_hex=PINE_CARDS[1], seed=seed, size=size,

@@ -1240,8 +1240,9 @@ const ISLAND_CLASSES := {
 ## cu tenta slotului — vezi CLASS_TINT in palette.gd; pe `ice` curat, torosii
 ## ieseau piatra sparta palida), roca pe `alpine_granite` (Olkhonul e aceeasi
 ## geologie de sisturi ca Alpii, nu gresia rosiatica din `rock`).
-## `PineCrown`/`PineSnow` sunt partile pinului siberian spart la export
-## (build_baikal_forest.py), pe modelul pinilor alpini (PINE_CLASSES).
+## Pinul siberian nu mai e aici din dec 2026 (`PineCrown`/`PineSnow` pe
+## `pine_needles`/`snow`): e arbore cu coroana punctata, mapat in
+## WorldProp.CLASSES_BY_MODEL (vezi `_place_from_set`).
 const BAIKAL_CLASSES := {
 	"Toros": Palette.TRI_PREFIX + "ice_bloc",
 	"IceShards": Palette.TRI_PREFIX + "ice_bloc",
@@ -1256,8 +1257,6 @@ const BAIKAL_CLASSES := {
 	"Tunnel_Bore_Ice": Palette.TRI_PREFIX + "ice_bloc",
 	"Viaduct_Arch_Ice": Palette.TRI_PREFIX + "ice_bloc",
 	"BoulderLichen": Palette.TRI_PREFIX + "alpine_granite",
-	"PineCrown": Palette.TRI_PREFIX + "pine_needles",
-	"PineSnow": Palette.TRI_PREFIX + "snow",
 	# --- Roca insulei -----------------------------------------------------
 	#
 	# In #313 grota, coltii Samanului si faleza au ramas pe atlas, fiindca dala
@@ -2121,10 +2120,17 @@ static func _place_from_set(parent: Node3D, set: Array, band_name: String,
 	elif not forced.is_empty():
 		Palette.apply_triplanar_class(model, forced)
 	else:
-		# Prin mapare, nu direct pe atlas: bolovanii cu licheni si coroanele
-		# pinilor isi iau clasa pictata, restul cade oricum pe materialul
-		# lumii (apply_class_materials face exact asta pentru nemapate).
-		Palette.apply_class_materials(model, classes)
+		# Prin mapare, nu direct pe atlas: bolovanii cu licheni isi iau clasa
+		# pictata, restul cade oricum pe materialul lumii (apply_class_materials
+		# face exact asta pentru nemapate).
+		var stipple := _stipple_classes(path.get_file().get_basename())
+		if stipple.is_empty():
+			Palette.apply_class_materials(model, classes)
+		else:
+			var merged := classes.duplicate()
+			merged.merge(stipple, true)
+			Palette.apply_class_materials(model, merged)
+			_strip_stipple_crown(model)
 	return true
 
 
@@ -2138,6 +2144,42 @@ static func _stromboli_classes() -> Dictionary:
 		_str_classes.merge(WorldProp.STR_OLIVE)
 		_str_classes.merge(WorldProp.STR_FIG)
 	return _str_classes
+
+
+## Arbore cu COROANA PUNCTATA in decorul din benzi (pinul siberian al Baikalului, dec
+## 2026): maparea lui e in `WorldProp.CLASSES_BY_MODEL` (globala, o citesc si nodurile din
+## scena), nu in maparea temei. Doar modelele care au carduri (`LEAF_PREFIX`) — un model
+## obisnuit din CLASSES_BY_MODEL (clasele lui de nod din scena) nu se amesteca aici. Nodurile
+## pe atlas raman nemapate (`apply_class_materials` nu stie de ATLAS_PREFIX; nemapat =
+## materialul lumii, adica tot atlasul).
+static func _stipple_classes(stem: String) -> Dictionary:
+	var out := {}
+	var mapping: Dictionary = WorldProp.CLASSES_BY_MODEL.get(stem, {})
+	if not mapping.values().has(Palette.LEAF_PREFIX):
+		return out
+	for part: String in mapping:
+		if String(mapping[part]) != Palette.ATLAS_PREFIX:
+			out[part] = mapping[part]
+	return out
+
+
+## Arborele punctat din benzi e mereu „de aproape" (decorul copt n-are LOD pe distanta):
+## masa de departe (`*_Crown`) se SCOATE — `TrackDecorBatch.bake` coace si nodurile ascunse
+## (lectia Stromboli) — iar cardurile nu arunca umbra (o arunca miezul), ca in
+## `FlockProp._add_stipple`.
+static func _strip_stipple_crown(root: Node) -> void:
+	var crowns: Array[Node] = []
+	for node in Palette._walk(root):
+		var mi := node as MeshInstance3D
+		if mi == null:
+			continue
+		if Palette.is_crown_material(mi.material_override):
+			crowns.append(mi)
+		elif Palette.is_leaf_material(mi.material_override):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in crowns:
+		c.get_parent().remove_child(c)
+		c.free()
 
 
 ## Iarna pe Baikal: piesele vin din SCATTER_BAIKAL (lista de mai sus). Ce urmeaza

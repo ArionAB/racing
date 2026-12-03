@@ -67,7 +67,11 @@ const CABANA_OFF := 14.0
 
 const MODELS := {
 	"e_flock": ["Script", "res://scenes/props/flock.gd"],
-	"e_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"e_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"e_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"e_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"e_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"e_beech_a": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_a.glb"],
 	"e_beech_b": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_b.glb"],
 	"e_jneapan_a": ["PackedScene", "res://assets/models/transfagarasan/plants/jneapan_a.glb"],
@@ -642,16 +646,17 @@ func _lot_specs(key: String) -> Array:
 	var parts := key.split("_")
 	match parts[0]:
 		"pine":
-			return [{"model": "e_pines", "mesh": "Pine_" + parts[1], "cls": "tf_jneapan", "nm": "E_Molid_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "e_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "E_Molid_%s_%s" % [parts[1], parts[2]]}]
 		"pinem":
-			return [{"model": "e_pines", "mesh": "Pine_" + parts[1], "cls": "", "nm": "E_MolidM_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "e_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "E_MolidM_%s_%s" % [parts[1], parts[2]]}]
 		"fag":
 			return [
 				# coroana punctata (dec 2026): UN stol pe tot fagul, `mesh` gol (FlockProp._stipple_parts)
 				{"model": "e_beech_" + parts[1], "mesh": "", "cls": "", "nm": "E_FagScoarta_%s_%s" % [parts[1], parts[2]]},
 			]
 		"trunk":
-			return [{"model": "e_pines", "mesh": "Trunk_" + parts[1], "cls": "", "nm": "E_Trunchi_%s_%s" % [parts[1], parts[2]]}]
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return []
 		"jn":
 			return [
 				{"model": "e_jneapan_" + parts[1], "mesh": "Jneapan_Needles", "cls": "tf_jneapan", "nm": "E_JnAce_%s_%s" % [parts[1], parts[2]]},

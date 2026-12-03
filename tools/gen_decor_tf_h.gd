@@ -71,7 +71,11 @@ const CROSSINGS := [Vector2(-198.88, -138.90), Vector2(-200.27, -124.98)]
 
 const MODELS := {
 	"h_flock": ["Script", "res://scenes/props/flock.gd"],
-	"h_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"h_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"h_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"h_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"h_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"h_beech_a": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_a.glb"],
 	"h_beech_b": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_b.glb"],
 	"h_afin": ["PackedScene", "res://assets/models/transfagarasan/plants/afin.glb"],
@@ -711,11 +715,12 @@ func _lot_specs(key: String) -> Array:
 	var parts := key.split("_")
 	match parts[0]:
 		"pine":
-			return [{"model": "h_pines", "mesh": "Pine_" + parts[1], "cls": "tf_jneapan", "nm": "H_Molid_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "h_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "H_Molid_%s_%s" % [parts[1], parts[2]]}]
 		"pinem":
-			return [{"model": "h_pines", "mesh": "Pine_" + parts[1], "cls": "", "nm": "H_MolidM_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "h_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "H_MolidM_%s_%s" % [parts[1], parts[2]]}]
 		"trunk":
-			return [{"model": "h_pines", "mesh": "Trunk_" + parts[1], "cls": "", "nm": "H_Trunchi_%s_%s" % [parts[1], parts[2]]}]
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return []
 		# Coroana punctata (dec 2026): UN stol pe tot fagul (`mesh` gol), FlockProp._stipple_parts
 		# adauga miezul + cardurile sau masa de departe; lotul de coroana separat nu se mai scrie.
 		"fag":

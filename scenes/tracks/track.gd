@@ -4391,8 +4391,10 @@ static func themes() -> Dictionary:
 		"rock_line": 34.0,
 		"rock_fade": 14.0,
 		"rock_band_tint": Color(0.33, 0.43, 0.44),
-		# Molizii din benzi pe clasa acelor inchise (vezi _build_decor).
-		"pine_crown_class": "tf_jneapan",
+		# Molizii din benzi: molidul carpatin cu COROANA PUNCTATA (dec 2026), ca stolurile din
+		# DecorManual (vezi `_stipple_band_pines`). Pana atunci `pine_crown_class: tf_jneapan`
+		# pe conurile din `trees/alpine_pines.glb`, fisier ramas al Alpilor.
+		"pine_stipple_glb": "res://assets/models/transfagarasan/plants/spruce_%s.glb",
 		# Amprenta de la baza pieselor se memoreaza per (mesh, transformare relativa):
 		# DecorManual are sute de piese din aceleasi GLB-uri (casa, zid, aflorimente)
 		# si fara cache fiecare isi aducea varfurile de pe GPU.
@@ -17375,6 +17377,7 @@ func _build_world_decor() -> void:
 	# pusi pe POI-uri; pe `pine_needles` iesau oliv sub soarele cald. Doar nodurile
 	# `Pine*` (trunchiurile sunt `Trunk_*`), deci restul decorului ramane neatins;
 	# fara cheie, nimic nu se schimba.
+	_stipple_band_pines(decor, String(theme_flag("pine_stipple_glb", "")))
 	var pine_cls := String(theme_flag("pine_crown_class", ""))
 	if not pine_cls.is_empty():
 		var pine_mat := Palette.triplanar_class_material(pine_cls)
@@ -17558,6 +17561,61 @@ func _set_decor_veg_exclusions() -> void:
 ## ORDINEA CONTEAZA: chevron-urile si gardul se aseaza dupa `_build_world_decor`
 ## si isi cauta loc liber cu `_collect_obstacles`. Daca coacerea s-ar face dupa
 ## ei, ar cauta printre noduri care intre timp au disparut in buffere.
+## Molizii din benzile de decor (`TrackDecor._add_pine`, conurile `Pine_A..D` din
+## `trees/alpine_pines.glb`) inlocuiti cu arborele PUNCTAT de aceeasi talie: `glb_fmt` %
+## litera ("res://.../spruce_%s.glb"), maparea din `WorldProp.CLASSES_BY_MODEL`.
+##
+## De ce aici si nu in `TrackDecor`: plasatorul alpin (si deci `PINE_PATH`) e al Alpilor
+## (Track09, banc de test), care trebuie sa ramana neschimbati; tema care cere steagul
+## (Transfagarasan) isi schimba doar arborii ei, dupa asezare. Pozitia, rotirea, scara si
+## colizorul (cilindrul trunchiului, pe `holder`) raman cele trase de banda.
+##
+## Masa de departe (`*_Crown`) se SCOATE, nu se ascunde: `TrackDecorBatch.bake` coace si
+## nodurile ascunse (lectia Stromboli), iar un arbore pus ca nod e mereu „de aproape".
+## Gol = nimic (toate celelalte piste).
+func _stipple_band_pines(decor: Node3D, glb_fmt: String) -> void:
+	if glb_fmt.is_empty():
+		return
+	# Ierarhia lui `_add_pine`: holder (cu colizorul) > containerul lui `pick_from_glb`
+	# (scara) > `Pine_X` (> `Trunk_X`). Intai se aduna, apoi se inlocuieste: lista din
+	# `_walk` ar tine noduri deja eliberate.
+	var pines: Array[MeshInstance3D] = []
+	for node in Palette._walk(decor):
+		if node is MeshInstance3D and String(node.name).begins_with("Pine_"):
+			pines.append(node as MeshInstance3D)
+	var cache := {}
+	for mi in pines:
+		var letter := String(mi.name).substr(5, 1).to_lower()
+		var path := glb_fmt % letter
+		if not cache.has(path):
+			cache[path] = load(path) if ResourceLoader.exists(path) else null
+		var ps := cache[path] as PackedScene
+		var box := mi.get_parent() as Node3D
+		if ps == null or box == null or box.get_parent() == null:
+			continue
+		var tree := ps.instantiate() as Node3D
+		tree.transform = box.transform * mi.transform
+		var holder := box.get_parent()
+		holder.add_child(tree)
+		# `Palette.apply_class_materials` nu stie de ATLAS_PREFIX (e al lui WorldProp): nodurile
+		# pe atlas raman nemapate, deci primesc oricum `world_material()`.
+		var classes := {}
+		var mapping: Dictionary = WorldProp.CLASSES_BY_MODEL.get(path.get_file().get_basename(), {})
+		for part: String in mapping:
+			if String(mapping[part]) != Palette.ATLAS_PREFIX:
+				classes[part] = mapping[part]
+		Palette.apply_class_materials(tree, classes)
+		var crowns: Array[Node] = []
+		for part in Palette._walk(tree):
+			if part is MeshInstance3D and Palette.is_crown_material((part as MeshInstance3D).material_override):
+				crowns.append(part)
+		for c in crowns:
+			c.get_parent().remove_child(c)
+			c.free()
+		holder.remove_child(box)
+		box.free()
+
+
 func _bake_decor(cliffs: Node3D, decor: Node3D, scen: Node3D) -> void:
 	if OS.get_cmdline_user_args().has("--no-batch"):
 		return

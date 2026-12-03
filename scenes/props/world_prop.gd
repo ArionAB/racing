@@ -1682,6 +1682,47 @@ const CLASSES_BY_MODEL := {
 		"TfBeech_B_Crown": Palette.CROWN_PREFIX, "TfBeech_B_Core": Palette.CORE_PREFIX,
 		"TfBeech_B_Leaves": Palette.LEAF_PREFIX,
 	},
+	# Transfagarasan, molidul carpatin (dec 2026): COROANA PUNCTATA, cate un arbore pe GLB
+	# (tools/blender/build_transfagarasan_spruces.py, formele din conifer_shapes.py). Pana
+	# atunci molizii pistei erau `Pine_A..D` + `Trunk_A..D` din `trees/alpine_pines.glb`
+	# (pe `tf_jneapan` sau atlas), fisier ramas NEATINS pentru Alpi (Track09) si garaj.
+	# Maparea e GLOBALA: ~8.400 de molizi stau in stoluri `FlockProp`, care citesc doar
+	# CLASSES_BY_MODEL; restul de ~300 vin din benzile de decor (Track._tf_stipple_pines).
+	"spruce_a": {
+		"Spruce_A_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_A_Crown": Palette.CROWN_PREFIX, "Spruce_A_Core": Palette.CORE_PREFIX,
+		"Spruce_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_b": {
+		"Spruce_B_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_B_Crown": Palette.CROWN_PREFIX, "Spruce_B_Core": Palette.CORE_PREFIX,
+		"Spruce_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_c": {
+		"Spruce_C_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_C_Crown": Palette.CROWN_PREFIX, "Spruce_C_Core": Palette.CORE_PREFIX,
+		"Spruce_C_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_d": {
+		"Spruce_D_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_D_Crown": Palette.CROWN_PREFIX, "Spruce_D_Core": Palette.CORE_PREFIX,
+		"Spruce_D_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Baikal, pinul siberian de iarna (dec 2026): COROANA PUNCTATA, cate un arbore pe GLB
+	# (tools/blender/build_baikal_pines.py, formele din conifer_shapes.py), cu zapada pe
+	# crestetul etajelor (carduri albe aproape, banda alba pe masa de departe). Pana atunci
+	# `PineCrown_X` pe clasa `pine_needles` si `PineSnow_X` pe `snow` (TrackDecor.BAIKAL_CLASSES).
+	# Maparea e GLOBALA: decorul din benzi (`TrackDecor.SCATTER_BAIKAL`) o citeste de aici.
+	"pine_siberian_a": {
+		"PineSiberian_A_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_A_Crown": Palette.CROWN_PREFIX, "PineSiberian_A_Core": Palette.CORE_PREFIX,
+		"PineSiberian_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"pine_siberian_b": {
+		"PineSiberian_B_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_B_Crown": Palette.CROWN_PREFIX, "PineSiberian_B_Core": Palette.CORE_PREFIX,
+		"PineSiberian_B_Leaves": Palette.LEAF_PREFIX,
+	},
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},

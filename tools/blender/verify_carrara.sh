@@ -286,6 +286,18 @@ if [ -f "$ROOT/effects/carrara_horizon.glb" ]; then
 fi
 
 echo
+echo "== castanii cu coroana punctata (build_carrara_trees.py, dec 2026) =="
+# --origin=assembly: patru noduri pe rol (*_Trunk / *_Crown / *_Core / *_Leaves, contractul
+# din Palette.CROWN_PREFIX); doar trunchiul atinge solul, coroana, miezul si cardurile incep
+# la ~4 m. Originea e baza trunchiului (castanul B e aplecat spre +X, deci cutia nu e centrata
+# pe el). Bugetul de triunghiuri numara si masa de departe (`*_Crown`), ascunsa pe arborii pusi
+# ca nod; costul real e ARIA cardurilor, pe care o tipareste build-ul.
+check "plants/chestnut_tree_a.glb" --origin=assembly
+crr_nodes "plants/chestnut_tree_a.glb" "CrrChestnut_A_Core,CrrChestnut_A_Crown,CrrChestnut_A_Leaves,CrrChestnut_A_Trunk"
+check "plants/chestnut_tree_b.glb" --origin=assembly
+crr_nodes "plants/chestnut_tree_b.glb" "CrrChestnut_B_Core,CrrChestnut_B_Crown,CrrChestnut_B_Leaves,CrrChestnut_B_Trunk"
+
+echo
 echo "== GLB-uri nedeclarate (fara exceptii) =="
 if [ -d "$ROOT" ]; then
   while IFS= read -r f; do

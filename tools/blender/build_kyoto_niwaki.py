@@ -46,15 +46,16 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 
 # Cardurile: (numar, verde de baza, sclipirile de pe crestetele norilor), sRGB ABSOLUT.
 # Verde inchis de pin, usor albastrui; sclipirile verde-galbui, mai deschise.
-CARDS = (300, "2E5A3F", "6F9A5C")
+CARDS = (360, "2A5F36", "6A9A4E")
 CARD_SIZE = (0.72, 0.98)
 # Masa de departe (`*_Crown`, doar in MeshForest): tenta pe AO-ul copt, liniar. Potrivita
 # pe tonul arborelui cu carduri INTREG (goluri + carduri in umbra), nu pe frunza.
-CROWN_TINT = (0.50, 0.62, 0.66)
+CROWN_TINT = (0.50, 0.64, 0.56)
 # Miezul: tonul punctelor din umbra (lectia Jodhpur: CORE_SHADE e facut pentru rosu).
-CORE_TINT = (0.52, 0.66, 0.62)
+CORE_TINT = (0.50, 0.66, 0.52)
 # Masa de departe nu are grosimea cardurilor: se umfla putin.
 FAR_UP_K, FAR_DN_K = 1.15, 1.10
+TRUNK_DIM = 0.62
 
 # Cotele GLB-ului vechi (masurate cu verify_glb.py): inalt 5,14 m, coroana X +-4,35 m.
 # Prima rulare (fara potrivire) dadea 9,14 x 5,42 x 5,30 m; norii se muta, nu se scaleaza.
@@ -136,7 +137,7 @@ def build_niwaki():
                  seg=7, seed=40 + i, lobe=0.10)
     core_lens(co, mains, PINE, shrink=0.86, seg=11)
     made = sf_leaf_cards(lv, pads, PINE, CARDS[0], CARDS[1], accent_hex=CARDS[2], seed=77,
-                         size=CARD_SIZE, shell=(0.82, 1.06), spray=0.05, below=0.15,
+                         size=CARD_SIZE, shell=(0.84, 1.04), spray=0.03, below=0.15,
                          accent=0.30, radial=0.08, shade_lo=0.44, size_by_pad=True)
     objs = [tr.to_object("Niwaki_Trunk"), cr.to_object("Niwaki_Crown"),
             co.to_object("Niwaki_Core"), lv.to_object("Niwaki_Leaves")]
@@ -147,6 +148,14 @@ def build_niwaki():
 def _post(objs):
     card_post(objs)
     for o in objs:
+        if o.name.endswith("_Trunk"):
+            # scoarta INCHISA a pinului: clasa `bark_kyoto` e comuna cu artarii, deci
+            # se intuneca aici, pe AO-ul din varf (liniar: 0,62 = ~-20 % pe ecran)
+            ca = o.data.color_attributes.get("AO")
+            for d in ca.data:
+                c = d.color
+                d.color = (c[0] * TRUNK_DIM, c[1] * TRUNK_DIM, c[2] * TRUNK_DIM, 1.0)
+            continue
         tint = CORE_TINT if o.name.endswith("_Core") else (
             CROWN_TINT if o.name.endswith("_Crown") else None)
         if tint is None:

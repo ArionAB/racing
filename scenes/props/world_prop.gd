@@ -666,17 +666,11 @@ const SPLIT_MODELS := {
 	"elephant": true,
 	# Elefantul asiatic (Angkor, kit §1.3): acelasi schelet si acelasi `Elephant_Mesh`.
 	"asian_elephant": true,
-	# Rata (Fiordland, lotul PADUREA DE FAGI): tufa densa cu flori rosii, UN
-	# SINGUR nod de mesh (`Rata`, nu Trunk+Crown ca fagii). Masurat
-	# (probe_slots.gd): 28.2% slot 7 (KERB_RED, florile — brief-ul le numeste
-	# accent), 38.8% slot 21 (TROPICAL_GREEN) + 33.0% slot 28 (LOG_DARK), toate
-	# TREI pe acelasi interval de inaltime (0-3.67 m) — nu se separa pe
-	# verticala, e o tufa amestecata, nu copac cu coroana dezlipita de
-	# trunchi (masuratori §2: raport raza-baza/semi-latime 0.930 -> `hull`).
-	# `true` (nu lista de grupuri): fisierul e unic in tot proiectul (verificat
-	# cu find pe assets/models), deci nu exista risc de coliziune de nume ca la
-	# `fig_tree`.
-	"rata_tree": true,
+	# Rata (Fiordland): NU se mai rupe din dec 2026. A devenit arbore cu
+	# COROANA PUNCTATA (tools/blender/build_fiordland_trees.py), cu trunchiul,
+	# miezul si cardurile pe noduri separate (vezi CLASSES_BY_MODEL); florile
+	# carmin sunt in culoarea cardurilor. Pana atunci era un singur nod `Rata`
+	# rupt pe slot (florile KERB_RED pe corp, tufa pe `_Accente`/`beech_canopy`).
 	# guard_rock (Fiordland, lotul STANCA UDA): un singur nod (`Rock_002`),
 	# 74.0% MARBLE_GREY (corp, y 0.00-0.46) + 26.0% TROPICAL_GREEN (capacul de
 	# muschi, y 0.44-0.58, piesa 0.585 m). Corectie fata de runda 1 a lotului:
@@ -807,15 +801,6 @@ const ACCENT_SPLIT := {
 	# `Kopje_Camp` unde iarba (mica) ramane si granitul (mare) e cel ce
 	# primeste clasa prin ACCENT_HOLDS_CLASS.
 	"Elephant_Mesh": Palette.FOAM_WHITE,
-	# Rata (Fiordland): se PASTREAZA slotul 7 (KERB_RED, florile, piesa MICA)
-	# pe corp, ca la `Euphorbia` de mai sus — nu ca la
-	# `Elephant_Mesh` (unde piesa mica e cea care pleaca). Tufa mare
-	# (sloturile 21+28, 71.8% din arie) pleaca in `_Accente` si ia clasa
-	# `beech_canopy` prin ACCENT_HOLDS_CLASS mai jos, iar florile raman
-	# pictate pe atlas, ca sa nu le imbrace clasa de frunzis. Masurat
-	# (probe_slots.gd): slot 7 y 1.23..3.45, aproape acelasi interval ca 21
-	# (0.30..3.67) — nu se poate separa pe inaltime, doar pe slot.
-	"Rata": Palette.KERB_RED,
 	# guard_rock (Fiordland): corpul de piatra (29 MARBLE_GREY, 74.0%) ramane
 	# in CORP si primeste `wet_gneiss` (CLASSES_BY_MODEL, mai jos); capacul de
 	# muschi (21 TROPICAL_GREEN, 26.0%, y 0.44-0.58) pleaca in `_Accente` si
@@ -854,12 +839,6 @@ const ACCENT_HOLDS_CLASS := {
 	"elephant": true,
 	# Elefantul asiatic (Angkor, kit §1.3): acelasi schelet si acelasi `Elephant_Mesh`.
 	"asian_elephant": true,
-	# Rata (Fiordland, lotul PADUREA DE FAGI): accentul (`Rata_Accente`, tufa
-	# de frunzis 21+28) ia `beech_canopy`; corpul original ramane cu florile
-	# (KERB_RED) pe atlas. Nu exista astazi vreo instanta cu metadata
-	# `racire`/`lumina` pe Rata, dar intrarea tine constanta consistenta cu
-	# restul ruptelor inversate, pentru cazul in care un lot viitor adauga.
-	"rata_tree": true,
 }
 
 
@@ -1676,27 +1655,27 @@ const CLASSES_BY_MODEL := {
 	#
 	# DOUA materiale noi (buget lot: +2, exact la limita).
 	#
-	# beech_a/b/c: kitul exporta DEJA Trunk/Crown ca noduri SEPARATE (nu
-	# necesita SPLIT_MODELS/ACCENT_SPLIT, spre deosebire de Rata mai jos).
-	# Masurat (probe_slots.gd): Trunk/Trunk_001/Trunk_002 100% slot 28
-	# (LOG_DARK) — deja monocrom SI deja pe culoarea tinta, trunchiul primeste
-	# doar granulatie de scoarta (`bark_beech`, tenta calculata in palette.gd).
-	# Crown/Crown_001/Crown_002: 56% slot 21 (TROPICAL_GREEN) + 44% slot 28
-	# (LOG_DARK), PE ACELASI interval de inaltime (nu se separa pe verticala
-	# ca la Serengeti) — o clasa pe tot nodul ia ambele sloturi deodata, deci
-	# `beech_canopy` e tentata pe media ponderata a lor (palette.gd), nu pe un
-	# singur slot ales cu ochiul.
+	# DEC 2026: COROANA PUNCTATA (stilul Kyoto / San Francisco, vezi
+	# `Palette.CROWN_PREFIX`). Fagii sudici si rata nu mai poarta
+	# `beech_canopy`: GLB-urile din tools/blender/build_fiordland_trees.py au
+	# trunchiul, masa de departe, miezul si cardurile pe noduri separate, cu
+	# prefixul speciei (kitul vechi exporta `Trunk`/`Crown`/`Crown_001`, nume
+	# generice). Culoarea coroanei (verdele inchis de padure in ceata, florile
+	# carmin ale ratei) e in carduri. Trunchiurile isi pastreaza `bark_beech`.
 	"beech_a": {
-		"Trunk": Palette.TRI_PREFIX + "bark_beech",
-		"Crown": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_A_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_A_Crown": Palette.CROWN_PREFIX, "Beech_A_Core": Palette.CORE_PREFIX,
+		"Beech_A_Leaves": Palette.LEAF_PREFIX,
 	},
 	"beech_b": {
-		"Trunk_001": Palette.TRI_PREFIX + "bark_beech",
-		"Crown_001": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_B_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_B_Crown": Palette.CROWN_PREFIX, "Beech_B_Core": Palette.CORE_PREFIX,
+		"Beech_B_Leaves": Palette.LEAF_PREFIX,
 	},
 	"beech_c": {
-		"Trunk_002": Palette.TRI_PREFIX + "bark_beech",
-		"Crown_002": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_C_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_C_Crown": Palette.CROWN_PREFIX, "Beech_C_Core": Palette.CORE_PREFIX,
+		"Beech_C_Leaves": Palette.LEAF_PREFIX,
 	},
 	# beech_dead: UN SINGUR nod (`Beech_Dead`, nu Trunk+Crown) — 94.4% slot 28
 	# (LOG_DARK, acelasi trunchi negru) + 5.6% slot 12 (CACTUS_GREEN, licheni/
@@ -1709,14 +1688,12 @@ const CLASSES_BY_MODEL := {
 	"beech_dead": {
 		"Beech_Dead": Palette.TRI_PREFIX + "bark_beech",
 	},
-	# rata_tree: vezi SPLIT_MODELS["rata_tree"] si ACCENT_SPLIT["Rata"] —
-	# corpul pastreaza florile (KERB_RED, slot 7), tufa de frunzis (21+28)
-	# pleaca in `Rata_Accente` si ia `beech_canopy`. Tinta ponderata a Ratei
-	# (renormalizat pe 21/28: 54.0%/46.0%) cade la (68.1, 90.3, 49.9) — sub 2
-	# unitati pe canal fata de tinta fagului (67.8, 91.8, 50.4), aceeasi
-	# familie, deci ACEEASI clasa (nu un al treilea material).
+	# rata_tree: coroana punctata ca fagii (florile carmin sunt sclipirile
+	# cardurilor de pe crestete); trunchiul ia scoarta fagului.
 	"rata_tree": {
-		"Rata_Accente": Palette.TRI_PREFIX + "beech_canopy",
+		"Rata_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Rata_Crown": Palette.CROWN_PREFIX, "Rata_Core": Palette.CORE_PREFIX,
+		"Rata_Leaves": Palette.LEAF_PREFIX,
 	},
 	# --- Fiordland: LEMNUL UD (Track16, lotul C) ---------------------------
 	#

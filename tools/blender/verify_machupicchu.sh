@@ -120,8 +120,13 @@ check "buildings/guardhouse.glb"            800 --origin=assembly
 
 echo
 echo "== padure de nori =="
-check "plants/polylepis_a.glb"             1000
-check "plants/polylepis_b.glb"             1400
+# Quenualul cu coroana punctata (dec 2026, build_machupicchu_trees.py): patru noduri
+# (Trunk / Crown / Core / Leaves), originea pe talpa tulpinii, iar masa de departe si
+# cardurile nu ating solul -> --origin=assembly, ca arborii punctati de la Serengeti.
+# Bugetul nou e pe ansamblu; costul real e ARIA cardurilor (a 91 m2, b 173 m2), nu
+# triunghiurile, si se masoara cu ProbePerf.
+check "plants/polylepis_a.glb"             2400 --origin=assembly
+check "plants/polylepis_b.glb"             3200 --origin=assembly
 check "plants/tree_fern.glb"                900
 check "plants/bromeliad.glb"                248
 check "plants/orchid_cluster.glb"           410 --allow-slots=31

@@ -24,6 +24,9 @@ class_name FlockProp
 ## Distanta peste care stolul nu se mai randeaza (visibility_range_end, m).
 ## 0 = nelimitat (comportamentul vechi).
 @export var view_m: float = 0.0
+## Arbori cu coroana punctata (vezi `_stipple_parts`): pana la ce distanta de
+## sosea (m, 3D) exemplarele poarta cardurile; dincolo, masa de departe.
+@export var stipple_near_m: float = 70.0
 ## Date de amprenta pastrate de la nodurile WorldProp coapte in stol
 ## (tools/bake_okinawa_decor.py): un MultiMesh nu are mesh-uri de masurat, deci
 ## discurile de contact (x, z, raza, cota bazei) si cercurile de excludere a
@@ -192,7 +195,11 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var mesh: Mesh = _disc_mesh(disc_slot, disc_radius, disc_skirt, disc_skirt_slot, disc_tone) if model == null and disc_slot >= 0 else _mesh_of(model, mesh_name)
+	var stip := _stipple_parts()
+	var want := mesh_name
+	if not stip.is_empty():
+		want = String(stip.get("", ""))
+	var mesh: Mesh = _disc_mesh(disc_slot, disc_radius, disc_skirt, disc_skirt_slot, disc_tone) if model == null and disc_slot >= 0 else _mesh_of(model, want)
 	if mesh != null and model != null and ao_keep < 1.0:
 		mesh = _lift_ao(mesh, ao_keep)
 	if mesh == null:
@@ -213,6 +220,9 @@ func _build() -> void:
 	# ingropa cealalta jumatate.
 	var sampler: Object = _find_sampler() if snap_to_ground else null
 	var halo_pts := PackedVector3Array()
+	# Transformarile pastrate pentru stolurile-copil ale arborilor punctati: pe
+	# randarea headless (sondele) `get_instance_transform` citeste un buffer gol.
+	var inst_xf: Array[Transform3D] = []
 	var refl_pts := PackedVector3Array()
 	for i in positions.size():
 		var yaw: float = yaws[i] if i < yaws.size() else 0.0
@@ -234,6 +244,8 @@ func _build() -> void:
 			p.y = sampler.ground_y(p.x, p.z) + snap_lift
 		var ixf := Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(sc), p)
 		mm.set_instance_transform(i, ixf)
+		if not stip.is_empty():
+			inst_xf.append(ixf)
 		if halo_enabled:
 			halo_pts.append(global_transform * (ixf * halo_offset))
 			if halo_reflect > 0.0:
@@ -260,6 +272,84 @@ func _build() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if not split_keep.is_empty():
 		_split_flock(mm)
+	if not stip.is_empty():
+		_add_stipple(mm, stip, inst_xf)
+
+
+## ARBORE CU COROANA PUNCTATA (`Palette.CROWN_PREFIX`) intr-un stol. Nascut pe
+## Machu Picchu (dec 2026): quenualul are 176 de noduri in DecorManual, dar alte
+## ~2.850 de exemplare stau in stoluri (`Pod_*`, `F_Flanc_*`, `E_Coama_*`). Stolul
+## lua PRIMUL MeshInstance3D din GLB, deci dupa conversie desena doar tulpina:
+## padurea de pe fundul vaii iesea din bete goale.
+##
+## Daca modelul are in `WorldProp.CLASSES_BY_MODEL` noduri pe prefixele de
+## coroana punctata, stolul deseneaza tulpina (nodul care nu e pe niciun prefix,
+## pe materialul stolului, ca pana acum) pe TOATE exemplarele si adauga stoluri-
+## copil pe aceleasi transformari, alese pe distanta de sosea (`stipple_near_m`):
+##   APROAPE  miezul (`core`, el arunca umbra) + cardurile (`leaf`, fara umbra:
+##            shaderul le strange oricum in pasa de umbra) — infatisarea arborilor
+##            pusi ca nod;
+##   DEPARTE  masa de departe (`crown`), opaca si ieftina — infatisarea pe care
+##            o alege si padurea in masa pe treapta de LOD departata
+##            (`Palette.CROWN_PREFIX`).
+## Un MultiMesh n-are LOD pe instanta, deci alegerea se face o data, la
+## constructie. Masurat pe Machu Picchu: cu carduri pe toate cele ~2.850 de
+## exemplare GPU-ul mergea 0,68 -> 1,17 ms (mediana), 0,50 -> 1,39 la frac 0,10.
+## Intoarce {nod: clasa, "": tulpina}, gol pentru orice alt model
+## (comportamentul vechi).
+func _stipple_parts() -> Dictionary:
+	if model == null or mesh_name != "" or model.resource_path == "":
+		return {}
+	var classes: Dictionary = WorldProp.CLASSES_BY_MODEL.get(
+		model.resource_path.get_file().get_basename(), {})
+	var out := {}
+	var trunk := ""
+	for part: String in classes:
+		var cls := String(classes[part])
+		if cls == Palette.CORE_PREFIX or cls == Palette.LEAF_PREFIX or cls == Palette.CROWN_PREFIX:
+			out[part] = cls
+		elif Palette.stipple_material(cls) == null and trunk == "":
+			trunk = part
+	if out.is_empty():
+		return {}
+	out[""] = trunk
+	return out
+
+
+func _add_stipple(mm: MultiMesh, stip: Dictionary, inst_xf: Array[Transform3D]) -> void:
+	var near: Array[Transform3D] = []
+	var far: Array[Transform3D] = []
+	var sampler: Object = _find_sampler()
+	for xf in inst_xf:
+		var d: float = sampler.road_distance(global_transform * xf.origin) if sampler != null and sampler.has_method("road_distance") else 0.0
+		if d <= stipple_near_m:
+			near.append(xf)
+		else:
+			far.append(xf)
+	for part: String in stip:
+		if part == "":
+			continue
+		var cls := String(stip[part])
+		var xfs := far if cls == Palette.CROWN_PREFIX else near
+		if xfs.is_empty():
+			continue
+		var pm := _mesh_of(model, part)
+		if pm == null:
+			continue
+		var mm2 := MultiMesh.new()
+		mm2.transform_format = mm.transform_format
+		mm2.instance_count = xfs.size()
+		for i in xfs.size():
+			mm2.set_instance_transform(i, xfs[i])
+		mm2.mesh = pm
+		var child := MultiMeshInstance3D.new()
+		child.name = String(name) + "_" + part
+		child.multimesh = mm2
+		child.material_override = Palette.stipple_material(cls)
+		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if cls == Palette.LEAF_PREFIX else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if view_m > 0.0:
+			child.visibility_range_end = view_m
+		add_child(child)
 
 
 ## Vezi `split_keep`. Transformarile se copiaza instanta cu instanta, deci

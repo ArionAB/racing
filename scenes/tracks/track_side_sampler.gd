@@ -626,6 +626,25 @@ func point_count() -> int:
 	return _baked.size()
 
 
+## Distanta (m, in 3D) de la `p` la cel mai apropiat punct copt al soselei, cu
+## cautarea pe grila din `_ground_nearest_far` (cel mai apropiat in plan, apoi
+## distanta reala, cu tot cu diferenta de cota). Nascuta pentru stolurile de
+## arbori punctati (FlockProp, Machu Picchu dec 2026): ce sta departe de sosea
+## (fundul vaii, 20-70 m sub drum) poarta masa de departe, nu cardurile.
+func road_distance(p: Vector3) -> float:
+	if not _gg_built:
+		_ground_grid_build()
+	var i := _ground_nearest_far(p.x, p.z, false) if use_ground_grid else -1
+	if i < 0:
+		var best := INF
+		for k in _baked.size():
+			var d := Vector2(_baked[k].x - p.x, _baked[k].z - p.z).length_squared()
+			if d < best:
+				best = d
+				i = k
+	return p.distance_to(_baked[i]) if i >= 0 else INF
+
+
 ## Lungimea totala a turului, in metri.
 func total_length() -> float:
 	return _total_len

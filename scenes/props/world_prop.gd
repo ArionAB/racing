@@ -1391,8 +1391,11 @@ const CLASSES_BY_MODEL := {
 	# al bancului de test Track08, cu `Banyan_Bark` -> `bark` din ISLAND_CLASSES. Trunchiul
 	# (tulpini, crengi, radacini aeriene) pastreaza scoarta `bark` (UV-uri cubice, aceeasi
 	# culoare pe ecran ca azi); prefixul `OkiBanyan_` nu se loveste de `Banyan_`.
+	# Trunchiul NU e aici: o clasa fara prefix din CLASSES_BY_MODEL iese TRIPLANARA
+	# (`_model_class_material`), adica un material nou pe pista (masurat: 27 -> 28). Scoarta
+	# cu UV-uri vine din `prop_classes()` (ISLAND_CLASSES["OkiBanyan_Trunk"]), aceeasi
+	# instanta ca la pandanus; covorul o ia de acolo (`TrackDecor._oki_template`).
 	"banyan_tree": {
-		"OkiBanyan_Trunk": "bark",
 		"OkiBanyan_Crown": Palette.CROWN_PREFIX, "OkiBanyan_Core": Palette.CORE_PREFIX,
 		"OkiBanyan_Leaves": Palette.LEAF_PREFIX,
 	},

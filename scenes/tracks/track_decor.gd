@@ -1203,6 +1203,9 @@ const ISLAND_CLASSES := {
 	"BentPalm_Bark": "bark",
 	"Pandanus_Bark": "bark",
 	"Banyan_Bark": "bark",
+	# Banianul punctat de pe Track20 (okinawa/plants/banyan_tree.glb, dec 2026): aceeasi
+	# scoarta cu UV-uri. Pe Track08 nu exista nod cu numele asta.
+	"OkiBanyan_Trunk": "bark",
 	"Coral_Rock": Palette.TRI_PREFIX + "coral_rock",
 	"Tetrapod": "concrete",
 	"Sea_Wall": "concrete",
@@ -3467,6 +3470,10 @@ static func _oki_template(key: String) -> Node3D:
 		for node_name: String in all:
 			if String(all[node_name]) != Palette.ATLAS_PREFIX:
 				cls[node_name] = all[node_name]
+		# Trunchiul banianului e pe scoarta cu UV-uri din ISLAND_CLASSES (pe nodurile din
+		# DecorManual o pune WorldProp din `prop_classes()`), nu in CLASSES_BY_MODEL.
+		if stem == "banyan_tree":
+			cls["OkiBanyan_Trunk"] = ISLAND_CLASSES["OkiBanyan_Trunk"]
 		Palette.apply_class_materials(node, cls)
 		_oki_stipple_parts(node)
 	elif stem == "pandanus":

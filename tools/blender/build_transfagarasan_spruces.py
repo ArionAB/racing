@@ -57,6 +57,17 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Core": 80.0}
 # frac 0,69): molidul trebuie sa fie cel mai inchis verde din padure.
 # Runda 2 ("2A4E34", "527C54"): tot mai deschis decat conurile vechi pe aceleasi capturi.
 SPRUCE_CARDS = ("23452E", "4A7350")
+# DOUA TONURI in padure (coordonator, dupa runda 5). Conurile vechi aveau doua tonuri (55-65%
+# pe clasa inchisa, restul pe atlas, oliv mai deschis); cu un singur ton, cei ~8.700 de molizi
+# citeau o masa plata la frac 0,93. Taliile mici (A, D: molizi tineri) iau un verde putin mai
+# deschis si mai cald; B si C (batranii) raman cel mai inchis verde al padurii. Costa zero:
+# aceleasi carduri, alta culoare. `gain` muta la fel miezul si masa de departe (liniar).
+SPRUCE_TONE = {
+    "A": (("2C5431", "5A8752"), 1.22),
+    "B": (SPRUCE_CARDS, 1.0),
+    "C": (SPRUCE_CARDS, 1.0),
+    "D": (("2C5431", "5A8752"), 1.22),
+}
 
 # Bugetul (ProbePerf --mobile, mediana GPU 0,83 ms inainte): runda 3 (290/400/500/190 de
 # carduri, 87-341 m2, 9-11 etaje) dadea 1,12 ms, iar frac 0,90 (padurea deasa de la 0,93) se
@@ -129,8 +140,9 @@ def build_spruce(spec):
         conifer_trunk(tr, H, max(0.10, R * 0.10), BARK, z_top=H * 0.55, segments=6)
         conifer_mass(cr, mass_tiers, GREEN, seg=10, jag=0.16, fill=0.76, seed=seed)
         conifer_core(co, tiers, GREEN, shrink=0.82, seg=8, rings=6)
-        made = conifer_cards(lv, tiers, GREEN, count, SPRUCE_CARDS[0],
-                             accent_hex=SPRUCE_CARDS[1], seed=seed, size=size,
+        cards = SPRUCE_TONE[L][0]
+        made = conifer_cards(lv, tiers, GREEN, count, cards[0],
+                             accent_hex=cards[1], seed=seed, size=size,
                              shell=(0.86, 1.05), branches=(7, 9), clump=0.55,
                              tip_out=0.12, under=0.08, accent=0.14, shade_lo=0.36,
                              edge_light=0.70, height_light=0.45, edge_bias=1.6)
@@ -165,17 +177,20 @@ def build_spruce(spec):
 def _post(objs):
     card_post(objs)
     for o in objs:
+        gain = SPRUCE_TONE.get(o.name.split("_")[1], (None, 1.0))[1]   # Spruce_<litera>_<nod>
         if o.name.endswith("_Core"):
             ca = o.data.color_attributes.get("AO")
             for d in ca.data:
                 v = d.color[0] / CORE_SHADE[0]      # AO-ul copt, inainte de CORE_SHADE
                 v = 1.0 - CORE_AO_KEEP + CORE_AO_KEEP * v
-                d.color = (v * CORE_TINT[0], v * CORE_TINT[1], v * CORE_TINT[2], 1.0)
+                d.color = (min(1.0, v * CORE_TINT[0] * gain), min(1.0, v * CORE_TINT[1] * gain),
+                           min(1.0, v * CORE_TINT[2] * gain * 0.88), 1.0)
         elif o.name.endswith("_Crown"):
             ca = o.data.color_attributes.get("AO")
             for d in ca.data:
                 c = d.color
-                d.color = (c[0] * CROWN_TINT[0], c[1] * CROWN_TINT[1], c[2] * CROWN_TINT[2], 1.0)
+                d.color = (min(1.0, c[0] * CROWN_TINT[0] * gain), min(1.0, c[1] * CROWN_TINT[1] * gain),
+                           c[2] * CROWN_TINT[2] * (0.88 if gain > 1.0 else 1.0), 1.0)
 
 
 BUDGET = {"A": 1600, "B": 2200, "C": 2700, "D": 1100}

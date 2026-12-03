@@ -226,7 +226,8 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
                   size=(0.55, 0.80), shell=(0.86, 1.06), branches=(7, 9), clump=0.55,
                   tip_out=0.12, under=0.10, accent=0.16, shade_lo=0.42, edge_light=0.55,
                   height_light=0.45, axis_mix=0.25, edge_bias=1.0, snow_hex=None, snow=0.0,
-                  snow_band=(0.15, 0.55), snow_min_nz=0.25):
+                  snow_band=(0.15, 0.55), snow_min_nz=0.25, snow_up=0.0, snow_lift=0.0,
+                  snow_branches=1.0):
     """Cardurile punctate ale unei conifere, pe suprafata etajelor.
 
     Asezarea: `count` carduri impartite pe etaje dupa aria laterala; pe fiecare etaj
@@ -250,6 +251,15 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
     ZAPADA (optionala, nefolosita pe Transfagarasan; pentru Baikal): cu `snow_hex` si
     `snow > 0`, o fractie `snow` din cardurile de pe CRESTETUL fiecarui etaj (`u` in
     `snow_band`, normala cu z >= `snow_min_nz`) iau culoarea zapezii, umbrita la fel.
+    Baikal (prima folosire, dec 2026): pe carduri cu normala etajului, zapada din partea
+    umbrita iesea gri-albastra (lumina cerului pe o normala laterala), iar crestetul nu se
+    citea. `snow_up` (0..1) apleaca normala cardului de zapada spre vertical (zapada sta
+    DEASUPRA crengii: o lumineaza soarele si cerul, ca stratul de pe sol), iar `snow_lift`
+    (m) il ridica putin, peste cardurile verzi de dedesubt. Amandoua 0 = ca inainte (nici
+    nu consuma numere aleatoare: molizii fara zapada ies identici).
+    `snow_branches` (0..1): fractia de CRENGI ale etajului care poarta zapada (alese
+    determinist, fara numere aleatoare). Sub 1, zapada se aduna in palcuri pe crengi, nu
+    in puncte albe presarate peste tot (care citeau flori, nu zapada).
 
     Intoarce numarul de carduri facute. Contractul cu shaderul e identic cu `leaf_cards`."""
     rnd = _lcg(seed * 7919 + 29)
@@ -332,8 +342,14 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
             if acc is not None and not is_under and rnd() < accent * (0.20 + 1.6 * el * el) * (0.5 + tg):
                 col = acc * max(v, 0.84)
             if (sno is not None and not is_under and snow_band[0] <= u <= snow_band[1]
-                    and nm.z >= snow_min_nz and rnd() < snow):
+                    and nm.z >= snow_min_nz
+                    and ((ti * 7 + bi * 5 + seed * 3) % 20) < snow_branches * 20.0
+                    and rnd() < snow):
                 col = sno * max(v, 0.80)
+                if snow_up > 0.0:
+                    nm = (nm * (1.0 - snow_up) + Vector((0.0, 0.0, 1.0)) * snow_up).normalized()
+                if snow_lift > 0.0:
+                    p = p + Vector((0.0, 0.0, snow_lift))
             sd = Vector((rnd(), rnd(), 0.0))
             t1 = Vector((0, 0, 1)).cross(nm).normalized()
             t2 = nm.cross(t1)

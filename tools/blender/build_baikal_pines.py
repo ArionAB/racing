@@ -42,10 +42,12 @@ exec(open(os.path.join(_HERE, "conifer_shapes.py"), encoding="utf-8").read())
 BARK = LOG_DARK                # 28, ca trunchiul vechi
 GREEN = TROPICAL_GREEN         # 21: masa de departe si miezul (tentate mai jos)
 SNOW = FOAM_WHITE              # 22: zapada pe masa de departe (SNOW_WHITE e alias)
-# Miezul pe un slot NEUTRU (VOLCANIC_BLACK, #55535A), tentat spre verde: pe TROPICAL_GREEN
-# rosul si albastrul slotului sunt prea mici, iar tenta (plafonata la 1) nu-l putea aduce la
-# verdele-neutru al punctelor din umbra (runda 1: miez (12, 54, 12), un fus verde aprins).
-CORE_SLOT = VOLCANIC_BLACK     # 20
+# Miezul pe un slot NEUTRU si DESCHIS (MARBLE_GREY, #B8B4AC), tentat spre verde: pe
+# TROPICAL_GREEN rosul si albastrul slotului sunt prea mici, iar tenta (plafonata la 1) nu-l
+# putea aduce la verdele-neutru al punctelor din umbra (runda 1: miez (12, 54, 12), un fus
+# verde aprins); pe VOLCANIC_BLACK (runda 2-7) verdele era deja la plafon si miezul iesea
+# mai inchis decat punctele din umbra, cu forma lui vizibila pe partea umbrita.
+CORE_SLOT = MARBLE_GREY        # 29
 
 AO_TREE = dict(gradient="vertical", samples=16, dist=3.0, low=0.50, high=1.0,
                power=0.8, floor=0.30)
@@ -55,7 +57,7 @@ SMOOTH_TREE = {"_Trunk": 70.0, "_Core": 80.0}
 # Tinta: coroana veche pe ecran (clasa `pine_needles` sub soarele cald al pistei), masurata
 # pe capturile „inainte": mediana (29, 53, 18) .. (41, 65, 27), adica verde inchis CALD
 # (albastrul mic), nu verdele rece al molidului (23452E).
-PINE_CARDS = ("2A4A24", "587A44")
+PINE_CARDS = ("50762A", "6F9044")
 # Zapada pe carduri: alb putin rece (umbrita la fel ca frunzele, cu podea 0,80).
 SNOW_HEX = "EEF3F5"
 
@@ -65,18 +67,21 @@ SNOW_HEX = "EEF3F5"
 #   B: 18,00 m inalt, coroana 5,84 m / 5,74 m, de la 3,80 m
 PINES = (
     ("A", 12.00, 3.86, 2.55, 7, 300, (0.80, 1.10), 53),
-    ("B", 18.00, 5.80, 3.82, 9, 360, (0.95, 1.30), 71),
+    ("B", 18.00, 5.80, 3.82, 9, 330, (0.95, 1.30), 71),
 )
 
 # Zapada pe carduri: fractia de carduri albe de pe crestetul etajului (`u` in banda, normala
 # cu z >= SNOW_MIN_NZ). Primul parametru de zapada folosit din `conifer_cards`.
-SNOW_SHARE = 0.35
-SNOW_BAND = (0.0, 0.30)
-SNOW_MIN_NZ = 0.40
+SNOW_SHARE = 0.75
+SNOW_BRANCHES = 0.55
+SNOW_BAND = (0.02, 0.45)
+SNOW_MIN_NZ = 0.15
+SNOW_UP = 0.70
+SNOW_LIFT = 0.12
 
 # Miezul: tonul punctelor din UMBRA (verde-neutru, lectia fagilor / neem), tenta LINIARA peste
 # AO-ul copt. Mai cald decat la molid (pinul e verde-oliv, nu albastrui).
-CORE_TINT = (0.38, 1.0, 0.40)
+CORE_TINT = (0.10, 0.28, 0.11)
 CORE_AO_KEEP = 0.25
 # Masa de departe pe tonul ARBORELUI cu carduri intreg (goluri, carduri in umbra), nu al
 # frunzei. Tenta LINIARA pe TROPICAL_GREEN (#3F7A3C); zapada (alt slot) nu se tenteaza.
@@ -127,14 +132,15 @@ def build_pine(spec):
         conifer_trunk(tr, H, max(0.12, R * 0.11), BARK, z_top=H * 0.55, segments=6)
         conifer_mass(cr, mass_tiers, GREEN, seg=10, jag=0.14, fill=0.76, seed=seed,
                      snow_slot=SNOW, snow_t=(0.10, 0.75), snow_lift=0.06)
-        conifer_core(co, tiers, CORE_SLOT, shrink=0.92, seg=8, rings=7)
+        conifer_core(co, tiers, CORE_SLOT, shrink=0.88, seg=8, rings=7)
         made = conifer_cards(lv, tiers, GREEN, count, PINE_CARDS[0],
                              accent_hex=PINE_CARDS[1], seed=seed, size=size,
                              shell=(0.86, 1.05), branches=(8, 10), clump=0.50,
                              tip_out=0.10, under=0.08, accent=0.12, shade_lo=0.36,
                              edge_light=0.70, height_light=0.45, edge_bias=1.5,
                              snow_hex=SNOW_HEX, snow=SNOW_SHARE, snow_band=SNOW_BAND,
-                             snow_min_nz=SNOW_MIN_NZ)
+                             snow_min_nz=SNOW_MIN_NZ, snow_up=SNOW_UP, snow_lift=SNOW_LIFT,
+                             snow_branches=SNOW_BRANCHES)
         return [tr, cr, co, lv], made
 
     kr = KR
@@ -174,6 +180,10 @@ def _snow_verts(o):
 def _post(objs):
     card_post(objs)
     for o in objs:
+        if o.name.endswith("_Leaves"):
+            ca = o.data.color_attributes.get("AO")
+            white = sum(1 for d in ca.data if min(d.color[0], d.color[1], d.color[2]) > 0.30)
+            print("  %s: %d carduri cu zapada din %d" % (o.name, white // 4, len(ca.data) // 4))
         if o.name.endswith("_Core"):
             ca = o.data.color_attributes.get("AO")
             for d in ca.data:

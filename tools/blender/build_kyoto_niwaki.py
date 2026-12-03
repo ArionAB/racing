@@ -56,6 +56,7 @@ CORE_TINT = (0.50, 0.66, 0.52)
 # Masa de departe nu are grosimea cardurilor: se umfla putin.
 FAR_UP_K, FAR_DN_K = 1.15, 1.10
 TRUNK_DIM = 0.62
+FAR_SEG = 6          # 6 x seg = 36 triunghiuri pe perna, sub pragul de 40 al cardurilor
 
 # Cotele GLB-ului vechi (masurate cu verify_glb.py): inalt 5,14 m, coroana X +-4,35 m.
 # Prima rulare (fara potrivire) dadea 9,14 x 5,42 x 5,30 m; norii se muta, nu se scaleaza.
@@ -115,12 +116,13 @@ def build_niwaki():
             (-0.85, -1.60, 2.30, 0.95, 0.58, 3, 3), # mijloc fata
             (-3.10, 0.15, 1.92, 1.20, 0.62, 4, 2),  # jos stanga, cea mai lunga creanga
             (3.15, 0.55, 1.50, 1.15, 0.60, 4, 1)]   # jos dreapta
-    pads, mains = [], []
+    pads, mains, clouds = [], [], []
     for k, (cx, cy, cz, r, th, nl, ti) in enumerate(spec):
         # potrivire pe cotele GLB-ului vechi (masurat pe ansamblu, cu tot cu carduri)
         cx, cy, cz = cx * FIT_X, cy * FIT_Y, cz * FIT_Z
         c = cloud(cx, cy, cz, r, th, lobes=nl, seed=k + 1)
         pads += c
+        clouds.append(c)
         mains.append(c[0])
         # creanga: din trunchi, orizontal spre nor, cot in sus sub centrul lui
         if k == 0:
@@ -131,10 +133,25 @@ def build_niwaki():
                       p0.z + (end.z - p0.z) * 0.25 - 0.10))
         limb(tr, [p0, mid, end], max(0.13, trad[ti] * 0.55), 0.07, BARK, segments=6)
 
-    for i, p in enumerate(pads):
-        x, y, z, ax, ay, azu, azd = p
-        pad_mass(cr, (x, y, z, ax * 1.03, ay * 1.03, azu * FAR_UP_K, azd * FAR_DN_K), PINE,
-                 seg=7, seed=40 + i, lobe=0.10)
+    # Masa de departe (doar in padurea MeshForest, de la 65 m): pe fiecare nor TREI perne
+    # `pad_mass` de 30-36 de triunghiuri -- intai perna mare care tine conturul norului, apoi
+    # doi lobi. Motivul e simplificatorul padurii (MeshForest._lod_variants): orice forma
+    # inchisa si mica (perne, lentile, icosfere, oricum lobate) iesea pe treapta grosiera
+    # cu 4-16 triunghiuri din 84-1344, deci pinii de departe ramaneau fara coroana. O
+    # suprafata cu >= 12 componente de <= 40 de triunghiuri e insa citita ca CARDURI: nu
+    # se simplifica, ci se pastreaza fiecare a treia componenta, intreaga -- adica exact
+    # perna mare a fiecarui nor (componentele se numara in ordinea construirii). Perna
+    # mare are 30 de triunghiuri, lobii 36: treapta trebuie sa aiba SUB o treime din
+    # intreg, altfel padurea pastreaza coroana intreaga (7 x 30 = 210 < 762 / 3).
+    for i, (cx, cy, cz, r, th, nl, ti) in enumerate(spec):
+        c = clouds[i]
+        main = c[0]
+        pad_mass(cr, (main[0], main[1], main[2] + th * 0.06, r * 1.16, r * 1.02,
+                      main[5] * 1.12 * FAR_UP_K, main[6] * FAR_DN_K), PINE,
+                 seg=FAR_SEG - 1, seed=40 + i, lobe=0.10)
+        for j, q in enumerate(c[1:3]):
+            pad_mass(cr, (q[0], q[1], q[2], q[3] * 1.03, q[4] * 1.03, q[5] * FAR_UP_K,
+                          q[6] * FAR_DN_K), PINE, seg=FAR_SEG, seed=60 + i * 3 + j, lobe=0.10)
     core_lens(co, mains, PINE, shrink=0.86, seg=11)
     made = sf_leaf_cards(lv, pads, PINE, CARDS[0], CARDS[1], accent_hex=CARDS[2], seed=77,
                          size=CARD_SIZE, shell=(0.84, 1.04), spray=0.03, below=0.15,

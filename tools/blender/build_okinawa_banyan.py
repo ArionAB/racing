@@ -303,7 +303,7 @@ def build_banyan():
         pad_mass(cr, p, GREEN, seg=7, seed=900 + i, lobe=0.14)
     made = sf_leaf_cards(lv, pads, GREEN, CARD_COUNT, CARDS[0], accent_hex=CARDS[1],
                          seed=4473, size=CARD_SIZE, shell=(0.84, 1.08), spray=0.06,
-                         below=0.32, accent=0.26, radial=0.30, shade_lo=0.34)
+                         below=0.32, accent=0.26, radial=0.30, shade_lo=0.38)
     print("  banyan_tree: %d perne, %d carduri, %d stalpi de radacina, %d fire"
           % (len(pads), made, pillars, strands))
     objs = (tr.to_object("OkiBanyan_Trunk"), cr.to_object("OkiBanyan_Crown"),

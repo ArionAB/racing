@@ -50,7 +50,7 @@ CARDS = (360, "2A5F36", "6A9A4E")
 CARD_SIZE = (0.72, 0.98)
 # Masa de departe (`*_Crown`, doar in MeshForest): tenta pe AO-ul copt, liniar. Potrivita
 # pe tonul arborelui cu carduri INTREG (goluri + carduri in umbra), nu pe frunza.
-CROWN_TINT = (0.50, 0.64, 0.56)
+CROWN_TINT = (1.0, 0.95, 1.0)
 # Miezul: tonul punctelor din umbra (lectia Jodhpur: CORE_SHADE e facut pentru rosu).
 CORE_TINT = (0.50, 0.66, 0.52)
 # Masa de departe nu are grosimea cardurilor: se umfla putin.
@@ -142,7 +142,19 @@ def build_niwaki():
     # se simplifica, ci se pastreaza fiecare a treia componenta, intreaga -- adica exact
     # perna mare a fiecarui nor (componentele se numara in ordinea construirii). Perna
     # mare are 30 de triunghiuri, lobii 36: treapta trebuie sa aiba SUB o treime din
-    # intreg, altfel padurea pastreaza coroana intreaga (7 x 30 = 210 < 762 / 3).
+    # intreg, altfel padurea pastreaza coroana intreaga (cu trunchiul: 246 < 790 / 3).
+    #
+    # Tot de aceea masa de departe incepe cu un TRUNCHI-SURSA (componenta 0, pastrata):
+    # trunchiul adevarat (`Niwaki_Trunk`, 11 componente groase) iese din simplificator cu
+    # 12 triunghiuri, deci de departe norii pluteau fara trunchi. Tubul de 36 de
+    # triunghiuri e pe slotul scoartei (masa de departe e pe atlas); urmat de doua crengi
+    # (componentele 1 si 2, aruncate de padure) ca norii sa ramana pe pozitiile 3k.
+    cr.taper_sweep([Vector((0.06, 0.0, 0.22)), Vector(tpts[2]), Vector(tpts[4]), Vector(tpts[7])],
+                   [trad[0] * 0.95, trad[2], trad[4], trad[7]], BARK, segments=5)
+    for (ci, ti) in ((5, 2), (6, 1)):
+        q = spec[ci]
+        cr.taper_sweep([Vector(tpts[ti]), Vector((q[0] * FIT_X, q[1] * FIT_Y, q[2] * FIT_Z - 0.2))],
+                       [0.14, 0.08], BARK, segments=4)
     for i, (cx, cy, cz, r, th, nl, ti) in enumerate(spec):
         c = clouds[i]
         main = c[0]

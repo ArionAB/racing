@@ -72,9 +72,13 @@ PINES = (
 
 # Zapada pe carduri: fractia de carduri albe de pe crestetul etajului (`u` in banda, normala
 # cu z >= SNOW_MIN_NZ). Primul parametru de zapada folosit din `conifer_cards`.
-SNOW_SHARE = 0.75
-SNOW_BRANCHES = 0.55
-SNOW_BAND = (0.02, 0.45)
+# Coordonator, dupa runda 8: zapada in palcuri (0,75 din carduri pe 55% din crengi, banda
+# 0,02-0,45) citea de la distanta medie ca FLORI albe pe o parte a pinului (frac 0,82). Pinul
+# vechi avea o dunga subtire alba pe muchia FIECARUI etaj: asta il facea zapada pe crengi.
+# Acum toate crengile, banda ingusta chiar pe muchie: un inel alb pe fiecare etaj.
+SNOW_SHARE = 0.85
+SNOW_BRANCHES = 1.0
+SNOW_BAND = (0.0, 0.035)
 SNOW_MIN_NZ = 0.15
 SNOW_UP = 0.70
 SNOW_LIFT = 0.12

@@ -44,14 +44,18 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BARK = LOG_DARK                # 28: corpul trunchiului si bratele (scoarta bruna, inchisa)
 BARK_LIGHT = WOOD              # 9: crestele brazdelor rasucite (dungile deschise)
 GREEN = CACTUS_GREEN           # 12: masa de departe
-CORE_GREEN = TROPICAL_GREEN    # 21: miezul
+CORE_GREEN = CACTUS_GREEN      # 12: miezul (pe 21 iesea verde saturat (18, 59, 18), runda 1)
 
 AO_TREE = dict(gradient="vertical", samples=20, dist=4.0, low=0.55, high=1.0,
                power=0.8, floor=0.30)
 SMOOTH_TREE = {"_Trunk": 70.0, "_Crown": 80.0}
 
 # Cardurile: (verde de baza, sclipirile de pe crestete), culoare ABSOLUTA (sRGB hex).
-CHESTNUT_CARDS = ("3F5520", "8C9C3A")
+# Tinta: coroanele de dinainte pe ecran (green_pixels pe capturile „inainte", 5 fractii):
+# media (34-47, 41-56, 18-25), V 0,16-0,22 -- oliv inchis, pata lizibila pe marmura.
+# Runda 1 ("3F5520" / "8C9C3A") iesea (35-43, 60-67, 21), V 0,24-0,27: prea verde si prea
+# deschis (umbra rece a cardurilor, `sf_leaf_cards`, impinge nuanta spre verde).
+CHESTNUT_CARDS = ("3E4220", "8A8E38")
 
 # Cotele vechi (masurate pe kitul din oct 2026, axe Blender): latime X, adancime Y, inaltime.
 CHESTNUT_DIMS = ((13.01, 13.41, 10.66), (10.20, 9.02, 10.01))
@@ -59,11 +63,17 @@ CHESTNUT_CARDS_N = (400, 330)
 CHESTNUT_CARD_SIZE = ((1.00, 1.30), (0.95, 1.25))
 
 # Miezul: tonul punctelor din umbra (lectia valului 1), nu CORE_SHADE (rosu-inchis, artari).
-CORE_TINT = (0.95, 0.84, 1.0)
+# Runda 1 (slot 21, (0.95, 0.84, 1.0)) iesea (18, 59, 18) langa cardurile din umbra
+# (28-32, 40-43, 18-22): lespezi verzi saturate. Acum slot 12 (oliv), verdele taiat.
+CORE_TINT = (0.98, 0.35, 1.0)
 CORE_AO_KEEP = 0.20
 # Masa de departe: un arbore cu carduri are goluri si carduri in umbra, deci citeste mai
 # inchis decat o masa plina de aceeasi culoare (lectia Machu Picchu). Tenta LINIARA.
-CROWN_TINT = (1.0, 1.0, 1.0)
+# Runda 1 (1, 1, 1): fetele luminate (80-118, 92-136, 13-25), cu mult peste arborele cu
+# carduri (39, 46, 21 tinta).
+CROWN_TINT = (0.42, 0.32, 1.0)
+# Perna de departe fata de perna cardurilor: n-are grosimea cojii de carduri, se umfla putin.
+FAR_XY_K, FAR_UP_K, FAR_DN_K = 1.10, 1.15, 1.10
 
 CARD_AREA = {}
 
@@ -214,8 +224,24 @@ def build_chestnut(variant):
             limb(tr, [kn, kn.lerp(end, 0.5) + Vector((0, 0, 0.2 * kz)), kn.lerp(end, 0.85)],
                  0.10, 0.05, BARK, segments=5)
 
+        # Masa de departe (doar in padurea MeshForest, de la `lod_m` = 65 m). Treapta grosiera a
+        # padurii (MeshForest._lod_variants) simplifica orice forma inchisa mica pana la cioburi
+        # (runda 1: 22 de perne de 48 tri -> fete plate, verzi-deschise, cu goluri; lectia pinului
+        # niwaki, Kyoto). O suprafata cu >= 12 componente de <= 40 de triunghiuri e insa citita ca
+        # CARDURI: nu se simplifica, se pastreaza fiecare a treia componenta, intreaga. Deci pe
+        # fiecare perna: intai perna mare (seg 5 = 30 tri, umflata, ea ramane), apoi doi lobi de
+        # 36 tri ascunsi in ea (aruncati de padure; exista doar ca treapta sa aiba sub o treime
+        # din intreg). Trunchiul adevarat supravietuieste singur (`far_lod_min_ratio` 0,12 pe
+        # PadureMasa), deci nu trebuie trunchi-sursa ca la pin.
         for i, p in enumerate(pads):
-            pad_mass(cr, p, GREEN, seg=8, seed=900 + i + variant * 40, lobe=0.16)
+            cx_, cy_, cz_, ax_, ay_, azu_, azd_ = p
+            pad_mass(cr, (cx_, cy_, cz_, ax_ * FAR_XY_K, ay_ * FAR_XY_K, azu_ * FAR_UP_K,
+                          azd_ * FAR_DN_K), GREEN, seg=5, seed=900 + i + variant * 40, lobe=0.12)
+            for j in range(2):
+                sgn = 1.0 if j == 0 else -1.0
+                pad_mass(cr, (cx_ + sgn * ax_ * 0.25, cy_ - sgn * ay_ * 0.20, cz_, ax_ * 0.55,
+                              ay_ * 0.55, azu_ * 0.55, azd_ * 0.55), GREEN, seg=6,
+                         seed=1900 + i * 3 + j + variant * 90, lobe=0.10)
         core_lens(co, pads, CORE_GREEN, shrink=0.74, seg=11)
         # MIEZUL CONTINUU in interiorul domului: opac, pe tonul umbrei si ieftin (80 tri);
         # el da masa de departe, nu cardurile (lectia Fiordland).
@@ -268,8 +294,8 @@ def _emit_tree(fn, name, budget):
             post=_post, blend="crr_%s.blend" % name, kit="carrara")
 
 
-_emit_tree(lambda: build_chestnut(0), "chestnut_tree_a", 3800)
-_emit_tree(lambda: build_chestnut(1), "chestnut_tree_b", 3400)
+_emit_tree(lambda: build_chestnut(0), "chestnut_tree_a", 4600)
+_emit_tree(lambda: build_chestnut(1), "chestnut_tree_b", 3800)
 
 print()
 for nm, (n, a) in CARD_AREA.items():

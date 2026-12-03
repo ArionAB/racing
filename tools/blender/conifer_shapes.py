@@ -130,15 +130,24 @@ def conifer_trunk(b, H, r0, slot, z_top=None, segments=6, flare=1.35):
                          cap_start=False, cap_end=True)
 
 
-def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0):
+def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0,
+                 snow_slot=None, snow_t=(0.10, 0.80), snow_lift=0.05):
     """MASA DE DEPARTE: fiecare etaj e un trunchi de con deschis jos, cu marginea zimtata
     (varfurile pare atarna `jag` x h, cele impare se retrag la `notch` din raza: coltii
     crengilor in contur), plus o fusta interioara care inchide etajul catre ax (din profil
     nu se vede cer prin el). `seg` PAR (alternanta varf/crestatura). Etajul de sus se
     inchide in varf. `fill`: raza inelului de la mijlocul etajului, ca fractie din raza la
     margine (0,70 = etaj plin, conul vechi; mai mic = etaj subtire, arborele pare mai ingust
-    decat acelasi arbore cu carduri). Triunghiuri: ~4 * seg pe etaj."""
+    decat acelasi arbore cu carduri). Triunghiuri: ~4 * seg pe etaj.
+
+    ZAPADA (optionala; Baikal, dec 2026): cu `snow_slot`, fiecare etaj primeste o banda pe
+    CRESTET, pe fata dintre marginea zimtata si inelul de la mijloc (acolo unde zapada se
+    aduna pe crengi), de la `snow_t[0]` la `snow_t[1]` din drumul margine -> mijloc,
+    ridicata cu `snow_lift` m. Marginea ei urmeaza zimtii. Banda are varfurile ei (nu le
+    imparte cu masa verde), deci o tenta pe varf data masei in `post` n-o coloreaza; nu
+    consuma numere aleatoare, deci fara zapada masa iese identica. +2 * seg tri pe etaj."""
     rnd = _lcg(seed * 97 + 5)
+    snow_quads = []
     bm = b.bm
     verts = []
     seg = seg + (seg % 2)
@@ -174,7 +183,27 @@ def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0
                 bm.faces.new((mid[k], mid[j], top_ring[j], top_ring[k]))
             bm.faces.new((rim[j], rim[k], hub))
         verts += rim + mid + top_ring + [hub] + ([apex] if apex else [])
-    return b._tag(verts, slot)
+        if snow_slot is not None:
+            outer, inner = [], []
+            for k in range(seg):
+                pr, pm = rim[k].co, mid[k].co
+                po = pr + (pm - pr) * snow_t[0]
+                pi = pr + (pm - pr) * snow_t[1]
+                outer.append((po.x, po.y, po.z + snow_lift))
+                inner.append((pi.x, pi.y, pi.z + snow_lift))
+            snow_quads.append((outer, inner))
+    faces = b._tag(verts, slot)
+    if snow_slot is not None:
+        sv = []
+        for outer, inner in snow_quads:
+            ov = [bm.verts.new(p) for p in outer]
+            iv = [bm.verts.new(p) for p in inner]
+            for k in range(len(ov)):
+                j = (k + 1) % len(ov)
+                bm.faces.new((ov[k], ov[j], iv[j], iv[k]))
+            sv += ov + iv
+        faces = faces | b._tag(sv, snow_slot)
+    return faces
 
 
 def conifer_core(b, tiers, slot, shrink=0.70, seg=8, rings=6, z_from=None, tip=0.94):

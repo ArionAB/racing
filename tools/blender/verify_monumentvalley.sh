@@ -21,7 +21,7 @@
 #                       al grupei; stalpii cattle_guard NU il folosesc (galben
 #                       SAND_LIGHT + negru VOLCANIC_BLACK), deci n-au exceptie.
 
-#   plante cu 2 noduri (sagebrush, juniper, rabbitbrush): --origin=assembly, ca monolitii
+#   plante cu mai multe noduri (sagebrush, juniper, rabbitbrush): --origin=assembly, ca monolitii
 #   (baza ansamblului la Y=0; coroana/floarea stau deasupra bazei trunchiului).
 #   rabbitbrush: --allow-car-slots=Rabbitbrush_Bloom (CAR_YELLOW = floarea).
 
@@ -56,7 +56,10 @@ check "rocks/mesa_wall_module.glb" 8000 --origin=assembly
 echo
 echo "== grupa mv-b: plante =="
 check "plants/sagebrush.glb" 4000 --origin=assembly
-check "plants/juniper.glb" 6000 --origin=assembly
+# Ienuparul punctat (dec 2026, build_monument_trees.py): 4 noduri (Trunk/Crown/Core/
+# Leaves); bugetul numara si masa de departe (`Juniper_Crown`), pe care WorldProp si
+# covorul o ascund. Coroana si ciotul nu ating solul: --origin=assembly.
+check "plants/juniper.glb" 2500 --origin=assembly
 check "plants/yucca.glb" 3000
 check "plants/rabbitbrush.glb" 4000 --origin=assembly --allow-car-slots=Rabbitbrush_Bloom
 check "plants/tumbleweed.glb" 3000

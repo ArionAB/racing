@@ -1697,6 +1697,8 @@ seed_value = {int(d_.get('seed', 1))}
             kit_nodes += f"""
 [node name="PadureMasa" type="Node3D" parent="."]
 script = ExtResource("mf_script")
+shadow_lod_mid = true
+far_cell_m = 60.0
 scenes = Array[PackedScene]([{scenes_txt}])
 zones = Array[ExtResource("mf_zone")]([{zones_txt}])
 far_lod_min_ratio = {FOREST_FAR_MIN}

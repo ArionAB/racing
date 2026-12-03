@@ -148,16 +148,18 @@ const TRI := {
 }
 
 ## Coliziunea per model (decor_manual.md: hull/trunk/mesh/none). `beech_*` pe
-## trunk (memoria comuna a zonelor Fiordland); `scree_slab` placa pe panta =
-## `none` (contract explicit sectiunea E: "placa, `none`"); `tussock_clump`,
-## `chevron_sign`, `road_sign_blank` = `none` (nu opresc masina); `snow_pole` = `bump`
+## trunk (memoria comuna a zonelor Fiordland); `tussock_clump`,
+## `road_sign_blank` = `none` (nu opresc masina); `snow_pole` = `bump`
 ## (jalon lovibil, nov 2026);
 ## `guard_rock`/`moss_boulder_*`/`fern_cluster` = `hull` implicit.
+## Dec 2026 (coliziunea de pe margine), vezi `WRITE_MODE` mai jos: `chevron_sign` =
+## `bump`, `scree_slab` = `hull` (contractul "placa, `none`" era pentru placa de
+## 1,2 m; kitul v2 a facut-o o movila de 5 x 8 x 2,3 m).
 const COLLISION := {
-	"chevron_sign": "none",
+	"chevron_sign": "bump",
 	"road_sign_blank": "none",
 	"snow_pole": "bump",
-	"scree_slab": "none",
+	"scree_slab": "hull",
 	"tussock_clump": "none",
 	"beech_a": "trunk", "beech_b": "trunk", "beech_c": "trunk",
 	"beech_dead": "trunk",
@@ -687,19 +689,58 @@ func _on_any_road(p: Vector3, home_i: int, body_r: float) -> bool:
 	return false
 
 
+## COLIZIUNEA DE PE MARGINE (dec 2026, cererea dezvoltatorului: ce s-ar lovi in
+## realitate si n-are coliziune, primeste). Modul SCRIS pe instanta se decide DUPA
+## asezare: `_place` ruleaza in continuare cu modul vechi ("none"), ca o regenerare sa
+## puna piesele in aceleasi locuri si cu aceleasi nume (`WRITE_MODE_BY_NAME` e pe nume).
+## Fiecare piesa trecuta pe solid a fost verificata pe pista, nu doar aici:
+##   - chevron_sign -> bump: semn de 1,6 m la 0,4-1,4 m de asfalt. Pana acum se vedeau
+##     TOATE cele trei variante ale GLB-ului suprapuse (A, B, C); ramane doar `Chevron_B`
+##     (panoul simplu, 0,9 m), singura care incape in BumpProp (A are 2,4 m > 2 m).
+##   - scree_slab -> hull: movila de 2,3 m la 2,8-10 m de asfalt (toate sunt la
+##     frac < 0.602, deci in afara fasiei portalului, si la peste EDGE_KEEP).
+##   - grohotisMic: doar piatra MARE (chasm_rock la scara 0,25-0,45 = 0,6-1,15 m, azi
+##     `gneiss_block`), cea care iese >= 0,7 m peste cota soselei, sta la >= EDGE_KEEP
+##     de muchie si in afara fasiei portalului (sau la >= PORTAL_WING_CLEAR_M de ax).
+##     Restul raman fantome: pietre mici/joase langa asfalt (ProbeReentry), sau pe
+##     culoarul autocarului (EDGE_KEEP), sau in fasia aripilor tunelului.
+## (`snow_pole` -> bump e valul 1 de decor lovibil, nov 2026: scena avea deja jaloanele
+## `bump`, apelul de mai jos le scria inca "none".)
+const WRITE_MODE := {"chevron_sign": "bump", "scree_slab": "hull", "snow_pole": "bump"}
+const WRITE_MODE_BY_NAME := {
+	"grohotisMic233": "hull", "grohotisMic289": "hull", "grohotisMic311": "hull",
+	"grohotisMic356": "hull", "grohotisMic357": "hull", "grohotisMic444": "hull",
+}
+## Varianta pastrata din `chevron_sign.glb` si cele sterse (WorldProp._prune_variants;
+## `visible = false` tine si editorul curat, garda ProbeVariants).
+const CHEVRON_KEEP := "Chevron_B"
+const CHEVRON_DROP: Array[String] = ["Chevron_A", "Chevron_C"]
+
+
 func _raw(model: String, base: String, pos: Vector3, yaw: float, scl: float,
 		mode: String) -> void:
 	_n += 1
 	_tri += int(TRI.get(model, 0))
-	_out.append('[node name="%s%d" parent="%s" instance=ExtResource("%s")]'
-		% [base, _n, ZONE, RES[model]])
+	var nm := "%s%d" % [base, _n]
+	if mode == "none":
+		mode = String(WRITE_MODE_BY_NAME.get(nm, WRITE_MODE.get(model, mode)))
+	_out.append('[node name="%s" parent="%s" instance=ExtResource("%s")]'
+		% [nm, ZONE, RES[model]])
 	var b := Basis.from_euler(Vector3(0.0, yaw, 0.0)).scaled(Vector3(scl, scl, scl))
 	_out.append("transform = Transform3D(%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f)"
 		% [b.x.x, b.x.y, b.x.z, b.y.x, b.y.y, b.y.z, b.z.x, b.z.y, b.z.z,
 			pos.x, pos.y, pos.z])
-	if mode != "hull":
+	# `scree_slab` are "none" in PROP_COLLISION, deci hull-ul lui se scrie explicit.
+	if mode != "hull" or model == "scree_slab":
 		_out.append('metadata/coliziune = "%s"' % mode)
+	if model == "chevron_sign":
+		_out.append('metadata/keep_variants = PackedStringArray("%s")' % CHEVRON_KEEP)
 	_out.append("")
+	if model == "chevron_sign":
+		for v in CHEVRON_DROP:
+			_out.append('[node name="%s" parent="%s/%s"]' % [v, ZONE, nm])
+			_out.append("visible = false")
+			_out.append("")
 
 
 func _write() -> void:

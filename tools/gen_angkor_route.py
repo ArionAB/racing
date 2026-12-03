@@ -1112,6 +1112,13 @@ blend_time = 0.35
                 f"transform = Transform3D({_rows(X, Y, Z)}, {r2(gx)}, {r2(gy)}, {r2(gz)})\n"
                 f'metadata/coliziune = "{col}"\n')
 
+    # Capetele naga AU corp (1 dec 2026, cererea dezvoltatorului: „obiectele de pe margine in care ai da
+    # realist, daca n-au coliziune, sa aiba”). Masurat pe scena (cat de aproape de asfalt vine geometria, la
+    # 0,15-1,4 m peste sosea): capul de la INCEPUTUL portiunii sta pe capatul desfacut, la 2,1-2,8 m de
+    # margine -> `hull`. Capul de la SFARSIT sta pe linia zidului nedesfacuta, cu baza la -0,26..+0,93 m si
+    # gluga de la 1,86 m cu pana la 0,59 m PESTE asfalt: un hull ar umple gluga pana jos (zid pe sosea), iar
+    # `mesh` ar lasa o treapta de 0,3-0,5 m in fata fetei zidului, de care se agata masina care il razuieste
+    # -> `trunk` (cilindru de 0,22 m pe axa modelului, la ~0,28 m de margine, cat fata zidului de 0,25).
     nb_ = 0
     for (L0, L1, side_, sty_) in parapets:
         s0_, s1_ = s_of_len(L0), s_of_len(L1)
@@ -1120,7 +1127,7 @@ blend_time = 0.35
             # capul naga la inceputul segmentului (spre masinile care vin), pe linia desfacuta
             hx_, hy_, htx_, hty_ = wall_pt(s0_, sign_, s0_)
             X_, Y_, Z_ = g_basis_fwd(htx_, hty_)
-            decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, hx_, elev_at(s0_), -hy_)
+            decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, hx_, elev_at(s0_), -hy_, col="hull")
             nb_ += 1
             sv_ = s0_ + 2.0
             k_ = 0
@@ -1139,7 +1146,7 @@ blend_time = 0.35
             # cap si la celalalt capat, privind inainte
             ex_, ey_, etx_, ety_ = wall_pt(s1_, sign_, s0_)
             X_, Y_, Z_ = g_basis_fwd(etx_, ety_, back=True)
-            decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, ex_, elev_at(s1_), -ey_)
+            decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, ex_, elev_at(s1_), -ey_, col="trunk")
             nb_ += 1
 
     # Terasa Elefantilor (kit §1.4): fata sculptata (+X model) spre VEST (piata) -> rotatie de 180 de
@@ -1151,8 +1158,10 @@ blend_time = 0.35
         decor_txt += place(f"Terasa{k_}", "23_terrace", (-1, 0, 0), (0, 1, 0), (0, 0, -1), tf_x, Y_PIATA, -cy_,
                            anchor=(1.2, 0, 0))
         if k_ % 3 == 2:
+            # Stalpul cu trompe e piatra (1,6 m, 4 m inaltime, varful la cota coamei): cu `hull` (1 dec 2026),
+            # ca masina care cade de pe coama sau iese pe umar sa nu treaca prin el.
             decor_txt += place(f"StalpTrompa{k_}", "25_pillar", (-1, 0, 0), (0, 1, 0), (0, 0, -1),
-                               face_x + 0.4, Y_PIATA, -(cy_ + 4.0), anchor=(1.3, 0, 0))
+                               face_x + 0.4, Y_PIATA, -(cy_ + 4.0), col="hull", anchor=(1.3, 0, 0))
     decor_txt += place("TerasaCapat", "24_terrace_end", (-1, 0, 0), (0, 1, 0), (0, 0, -1),
                        tf_x, Y_PIATA, -(face_y0 + 8.0 * tf_n + 3.97), anchor=(1.2, 0, 0))
     # Regele Lepros: in piata, la capatul de sud al fetei, in afara benzii, privind spre drum (+X lume).
@@ -1257,8 +1266,11 @@ fade_m = Vector2(1.5, 5.0)
         decor_txt += put("AngkorWat", "30_temple", RID, 0.0, 0.0, 0.0, col="none", anchor=(-60.0, 4.1, 30.0))
 
     # Phnom Bakheng: platforma de sus (+31), turnulete-altar si scari pe margini, in afara benzii (7 m).
+    # Turnuletele (caramida, 2,5 x 4 m, la 5,25 m de asfalt) au corp `hull` din 1 dec 2026: masina iesita
+    # pe platforma nu mai trece prin ele.
     for k_, (bx_, by_) in enumerate(((-148.0, 220.0), (-148.0, 200.0), (-128.0, 220.0), (-128.0, 200.0))):
-        decor_txt += put(f"BakhengAltar{k_}", "34_shrine", R90P if bx_ < -138 else R90N, bx_, Y_BAK, -by_)
+        decor_txt += put(f"BakhengAltar{k_}", "34_shrine", R90P if bx_ < -138 else R90N, bx_, Y_BAK, -by_,
+                         col="hull")
     decor_txt += put("BakhengScara0", "35_stair", R90P, -152.0, Y_BAK - 0.75, -210.0)
     decor_txt += put("BakhengScara1", "35_stair", R90N, -124.0, Y_BAK - 0.9, -210.0)
 

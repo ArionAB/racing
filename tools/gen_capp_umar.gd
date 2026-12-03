@@ -178,7 +178,14 @@ func _ready() -> void:
 				out.append('[node name="%s" parent="DecorManual/UmarulBenzii" instance=ExtResource("%s")]' % [nume, res_id])
 				out.append('transform = Transform3D(%.6f, 0, %.6f, 0, %.6f, 0, %.6f, 0, %.6f, %.3f, %.3f, %.3f)' % [
 					cs, sn, sc, -sn, cs, xz.x, gy - sink, xz.z])
-				out.append('metadata/coliziune = "none"\n')
+				# Conurile (5-8,5 m inaltime, 2,8-4,5 m la baza) au corp `hull`
+				# (dec 2026, decorul lovibil de pe margine): sunt hornuri de
+				# stanca la 1,5-4,5 m de asfalt, iar masina trecea prin ele —
+				# la fel ca prin conurile din ZoneA, care aveau hull de la inceput.
+				# Lespezile (sub 0,5 m peste sol) si tufele raman fantome: o piatra
+				# joasa si solida langa asfalt e treapta pe care roata nu urca
+				# inapoi (`ProbeReentry`, nota HUG_SHOULDER din track_decor.gd).
+				out.append('metadata/coliziune = "%s"\n' % ("hull" if con else "none"))
 				k += 1
 		f += 0.007
 	var path := "res://.claude/umar_banda.txt"

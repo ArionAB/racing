@@ -3808,19 +3808,19 @@ metadata/coliziune = "none"
 
 [node name="borna875" parent="DecorManual/ZoneA_PiataSacra" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.990810, 0, 0.135262, 0, 1.000000, 0, -0.135262, 0, 0.990810, -117.409851, -0.344403, 138.110275)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna876" parent="DecorManual/ZoneA_PiataSacra" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, -99.474510, -0.306546, 138.000000)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna877" parent="DecorManual/ZoneA_PiataSacra" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, -80.856277, 0.086337, 138.000000)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna878" parent="DecorManual/ZoneA_PiataSacra" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.999955, 0, 0.009517, 0, 1.000000, 0, -0.009517, 0, 0.999955, -58.955025, 1.605365, 138.017807)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="arbTerasa879" parent="DecorManual/ZoneA_PiataSacra" instance=ExtResource("s_polylepis_a")]
 transform = Transform3D(-0.746564, 0, 0.553698, 0, 0.929483, 0, -0.553698, 0, -0.746564, -117.516678, 1.156199, 173.231552)
@@ -6215,55 +6215,55 @@ metadata/coliziune = "none"
 
 [node name="borna302" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-0.243484, 0, -1.114459, 0, 1.140746, 0, 1.114459, 0, -0.243484, -18.266333, 5.799371, 159.009949)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna303" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.933850, 0, 0.591200, 0, 1.105257, 0, -0.591200, 0, 0.933850, 2.963414, 8.614267, 134.006729)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna304" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.633087, 0, 1.074902, 0, 1.247483, 0, -1.074902, 0, 0.633087, 31.686100, 11.442820, 147.222397)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna305" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.072012, 0, -1.482670, 0, 1.484418, 0, 1.482670, 0, 0.072012, 51.483154, 14.313517, 122.749695)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna306" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.501755, 0, -1.054152, 0, 1.167474, 0, 1.054152, 0, 0.501755, 81.415779, -20.619329, 132.013535)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna307" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(0.282451, 0, -1.126880, 0, 1.161738, 0, 1.126880, 0, 0.282451, 101.386658, 20.086161, 109.362732)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna308" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-0.881976, 0, -0.730869, 0, 1.145448, 0, 0.730869, 0, -0.881976, 128.976761, 10.311365, 118.511734)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna309" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-1.451902, 0, 0.226533, 0, 1.469468, 0, -0.226533, 0, -1.451902, 151.706940, 25.817362, 99.026299)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna310" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-0.838697, 0, 0.951677, 0, 1.268504, 0, -0.951677, 0, -0.838697, 175.626938, -7.948523, 116.307259)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna311" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-1.077704, 0, 0.600442, 0, 1.233685, 0, -0.600442, 0, -1.077704, 205.736893, 31.429209, 107.493134)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna312" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-0.481007, 0, 1.343604, 0, 1.427109, 0, -1.343604, 0, -0.481007, 218.015579, 13.637583, 135.815826)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna313" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-1.368546, 0, -0.157103, 0, 1.377534, 0, 0.157103, 0, -1.368546, 236.913498, 34.191628, 123.458061)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna314" parent="DecorManual/ZoneB_DrumulIncas" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(-1.175871, 0, 0.705422, 0, 1.371238, 0, -0.705422, 0, -1.175871, 251.694733, 6.724359, 101.005211)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="ZoneC_PoartaSoarelui" type="Node3D" parent="DecorManual"]
 
@@ -6659,15 +6659,12 @@ metadata/coliziune = "none"
 
 [node name="cornisaUmar106" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.160211, 0.000000, -0.557175, 0.000000, 0.579751, 0.000000, 0.557175, 0.000000, -0.160211, 232.814331, 31.801437, 92.590225)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar107" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.154102, 0.000000, -0.513101, 0.000000, 0.535742, 0.000000, 0.513101, 0.000000, -0.154102, 232.265305, 31.604000, 90.648033)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar108" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.149785, 0.000000, -0.459325, 0.000000, 0.483131, 0.000000, 0.459325, 0.000000, -0.149785, 231.185715, 31.238501, 87.127625)
-metadata/coliziune = "none"
 
 [node name="cornisaBolovan109" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(-0.239343, 0.000000, 0.511149, 0.000000, 0.564410, 0.000000, -0.511149, 0.000000, -0.239343, 230.712296, 31.899349, 87.288498)
@@ -6675,19 +6672,15 @@ metadata/coliziune = "none"
 
 [node name="cornisaUmar110" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.178893, 0.000000, -0.527674, 0.000000, 0.557174, 0.000000, 0.527674, 0.000000, -0.178893, 230.676804, 31.087631, 85.726906)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar111" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.166624, 0.000000, -0.470524, 0.000000, 0.499156, 0.000000, 0.470524, 0.000000, -0.166624, 229.717911, 30.802509, 82.980385)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar112" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.148966, 0.000000, -0.419588, 0.000000, 0.445247, 0.000000, 0.419588, 0.000000, -0.148966, 229.182449, 30.649410, 81.440300)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar113" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.160562, 0.000000, -0.451710, 0.000000, 0.479398, 0.000000, 0.451710, 0.000000, -0.160562, 228.540695, 30.476719, 79.689369)
-metadata/coliziune = "none"
 
 [node name="cornisaBolovan114" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.442211, 0.000000, -0.420804, 0.000000, 0.610432, 0.000000, 0.420804, 0.000000, 0.442211, 228.068481, 31.132462, 79.853729)
@@ -6695,19 +6688,15 @@ metadata/coliziune = "none"
 
 [node name="cornisaUmar115" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.166720, 0.000000, -0.469337, 0.000000, 0.498069, 0.000000, 0.469337, 0.000000, -0.166720, 227.164169, 30.073895, 75.756989)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar116" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.197471, 0.000000, -0.556834, 0.000000, 0.590812, 0.000000, 0.556834, 0.000000, -0.197471, 226.533981, 29.902664, 74.110802)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar117" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.172692, 0.000000, -0.494267, 0.000000, 0.523567, 0.000000, 0.494267, 0.000000, -0.172692, 225.491959, 29.610001, 71.151756)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar118" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.173908, 0.000000, -0.512584, 0.000000, 0.541282, 0.000000, 0.512584, 0.000000, -0.173908, 224.957932, 29.468651, 69.664665)
-metadata/coliziune = "none"
 
 [node name="cornisaBolovan119" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(-0.590635, 0.000000, -0.214633, 0.000000, 0.628424, 0.000000, 0.214633, 0.000000, -0.590635, 224.484558, 30.209044, 69.825638)
@@ -6715,19 +6704,15 @@ metadata/coliziune = "none"
 
 [node name="cornisaUmar120" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.153953, 0.000000, -0.484450, 0.000000, 0.508324, 0.000000, 0.484450, 0.000000, -0.153953, 223.839767, 29.146111, 66.240227)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar121" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.142483, 0.000000, -0.477336, 0.000000, 0.498148, 0.000000, 0.477336, 0.000000, -0.142483, 222.590958, 28.743927, 62.118145)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar122" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.150094, 0.000000, -0.521168, 0.000000, 0.542350, 0.000000, 0.521168, 0.000000, -0.150094, 222.046082, 28.572788, 60.337280)
-metadata/coliziune = "none"
 
 [node name="cornisaUmar123" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.138882, 0.000000, -0.531202, 0.000000, 0.549057, 0.000000, 0.531202, 0.000000, -0.138882, 221.165207, 28.280420, 57.176079)
-metadata/coliziune = "none"
 
 [node name="cornisaBolovan124" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(-0.504801, 0.000000, 0.332599, 0.000000, 0.604521, 0.000000, -0.332599, 0.000000, -0.504801, 220.680618, 29.031448, 57.299271)
@@ -6735,7 +6720,6 @@ metadata/coliziune = "none"
 
 [node name="cornisaUmar125" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.138572, 0.000000, -0.562461, 0.000000, 0.579279, 0.000000, 0.562461, 0.000000, -0.138572, 220.761215, 28.139236, 55.636326)
-metadata/coliziune = "none"
 
 [node name="fataStanca126" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_inca_wall_a")]
 transform = Transform3D(-0.189303, 0.000000, -1.153454, 0.000000, 1.168885, 0.000000, 1.153454, 0.000000, -0.189303, 233.553970, 16.495871, 37.315147)
@@ -6931,59 +6915,59 @@ metadata/coliziune = "none"
 
 [node name="borna174" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 235.544769, 29.221611, 54.935406)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna175" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 230.462326, 26.714663, 29.248329)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna176" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 231.034561, 24.427999, 8.312833)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna177" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 235.702438, 21.970108, -16.471659)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna178" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 242.548477, 19.633648, -39.853035)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna179" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 246.082184, 17.116583, -67.464111)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna180" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 245.316559, 14.749787, -94.018456)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna181" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 239.131393, 12.262891, -119.693390)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna182" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 232.136780, 9.805000, -144.747360)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna183" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 227.546860, 7.520774, -166.914322)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna184" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 224.256577, 5.155581, -194.214966)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna185" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 201.079697, 3.076040, -205.784912)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna186" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 173.320969, 1.091408, -209.934753)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="borna187" parent="DecorManual/ZoneC_PoartaSoarelui" instance=ExtResource("s_trail_marker")]
 transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 169.285507, -0.751573, -183.778946)
-metadata/coliziune = "none"
+metadata/coliziune = "bump"
 
 [node name="ZoneD_Terase" type="Node3D" parent="DecorManual"]
 
@@ -8924,67 +8908,51 @@ metadata/coliziune = "none"
 
 [node name="fantana631" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 121.867874, -10.442017, -178.386307)
-metadata/coliziune = "none"
 
 [node name="fantana632" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 122.526962, -10.325699, -178.994614)
-metadata/coliziune = "none"
 
 [node name="fantana633" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 123.147018, -9.885605, -182.143219)
-metadata/coliziune = "none"
 
 [node name="fantana634" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 123.660652, -9.463989, -186.515793)
-metadata/coliziune = "none"
 
 [node name="fantana635" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 124.347000, -9.379120, -187.226593)
-metadata/coliziune = "none"
 
 [node name="fantana636" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 125.266129, -9.185791, -189.164383)
-metadata/coliziune = "none"
 
 [node name="fantana637" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 126.615013, -8.774200, -193.944580)
-metadata/coliziune = "none"
 
 [node name="fantana638" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 127.400345, -8.518707, -197.614151)
-metadata/coliziune = "none"
 
 [node name="fantana639" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 99.523453, -15.761154, -200.759628)
-metadata/coliziune = "none"
 
 [node name="fantana640" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 100.218735, -15.632736, -200.719040)
-metadata/coliziune = "none"
 
 [node name="fantana641" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 100.912148, -15.311462, -198.817688)
-metadata/coliziune = "none"
 
 [node name="fantana642" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 101.744667, -15.254456, -194.168335)
-metadata/coliziune = "none"
 
 [node name="fantana643" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 102.435501, -14.737732, -191.787659)
-metadata/coliziune = "none"
 
 [node name="fantana644" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 103.105736, -14.520676, -189.084152)
-metadata/coliziune = "none"
 
 [node name="fantana645" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 103.994354, -13.966888, -186.466293)
-metadata/coliziune = "none"
 
 [node name="fantana646" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_fountain_basin")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1.000000, 0, -0.000000, 0, 1.000000, 104.942726, -13.218979, -182.549576)
-metadata/coliziune = "none"
 
 [node name="lama647" parent="DecorManual/ZoneD_Terase" instance=ExtResource("s_llama")]
 transform = Transform3D(1.635933, 0, 1.316709, 0, 2.100000, 0, -1.316709, 0, 1.635933, 164.428543, -0.959122, -192.759369)
@@ -12473,19 +12441,18 @@ transform = Transform3D(-0.002115, 0.000000, 0.999998, 0.000000, 1.000000, 0.000
 
 [node name="masaPiatra267" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_huayna_picchu")]
 transform = Transform3D(0.309417, 0.000000, 0.950927, 0.000000, 1.000000, 0.000000, -0.950927, 0.000000, 0.309417, -164.159088, -19.000000, 73.961533)
-metadata/coliziune = "none"
+metadata/coliziune = "mesh"
 
 [node name="masaPiatra268" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_huayna_picchu")]
 transform = Transform3D(0.715945, 0.000000, -0.698156, 0.000000, 1.000000, 0.000000, 0.698156, 0.000000, 0.715945, -162.153824, -19.000000, 108.016594)
-metadata/coliziune = "none"
+metadata/coliziune = "mesh"
 
 [node name="masaPiatra269" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_huayna_picchu")]
 transform = Transform3D(-0.759281, 0.000000, -0.650763, 0.000000, 1.000000, 0.000000, 0.650763, 0.000000, -0.759281, -159.655685, -19.000000, 154.545517)
-metadata/coliziune = "none"
+metadata/coliziune = "mesh"
 
 [node name="buzaTaiata270" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.570007, -1.867000, 35.791000)
-metadata/coliziune = "none"
 
 [node name="pietreBuza271" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.941995, 0.000000, 0.508819, 0.000000, 1.070632, 0.000000, -0.508819, 0.000000, 0.941995, -128.852936, -5.400980, 35.791000)
@@ -12493,15 +12460,12 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata272" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.570007, -1.867000, 39.720242)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata273" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.570007, -1.867000, 44.298512)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata274" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.570007, -1.867000, 47.701511)
-metadata/coliziune = "none"
 
 [node name="pietreBuza275" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.647361, 0.000000, -0.418922, 0.000000, 0.771085, 0.000000, 0.418922, 0.000000, 0.647361, -129.834137, -5.426706, 47.701511)
@@ -12509,19 +12473,15 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata276" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.570007, -1.867000, 53.753208)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata277" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.716034, -1.867000, 80.013557)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata278" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -133.963745, -1.867000, 83.416595)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata279" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000000, -134.460327, -1.867000, 87.994797)
-metadata/coliziune = "none"
 
 [node name="pietreBuza280" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(-0.609310, 0.000000, 0.752185, 0.000000, 0.968009, 0.000000, -0.752185, 0.000000, -0.609310, -130.756607, -6.134134, 87.994797)
@@ -12529,19 +12489,15 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata281" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000606, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000606, -134.815460, -1.867000, 91.927399)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata282" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.027892, 0.000000, 0.999611, 0.000000, 1.000000, 0.000000, -0.999611, 0.000000, 0.027892, -132.683029, -1.867000, 117.579453)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata283" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(-0.000095, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, -1.000000, 0.000000, -0.000095, -131.771301, -1.867000, 124.140572)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata284" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.029342, 0.000000, 0.999569, 0.000000, 1.000000, 0.000000, -0.999569, 0.000000, 0.029342, -131.299866, -1.867000, 126.856705)
-metadata/coliziune = "none"
 
 [node name="pietreBuza285" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.982346, 0.000000, 0.025061, 0.000000, 0.982665, 0.000000, -0.025061, 0.000000, 0.982346, -127.642548, -2.980997, 126.717484)
@@ -12549,15 +12505,12 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata286" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.219808, 0.000000, 0.975543, 0.000000, 1.000000, 0.000000, -0.975543, 0.000000, 0.219808, -130.430893, -1.867000, 129.624969)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata287" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.301896, 0.000000, 0.953341, 0.000000, 1.000000, 0.000000, -0.953341, 0.000000, 0.301896, -129.223465, -1.867000, 133.022522)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata288" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.477085, 0.000000, 0.878857, 0.000000, 1.000000, 0.000000, -0.878857, 0.000000, 0.477085, -128.296768, -1.867000, 135.693985)
-metadata/coliziune = "none"
 
 [node name="pietreBuza289" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.230071, 0.000000, -1.059527, 0.000000, 1.084219, 0.000000, 1.059527, 0.000000, 0.230071, -124.016243, -1.172357, 133.120728)
@@ -12565,15 +12518,12 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata290" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.656154, 0.000000, 0.754627, 0.000000, 1.000000, 0.000000, -0.754627, 0.000000, 0.656154, -127.865730, -1.867000, 136.521088)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata291" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.829941, 0.000000, 0.557851, 0.000000, 1.000000, 0.000000, -0.557851, 0.000000, 0.829941, -125.608009, -1.867000, 138.636658)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata292" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.926619, 0.000000, 0.376000, 0.000000, 1.000000, 0.000000, -0.376000, 0.000000, 0.926619, -124.603531, -1.867000, 139.303528)
-metadata/coliziune = "none"
 
 [node name="pietreBuza293" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.533438, 0.000000, -0.593814, 0.000000, 0.798230, 0.000000, 0.593814, 0.000000, 0.533438, -123.605469, -0.647913, 136.301147)
@@ -12581,15 +12531,12 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata294" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.984432, 0.000000, 0.175764, 0.000000, 1.000000, 0.000000, -0.175764, 0.000000, 0.984432, -121.523140, -1.867000, 140.068848)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata295" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.991407, 0.000000, 0.130817, 0.000000, 1.000000, 0.000000, -0.130817, 0.000000, 0.991407, -117.757477, -1.867000, 140.656662)
-metadata/coliziune = "none"
 
 [node name="buzaTaiata296" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.999994, 0.000000, -0.003586, 0.000000, 1.000000, 0.000000, 0.003586, 0.000000, 0.999994, -114.002182, -1.871931, 141.008102)
-metadata/coliziune = "none"
 
 [node name="pietreBuza297" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_moss_boulder_b")]
 transform = Transform3D(0.948719, 0.000000, -0.572052, 0.000000, 1.107841, 0.000000, 0.572052, 0.000000, 0.948719, -114.182762, -0.639337, 136.695740)
@@ -12597,7 +12544,6 @@ metadata/coliziune = "none"
 
 [node name="buzaTaiata298" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.998669, 0.000000, -0.051578, 0.000000, 1.000000, 0.000000, 0.051578, 0.000000, 0.998669, -109.462769, -1.874889, 140.720886)
-metadata/coliziune = "none"
 
 [node name="stancaGol299" parent="DecorManual/ZoneH_Cornisa" instance=ExtResource("s_inca_wall_b")]
 transform = Transform3D(0.166795, 0.000000, 2.011986, 0.087888, 2.016961, -0.007286, -2.010066, 0.088190, 0.166636, -129.758026, -5.141644, 35.791000)

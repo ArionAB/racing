@@ -151,6 +151,12 @@ _MOLOZ_LUCRU = [  # (nume, frac, lateral, glb, scala, yaw)
     ("B_ML_Ac1", 0.1075, -19.0, "rocks/rubble_pile_b.glb", 0.7, 60.0),
     ("B_ML_T3", 0.2525, 10.4, "rocks/rubble_pile_b.glb", 0.6, -20.0),
 ]
+# Sirurile SOLIDE (hull, dec 2026, „ce s-ar lovi realist pe margine"): blocurile de 1,3 x 1,3 m de pe marginile
+# FARA berma (platoul plat al fiecarei terase) si de pe exteriorul acelor. Restul raman fantome, fiecare cu motivul
+# lui: dincolo de berma din cod (ST1D, ST1E, ST2S, ST3D) si pe buza bancului (ST*M) un corp face buzunarul care a
+# prins o masina in valul 1 (A_R2a, s14); muchia rampelor (SR1M, SR2M) e bariera pe panta pe care dezvoltatorul a
+# lasat-o DESCHISA (decizie, 31 oct 2026).
+_SOLIDE = {"B_ST1S", "B_ST2D", "B_ST3S", "B_SA1", "B_SA2"}
 # Piese scoase dupa masuratoare (teren in panta sub amprenta: blocul s-ar fi ingropat pe o latura).
 _SKIP = {"B_ST1M15", "B_ST1M16", "B_ST1M17", "B_SA113", "B_SA114", "B_SA26", "B_SA27"}
 
@@ -175,7 +181,8 @@ def _siruri():
             yaw = round(rng.uniform(-3.0, 3.0), 1)
             if nm not in _SKIP and not any(abs(s - fs) < fl and abs(lat - fla) < fw for fs, fla, fl, fw in fixed):
                 fr, al = _at(s)
-                out.append((nm, glb, fr, lat, yaw, dict(GHOST, scale=k, along=al)))
+                base = {} if pre in _SOLIDE else GHOST
+                out.append((nm, glb, fr, lat, yaw, dict(base, scale=k, along=al)))
             s += pas
     for pre, f0, f1, lat0, jit, p0, p1 in _MOLOZ_LINII:
         s, s1, n = _s_of(f0), _s_of(f1), 0

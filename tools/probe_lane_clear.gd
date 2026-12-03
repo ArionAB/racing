@@ -114,8 +114,8 @@ func _ready() -> void:
 		if arg.begins_with("--scene="):
 			scene_path = arg.trim_prefix("--scene=")
 		elif arg.begins_with("--track="):
-			only = GameState.resolve_track_index(
-				int(arg.trim_prefix("--track=")))
+			# `resolve_track_arg`, nu `int()`: „Track12" devenea 12 = alta pista, in tacere.
+			only = GameState.resolve_track_arg(arg.trim_prefix("--track="))
 		elif arg == "--sabotaj":
 			sabotage = true
 	if only < 0 and scene_path.is_empty():

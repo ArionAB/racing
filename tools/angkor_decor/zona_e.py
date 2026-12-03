@@ -74,15 +74,17 @@ for nm, g, s_, lat, yw, o in EXTRA:
 
 # Teatrul (brief §3): altare cu fum de tamaie intre turnurile cu fete. Un bloc de gresie (fallen_block la
 # 0,32 = 0,8 m) cu o lespede de laterita deasupra (rosul ei citeste ca jar), la 8,5-9 m de axa (asfaltul ia
-# 3,5; coliziunea e `none`: sunt mici si la nivelul solului, nu tin loc de zid). Fumul iese dintr-UN singur
+# 3,5). Coliziunea: `hull` din 1 dec 2026 (cererea dezvoltatorului: ce ai lovi realist pe margine are corp);
+# altarul are ~1,1 m cu lespedea si sta la 1,1-2,2 m de asfalt, deci se vedea masina trecand prin el. Pana
+# atunci `none` („sunt mici si la nivelul solului, nu tin loc de zid”). Fumul iese dintr-UN singur
 # emitator (`IncenseSmoke`, scris de generator din SMOKE): sursele sunt la 1,1 m peste cota drumului.
 SMOKE = []
 for k, (s_, lat) in enumerate([(14, -8.5), (40, 9.0), (56, -9.0), (86, 8.5), (110, -8.5), (126, 9.0)]):
     yw_ = 90 if lat < 0 else -90
     ITEMS.append((f"E_Altar{k}", "props/fallen_block.glb", fr(s_), lat, yw_,
-                  {"scale": 0.32, "dy": -0.05, "coliziune": "none"}))
+                  {"scale": 0.32, "dy": -0.05, "coliziune": "hull"}))
     ITEMS.append((f"E_AltarJar{k}", "props/laterite_block.glb", fr(s_), lat, yw_,
-                  {"scale": 0.55, "dy": 0.74, "coliziune": "none"}))
+                  {"scale": 0.55, "dy": 0.74, "coliziune": "hull"}))
     SMOKE.append((fr(s_), lat, 1.1))
 
 # @@KITY (scris din ProbeCarraraMontaj: teren minim - 0,03)

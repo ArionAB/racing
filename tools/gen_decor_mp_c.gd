@@ -1299,8 +1299,11 @@ func _cornisa_umar() -> void:
 		# e plat (survey), deci cota drumului E cota umarului si infigerea se
 		# poate socoti direct din ea.
 		var y := p.y - 0.55
+		# `hull` din dec 2026 (decorul lovibil de pe margine): un zid de piatra
+		# de 0,55-0,95 m peste sosea, la `EDGE_KEEP` de muchie — masina trecea
+		# prin el. Piesa e o cutie dreapta, deci hull-ul ei e chiar zidul.
 		_raw("inca_wall_b", "cornisaUmar", Vector3(q.x, y, q.z), yaw, scl,
-			"none")
+			"hull")
 		puse += 1
 		# Din loc in loc un bolovan calare pe banda, ca linia sa nu fie
 		# mecanica. Deasupra ei, nu langa: langa ar readuce dantelura.
@@ -1472,8 +1475,10 @@ func _markers() -> void:
 		var sg := _worse_fall_side(i)
 		var half := _track.width_at_index(i)
 		var q := p + _track._side_at(i) * sg * (half + WALL_HALF_THICK)
+		# `bump` din dec 2026 (decorul lovibil de pe margine): borna sta la 0,43 m
+		# de muchie, deci masina care atinge marginea trecea prin ea.
 		_raw("trail_marker", "borna", Vector3(q.x, p.y + 0.25, q.z), 0.0,
-			_scale_for("trail_marker", 1.2), "none")
+			_scale_for("trail_marker", 1.2), "bump")
 		f += _step(26.0)
 
 

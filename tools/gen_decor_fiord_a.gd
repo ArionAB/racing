@@ -98,9 +98,12 @@ const TRI := {
 ## acolo pe numele fisierului) — aici doar ca sa alegem modul explicit cand
 ## scriem metadata pe instanta (vezi _raw). "hull" e implicit, deci pentru
 ## piesele care raman hull nu scriem nimic (metadata omisa = implicit).
+## `driftwood`: "none" pe vremea trunchiului de 0,38 m (sub bot, se calca); kitul v2
+## (oct 2026) l-a facut 4 x 1,35 m, cu radacina, deci masina trecea printr-un bustean
+## inalt cat ea. Din dec 2026 (coliziunea de pe margine) e hull, ca in zona F.
 const MODE := {
 	"wharf": "hull", "wooden_pier": "hull", "cafe_shed": "hull",
-	"driftwood": "none", "kayak_a": "none", "kayak_b": "none",
+	"driftwood": "hull", "kayak_a": "none", "kayak_b": "none",
 	"guard_rock": "hull", "penguin_tawaki": "none", "cruise_boat": "hull",
 }
 

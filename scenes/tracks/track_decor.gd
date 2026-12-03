@@ -1809,8 +1809,11 @@ static func _place_alpine_prop(parent: Node3D, spec: TrackDecorSpec,
 				# Stiva de lemne: urma de om pe marginea drumului. Rara —
 				# la a cincea aparitie pe tur ar fi tapet, la a doua e "aici
 				# taie cineva lemne".
+				# SOLIDA (dec 2026, SurveyGhosts): bustenii stivuiti erau fantoma la
+				# 3,5 m de asfalt. Piesa e rara (3,5% din banda), deci nu se aduna
+				# in plutonul care a picat ProbeReentry la stancile mici.
 				if not _add_simple_prop(parent, ALPINE_WOOD_PATH, "WoodStack",
-						pos, rng, 0.85, 1.15, -0.05):
+						pos, rng, 0.85, 1.15, -0.05, true):
 					_add_kit_plant(parent, pos, rng, ALPINE_TUFTS)
 			elif roll < 0.92:
 				_add_kit_plant(parent, pos, rng, ALPINE_TUFTS, 0.90, 1.35)
@@ -2209,15 +2212,27 @@ static func _add_pine(parent: Node3D, pos: Vector3,
 ## e frunzis, nu pentru ca e mic.
 static func _add_simple_prop(parent: Node3D, path: String, node_name: String,
 		pos: Vector3, rng: RandomNumberGenerator,
-		s_min: float, s_max: float, sink: float) -> bool:
+		s_min: float, s_max: float, sink: float, collide: bool = false) -> bool:
 	var kept := pick_from_glb(path, node_name)
 	if kept == null:
 		return false
-	parent.add_child(kept)
-	kept.position = pos + Vector3.UP * sink
-	kept.rotation.y = rng.randf_range(0.0, TAU)
+	# `collide`: hull pe piesa, sub un corp static care tine pozitia si rotatia (ca
+	# `_add_mv_talus`). Implicit fantoma, cum au fost mereu petele de zapada si florile.
+	var holder: Node3D = parent
+	if collide:
+		holder = StaticBody3D.new()
+		holder.name = "%s_col" % node_name
+		parent.add_child(holder)
+		holder.position = pos + Vector3.UP * sink
+		holder.rotation.y = rng.randf_range(0.0, TAU)
+	holder.add_child(kept)
+	if not collide:
+		kept.position = pos + Vector3.UP * sink
+		kept.rotation.y = rng.randf_range(0.0, TAU)
 	kept.scale = Vector3.ONE * rng.randf_range(s_min, s_max)
 	Palette.apply_world_material(kept)
+	if collide:
+		add_hull_collision(holder as StaticBody3D, kept)
 	return true
 
 

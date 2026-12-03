@@ -811,7 +811,12 @@ func _scenography_island() -> Array[Dictionary]:
 			"picks": ["Tetrapod_01", "Tetrapod_04", "Tetrapod_04",
 				"Tetrapod_01", "Tetrapod_Stack_01", "Tetrapod_04"],
 			"scale": [0.7, 1.0], "face": "random", "tilt": 0.13,
-			"sink": 0.35},
+			"sink": 0.35,
+			# Corp: cutia piesei (`collide_shape` box, `collide` doar porneste
+			# corpul). Tetrapozii au 1,5-4 m de beton si stateau la 2,5-4,5 m de
+			# asfalt fara niciun colizor — masina trecea prin dig direct in mare
+			# (tools/SurveyGhosts, dec 2026). Un dig e zid, nu decor.
+			"collide": 1.0, "collide_shape": "box"},
 		# Parapetul dinspre laguna: pe partea protejata a digului marea nu bate,
 		# deci acolo referinta are un zid jos cu stalpi, nu tetrapozi.
 		{"kind": "edge", "label": "Dig_parapet", "side": 1.0,
@@ -819,7 +824,10 @@ func _scenography_island() -> Array[Dictionary]:
 			"jitter": 0.0, "min_ground": -0.4,
 			"path": M + "structures/sea_wall_segment.glb",
 			"picks": ["Sea_Wall_A", "Sea_Wall_B", "Sea_Wall_C"],
-			"scale": [1.0, 1.0], "face": "along", "sink": 0.1},
+			"scale": [1.0, 1.0], "face": "along", "sink": 0.1,
+			# Parapet de beton (4 x 1,2-1,6 x 0,6 m) la 3,6 m de asfalt: zid,
+			# deci corp-cutie (era fantoma; tools/SurveyGhosts, dec 2026).
+			"collide": 1.0, "collide_shape": "box"},
 		# Bolovanii din spuma, pe ambele laturi. In referinta digul nu iese din
 		# apa curata: intre tetrapozi si sub parapet sunt stanci negre.
 		{"kind": "revetment", "label": "Dig_stanci", "side": -1.0,
@@ -995,7 +1003,10 @@ func _scenography_island() -> Array[Dictionary]:
 			"path": M + "structures/gusuku_wall.glb",
 			"picks": ["Gusuku_Wall_B", "Gusuku_Wall_C"],
 			"scale": [1.0, 1.0], "face": "along", "sink": 0.3,
-			"min_ground": 1.0},
+			"min_ground": 1.0,
+			# Zid de cetate (8 x 3-4,5 x 1,6 m) la 5,5 m de asfalt: corp-cutie.
+			# Era fantoma (tools/SurveyGhosts, dec 2026).
+			"collide": 1.0, "collide_shape": "box"},
 		{"kind": "grove", "label": "Urcare_vegetatie", "side": 1.0,
 			"both_sides": true, "from": 0.400, "to": 0.500, "spacing": 12.0,
 			"off": [9.0, 24.0], "species": [
@@ -1016,7 +1027,9 @@ func _scenography_island() -> Array[Dictionary]:
 			"path": M + "structures/gusuku_wall.glb",
 			"picks": ["Gusuku_Wall_C", "Gusuku_Wall_B", "Gusuku_Wall_C"],
 			"scale": [1.2, 1.2], "face": "along", "sink": 0.3,
-			"min_ground": 1.0},
+			"min_ground": 1.0,
+			# Ca la `Cetate_terase`: zidul e zid, corp-cutie.
+			"collide": 1.0, "collide_shape": "box"},
 		{"kind": "grove", "label": "Creasta_palmieri", "side": -1.0,
 			"from": 0.585, "to": 0.660, "spacing": 13.0, "off": [22.0, 40.0],
 			"species": [

@@ -431,9 +431,12 @@ func _plane() -> void:
 ## pe marginea dinspre mare (contract, comun tuturor zonelor).
 func _shore() -> void:
 	var fracs_drift := [0.910, 0.945, 0.960, 0.978]
+	# hull, nu "none" (dec 2026, coliziunea de pe margine): kitul v2 a facut trunchiul
+	# 4 x 1,35 m (era 0,38 m, sub bot) si masina trecea prin el. Cu hull, `_place`
+	# aplica si garzile pieselor solide (alt picior de drum, EDGE_KEEP).
 	for f in fracs_drift:
 		_place("driftwood", "malDriftwood", f, -1.0, 1.5,
-			_rng.randf_range(0.0, TAU), 1.0, "none")
+			_rng.randf_range(0.0, TAU), 1.0, "hull")
 	# 26 sep 2026: kayak_a/b inlocuite cu un model nou (canoe CC-BY-4.0, vezi
 	# fiordland_stare_poi.md) — latimea AABB a crescut de la 0,58 la 1,61 m
 	# (tools/sv_boat_aabb_v2.gd; lungimea 3,6 m a ramas neschimbata prin

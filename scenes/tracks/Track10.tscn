@@ -259,6 +259,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.091494, 12.2562, 13.177596
 
 [node name="well_crane" parent="DecorManual/1)START Khuzhir" unique_id=944313461 instance=ExtResource("19_ji21j")]
 transform = Transform3D(-0.9986305, 0, 0.052316524, 0, 1, 0, -0.052316524, 0, -0.9986305, 40.769035, 11.8317, -9.76203)
+metadata/coliziune = "hull"
 
 [node name="woodpile" parent="DecorManual/1)START Khuzhir" unique_id=62185190 instance=ExtResource("20_g742r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.765182, 12.2241, -9.604711)
@@ -923,9 +924,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.40185, 0.25270653, -24.254
 
 [node name="power_pylon_soviet" parent="DecorManual/7)Padurea" unique_id=269465656 instance=ExtResource("56_bb2l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.01907, 0.53518105, -57.826897)
+metadata/coliziune = "hull"
 
 [node name="power_pylon_soviet2" parent="DecorManual/7)Padurea" unique_id=2037082689 instance=ExtResource("56_bb2l7")]
 transform = Transform3D(0.9159863, 0, -0.4012095, 0, 1, 0, 0.4012095, 0, 0.9159863, 9.036158, -0.08434391, -19.805367)
+metadata/coliziune = "hull"
 
 [node name="power_pylon_soviet3" parent="DecorManual/7)Padurea" unique_id=77384294 instance=ExtResource("56_bb2l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.217028, -0.587718, 33.662743)

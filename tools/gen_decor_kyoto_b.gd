@@ -256,8 +256,10 @@ func _yaw_x_along(d: Vector3) -> float:
 ##   urca odata cu drumul (6,4%), deci treapta e o lespede ORIZONTALA de
 ##   2,4 m al carei capat din vale iese ~0,15 m peste sol -> trotuar in trepte.
 ##   Lespedea e `cyclopean_wall` turtit (piatra cu muschi a kitului, fara asset
-##   nou); coliziune `none` CU MOTIV: e o treapta de 0,2 m pe trotuar, un hull
-##   ar fi un prag de bordura in care se agata masina iesita din drum.
+##   nou). Coliziune `hull` (dec 2026, SurveyGhosts): motivul vechi pentru
+##   `none` („o treapta de 0,2 m pe trotuar, un hull ar fi un prag de bordura")
+##   descria lespedea din r1; zborurile de acum urca 0,8 m peste trotuar si
+##   masina iesita din drum trecea prin contratrepte. Vezi `_slab`.
 ## - RANDUL DOI (fara corp) la +8 m pe ambele parti, ca MultiMesh (r2: CityFill
 ##   cu `explicit_xforms`, orientarea de strada calculata aici), apoi orasul
 ##   din spate (CityFill row_mode, de la 26 m).
@@ -517,8 +519,13 @@ func _slab(sc: float, l: float, top: float) -> void:
 	var lo := minf(_sol_real(p.x, p.z), _surf(p.x, p.z))
 	var h := maxf(0.6, top - lo + 0.35)
 	# +X local al zidului (8 m) pe directia drumului, Z (2,64 m) peste trotuar
+	# `hull`, nu `none` (dec 2026): treptele si podestul stau pana la 0,8 m peste
+	# trotuar, la bordura + 0,7 .. + 3,0 — piatra in care masina iesita din drum
+	# chiar se opreste. Lespedea e un `cyclopean_wall` turtit intr-o cutie, deci
+	# infasuratoarea convexa e chiar silueta treptei (prima contratreapta are
+	# 0,16 m: se urca, ca o bordura).
 	_raw("cyclopean_wall", "structures", "bTreapta", Vector3(p.x, top - h, p.z),
-		_yaw_x_along(tan), Vector3(l / 8.0, h / 4.18, STAIR_W / 2.64), "none")
+		_yaw_x_along(tan), Vector3(l / 8.0, h / 4.18, STAIR_W / 2.64), "hull")
 
 
 func _stair_lanterns() -> void:

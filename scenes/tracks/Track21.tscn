@@ -755,39 +755,51 @@ visible = false
 
 [node name="Jalon00" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.55547, 27.177814, 10.357864)
+metadata/coliziune = "bump"
 
 [node name="Jalon01" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(-0.12884454, 0, 0.9916648, 0, 1, 0, -0.9916648, 0, -0.12884454, 208.94171, 29.139866, 13.892195)
+metadata/coliziune = "bump"
 
 [node name="Jalon07" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.78607005, 0, -0.6181374, 0, 1, 0, 0.6181374, 0, 0.78607005, 208.91872, 41.533176, -82.82026)
+metadata/coliziune = "bump"
 
 [node name="Jalon08" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.51170367, 0, 0.85916203, 0, 1, 0, -0.85916203, 0, 0.51170367, 218.16216, 42.013767, -106.12117)
+metadata/coliziune = "bump"
 
 [node name="Jalon09" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(-0.91793084, 0, 0.3967404, 0, 1, 0, -0.3967404, 0, -0.91793084, 201.01665, 42.371906, -123.433205)
+metadata/coliziune = "bump"
 
 [node name="Jalon10" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(-0.27516335, 0, -0.96139747, 0, 1, 0, 0.96139747, 0, -0.27516335, 210.52374, 42.651554, -146.02814)
+metadata/coliziune = "bump"
 
 [node name="Jalon11" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.9888375, 0, -0.14899828, 0, 1, 0, 0.14899828, 0, 0.9888375, 191.8534, 42.639896, -161.29448)
+metadata/coliziune = "bump"
 
 [node name="Jalon12" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.020351226, 0, 0.9997929, 0, 1, 0, -0.9997929, 0, 0.020351226, 191.94646, 41.511265, -186.51189)
+metadata/coliziune = "bump"
 
 [node name="Jalon13" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(-0.9940815, 0, -0.108636975, 0, 1, 0, 0.108636975, 0, -0.9940815, 166.74733, 41.822468, -184.25108)
+metadata/coliziune = "bump"
 
 [node name="Jalon14" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.23581228, 0, -0.9717986, 0, 1, 0, 0.9717986, 0, 0.23581228, 151.93927, 40.183506, -202.9392)
+metadata/coliziune = "bump"
 
 [node name="Jalon15" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(0.9333151, 0, 0.35905835, 0, 1, 0, -0.35905835, 0, 0.9333151, 132.18593, 39.544544, -187.1)
+metadata/coliziune = "bump"
 
 [node name="Jalon16" parent="DecorManual/ZonaZapada" instance=ExtResource("m_snow_pole")]
 transform = Transform3D(-0.47631872, 0, 0.8792727, 0, 1, 0, -0.8792727, 0, -0.47631872, 112.11522, 38.07613, -202.88332)
+metadata/coliziune = "bump"
 
 [node name="ZonaRepere" type="Node3D" parent="DecorManual"]
 

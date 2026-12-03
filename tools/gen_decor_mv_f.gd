@@ -207,6 +207,17 @@ func _ravine_floor() -> void:
 			_on(g[0], g[1]), _rng.randf() * TAU, _rng.randf_range(0.8, 1.2), "none")
 
 
+## Talusul de printre palcuri: grupul are ~2,6 m inaltime la scara 1 (5-10 bolovani).
+## De la scara 0,46 (grupul >= 1,2 m inalt si >= 2,4 m lat) e un morman in care o
+## masina se opreste, deci "hull" (dec 2026, „ce s-ar lovi realist pe margine");
+## sub ea bolovanii raman fantome, ca pietrele mici din celelalte zone.
+const TALUS_SOLID_SCALE := 0.46
+
+
+func _talus_mode(scl: float) -> String:
+	return "hull" if scl >= TALUS_SOLID_SCALE else "none"
+
+
 func _in_belvedere(s: float, lat: float) -> bool:
 	return s > BEL_S0 - 6.0 and s < BEL_S1 + 8.0 and lat > BEL_L0 and lat < BEL_L1 + 4.0
 
@@ -243,7 +254,9 @@ func _vegetation() -> void:
 				if _in_belvedere(rs, absf(rl)) and side > 0.0:
 					continue
 				var pick := "talus_boulders_a" if r.randf() < 0.5 else "talus_boulders_b"
-				_raw(pick, "fPiatra", _on(rs, rl), r.randf() * TAU, r.randf_range(0.45, 0.7), "none")
+				var yaw := r.randf() * TAU
+				var tsc := r.randf_range(0.45, 0.7)
+				_raw(pick, "fPiatra", _on(rs, rl), yaw, tsc, _talus_mode(tsc))
 		s += 4.6
 	_near_strip(r)
 	# Malul indepartat al rapei (la ~55-75 m dreapta, plat): pete de verde
@@ -397,6 +410,8 @@ func _near_strip(r: RandomNumberGenerator) -> void:
 			if r.randf() < 0.6:
 				var bp := _off(q, lat + float(side) * r.randf_range(-0.8, 1.6))
 				bp.y = _sol(bp.x, bp.z)
-				_raw("talus_boulders_a" if r.randf() < 0.5 else "talus_boulders_b", "fPiatra", bp,
-					r.randf() * TAU, r.randf_range(0.4, 0.6), "none")
+				var pick2 := "talus_boulders_a" if r.randf() < 0.5 else "talus_boulders_b"
+				var yaw2 := r.randf() * TAU
+				var tsc2 := r.randf_range(0.4, 0.6)
+				_raw(pick2, "fPiatra", bp, yaw2, tsc2, _talus_mode(tsc2))
 		s += 5.5

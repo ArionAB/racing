@@ -18617,6 +18617,23 @@ func _place_chevron(scene: PackedScene, rng: RandomNumberGenerator,
 			# de mers: semnul vorbeste cu cine vine spre el, nu cu cine a trecut.
 			var dir := (baked[(i + 1) % n] - baked[i]).normalized()
 			root.look_at_from_position(stand, stand - dir, Vector3.UP)
+			# Semnul se IMPRASTIE la contact (dec 2026, SurveyGhosts): pana acum era
+			# fantoma pe toate pistele, la 1,5-2,5 m de asfalt — exact unde ajunge cine
+			# iese larg din viraj, adica cine se uita la el. Se impacheteaza RADACINA,
+			# nu modelul: pe virajele la dreapta modelul e oglindit (scale.x = -1), iar
+			# un corp rigid nu poate purta o reflexie in bazis; radacina are doar rotatie.
+			# Panoul TRIPLU (Chevron_A) trece de plafonul de 2 m in plan al decorului
+			# mic: e o tabla subtire pe doi stalpi, nu o piesa mare, deci plafonul se
+			# ridica doar pentru semn. Daca pista si-a atins plafonul de corpuri
+			# lovibile, semnul ramane SOLID (hull), nu fantoma.
+			if BumpProp.wrap(root, {"max_footprint": 3.2}) == null:
+				var body := StaticBody3D.new()
+				body.name = "Chevron_col"
+				if TrackDecor.add_hull_collision(body, root, true):
+					root.add_child(body)
+					body.transform = root.transform.affine_inverse()
+				else:
+					body.free()
 			return true
 	return false
 
@@ -18745,8 +18762,15 @@ func _place_fence_row(scene: PackedScene, rng: RandomNumberGenerator,
 		if model == null:
 			return false
 		Palette.apply_world_material(model)
-		var root := Node3D.new()
+		# Gardul e SOLID (dec 2026, SurveyGhosts): sta la 5,2 m de asfalt, adica
+		# dincolo de umarul pe care te intorci pe drum, si masina trecea prin el ca
+		# prin aer. Modulul de 4 m e prea lung pentru BumpProp (plafon 2 m), iar 96
+		# de piese lovibile pe Dunele ar manca plafonul pistei (128) inaintea
+		# decorului de pe margine. Hull pe fiecare parte vizibila: stalpi + sipci.
+		var root := StaticBody3D.new()
+		root.name = "Fence_col"
 		root.add_child(model)
+		TrackDecor.add_hull_collision(root, model, true)
 		add_child(root)
 		root.global_position = spots[m]
 		root.rotation.y = yaws[m]

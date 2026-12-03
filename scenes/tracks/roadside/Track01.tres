@@ -43,7 +43,7 @@ pieces = {
 }
 groups = Array[Dictionary]([{
 "count": 4,
-"frac": 0.031100000000000003,
+"frac": 0.025,
 "gap": 1.2,
 "note": "open, viraj 8 grade",
 "pattern": "cluster",

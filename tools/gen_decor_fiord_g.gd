@@ -106,7 +106,8 @@ const COLLISION := {
 	"tussock_clump": "none", "fern_cluster": "none", "tree_fern": "hull",
 	"guard_rock": "hull",
 	"moss_boulder_a": "hull", "moss_boulder_b": "hull", "moss_boulder_c": "hull",
-	"chasm_rock": "hull", "driftwood": "none",
+	# driftwood: hull din dec 2026 (vezi `_driftwood_banks`).
+	"chasm_rock": "hull", "driftwood": "hull",
 }
 
 ## Degajarea minima de la MUCHIA drumului la marginea corpului fizic, pentru
@@ -645,8 +646,10 @@ func _driftwood_banks() -> void:
 		var d := half + gap
 		var q := p + s * d
 		var g := _sol_real(q.x, q.z)
+		# hull, nu "none" (dec 2026, coliziunea de pe margine): kitul v2 a facut trunchiul
+		# 4 x 1,35 m (era 0,38 m, sub bot) si masina trecea prin el, la 1,5-2 m de asfalt.
 		_raw("driftwood", "poolDrift", Vector3(q.x, g, q.z),
-			_rng.randf_range(0.0, TAU), _rng.randf_range(0.9, 1.2), "none")
+			_rng.randf_range(0.0, TAU), _rng.randf_range(0.9, 1.2), "hull")
 		placed += 1
 	print("; driftwood: %d trunchiuri langa bazin" % [placed])
 

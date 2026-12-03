@@ -461,7 +461,12 @@ func _scar_pileup() -> void:
 				if gyb <= -900.0:
 					continue
 				var yawb := _rng.randf_range(0.0, TAU)
-				_place("chasm_rock", qb, gyb, yawb, cr_scale, 0.0, "none")
+				# hull (dec 2026, coliziunea de pe margine): runda 4 i-a scos de pe asfalt
+				# (amprenta >= half + CURVE_MARGIN), deci motivul lui "none" — "pe asfalt
+				# intra doar piese fara coliziune" — nu-i mai priveste; ramasesera bolovani
+				# de 2-3 m la 2-4 m de muchie prin care masina trecea. Fasia avalansei
+				# (0.735-0.765) ramane goala, plajele gramezii sunt in afara ei.
+				_place("chasm_rock", qb, gyb, yawb, cr_scale, 0.0, "hull")
 				idx += 1
 
 			# pietre mici angulare care intra efectiv pe asfalt -- prag < 0,3 m
@@ -502,7 +507,8 @@ func _scar_pileup() -> void:
 		var q_edge := p_edge + s_edge * lat_edge
 		var gy_edge := _ground(q_edge.x, q_edge.z)
 		if gy_edge > -900.0:
-			_place("chasm_rock", q_edge, gy_edge, _rng.randf_range(0.0, TAU), cp_scale, 0.0, "none")
+			# hull (dec 2026): vezi bolovanii gramezii de mai sus.
+			_place("chasm_rock", q_edge, gy_edge, _rng.randf_range(0.0, TAU), cp_scale, 0.0, "hull")
 			idx += 1
 	print("; gramada peste banda (runda 3): %d piese (trunchiuri + bolovani mari + moloz mic pe asfalt)" % idx)
 

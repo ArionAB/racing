@@ -106,6 +106,12 @@ func _quay_containers() -> void:
 		Vector2(6.0, 0.0), Vector2(6.0, 3.2), Vector2(12.0, 0.0),
 		Vector2(12.0, 3.2), Vector2(64.0, 0.0), Vector2(70.0, 0.0),
 	]
+	# Stiva de la +64 / +70 m (container32/33 in scena) a ajuns la 1,5 m de
+	# marginea asfaltului, intre bucla principala si ruta 1 (masurat cu
+	# tools/SurveyGhosts, dec 2026): nu mai e „decor de mal" departe de traseu,
+	# e un container de 3 x 6 m pe care masina trecea ca prin aer. Primeste
+	# corp (hull, ca stivele „cont" de pe cheiul din gen_decor_cq_eg.gd).
+	var solid_at := [64.0, 70.0]
 	var run: Array = _shore_runs()[1]
 	var total := _run_length(run)
 	for sp: Vector2 in spots:
@@ -118,7 +124,8 @@ func _quay_containers() -> void:
 		var q := p - n * (QUAY_INSET + 3.4)
 		_node("chongqing/props/container", "container",
 			Vector3(q.x, _sea + QUAY_FREEBOARD + sp.y, q.y),
-			atan2(n.x, n.y) + 0.06, 1.0)
+			atan2(n.x, n.y) + 0.06, 1.0,
+			"hull" if solid_at.has(sp.x) and sp.y == 0.0 else "none")
 
 
 ## Slepurile. Cel mai tare semnal de "asta e apa" din toata scenografia: un
@@ -238,7 +245,7 @@ func _on_run(run: Array, d: float) -> Array:
 # ------------------------------------------------------------------ iesirea
 
 func _node(model: String, base: String, pos: Vector3, yaw: float,
-		scl: float) -> void:
+		scl: float, coll: String = "none") -> void:
 	_n += 1
 	var c := cos(yaw) * scl
 	var s := sin(yaw) * scl
@@ -247,6 +254,7 @@ func _node(model: String, base: String, pos: Vector3, yaw: float,
 	_out.append("transform = Transform3D(%f, 0, %f, 0, %f, 0, %f, 0, %f, %f, %f, %f)"
 		% [c, -s, scl, s, c, pos.x, pos.y, pos.z])
 	# Decor de mal: nimic din ce se aseaza aici nu e pe traseu, iar un corp
-	# fizic acolo ar putea prinde o masina care oricum cade in rau.
-	_out.append('metadata/coliziune = "none"')
+	# fizic acolo ar putea prinde o masina care oricum cade in rau. Exceptia
+	# (`coll`) e ce a ajuns langa asfalt — vezi `_quay_containers`.
+	_out.append('metadata/coliziune = "%s"' % coll)
 	_out.append("")

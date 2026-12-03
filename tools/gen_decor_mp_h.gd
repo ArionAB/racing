@@ -1664,9 +1664,13 @@ func _gap_rock_lip() -> void:
 			# Fata interioara pe muchia asfaltului, ca la zidul de sprijin:
 			# centrul piesei la half + jumatatea grosimii.
 			var q := p + side * (half + WALL_HALF_THICK)
+			# `hull` din dec 2026 (decorul lovibil de pe margine): coama iese
+			# 0,62 m peste sosea chiar pe muchie, deci e un zid scund pe care
+			# masina il atinge — fantoma, trecea prin el. Piesa e o cutie
+			# dreapta: hull-ul ei e chiar zidul (implicitul, nu se mai scrie).
 			_raw("inca_wall_b", "buzaTaiata",
 				Vector3(q.x, p.y + LIP_RISE - WALL_H, q.z),
-				atan2(-tang.z, tang.x), 1.0, "none")
+				atan2(-tang.z, tang.x), 1.0, "hull")
 			puse += 1
 			# Bolovani RARI la piciorul buzei, ca accent de stanca sub zidarie -
 			# nu ca buza in sine. Drepti (fara pitch): asa arata capacul cu
@@ -1867,9 +1871,15 @@ func _cliff_mass() -> void:
 			print("; ATENTIE masa de piatra la frac %.4f intra in banda: flanc la %.2f m de ax, muchia la %.2f" % [
 				ff, pana_la_ax, half])
 			continue
+		# `mesh` din dec 2026 (decorul lovibil de pe margine): flancul e la
+		# `CLIFF_GAP` (0,85 m) de muchie, deci masina care iese de pe drum pe
+		# partea peretelui intra in munte ca prin aer. `none`-ul din
+		# `PROP_COLLISION` e scris pentru huayna_picchu ca ORIZONT (un hull cat
+		# o pista); aici piesa e perete de langa drum, iar colizorul exact nu
+		# umple vaile dintre fatete cum ar face hull-ul.
 		_raw("huayna_picchu", "masaPiatra", Vector3(q.x, y, q.z),
-			_rng.randf_range(0.0, TAU), scl, "none")
+			_rng.randf_range(0.0, TAU), scl, "mesh")
 		puse += 1
 		print("; masa de piatra frac %.4f: centru la %.1f m de ax, talpa %.1f (sosea %.1f, sol %.1f), ies %.1f m, flanc la %.2f m de ax (muchia %.2f)" % [
 			ff, d, y, p.y, sol_masa, (y + CLIFF_H) - p.y, pana_la_ax, half])
-	print("; masa de piatra: %d bucati huayna_picchu (coliziune none, sloturi de roca - zero materiale noi)" % puse)
+	print("; masa de piatra: %d bucati huayna_picchu (coliziune mesh, sloturi de roca - zero materiale noi)" % puse)

@@ -92,8 +92,10 @@ def wing_fill(prefix, x0, z0, lo, hi):
 ITEMS = wing_fill("D", 290.14, 36.0, 0.38, 0.41)
 ITEMS += [
     # stanga (lat -): podeaua plata -4 .. -12, peretele urca de la -12
-    _world("D_StivaS", "rocks/block_stack_b.glb", 284.0, 25.2, yaw_rel=88.0, coliziune="none"),
-    _world("D_MosorS", "props/cable_reel.glb", 275.0, 27.0, yaw_rel=30.0, coliziune="none"),
+    # stiva si mosorul au hull (dec 2026, „ce s-ar lovi realist pe margine"): sunt pe stanga, deci departe de
+    # locul ejectarii din rama (dreapta), si la 4,5-5,5 m de asfalt pe podeaua plata, unde se ajunge.
+    _world("D_StivaS", "rocks/block_stack_b.glb", 284.0, 25.2, yaw_rel=88.0),
+    _world("D_MosorS", "props/cable_reel.glb", 275.0, 27.0, yaw_rel=30.0),
     # cablurile spre galerie: doua module de conducta la piciorul peretelui stang
     _world("D_TeviS1", "props/pipe_run.glb", 265.0, 25.0, yaw_rel=0.0, coliziune="none"),
     _world("D_TeviS2", "props/pipe_run.glb", 271.0, 25.0, yaw_rel=0.0, coliziune="none"),

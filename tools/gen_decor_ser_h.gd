@@ -794,7 +794,42 @@ func _place(model: String, base: String, frac: float, side_sign: float,
 			model, frac, d - r, half])
 	if absf(p.y - g) > 1.2:
 		print("; nota %s la frac %.4f: teren la %.2f m fata de sosea" % [model, frac, g - p.y])
+	mode = _solid_daca_lovibil(model, mode, scl, q, half)
 	_raw(model, base, Vector3(q.x, g, q.z), yaw, Vector3.ONE * scl, mode)
+
+
+## Bolovanii de granit care se VAD la inaltimea caroseriei si n-aveau corp (dec 2026,
+## tools/SurveyGhosts: masina trecea prin mase de 4-6 m si prin pietre de 1,5-2 m).
+## Cererea dezvoltatorului: ce ar lovi un sofer in realitate primeste coliziune.
+##
+## Se decide DUPA asezare, pe pozitia finala: garda de traseu strain de mai sus muta
+## piesele solide, deci un "hull" cerut dinainte ar fi mutat piesele deja asezate in
+## Track14.tscn. Aici nimic nu se misca; doar modul se schimba.
+##
+## Trei praguri, toate trei cerute:
+##  * MARIME: silueta >= 1,2 m lata si >= 0,7 m inalta (sub ea e pietris prin care treci);
+##  * DEGAJARE: >= 2 m de la muchia ORICAREI sosele pana la silueta — regula
+##    `TrackDecor.HUG_SHOULDER`: o stanca solida lipita de asfalt transforma o roata
+##    scoasa pe iarba in oprire (ProbeReentry a picat asa);
+##  * DOAR bolovanii kopje: `kopje_camp` (masa de 9+ m) ramane fantoma, el era corpul
+##    care facea 2 pereti si 3 % lent pe felia 0.85-0.90 in A/B-ul din runda 3 (vezi
+##    comentariul de la `_prim_plan`). Molozul de la talpa fetelor (`_gap`, prin `_raw`)
+##    nu trece pe aici: fasia lui e intre carosabil si granit.
+const SOLID_MIN_W: float = 1.2
+const SOLID_MIN_H: float = 0.7
+const SOLID_HUG_M: float = 2.0
+
+
+func _solid_daca_lovibil(model: String, mode: String, scl: float, q: Vector3,
+		half: float) -> String:
+	if mode != "none" or not model.begins_with("kopje_boulder"):
+		return mode
+	var r := float(BASE_R[model]) * scl
+	if 2.0 * r < SOLID_MIN_W or float(H1[model]) * scl < SOLID_MIN_H:
+		return mode
+	if _dist_orice_drum(q.x, q.z) - r - half < SOLID_HUG_M:
+		return mode
+	return "hull"
 
 
 func _raw(model: String, base: String, pos: Vector3, yaw: float, scl: Vector3,

@@ -145,7 +145,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 2,
-"frac": 0.9052,
+"frac": 0.915,
 "gap": 1.2,
 "lying": true,
 "note": "open, viraj 15 grade",

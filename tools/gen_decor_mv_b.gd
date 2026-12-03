@@ -183,6 +183,9 @@ func _fence_lat(s: float) -> float:
 
 ## Gard de sarma la 6,5 m de margine (13,5 m de axa), est, de la s = 94 (unde
 ## se opreste cel al lui A) la s = 246: 38 de segmente (152 m).
+## Coliziune "hull" pe instanta (dec 2026, „ce s-ar lovi realist pe margine"): tabelul
+## din world_prop.gd tine `wire_fence` pe "none", dar gardul de aici sta la 4,5-6,5 m de
+## asfalt si se vedea cum masina trece prin el. Hull pe fiecare mesh = o placa subtire.
 func _fence() -> void:
 	var s := 94.0
 	while s < 246.0:
@@ -192,7 +195,7 @@ func _fence() -> void:
 		var b := _off(q1, _fence_lat(s + 4.0))
 		var m := (a + b) * 0.5
 		var yaw := atan2(b.x - a.x, b.z - a.z)
-		_raw("wire_fence", "bGard", Vector3(m.x, _sol(m.x, m.z), m.z), yaw, 1.0, "")
+		_raw("wire_fence", "bGard", Vector3(m.x, _sol(m.x, m.z), m.z), yaw, 1.0, "hull")
 		s += 4.0
 
 

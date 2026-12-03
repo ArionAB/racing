@@ -193,6 +193,12 @@ func _emit(node_name: String, model: String, pos: Vector3, yaw: float,
 	print("[node name=\"%s\" parent=\"DecorManual/Zone05_Midfield\" instance=ExtResource(\"%s\")]"
 		% [node_name, RES[model]])
 	print("transform = %s" % var_to_str(Transform3D(basis, pos)).replace("\n", " "))
+	# Blocurile de talus de aici sunt MARI (scara 1,0-2,0 pe 2,2 x 1,3 m: pana la
+	# 4 m lat si 2,6 m inalt) si ajung la 4,5 m de asfalt, deci `none`-ul din
+	# `WorldProp.PROP_COLLISION` (scris pentru grohotisul de la >13 m lateral) le
+	# facea fantome in calea masinii. Dec 2026, decorul lovibil: `hull`.
+	if model == "talus_block":
+		print("metadata/coliziune = \"hull\"")
 
 
 ## Cota terenului sub un punct — cu doua precautii platite in captura:

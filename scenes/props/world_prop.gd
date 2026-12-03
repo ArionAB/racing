@@ -1601,6 +1601,23 @@ const CLASSES_BY_MODEL := {
 		"SerFig_Crown": Palette.CROWN_PREFIX, "SerFig_Core": Palette.CORE_PREFIX,
 		"SerFig_Leaves": Palette.LEAF_PREFIX,
 	},
+	# Transfagarasan, fagul european (dec 2026): COROANA PUNCTATA (tools/blender/
+	# build_transfagarasan_trees.py). Pana atunci `Beech_Bark` pe atlas (remapat pe
+	# VOLCANIC_BLACK prin tema) si `Beech_Leaves` pe clasa `tf_beech`. Maparea e GLOBALA, nu pe
+	# tema: stolurile `FlockProp` de pe Track21 (~300 de fagi) citesc doar CLASSES_BY_MODEL ca
+	# sa-si gaseasca miezul, cardurile si masa de departe. Stem-urile `beech_tree_a/b` exista
+	# doar in kitul Transfagarasan; nodurile sunt `TfBeech_*` (fagul sudic din Fiordland, alt
+	# fisier, are `Beech_A_*`). Trunchiul ramane pe atlas (gri + dungi argintii, in GLB).
+	"beech_tree_a": {
+		"TfBeech_A_Trunk": Palette.ATLAS_PREFIX,
+		"TfBeech_A_Crown": Palette.CROWN_PREFIX, "TfBeech_A_Core": Palette.CORE_PREFIX,
+		"TfBeech_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"beech_tree_b": {
+		"TfBeech_B_Trunk": Palette.ATLAS_PREFIX,
+		"TfBeech_B_Crown": Palette.CROWN_PREFIX, "TfBeech_B_Core": Palette.CORE_PREFIX,
+		"TfBeech_B_Leaves": Palette.LEAF_PREFIX,
+	},
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},
@@ -2255,7 +2272,8 @@ const CLASSES_OKINAWA := {
 ##   `tf_schist`   sistul        #7E8478  (dala `alpine_granite`)
 ##   `tf_stone`    zidaria       ~#9B978B (dala `stone_wall`, fara tenta)
 ##   `tf_jneapan`  jneapanul     #34503A  (dala `pine_needles`)
-##   `tf_beech`    coroana fagului #5E8A3A (dala `acacia_canopy`, ridicata)
+##   (`tf_beech`, coroana fagului #5E8A3A, nu mai e folosita din dec 2026: fagii au coroana
+##   punctata, vezi CLASSES_BY_MODEL["beech_tree_a"])
 ##   `snow`        zapada        (clasa existenta, netentata)
 ##   `concrete`    betonul       (clasa existenta, netentata)
 ##   `plaster`     tencuiala     (ATLAS: clasa iesea bej-maro, vezi `_TF_PLASTER`)
@@ -2277,13 +2295,11 @@ const _TF_CONCRETE: String = Palette.TRI_PREFIX + "concrete"
 # (`_OK_PLASTER`), ramane pe atlas: mai aproape de alb si zero material.
 const _TF_PLASTER: String = Palette.ATLAS_PREFIX
 const _TF_JNEAPAN: String = Palette.TRI_PREFIX + "tf_jneapan"
-const _TF_BEECH: String = Palette.TRI_PREFIX + "tf_beech"
 const _TF_BLOOM: String = Palette.ATINT_PREFIX + "tf_bloom"
 const _TF_OUTCROP := {"Schist_Schist": _TF_SCHIST}
 const _TF_HOUSE := {"House_Stone": _TF_STONE, "House_Plaster": _TF_PLASTER,
 	"House_Roof": Palette.ATLAS_PREFIX}
 const _TF_WALL := {"Wall_Stone": _TF_STONE}
-const _TF_BEECH_TREE := {"Beech_Leaves": _TF_BEECH}
 const _TF_JNEAPAN_BUSH := {"Jneapan_Needles": _TF_JNEAPAN}
 ## Carrara (Track23, brief §4): coroana castanului ia clasa `tf_beech` (ca pe Transfagarasan),
 ## iar conurile de moloz stau pe marmura la baza peretilor; marmura pistei in sine nu trece pe
@@ -2292,8 +2308,6 @@ const _CRR_MARBLE: String = Palette.TRI_PREFIX + "carrara_marble"
 const _CRR_RUST: String = Palette.TRI_PREFIX + "rust_metal"
 const _CRR_HOUSE := {"House_Stone": _CRR_MARBLE, "House_Roof": Palette.ATLAS_PREFIX}
 const CLASSES_CARRARA := {
-	"beech_tree_a": {"Beech_Leaves": _TF_BEECH},
-	"beech_tree_b": {"Beech_Leaves": _TF_BEECH},
 	"scree_cone": {"Scree_Schist": _CRR_MARBLE},
 	# Kitul Carrara (docs/asset_briefs/carrara_kit.md, regula 8): marmura e pe doua noduri,
 	# `*_Marble` (crem) si `*_MarbleBase` (patina). Prefixul `X_Marble` le prinde pe AMANDOUA,
@@ -2460,7 +2474,8 @@ const CLASSES_TRANSFAGARASAN := {
 		"Cascada_Roof": Palette.ATLAS_PREFIX},
 	"stana": {"Stana_Roof": Palette.ATLAS_PREFIX},
 	"jneapan_a": _TF_JNEAPAN_BUSH, "jneapan_b": _TF_JNEAPAN_BUSH,
-	"beech_tree_a": _TF_BEECH_TREE, "beech_tree_b": _TF_BEECH_TREE,
+	# Fagii (beech_tree_a/b) au iesit de aici in dec 2026: coroana punctata, mapata in
+	# CLASSES_BY_MODEL (stolurile citesc doar maparea globala, vezi FlockProp._stipple_parts).
 	"bujor_de_munte": {"Bujor_Bloom": _TF_BLOOM},
 }
 
@@ -2765,8 +2780,6 @@ const SLOT_REMAP_BY_GROUP := {
 ## si o remapare globala pe model le-ar fi schimbat si pe Track15.
 const SLOTS_CARRARA := {
 	"kamaz_truck": {7: Palette.RUST_METAL, 22: Palette.DRY_VEGETATION},
-	"beech_tree_a": {29: Palette.VOLCANIC_BLACK},
-	"beech_tree_b": {29: Palette.VOLCANIC_BLACK},
 	# Excavatorul: PAINTED_METAL 11 (albastrui) -> galben-spalacit 13; rugina 10 ramane.
 	"rusted_digger": {11: Palette.DRY_VEGETATION},
 }
@@ -2795,11 +2808,9 @@ const SLOT_REMAP_BY_THEME := {
 		"prometheus_statue": {27: Palette.DRY_VEGETATION},
 		"cabana_balea_cascada": {10: Palette.LARCH_RUST},
 		"stana": {6: Palette.MARBLE_GREY, 10: Palette.LARCH_RUST},
-		# Trunchiul fagului: scoarta neteda dar INCHISA, nu cremul slotului 29 (#B8B4AC).
-		# Mutata pe VOLCANIC_BLACK 20 (#55535A), fara material nou (tenta doar intuneca,
-		# dar un ATINT ar fi costat un material pentru un trunchi).
-		"beech_tree_a": {29: Palette.VOLCANIC_BLACK},
-		"beech_tree_b": {29: Palette.VOLCANIC_BLACK},
+		# Trunchiul fagului (beech_tree_a/b) a iesit de aici in dec 2026: GLB-ul cu coroana
+		# punctata il construieste direct pe gri (ASPHALT_EDGE + dungi MARBLE_GREY), iar o
+		# remapare de slot ar strica UV-urile cardurilor (sunt SEMINTE pentru shader).
 	},
 	# Angkor (Track24), jungla in masa (J, runda 2): trunchiurile copacilor-kit stau pe slotul 19 CORAL_SAND
 	# (crem-alb) si citeau ca mesteceni / padure moarta (4/4 critici orbi). Trec pe LOG_DARK 28 (brun

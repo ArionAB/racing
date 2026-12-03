@@ -854,10 +854,12 @@ func _forest() -> void:
 		var parts: PackedStringArray = String(key3).split("_")
 		if parts[0] == "beech":
 			var model := "beech_tree_" + parts[1]
+			# Coroana punctata (dec 2026): UN stol pe tot fagul, cu `mesh_name` gol;
+			# FlockProp._stipple_parts deseneaza trunchiul si adauga miezul + cardurile
+			# (aproape de sosea) sau masa de departe. Stolul de coroana separat a iesit.
 			if parts[2] == "L":
-				_flock("FagiCoroana", model, "Beech_Leaves", pos[key3], yw[key3], scl[key3], "tf_beech", 190.0)
-			else:
-				_flock("FagiScoarta", model, "Beech_Bark", pos[key3], yw[key3], scl[key3], "", 190.0)
+				continue
+			_flock("FagiScoarta", model, "", pos[key3], yw[key3], scl[key3], "", 190.0)
 		else:
 			var mn := "Pine_" + parts[1] if parts[2] == "P" else "Trunk_" + parts[1]
 			_flock("Molizi", "alpine_pines", mn, pos[key3], yw[key3], scl[key3], "tf_jneapan" if parts[2] == "P" else "", 230.0)

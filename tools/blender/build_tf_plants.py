@@ -2,8 +2,7 @@
 
   transfagarasan/plants/jneapan_a.glb        jneapan culcat, 1,2 x 4 m     (Jneapan_Bark, Jneapan_Needles)
   transfagarasan/plants/jneapan_b.glb        jneapan compact, 1,5 x 3 m
-  transfagarasan/plants/beech_tree_a.glb     fag european, 13 m, coroana 10 m  (Beech_Bark, Beech_Leaves)
-  transfagarasan/plants/beech_tree_b.glb     fag de margine, 10 m, bifurcat la 3 m
+  (fagii beech_tree_a/b: din dec 2026 in build_transfagarasan_trees.py, coroana punctata)
   transfagarasan/plants/bujor_de_munte.glb   tufa 0,6 x 1,2 m, flori magenta   (Bujor_Leaves, Bujor_Bloom)
   transfagarasan/plants/afin.glb             tufa 0,5 x 0,9 m, bobite          (Afin_Leaves, Afin_Berry)
 
@@ -437,12 +436,9 @@ if _want("jneapan_b"):
     emit_tf(build_jneapan_b(), "plants/jneapan_b.glb", _ao(1.5, 0.6), keep_xy=True,
             bevel=0.0, smooth_angle=JNEAPAN_SMOOTH)
 
-if _want("beech_tree_a"):
-    emit_tf(build_beech_tree_a(), "plants/beech_tree_a.glb", _ao(12.5, 1.6, 0.42),
-            keep_xy=True, bevel=0.0, smooth_angle=None)
-if _want("beech_tree_b"):
-    emit_tf(build_beech_tree_b(), "plants/beech_tree_b.glb", _ao(10.0, 1.6, 0.42),
-            keep_xy=True, bevel=0.0, smooth_angle=None)
+# Fagii (beech_tree_a/b) NU se mai scriu de aici din dec 2026: au coroana punctata si ii
+# construieste tools/blender/build_transfagarasan_trees.py. Functiile vechi raman ca
+# referinta de silueta; o rulare a acestui script nu le mai suprascrie GLB-urile.
 
 if _want("bujor_de_munte"):
     emit_tf(build_bujor_de_munte(), "plants/bujor_de_munte.glb", _ao(0.6, 0.3, 0.6),

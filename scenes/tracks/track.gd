@@ -17577,7 +17577,13 @@ func _stipple_band_pines(decor: Node3D, glb_fmt: String) -> void:
 		tree.transform = box.transform * mi.transform
 		var holder := box.get_parent()
 		holder.add_child(tree)
-		var classes: Dictionary = WorldProp.CLASSES_BY_MODEL.get(path.get_file().get_basename(), {})
+		# `Palette.apply_class_materials` nu stie de ATLAS_PREFIX (e al lui WorldProp): nodurile
+		# pe atlas raman nemapate, deci primesc oricum `world_material()`.
+		var classes := {}
+		var mapping: Dictionary = WorldProp.CLASSES_BY_MODEL.get(path.get_file().get_basename(), {})
+		for part: String in mapping:
+			if String(mapping[part]) != Palette.ATLAS_PREFIX:
+				classes[part] = mapping[part]
 		Palette.apply_class_materials(tree, classes)
 		var crowns: Array[Node] = []
 		for part in Palette._walk(tree):

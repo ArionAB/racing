@@ -122,9 +122,11 @@ def _tiers(H, R, z0, n, seed):
 def build_pine(spec):
     L, H, W, zb, n, count, size, seed = spec
 
-    def assemble(kr, kz0):
+    def assemble(kr, kz0, dh=0.0):
         R = W * 0.5 * kr
-        tiers = _tiers(H, R, zb + kz0, n, seed)
+        # etajele cu carduri urca peste H cu `dh`: varful rotunjit si cardurile mici de sus
+        # lasau cardurile cu 0,4 m (A) / 1,1 m (B) sub varful pinului vechi
+        tiers = _tiers(H + dh, R, zb + kz0, n, seed)
         mass_tiers = conifer_tiers(H, R * MASS_R, zb + kz0, max(3, n - 2), top=0.95,
                                    overlap=0.45, droop=0.16, rise_top=0.06, taper=0.80,
                                    r_tip=0.16, seed=seed + 1)
@@ -145,21 +147,33 @@ def build_pine(spec):
 
     kr = KR
     # cota de jos: etajul de jos urca pana cand marginea lui (cu caderea) sta pe zb
+    # si varful cardurilor pe H (cota de sus a pinului vechi)
+    # (pasul e amortizat: cardul de sus se schimba cu dh, deci cota sare si iteratia simpla
+    # oscila intre doua stari; se pastreaza cea mai apropiata stare care nu trece de H)
     kz0 = 0.0
-    for _ in range(3):
-        bs, made = assemble(kr, kz0)
+    dh = 0.0
+    best = None
+    for _ in range(14):
+        bs, made = assemble(kr, kz0, dh)
         lo, hi = _measure(bs[1:])
+        _, hi_lv = _measure(bs[3:])
         for b in bs:
             b.bm.free()
+        err = H - hi_lv[2]
+        if abs(zb - lo[2]) < 0.03 and err > -0.05 and (best is None or err < best[0]):
+            best = (err, kz0, dh)
         kz0 += zb - lo[2]
-    bs, made = assemble(kr, kz0)
+        dh += 0.5 * err
+    if best is not None:
+        kz0, dh = best[1], best[2]
+    bs, made = assemble(kr, kz0, dh)
     lo, hi = _measure(bs)
     nm = "PineSiberian_" + L
     CARD_AREA[nm] = (made, _card_area(bs[3]), hi[2] - lo[2],
                      max(hi[0] - lo[0], hi[1] - lo[1]),
                      min(v.co.z for b in bs[1:] for v in b.bm.verts))
-    print("  %s: %d etaje, %d carduri, %.0f m2, kr=%.3f dz0=%.3f" % (
-        nm, n, made, CARD_AREA[nm][1], kr, kz0))
+    print("  %s: %d etaje, %d carduri, %.0f m2, kr=%.3f dz0=%.3f dh=%.3f" % (
+        nm, n, made, CARD_AREA[nm][1], kr, kz0, dh))
     tr, cr, co, lv = bs
     return (tr.to_object(nm + "_Trunk"), cr.to_object(nm + "_Crown"),
             co.to_object(nm + "_Core"), lv.to_object(nm + "_Leaves"))

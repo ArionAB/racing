@@ -3510,16 +3510,36 @@ static func _oki_template(key: String) -> Node3D:
 		# Nodurile marcate ATLAS_PREFIX raman pe materialul lumii (= atlasul): pentru
 		# `apply_class_materials` asta inseamna "fara intrare in mapare".
 		var cls: Dictionary = {}
-		var all: Dictionary = WorldProp.CLASSES_OKINAWA.get(stem, {})
+		var all: Dictionary = WorldProp.CLASSES_OKINAWA.get(stem, {}).duplicate()
+		# Arborii cu coroana punctata (fukugi, pinul Ryukyu; dec 2026) sunt mapati in
+		# CLASSES_BY_MODEL, ca sa-i gaseasca si stolurile (`FlockProp._stipple_parts`).
+		all.merge(WorldProp.CLASSES_BY_MODEL.get(stem, {}))
 		for node_name: String in all:
 			if String(all[node_name]) != Palette.ATLAS_PREFIX:
 				cls[node_name] = all[node_name]
 		Palette.apply_class_materials(node, cls)
+		_oki_stipple_parts(node)
 	elif stem == "banyan" or stem == "pandanus":
 		Palette.apply_class_materials(node, ISLAND_CLASSES)
 	else:
 		Palette.apply_world_material(node)
 	return node
+
+
+## Arbore punctat in covor: un MultiMesh n-are LOD pe instanta, deci covorul poarta
+## infatisarea de aproape, ca arborii pusi ca nod. Masa de departe (`*_Crown`) se
+## ascunde (`_mv_collect` sare nodurile ascunse); cardurile nu arunca umbra (shaderul
+## le strange oricum in pasa de umbra, o arunca miezul), ca in `FlockProp._add_stipple`.
+static func _oki_stipple_parts(n: Node) -> void:
+	for c in n.get_children():
+		_oki_stipple_parts(c)
+	var mi := n as MeshInstance3D
+	if mi == null:
+		return
+	if Palette.is_crown_material(mi.material_override):
+		mi.visible = false
+	elif Palette.is_leaf_material(mi.material_override):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Un loc bun pentru o planta? (departe de asfalt, pe uscat, nu in canal, nu pe

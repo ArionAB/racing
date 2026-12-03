@@ -36,7 +36,7 @@ check() {  # check <cale> [flag...]
     printf "%-34s LIPSESTE\n" "$(basename "$f")"; fail=1; return
   fi
   local out verdict tris
-  out=$(python tools/blender/verify_glb.py "$f" "$BIG" "$@" 2>&1)
+  out=$(python tools/blender/verify_glb.py "$f" "${BUDGET:-$BIG}" "$@" 2>&1)
   verdict=$(printf '%s' "$out" | grep -o "VERDICT: [A-Z]*" | head -1)
   tris=$(printf '%s' "$out" | grep -o "TOTAL: [0-9]* tris" | grep -o "[0-9]*")
   printf "%-34s %-14s %7s tris\n" "$(basename "$f")" "${verdict:-FARA VERDICT}" "${tris:-?}"
@@ -120,10 +120,20 @@ echo "== val 1, tf-b: stanci si plante (kit §1.4, §1.5) =="
 #                      centrul bbox-ului (fagul b e aplecat si asimetric).
 #   --allow-slots=31   bujor_de_munte: florile pe FLAMINGO_PINK 31 (kit §0,
 #                      tabelul de sloturi), ca bougainvillea din Okinawa.
-for f in rocks/schist_outcrop_a rocks/schist_outcrop_b rocks/schist_outcrop_c          rocks/scree_cone plants/jneapan_a plants/jneapan_b plants/beech_tree_a          plants/beech_tree_b plants/afin; do
+for f in rocks/schist_outcrop_a rocks/schist_outcrop_b rocks/schist_outcrop_c          rocks/scree_cone plants/jneapan_a plants/jneapan_b plants/afin; do
   check "$f.glb" --origin=assembly
 done
 check "plants/bujor_de_munte.glb" --origin=assembly --allow-slots=31
+
+echo
+echo "== fagii cu coroana punctata (dec 2026, build_transfagarasan_trees.py) =="
+# --origin=assembly: patru noduri pe rol (TfBeech_*_Trunk / _Crown / _Core / _Leaves), originea
+#   la BAZA TRUNCHIULUI (coliziunea `trunk`), nu pe centrul bbox-ului (fagul b e aplecat).
+# Buget de triunghiuri real aici (nu plasa de 1.000.000): numara si masa de departe
+#   (`*_Crown`), pe care WorldProp o ascunde pe arborii pusi ca nod. Costul adevarat e aria
+#   cardurilor, tiparita de build.
+BUDGET=3400 check "plants/beech_tree_a.glb" --origin=assembly
+BUDGET=3000 check "plants/beech_tree_b.glb" --origin=assembly
 
 echo
 echo "== val 2, tf-d: barajul si reperele (kit §1.2) =="

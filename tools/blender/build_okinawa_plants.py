@@ -1,12 +1,12 @@
 """Okinawa v2 -- plantele (brief docs/asset_briefs/okinawa_kit_v2.md §1.3).
 
-  okinawa/plants/fukugi_tree_a.glb   stalp de frunzis 7 m x 2,8 m   (Fukugi_Bark, Fukugi_Leaves)
-  okinawa/plants/fukugi_tree_b.glb   8,5 m x 3 m, mai zvelt, varf ascutit
-  okinawa/plants/fukugi_tree_c.glb   5,5 m x 2,6 m, plin, o masa laterala
-  okinawa/plants/ryukyu_pine.glb     pin bonsai 9 m x 9 m              (Pine_Bark, Pine_Leaves)
   okinawa/plants/cycad.glb           cicada 2,2 m x 2,6 m              (Cycad_Bark, Cycad_Leaves)
   okinawa/plants/fan_palm.glb        palmier-evantai 6 m               (Palm_Bark, Palm_Leaves)
   okinawa/plants/bougainvillea.glb   tufa cu spatele plat 1,6 x 2,4 m  (Bougainvillea_Leaves, Bougainvillea_Bloom)
+
+Fukugi (a/b/c) si pinul Ryukyu NU mai sunt aici din dec 2026: au coroana punctata
+(stilul Kyoto / San Francisco) si le scrie `build_okinawa_trees.py`. O rulare a acestui
+script nu le mai atinge.
 
 Plantele merg pe MultiMesh: UN mesh compact per material, origine la baza
 trunchiului (la bougainvillea: la baza peretelui de care se lipeste), scala
@@ -44,140 +44,6 @@ def _norm(o):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.to_mesh(o.data)
     bm.free()
-
-
-def _stub(b, h=1.25, r0=0.30):
-    """Ciotul de trunchi al fukugi: ~0,8 m se vad sub frunzis, restul intra in
-    el. Doua tronsoane (baza WOOD, partea umbrita LOG_DARK). Primele puncte au
-    acelasi xy (lectia banyanului: primul inel al unui sweep inclinat intra
-    sub sol)."""
-    b.taper_sweep([(0, 0, 0.0), (0, 0, 0.30), (0.02, 0.0, 0.62)],
-                  [r0 * 1.15, r0 * 0.9, r0 * 0.8], BARK, segments=7)
-    b.taper_sweep([(0.02, 0.0, 0.62), (0.04, 0.02, 1.0), (0.04, 0.03, h)],
-                  [r0 * 0.85, r0 * 0.7, r0 * 0.55], BARK_D, segments=7)
-
-
-# ---------------------------------------------------------------------------
-# fukugi -- piesa critica (stalp de frunzis, NU coroana rotunda de pe planse)
-# ---------------------------------------------------------------------------
-
-def build_fukugi(variant):
-    """Fukugi (Garcinia subelliptica), 3 variante. RUNDA 4 (cerere coordonator):
-    frunzisul = ANVELOPA DE CIORCHINI, nu mase netede cu cubulete.
-
-    LISTA DE ELEMENTE (urmeaza CORECTURA de coordonator din kit §0.1/sus, nu
-    decuparea: pe planse sunt foioase cu coroana rotunda, trunchi la vedere,
-    verde deschis -- GRESIT; din decupare iau textura frunzisului: zeci de
-    ciorchini fatetati de marime medie, vizibili pe contur, cu umbra intre ei):
-      a) 7,0 x 2,8 m (h/l 2,5): miez de 6 elipsoizi suprapusi pe verticala (pas
-         ~0,9 m, nevazut: 90% din raza) acoperit de ~45-54 CIORCHINI de ~0,65-1,1 m
-         (boulder fatetat turtit, 6 seg x 3 inele, spin aleator, seed fix pe
-         varianta), conturul ZIMTAT de ciorchini; varf rotunjit; frunzisul
-         incepe la 0,8 m de sol
-      b) 8,5 x 3,0 m (h/l 2,8): 7 elipsoizi, mai zvelt; ultimii trei se
-         ingusteaza (88/66/40%), masa de sus inalta -> varf ASCUTIT
-      c) 5,5 x 2,6 m (h/l 2,1): 5 elipsoizi + O MASA LATERALA spre +X la ~2,45 m
-         (asimetric), acoperite la fel
-      d) DOUA TONURI: ~28% din ciorchini, cei cu normala in sus, in nodul
-         Fukugi_Leaves_Tip (CACTUS_GREEN 12, galben-verzui); restul in
-         Fukugi_Leaves (TROPICAL_GREEN 21)
-      e) trunchi: DOAR un ciot de ~0,8 m (WOOD jos, LOG_DARK sus); fara cubulete,
-         flori, fructe sau vegetatie lipita
-    Noduri: Fukugi_Leaves (21), Fukugi_Leaves_Tip (12), Fukugi_Bark (9 / 28).
-    """
-    spec = {
-        "a": dict(H=6.7, W=2.5, n=6, tip="round", seed=11, per=14),
-        "b": dict(H=8.2, W=2.65, n=7, tip="sharp", seed=23, per=13),
-        "c": dict(H=5.3, W=1.95, n=5, tip="round", seed=37, per=15),
-    }[variant]
-    bark, leaves, tipb = Builder(), Builder(), Builder()
-    _stub(bark, r0=0.20 if variant != "b" else 0.18)
-    ells = column_ellipsoids(spec["H"], spec["W"], spec["n"], tip=spec["tip"],
-                             seed=spec["seed"])
-    if variant == "c":
-        ells.append((0.72, 0.0, 2.3, 0.60, 0.58, 0.60))
-    for (cx, cy, cz, rx, ry, rz) in ells:      # miezul (nu se vede prin ciorchini)
-        leaves.boulder((cx, cy, cz), (2 * rx * 0.9, 2 * ry * 0.9, 2 * rz * 0.95),
-                       LEAF, seed=spec["seed"] + int(cz * 10), segments=8, rings=3,
-                       deviation=0.10)
-    anchors = ellipsoid_anchors(ells, spec["per"], spec["seed"], el_lo=-0.7,
-                                max_n=54)
-    print("fukugi", variant, "ciorchini:", len(anchors))
-    foliage_clumps(leaves, tipb, anchors, 0.36 * spec["W"], LEAF, LEAF2,
-                   spec["seed"], tip_frac=0.28, push=0.06)
-    return [leaves.to_object("Fukugi_Leaves"), tipb.to_object("Fukugi_Leaves_Tip"),
-            bark.to_object("Fukugi_Bark")]
-
-
-# ---------------------------------------------------------------------------
-# pinul Ryukyu
-# ---------------------------------------------------------------------------
-
-def build_pine():
-    """Pin Ryukyu (bonsai urias), `ryukyu_pine`. Runda 4: pernele = ciorchini.
-
-    LISTA DE ELEMENTE (din decuparea `ryukyu_pine.png` + contractul §1.3):
-      a) 1 trunchi gros, rasucit (S) si aplecat, 7 puncte, r 0,8 -> 0,28,
-         radacina evazata (4 pinteni)
-      b) 5 brate: stanga-jos (lung, se ridica la capat), dreapta, spate, ramura
-         scurta spre fata, ramura sus-stanga, plus lider vertical
-      c) 7 PERNE turtite cu goluri intre ele; fiecare = miez turtit + 11
-         CIORCHINI (~0,3 din latimea pernei), ~28% (cei cu normala in sus) pe
-         al doilea ton (Pine_Leaves_Tip, CACTUS_GREEN 12)
-      d) FARA stanci/tufe/nisip de la baza (nu intra in GLB, kit §0.1)
-    Cote tinta: 9 m x ~9 m. Noduri: Pine_Bark (WOOD 9 / LOG_DARK 28),
-    Pine_Leaves (TROPICAL_GREEN 21), Pine_Leaves_Tip (CACTUS_GREEN 12).
-    """
-    bark, leaves, tipb = Builder(), Builder(), Builder()
-    trunk = [(0, 0, 0.0), (0, 0, 0.35), (0.9, 0.3, 1.3), (1.6, 0.0, 2.6),
-             (1.0, -0.4, 4.0), (1.3, 0.1, 5.4), (0.7, 0.0, 6.6)]
-    bark.taper_sweep(trunk, [0.80, 0.74, 0.64, 0.52, 0.44, 0.36, 0.28], BARK,
-                     segments=8)
-    for k in range(4):
-        a = 0.8 + k * 1.6
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        bark.taper_sweep([d * 0.55, d * 0.55 + Vector((0, 0, 0.12)),
-                          d * 0.95 + Vector((0, 0, 0.05)),
-                          d * 1.35 + Vector((0, 0, 0.0))],
-                         [0.26, 0.24, 0.16, 0.0], BARK, segments=5)
-    bark.taper_sweep([(0.7, 0.0, 6.5), (0.6, 0.0, 7.3), (0.5, 0.0, 8.2)],
-                     [0.28, 0.2, 0.12], BARK_D, segments=6)
-    arms = [
-        ([(1.6, 0.0, 2.5), (0.3, 0.7, 3.3), (-1.6, 0.9, 3.9), (-2.9, 0.8, 4.4)],
-         [0.30, 0.24, 0.17, 0.11]),
-        ([(1.0, -0.4, 3.9), (1.9, -0.3, 3.9), (2.7, -0.4, 4.1)],
-         [0.26, 0.19, 0.12]),
-        ([(1.3, 0.1, 5.3), (1.0, -1.3, 5.6), (0.55, -2.4, 5.9)],
-         [0.22, 0.17, 0.11]),
-        ([(-1.6, 0.9, 3.9), (-1.8, 0.6, 4.8), (-1.5, 0.3, 5.6)],
-         [0.14, 0.11, 0.08]),
-        ([(1.0, -0.4, 3.9), (0.2, 1.0, 4.6), (-0.5, 1.8, 5.0)],
-         [0.17, 0.12, 0.08]),
-    ]
-    for pts, rad in arms:
-        bark.taper_sweep([Vector(p) for p in pts], rad, BARK_D, segments=6)
-    pillows = [
-        ((-3.0, 0.8, 4.95), 3.8, 3.3, 1.4, 5.0, 200),
-        ((-1.4, 0.3, 6.25), 2.8, 2.5, 1.2, -4.0, 210),
-        ((2.7, -0.4, 4.7), 3.4, 3.0, 1.4, -6.0, 220),
-        ((0.55, -2.4, 6.5), 3.1, 2.9, 1.3, 5.0, 230),
-        ((0.6, 0.1, 7.7), 4.6, 4.0, 1.7, 0.0, 240),
-        ((0.7, 0.2, 8.5), 2.6, 2.3, 1.0, 4.0, 250),
-        ((-0.6, 1.9, 5.5), 2.4, 2.1, 1.0, 3.0, 260),
-    ]
-    for c, w, d, h, tilt, seed in pillows:
-        # miezul turtit (mai mic ca pernea, ascuns sub ciorchini)
-        foliage_pillow(leaves, c, w * 0.78, d * 0.78, h * 0.8, LEAF, seed=seed,
-                       bumps=0, seg=8, rings=3, tilt_deg=tilt, tilt_azim_deg=seed)
-        a = math.radians(seed)
-        axis = Vector((-math.sin(a), math.cos(a), 0.0))
-        xf = Matrix.Translation(Vector(c)) @ Matrix.Rotation(math.radians(tilt), 4, axis)
-        anchors = ellipsoid_anchors([(0, 0, 0, w * 0.40, d * 0.40, h * 0.46)], 15,
-                                    seed, el_lo=-0.25, bury=0.0, max_n=11)
-        foliage_clumps(leaves, tipb, anchors, 0.30 * w, LEAF, LEAF2, seed,
-                       tip_frac=0.28, push=0.10, xform=xf)
-    return [leaves.to_object("Pine_Leaves"), tipb.to_object("Pine_Leaves_Tip"),
-            bark.to_object("Pine_Bark")]
 
 
 # ---------------------------------------------------------------------------
@@ -381,8 +247,6 @@ def _want(name):
     return not ONLY or ONLY == name
 
 
-AO_FUKUGI = dict(samples=22, dist=1.3, gradient="vertical", low=0.45, high=1.0,
-                 power=0.8, floor=0.22)
 AO_PINE = dict(samples=22, dist=2.0, gradient="vertical", low=0.55, high=1.0,
                power=0.8, floor=0.25)
 AO_SMALL = dict(samples=22, dist=0.9, gradient="vertical", low=0.55, high=1.0,
@@ -401,11 +265,6 @@ def _emit(objs, path, ao, zmax):
         bpy.data.meshes.remove(me)
 
 
-for v, zmax in (("a", 7.2), ("b", 8.7), ("c", 5.7)):
-    if _want("fukugi_tree_" + v):
-        _emit(build_fukugi(v), "plants/fukugi_tree_%s.glb" % v, AO_FUKUGI, zmax)
-if _want("ryukyu_pine"):
-    _emit(build_pine(), "plants/ryukyu_pine.glb", AO_PINE, 9.2)
 if _want("cycad"):
     _emit(build_cycad(), "plants/cycad.glb", AO_SMALL, 2.4)
 if _want("fan_palm"):

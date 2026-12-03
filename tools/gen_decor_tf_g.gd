@@ -581,8 +581,8 @@ func _lot_specs(key: String) -> Array:
 			return [{"model": "g_pines", "mesh": "Pine_" + parts[1], "cls": "", "nm": "G_MolidM_%s_%s" % [parts[1], parts[2]]}]
 		"fag":
 			return [
-				{"model": "g_beech_" + parts[1], "mesh": "Beech_Bark", "cls": "", "nm": "G_FagScoarta_%s_%s" % [parts[1], parts[2]]},
-				{"model": "g_beech_" + parts[1], "mesh": "Beech_Leaves", "cls": "tf_beech", "nm": "G_FagCoroana_%s_%s" % [parts[1], parts[2]]},
+				# coroana punctata (dec 2026): UN stol pe tot fagul, `mesh` gol (FlockProp._stipple_parts)
+				{"model": "g_beech_" + parts[1], "mesh": "", "cls": "", "nm": "G_FagScoarta_%s_%s" % [parts[1], parts[2]]},
 			]
 		"trunk":
 			return [{"model": "g_pines", "mesh": "Trunk_" + parts[1], "cls": "", "nm": "G_Trunchi_%s_%s" % [parts[1], parts[2]]}]

@@ -1,9 +1,9 @@
 """Stromboli, kit de flanc — vegetatia (brief slope_kit, piesele 2-6).
 
-Cinci fisiere, construite de acelasi script fiindca impart aceleasi decizii de
-cost. Fiecare se exporta SEPARAT, cu nodurile lui:
+Patru fisiere, construite de acelasi script fiindca impart aceleasi decizii de
+cost. Fiecare se exporta SEPARAT, cu nodurile lui (smochinul, `fig_tree.glb`, a
+plecat in dec 2026 in tools/blender/build_stromboli_trees.py — coroana punctata):
 
-  fig_tree.glb       Fig_Trunk / Fig_Canopy
   prickly_pear.glb   Prickly_A / Prickly_B
   caper_bush.glb     Caper_Bush
   ginestra_bush.glb  Ginestra_A / Ginestra_B
@@ -55,31 +55,9 @@ def _finish_all(objs, budget, label, wood_bevel=0.03):
 
 
 # ============================================================ 2. smochinul
-def build_fig():
-    """Trunchi scurt ramificat jos, coroana LATA (Ø 6 m) si joasa."""
-    rnd = _lcg(41)
-    b = Builder()
-    # trunchi scurt, care se desface in trei brate de la 1.2 m
-    b.taper_sweep([(0, 0, 0), (0.06, 0.03, 0.7), (0.0, -0.04, 1.3)],
-                  [0.26, 0.23, 0.19], TRUNK, segments=6)
-    for k in range(3):
-        a = 2.0 * math.pi * k / 3.0 + 0.4
-        b.taper_sweep([(0.0, -0.04, 1.25),
-                       (0.5 * math.cos(a), 0.5 * math.sin(a), 1.9),
-                       (0.95 * math.cos(a), 0.95 * math.sin(a), 2.5)],
-                      [0.15, 0.11, 0.07], TRUNK, segments=5)
-    trunk = b.to_object("Fig_Trunk")
-
-    # coroana lata si joasa: 4 volume mari, turtite
-    b = Builder()
-    for k in range(4):
-        a = 2.0 * math.pi * k / 4.0 + rnd() * 0.6
-        rr = 1.35 * (0.45 + 0.55 * rnd())
-        b.boulder((rr * math.cos(a), rr * math.sin(a), 3.2 + (rnd() - 0.5) * 0.5),
-                  (3.0, 3.0, 1.5), GREEN, seed=41 + k * 13,
-                  segments=7, rings=3, deviation=0.14)
-    canopy = b.to_object("Fig_Canopy")
-    return [trunk, canopy]
+# Din dec 2026 smochinul (fig_tree.glb, `StrFig_*`) e arbore cu COROANA PUNCTATA si il
+# construieste tools/blender/build_stromboli_trees.py, impreuna cu maslinul. Aici nu se
+# mai scrie: o rulare a acestui script ar fi pus la loc coroana veche din bulgari.
 
 
 # ============================================================ 3. opuntia
@@ -202,7 +180,6 @@ def build_cane():
 
 if __name__ == "__main__":
     jobs = [
-        (build_fig, "stromboli/trees/fig_tree.glb", 500),
         (build_prickly, "stromboli/plants/prickly_pear.glb", 600),
         (build_caper, "stromboli/plants/caper_bush.glb", 200),
         (build_ginestra, "stromboli/plants/ginestra_bush.glb", 400),

@@ -960,6 +960,20 @@ const CLASSES_BY_MODEL := {
 	# de la inaltimea ochiului, deci lata pe hartie si subtire pe ecran.
 	# Aceeasi lectie ca `Bollard` si `Jib` pe Chongqing.
 	"talus_block": {"Talus_Block": Palette.TRI_PREFIX + "tuff_cream"},
+	# Plopii piramidali (dec 2026): COROANA PUNCTATA, ca acaciile Serengeti
+	# (tools/blender/build_cappadocia_trees.py). Trunchiul ramane pe atlas, ca in
+	# kitul vechi (un singur nod `Poplar_A/B` pe atlas, fara clasa); masa de departe
+	# e ascunsa pe arborii pusi ca nod, miezul e neluminat, culoarea e in carduri.
+	"poplar_a": {
+		"Poplar_A_Trunk": Palette.ATLAS_PREFIX,
+		"Poplar_A_Crown": Palette.CROWN_PREFIX, "Poplar_A_Core": Palette.CORE_PREFIX,
+		"Poplar_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"poplar_b": {
+		"Poplar_B_Trunk": Palette.ATLAS_PREFIX,
+		"Poplar_B_Crown": Palette.CROWN_PREFIX, "Poplar_B_Core": Palette.CORE_PREFIX,
+		"Poplar_B_Leaves": Palette.LEAF_PREFIX,
+	},
 
 	"stromboli_church": {
 		"Church_Body": Palette.TRI_PREFIX + "village_plaster",

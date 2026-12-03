@@ -71,7 +71,11 @@ const MODELS := {
 	"d_outcrop_c": ["PackedScene", "res://assets/models/transfagarasan/rocks/schist_outcrop_c.glb"],
 	"d_scree": ["PackedScene", "res://assets/models/transfagarasan/rocks/scree_cone.glb"],
 	"d_snow_wall": ["PackedScene", "res://assets/models/transfagarasan/structures/snow_wall.glb"],
-	"d_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"d_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"d_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"d_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"d_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"d_flower": ["PackedScene", "res://assets/models/flowers/flower_cluster.glb"],
 	"d_stana": ["PackedScene", "res://assets/models/transfagarasan/buildings/stana.glb"],
 }
@@ -709,9 +713,10 @@ func _lot_spec(key: String) -> Dictionary:
 		"afin":
 			return {"model": "d_afin", "mesh": "Afin_Leaves", "cls": "", "nm": "D_Afin_" + parts[1]}
 		"pine":
-			return {"model": "d_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "", "nm": "D_Molid_" + parts[1] + "_" + parts[2]}
+			return {"model": "d_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "D_Molid_" + parts[1] + "_" + parts[2]}
 		"trunk":
-			return {"model": "d_pines", "mesh": "Trunk_" + parts[1].to_upper(), "cls": "", "nm": "D_Trunchi_" + parts[1] + "_" + parts[2]}
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return {}
 		"snow":
 			return {"model": "d_snow_wall", "mesh": "SnowWall_B_Snow", "cls": "", "nm": "D_Banc_" + parts[1]}
 		"snowa":
@@ -733,7 +738,7 @@ func _flock_block(key: String) -> Array[String]:
 	var d: Dictionary = _flocks[key]
 	var spec := _lot_spec(key)
 	var pos: PackedVector3Array = d["pos"]
-	if pos.is_empty():
+	if spec.is_empty() or pos.is_empty():
 		return lines
 	var scl: Array[Vector3] = []
 	scl.assign(d["scl"])

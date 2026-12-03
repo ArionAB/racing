@@ -136,6 +136,17 @@ BUDGET=3400 check "plants/beech_tree_a.glb" --origin=assembly
 BUDGET=3000 check "plants/beech_tree_b.glb" --origin=assembly
 
 echo
+echo "== molizii cu coroana punctata (dec 2026, build_transfagarasan_spruces.py) =="
+# Cate un arbore pe GLB (fostele Pine_A..D din trees/alpine_pines.glb, ramas al Alpilor),
+# patru noduri pe rol (Spruce_*_Trunk / _Crown / _Core / _Leaves), originea la baza
+# trunchiului. Bugetul numara si masa de departe; costul adevarat e aria cardurilor
+# (~8.400 de molizi in stoluri, ~6.900 la sub 70 m de sosea), tiparita de build.
+BUDGET=1000 check "plants/spruce_a.glb" --origin=assembly
+BUDGET=1250 check "plants/spruce_b.glb" --origin=assembly
+BUDGET=1450 check "plants/spruce_c.glb" --origin=assembly
+BUDGET=750 check "plants/spruce_d.glb" --origin=assembly
+
+echo
 echo "== val 2, tf-d: barajul si reperele (kit §1.2) =="
 # Exceptii tf-d, cu motiv:
 #   vidraru_dam  --origin=rim --rim-above=8.1: originea FIECARUI nod (Dam_Module,

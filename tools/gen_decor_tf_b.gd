@@ -72,7 +72,11 @@ const MODELS := {
 	"b_outcrop_c": ["PackedScene", "res://assets/models/transfagarasan/rocks/schist_outcrop_c.glb"],
 	"b_scree": ["PackedScene", "res://assets/models/transfagarasan/rocks/scree_cone.glb"],
 	"b_snow_wall": ["PackedScene", "res://assets/models/transfagarasan/structures/snow_wall.glb"],
-	"b_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"b_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"b_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"b_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"b_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"b_flower": ["PackedScene", "res://assets/models/flowers/flower_cluster.glb"],
 	"b_beech_a": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_a.glb"],
 	"b_beech_b": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_b.glb"],
@@ -742,9 +746,9 @@ func _lot_spec(key: String) -> Dictionary:
 		"afin":
 			return {"model": "b_afin", "mesh": "Afin_Leaves", "cls": "", "nm": "B_Afin_" + parts[1]}
 		"pine":
-			return {"model": "b_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "tf_jneapan", "nm": "B_Molid_" + parts[1] + "_" + parts[2]}
+			return {"model": "b_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "B_Molid_" + parts[1] + "_" + parts[2]}
 		"pinea":
-			return {"model": "b_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "", "nm": "B_MolidA_" + parts[1] + "_" + parts[2]}
+			return {"model": "b_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "B_MolidA_" + parts[1] + "_" + parts[2]}
 		# Coroana punctata (dec 2026): UN stol pe tot fagul (`mesh` gol), FlockProp._stipple_parts
 		# adauga miezul + cardurile sau masa de departe; lotul de coroana separat nu se mai scrie.
 		"fag":
@@ -752,7 +756,8 @@ func _lot_spec(key: String) -> Dictionary:
 		"fagb":
 			return {"model": "b_beech_a", "mesh": "", "cls": "", "nm": "B_FagScoarta_" + parts[2]}
 		"trunk":
-			return {"model": "b_pines", "mesh": "Trunk_" + parts[1].to_upper(), "cls": "", "nm": "B_Trunchi_" + parts[1] + "_" + parts[2]}
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return {}
 		"rock":
 			return {"model": "b_outcrop_b", "mesh": "Schist_Schist", "cls": "tf_schist", "nm": "B_Sist_" + parts[1]}
 		"snow":

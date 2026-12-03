@@ -193,7 +193,12 @@ const KIT := {
 	"wood_stack": "res://assets/models/props/wood_stack.glb",
 	"wooden_fence": "res://assets/models/structures/wooden_fence.glb",
 	"flower_cluster": "res://assets/models/flowers/flower_cluster.glb",
-	"alpine_pines": "res://assets/models/trees/alpine_pines.glb",
+	# molizii cu coroana punctata (dec 2026), cate un GLB pe talie (fostele Pine_A..D din
+	# trees/alpine_pines.glb, ramas al Alpilor)
+	"spruce_a": "res://assets/models/transfagarasan/plants/spruce_a.glb",
+	"spruce_b": "res://assets/models/transfagarasan/plants/spruce_b.glb",
+	"spruce_c": "res://assets/models/transfagarasan/plants/spruce_c.glb",
+	"spruce_d": "res://assets/models/transfagarasan/plants/spruce_d.glb",
 }
 
 
@@ -861,8 +866,11 @@ func _forest() -> void:
 				continue
 			_flock("FagiScoarta", model, "", pos[key3], yw[key3], scl[key3], "", 190.0)
 		else:
-			var mn := "Pine_" + parts[1] if parts[2] == "P" else "Trunk_" + parts[1]
-			_flock("Molizi", "alpine_pines", mn, pos[key3], yw[key3], scl[key3], "tf_jneapan" if parts[2] == "P" else "", 230.0)
+			# Coroana punctata (dec 2026): UN stol pe tot molidul (`spruce_<talie>`, `mesh_name`
+			# gol), ca la fagi; stolul de trunchi separat a iesit.
+			if parts[2] == "T":
+				continue
+			_flock("Molizi", "spruce_" + parts[1].to_lower(), "", pos[key3], yw[key3], scl[key3], "", 230.0)
 	print("; paduri: %d fagi, %d molizi (MultiMesh), %d candidati" % [nb, np, tries])
 	_count("fagi_mm", nb)
 	_count("molizi_mm", np)

@@ -415,6 +415,9 @@ func _ready() -> void:
 	var hide_terrain := false
 	var no_fog := false
 	var fog_aerial := -1.0
+	# --water=facet_strength=0,band_strength=0: uniforme ale water.gdshader
+	# fortate pe toata apa pistei (A/B fara editarea temei).
+	var water_params := {}
 	var vignette := false
 	var game_cam := false
 	## --cave: aplica presetul si intunericul celei mai apropiate [CameraZone].
@@ -672,6 +675,11 @@ func _ready() -> void:
 			game_cam = true
 		elif arg.begins_with("--fog-aerial="):
 			fog_aerial = float(arg.trim_prefix("--fog-aerial="))
+		elif arg.begins_with("--water="):
+			for kv in arg.trim_prefix("--water=").split(","):
+				var pair := kv.split("=")
+				if pair.size() == 2:
+					water_params[pair[0]] = float(pair[1])
 		elif arg.begins_with("--fog-corridor="):
 			fog_corridor = float(arg.trim_prefix("--fog-corridor="))
 		elif arg == "--vignette":
@@ -752,6 +760,22 @@ func _ready() -> void:
 		for we in track.find_children("*", "WorldEnvironment", true, false):
 			(we as WorldEnvironment).environment.fog_aerial_perspective = fog_aerial
 		print("--fog-aerial=%.2f" % fog_aerial)
+	if not water_params.is_empty():
+		var hit := {}
+		for gi in track.find_children("*", "GeometryInstance3D", true, false):
+			var mats: Array = [(gi as GeometryInstance3D).material_override]
+			if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
+				var mi := gi as MeshInstance3D
+				for s in mi.mesh.get_surface_count():
+					mats.append(mi.get_active_material(s))
+			for m in mats:
+				if m is ShaderMaterial and (m as ShaderMaterial).shader != null \
+						and (m as ShaderMaterial).shader.resource_path.ends_with("/water.gdshader"):
+					hit[m] = true
+		for m in hit:
+			for k in water_params:
+				(m as ShaderMaterial).set_shader_parameter(k, water_params[k])
+		print("--water: %s pe %d materiale de apa" % [water_params, hit.size()])
 	# Vigneta din joc (Race o adauga; captura o pune doar la cerere, ca
 	# masuratorile de culoare pe margini sa nu se schimbe pe nesimtite).
 	if vignette:

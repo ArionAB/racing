@@ -643,47 +643,15 @@ const SPLIT_MODELS := {
 	# granitul sa nu stearga exact benzile care le fac lizibile de la 200 m.
 	"lengai": true,
 	"crater_far_wall": true,
-	# Serengeti: SCOARTA (clasa `bark`) pe copacii cu trunchi + coroana pe
-	# ACELASI nod de mesh — masurat cu tools/probe_slots.gd, fiecare copac al
-	# kitului e un singur MeshInstance3D (verificat pe fisier, vezi tabelul de
-	# mai jos la ACCENT_SPLIT). Fara ruptura, clasa pe tot nodul ar face
-	# coroana maro (trunchiul e sub 30% din arie) SAU trunchiul verde.
-	#
-	# Acacia-umbrela: slot 28 (LOG_DARK) 22.7-29.3% e trunchiul, restul —
-	# 12/13/21 — coroana. Se rupe pe toate trei variantele.
-	"acacia_umbrella_a": true,
-	"acacia_umbrella_b": true,
-	"acacia_umbrella_c": true,
-	# fig_tree: NU `true`. Fisierul `fig_tree.glb` exista de DOUA ori in kit-uri
-	# diferite — assets/models/serengeti/plants/ SI assets/models/stromboli/
-	# trees/ — si SPLIT_MODELS cheie pe STEM DE FISIER (scene_file_path fara
-	# extensie), nu pe cale intreaga. Verificat: ambele se numesc "fig_tree",
-	# deci o intrare `true` ar fi incercat ruptura si pe smochinul de Stromboli
-	# (Track11, grupul "7)Coasta de est"). Acolo insa piesa e deja DOUA noduri
-	# separate (Fig_Canopy/Fig_Trunk, vezi STROMBOLI_CLASSES in track_decor.gd)
-	# — `Palette.split_accents` ar fi gasit un mesh fara UV-uri colapsate pe
-	# nodul gresit sau, mai rau, ar fi rupt un nod care nu mai are nevoie.
-	# Limitata la grupurile Serengeti (mecanica `church_arch`), memoria
-	# `nume-noduri-nu-sunt-unice`.
-	"fig_tree": ["ZoneC_VadulMara", "ZoneD_PadureaDeCeata", "ZoneE_Buza",
-		"ZoneG_FundulCraterului"],
+	# Serengeti, copacii cu frunzis (acaciile-umbrela, acacia-febra, smochinul):
+	# NU se mai rup din dec 2026. Au devenit arbori cu COROANA PUNCTATA
+	# (tools/blender/build_serengeti_trees.py), cu trunchiul, miezul si
+	# cardurile pe noduri separate din GLB — vezi CLASSES_BY_MODEL. Pana atunci
+	# erau un singur MeshInstance3D rupt pe slot (trunchi pe corp, coroana pe
+	# `_Accente` cu clasa `acacia_canopy`).
 	# baobab si dead_tree NU intra: sunt deja MONOCROME (100% pe un singur
 	# slot, masurat) — nimic de rupt, clasa (unde se aplica) merge direct pe
-	# tot nodul prin CLASSES_BY_MODEL. fever_tree NU intra: vezi nota de
-	# respingere de la CLASSES_BY_MODEL — trunchiul ei e chiar accentul.
-	#
-	# LOTUL FRUNZISULUI (integrare): coroanele iau clasa `acacia_canopy` prin
-	# ruptura INVERSATA (`ACCENT_HOLDS_CLASS`) — corpul/trunchiul ramane pe
-	# atlas sau ia `bark`, accentul/coroana ia clasa. Acaciile de mai sus se
-	# rup deja; aici intra speciile pe care numai frunzisul le cere.
-	#
-	# `fig_tree` NU e `true`, desi lotul frunzisului il scrisese asa: verificat
-	# la integrare prin instantiere headless, `assets/models/serengeti/plants/`
-	# are UN nod (`Fig_Tree`), iar `assets/models/stromboli/trees/` are DOUA
-	# (`Fig_Canopy`, `Fig_Trunk`). Cum `SPLIT_MODELS` cheie pe STEM de fisier
-	# (`get_file().get_basename()`, vezi `_split_shutters`), un `true` ar fi
-	# rupt si smochinul de pe Track11. Ramane limitarea pe grupuri de mai sus.
-	"fever_tree": true,
+	# tot nodul prin CLASSES_BY_MODEL.
 	# euphorbia: NU `true` (din sep 2026). `jodhpur/plants/euphorbia.glb` are
 	# ACELASI stem ca `serengeti/plants/euphorbia.glb` (masurat,
 	# jodhpur_masuratori.md), deci `true` rupea si cactusul Jodhpur si ii
@@ -830,43 +798,9 @@ const ACCENT_SPLIT := {
 	# Lotul FRUNZISULUI (Serengeti): `keep_slot` e trunchiul, nu coroana — pe
 	# dos fata de intrarile de mai sus, unde corpul mare (var/piatra) ramane si
 	# accentul mic pleaca. Aici piesa mica (trunchiul) ramane pe atlas si masa
-	# mare (coroana) pleaca in `_Accente`, ca sa poata primi `acacia_canopy`
-	# fara sa piarda AO-ul si vertex colors ale trunchiului scoartei — acela
-	# e terenul clasei `bark` (alt agent), nu al acestui lot.
-	#
-	# Acaciile-umbrela: dupa `SLOT_REMAP_BY_MODEL` (13,21 -> 12), coroana e
-	# UN slot (12); trunchiul ramane 28 (LOG_DARK in .glb, folosit doar ca
-	# eticheta de slot aici, nu ca "barne siberiene"). keep_slot = 28.
-	"Acacia_Umbrella_A": Palette.LOG_DARK,
-	"Acacia_Umbrella_B": Palette.LOG_DARK,
-	"Acacia_Umbrella_C": Palette.LOG_DARK,
-	# fever_tree: trunchi pe 0 (SAND_LIGHT in .glb — kitul l-a desenat pe
-	# galbenul scoartei acaciei-febra, nu pe nisip; eticheta de slot, nu de
-	# rol). Masurat (probe_slots.gd): 33.9% verts pe 0, y 0.00..9.42 — acopera
-	# si o parte din baza coroanei (trunchiul se subtiaza in ramuri), dar
-	# ruptura taie pe SLOT, nu pe inaltime, deci nu conteaza unde se opreste
-	# vizual trunchiul.
-	"Fever_Tree": Palette.SAND_LIGHT,
-	# fig_tree: trunchi pe 9 (WOOD_WEATHERED, 27.7% verts, y 0.00..10.14) SI
-	# LICHENII pe 22 (FOAM_WHITE, 16.7% verts, y 5.03..8.23) raman AMBELE pe
-	# corp — nu doar trunchiul.
-	#
-	# Ce e slotul 22, verificat la INTEGRARE in sursa kitului (nu dedus din
-	# nuanta): `tools/blender/build_serengeti_plants.py:48` defineste
-	# `LICHEN = FOAM_WHITE`, iar linia 151 ii numeste „fire care atarna de sub
-	# coroana (identitatea padurii de ceata)". Cele doua loturi paralele au
-	# ajuns la aceeasi concluzie — pastreaza 22 — din doua motive diferite:
-	# lotul scoartei fiindca lichenii sunt identitatea POI-ului D, lotul
-	# frunzisului fiindca H 167 e in alta familie decat verdele 12/21
-	# (H 87-117). Al doilea argument e adevarat dar accidental; primul e cel
-	# care tine.
-	#
-	# Consecinta de integrare: lotul scoartei ii trimitea in `_Accente`,
-	# corect sub presupunerea LUI (accentul ramane pe atlas). Cu clasa
-	# `acacia_canopy` pe accent — ruptura inversata de aici — acolo ar fi fost
-	# ACOPERITI. Raman pe corp. `split_accents` accepta o LISTA de sloturi de
-	# pastrat (ca la ShophouseA/B/C), deci accentul ramane doar cu 12/21.
-	"Fig_Tree": [Palette.WOOD_WEATHERED, Palette.FOAM_WHITE],
+	# mare (coroana) pleaca in `_Accente`, ca sa poata primi `acacia_canopy`.
+	# Din dec 2026 se rupe asa doar euforbia: acaciile, acacia-febra si
+	# smochinul sunt arbori punctati, cu noduri separate in GLB.
 	# euphorbia: "trunchi" (baza carnoasa, sub coroana candelabru) pe 28
 	# (LOG_DARK), 5.9% verts, y 0.00..1.60 — cea mai mica piesa din patru.
 	"Euphorbia": Palette.LOG_DARK,
@@ -874,13 +808,13 @@ const ACCENT_SPLIT := {
 	# (2 SAND_SHADOW/cap-picioare, 29 MARBLE_GREY/corp, remapate deja de
 	# SLOT_REMAP_BY_MODEL pe ASPHALT/VOLCANIC_BLACK inainte sa ajunga aici,
 	# vezi nota de acolo) trece in `_Accente` si ia `elephant_hide`. Pe dos
-	# fata de `Fig_Tree` (unde piesa mica ramane si masa mare pleaca): aici
+	# fata de `Euphorbia` (unde piesa mica ramane si masa mare pleaca): aici
 	# ambele sloturi mari pleaca si doar accentul alb ramane, ca la
 	# `Kopje_Camp` unde iarba (mica) ramane si granitul (mare) e cel ce
 	# primeste clasa prin ACCENT_HOLDS_CLASS.
 	"Elephant_Mesh": Palette.FOAM_WHITE,
 	# Rata (Fiordland): se PASTREAZA slotul 7 (KERB_RED, florile, piesa MICA)
-	# pe corp, ca la `Fig_Tree`/`Fever_Tree` de mai sus — nu ca la
+	# pe corp, ca la `Euphorbia` de mai sus — nu ca la
 	# `Elephant_Mesh` (unde piesa mica e cea care pleaca). Tufa mare
 	# (sloturile 21+28, 71.8% din arie) pleaca in `_Accente` si ia clasa
 	# `beech_canopy` prin ACCENT_HOLDS_CLASS mai jos, iar florile raman
@@ -917,12 +851,8 @@ const ACCENT_SPLIT := {
 const ACCENT_HOLDS_CLASS := {
 	"church_arch": true,
 	# Lotul FRUNZISULUI (Serengeti): coroana (accent) ia `acacia_canopy`,
-	# trunchiul (corp) ramane pe atlas — teren separat, clasa `bark`.
-	"acacia_umbrella_a": true,
-	"acacia_umbrella_b": true,
-	"acacia_umbrella_c": true,
-	"fever_tree": true,
-	"fig_tree": true,
+	# trunchiul (corp) ramane pe atlas. Din dec 2026 doar euforbia: copacii cu
+	# frunzis au coroana punctata (CLASSES_BY_MODEL).
 	"euphorbia": true,
 	# Elefantul: accentul (corpul, cap, picioare — restul dupa ce fildesii au
 	# ramas pe corp) ia `elephant_hide`; corpul original ramane doar cu
@@ -1562,16 +1492,8 @@ const CLASSES_BY_MODEL := {
 	#     acacie), notat la noua intrare, nu o respingere totala.
 	#
 	# Zero PNG nou, zero clasa noua: `bark` refoloseste exact dala si scara de
-	# pe Okinawa/Stromboli. Corpurile de mai jos sunt deja RUPTE (SPLIT_MODELS/
-	# ACCENT_SPLIT), deci aici se ating doar trunchiurile (Acacia_Umbrella_*,
-	# Fig_Tree) sau tot nodul, cand piesa e monocroma (Dead_Tree).
-	# Fig_Tree: vezi SPLIT_MODELS pentru limitarea la grupurile Serengeti —
-	# fisierul "fig_tree.glb" exista si pe Stromboli (alt corp, alta mapare,
-	# STROMBOLI_CLASSES in track_decor.gd), deci maparea GLOBALA de aici s-ar
-	# fi aplicat si acolo daca `_apply_model_classes` n-ar filtra pe stem +
-	# ruptura anterioara — verificat ca cele doua sisteme nu se ating (nodurile
-	# Stromboli sunt Fig_Trunk/Fig_Canopy, generate de track_decor.gd inainte
-	# sa intre in .tscn, nu Fig_Tree).
+	# pe Okinawa/Stromboli. Trunchiurile copacilor cu frunzis sunt, din dec
+	# 2026, noduri `*_Trunk` separate in GLB (vezi intrarile de mai jos).
 	# Dead_Tree: 100% pe slotul 28 (LOG_DARK) — monocrom, masurat, nimic de
 	# rupt. Copacul uscat de pe malul raului (POI C) primeste scoarta pe tot
 	# corpul, ca la baobab/dead_tree pe Okinawa unde piesele monocrome iau
@@ -1605,20 +1527,28 @@ const CLASSES_BY_MODEL := {
 	# deasa (POI D) benzile de valoare curg continuu dintr-o coroana in vecina
 	# ei, exact ca la `pine_needles` pe un rand de brazi.
 	#
-	# Acaciile-umbrela intra si in `SLOT_REMAP_BY_MODEL` (13,21 -> 12): dupa
-	# remapare coroana lor e deja UN slot inainte sa ajunga aici, deci clasa
-	# doar adauga textura peste o culoare deja unificata.
+	# DEC 2026: COROANA PUNCTATA (stilul Kyoto / San Francisco, vezi
+	# `Palette.CROWN_PREFIX`). Acaciile-umbrela, acacia-febra si smochinul nu
+	# mai poarta `acacia_canopy`: GLB-urile din tools/blender/
+	# build_serengeti_trees.py au trunchiul, masa de departe, miezul si
+	# cardurile pe noduri separate, iar culoarea coroanei e in carduri (oliv
+	# inchis la acacii, cum cerea remaparea 13,21 -> 12 + VERTEX_DIM de
+	# dinainte). Trunchiurile isi pastreaza scoarta (`bark`, `bark_fever`).
+	# Euforbia ramane pe `acacia_canopy` (n-are frunzis de punctat).
 	"acacia_umbrella_a": {
-		"Acacia_Umbrella_A": Palette.TRI_PREFIX + "bark",
-		"Acacia_Umbrella_A_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+		"Acacia_A_Trunk": Palette.TRI_PREFIX + "bark",
+		"Acacia_A_Crown": Palette.CROWN_PREFIX, "Acacia_A_Core": Palette.CORE_PREFIX,
+		"Acacia_A_Leaves": Palette.LEAF_PREFIX,
 	},
 	"acacia_umbrella_b": {
-		"Acacia_Umbrella_B": Palette.TRI_PREFIX + "bark",
-		"Acacia_Umbrella_B_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+		"Acacia_B_Trunk": Palette.TRI_PREFIX + "bark",
+		"Acacia_B_Crown": Palette.CROWN_PREFIX, "Acacia_B_Core": Palette.CORE_PREFIX,
+		"Acacia_B_Leaves": Palette.LEAF_PREFIX,
 	},
 	"acacia_umbrella_c": {
-		"Acacia_Umbrella_C": Palette.TRI_PREFIX + "bark",
-		"Acacia_Umbrella_C_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+		"Acacia_C_Trunk": Palette.TRI_PREFIX + "bark",
+		"Acacia_C_Crown": Palette.CROWN_PREFIX, "Acacia_C_Core": Palette.CORE_PREFIX,
+		"Acacia_C_Leaves": Palette.LEAF_PREFIX,
 	},
 	# fever_tree: CORPUL primeste scoarta acum (valul 2, redeschidere a
 	# respingerii de mai sus la "fever_tree — RESPINS"). Clasa noua
@@ -1639,15 +1569,19 @@ const CLASSES_BY_MODEL := {
 	# palmier se citesc totusi ciudat pe o acacie, following-up e o sursa noua
 	# de bark, nu o alta clasa.
 	"fever_tree": {
-		"Fever_Tree": Palette.TRI_PREFIX + "bark_fever",
-		"Fever_Tree_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+		"Fever_Trunk": Palette.TRI_PREFIX + "bark_fever",
+		"Fever_Crown": Palette.CROWN_PREFIX, "Fever_Core": Palette.CORE_PREFIX,
+		"Fever_Leaves": Palette.LEAF_PREFIX,
 	},
-	# fig_tree: ACCENT_SPLIT pastreaza si fructele (slot 22) pe CORP, langa
-	# trunchi — vezi nota de acolo. Accentul ramane doar cu verdele (12/21),
-	# deci clasa nu atinge fructele.
+	# fig_tree: nodurile sunt `SerFig_*`, nu `Fig_*` — stem-ul "fig_tree" e si
+	# smochinul de Stromboli (Fig_Trunk / Fig_Canopy, din track_decor.gd), iar
+	# maparea cheie pe stem: numele de nod diferite le tin despartite. Lichenii
+	# stau in nodul trunchiului si iau scoarta, ca in kitul vechi (pe atlas,
+	# FOAM_WHITE curat, ieseau turturi albi in toata padurea de ceata).
 	"fig_tree": {
-		"Fig_Tree": Palette.TRI_PREFIX + "bark",
-		"Fig_Tree_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+		"SerFig_Trunk": Palette.TRI_PREFIX + "bark",
+		"SerFig_Crown": Palette.CROWN_PREFIX, "SerFig_Core": Palette.CORE_PREFIX,
+		"SerFig_Leaves": Palette.LEAF_PREFIX,
 	},
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
@@ -2792,9 +2726,8 @@ const SLOT_REMAP_BY_GROUP := {
 		"grass_tuft_large": {21: Palette.DRY_VEGETATION,
 			13: Palette.DRY_VEGETATION},
 		"safari_tent": {19: Palette.CONCRETE},
-		"acacia_umbrella_a": {13: Palette.CACTUS_GREEN},
-		"acacia_umbrella_b": {13: Palette.CACTUS_GREEN},
-		"acacia_umbrella_c": {13: Palette.CACTUS_GREEN},
+		# Acaciile au iesit de aici in dec 2026: coroana punctata are culoarea
+		# in carduri (vezi SLOT_REMAP_BY_MODEL, nota acaciilor).
 	},
 }
 
@@ -3030,9 +2963,10 @@ const SLOT_REMAP_BY_MODEL := {
 	# (105,105,31), mai intunecate decat iarba. Amandoua merg pe CACTUS_GREEN
 	# (5B7C34, oliv); variatia ramane din AO-ul din vertex colors si din
 	# lumina. Trunchiul (28) si ramurile (12) nu se ating.
-	"acacia_umbrella_a": {13: Palette.CACTUS_GREEN, 21: Palette.CACTUS_GREEN},
-	"acacia_umbrella_b": {13: Palette.CACTUS_GREEN, 21: Palette.CACTUS_GREEN},
-	"acacia_umbrella_c": {13: Palette.CACTUS_GREEN, 21: Palette.CACTUS_GREEN},
+	# DEC 2026: remaparea a iesit. Acaciile au coroana punctata, cu masa si
+	# miezul construite direct pe 12, iar UV-urile cardurilor sunt SEMINTE
+	# pentru shader (o remapare de slot le-ar fi mutat). Oliv-ul inchis e acum
+	# in culoarea cardurilor (tools/blender/build_serengeti_trees.py).
 	# Tufa de savana: acelasi verde ca acaciile de langa ea (21 -> 12).
 	# A/B runda 1b (POI B): totul pe 21 TROPICAL_GREEN da (65,133,35), nuanta
 	# 0.28 (verde de brocoli); pe 12 da (139,148,54), nuanta 0.18 = nuanta
@@ -3398,11 +3332,13 @@ func _remap_model_slots() -> void:
 ## Factorul e DERIVAT, nu ales: 0.27 / 0.53 = 0.51 din valoarea randata, iar
 ## masuratoarea A/B pe captura (0.62 -> V 0.43, 0.38 -> V 0.33) confirma
 ## proportionalitatea. 0.44 pune coroana pe V 0.28.
-const VERTEX_DIM_BY_MODEL := {
-	"acacia_umbrella_a": 0.44,
-	"acacia_umbrella_b": 0.44,
-	"acacia_umbrella_c": 0.44,
-}
+##
+## DEC 2026: acaciile au iesit de aici. Coroana lor e acum punctata (carduri cu
+## culoarea ABSOLUTA in vertex color, `leaf_cards.gdshader`), iar tinta de mai
+## sus (referinta V 0.27) e copta direct in culoarea cardurilor din
+## tools/blender/build_serengeti_trees.py. Un 0.44 aici ar intuneca a doua oara
+## cardurile. Mecanismul ramane pentru alte modele.
+const VERTEX_DIM_BY_MODEL := {}
 
 
 ## Inmulteste culorile de vertex ale modelelor din VERTEX_DIM_BY_MODEL.

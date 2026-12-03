@@ -413,8 +413,10 @@ def drop_ground_faces(b, eps=1e-3):
 RESULTS = []
 
 
-def emit_sf(objs, path, ao, smooth=None, budget=None, post=None, blend=None):
-    """Finish pe fiecare nod + export in assets/models/sanfrancisco/<path>.
+def emit_sf(objs, path, ao, smooth=None, budget=None, post=None, blend=None,
+            kit="sanfrancisco"):
+    """Finish pe fiecare nod + export in assets/models/<kit>/<path> (implicit
+    sanfrancisco; arborii punctati ai altor piste trec `kit`, ex. "serengeti").
 
     XY se pastreaza asa cum a fost construit (originea = baza trunchiului, nu centrul
     cutiei: coroana chiparosului e aplecata, deci cutia NU e centrata pe trunchi), iar
@@ -449,7 +451,7 @@ def emit_sf(objs, path, ao, smooth=None, budget=None, post=None, blend=None):
     dims = Vector((max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)))
     if blend:
         save_blend(objs, blend)
-    _, sz = export_glb(objs, "sanfrancisco/" + path)
+    _, sz = export_glb(objs, kit + "/" + path)
     RESULTS.append((path, total, dims, budget, per_node, sz / 1024.0))
     return total
 

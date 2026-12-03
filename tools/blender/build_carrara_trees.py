@@ -63,7 +63,11 @@ CHESTNUT_CARDS = ("343C1C", "6E7A2E")
 
 # Cotele vechi (masurate pe kitul din oct 2026, axe Blender): latime X, adancime Y, inaltime.
 CHESTNUT_DIMS = ((13.01, 13.41, 10.66), (10.20, 9.02, 10.01))
-CHESTNUT_CARDS_N = (400, 330)
+# Coordonator, dupa runda 7: cu 400 / 330 de carduri pe coroane de 13 / 10 m acoperirea era de
+# ~1x, iar prin goluri se vedeau lentilele miezului ca planuri plate inchise (castanul de la
+# start, 0.03, in contralumina; un varf de lentila iesea peste contur). Carrara avea rezerva
+# (mediana GPU 0,33 -> 0,33), deci +35% carduri si lentilele trase spre interior (0,66 -> 0,54).
+CHESTNUT_CARDS_N = (540, 440)
 CHESTNUT_CARD_SIZE = ((1.00, 1.30), (0.95, 1.25))
 
 # Miezul: tonul punctelor din umbra (lectia valului 1), nu CORE_SHADE (rosu-inchis, artari).
@@ -255,7 +259,7 @@ def build_chestnut(variant):
                 pad_mass(cr, (cx_ + sgn * ax_ * 0.25, cy_ - sgn * ay_ * 0.20, cz_, ax_ * 0.55,
                               ay_ * 0.55, azu_ * 0.55, azd_ * 0.55), GREEN, seg=6,
                          seed=1900 + i * 3 + j + variant * 90, lobe=0.10)
-        core_lens(co, pads, CORE_GREEN, shrink=0.66, seg=11)
+        core_lens(co, pads, CORE_GREEN, shrink=0.54, seg=11)
         # MIEZUL CONTINUU in interiorul domului: opac, pe tonul umbrei si ieftin (80 tri);
         # el da masa de departe, nu cardurile (lectia Fiordland).
         zl = min(p[2] - p[6] for p in pads)
@@ -307,8 +311,8 @@ def _emit_tree(fn, name, budget):
             post=_post, blend="crr_%s.blend" % name, kit="carrara")
 
 
-_emit_tree(lambda: build_chestnut(0), "chestnut_tree_a", 4600)
-_emit_tree(lambda: build_chestnut(1), "chestnut_tree_b", 3800)
+_emit_tree(lambda: build_chestnut(0), "chestnut_tree_a", 5000)
+_emit_tree(lambda: build_chestnut(1), "chestnut_tree_b", 4000)
 
 print()
 for nm, (n, a) in CARD_AREA.items():

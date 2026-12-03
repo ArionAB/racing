@@ -85,7 +85,11 @@ echo
 echo "== val 1, ok-c: plantele =="
 # origine la baza trunchiului (bougainvillea: la baza zidului), nu centrata pe bbox: --origin=assembly.
 # bougainvillea: FLAMINGO_PINK=31 pe flori (kit §0, tabelul de sloturi) -> --allow-slots=31.
-for v in a b c; do check "plants/fukugi_tree_$v.glb" 3000 --origin=assembly; done
+# Fukugi si pinul Ryukyu cu coroana punctata (dec 2026, build_okinawa_trees.py): patru
+# noduri (Trunk / Crown / Core / Leaves), originea la baza trunchiului -> --origin=assembly.
+# Costul real e ARIA cardurilor (fukugi ~80-120 m2, pinul ~360 m2), nu triunghiurile, si
+# se masoara cu ProbePerf.
+for v in a b c; do check "plants/fukugi_tree_$v.glb" 1500 --origin=assembly; done
 check "plants/ryukyu_pine.glb" 4000 --origin=assembly
 check "plants/cycad.glb" 6500 --origin=assembly
 check "plants/fan_palm.glb" 4000 --origin=assembly

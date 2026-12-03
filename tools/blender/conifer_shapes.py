@@ -130,15 +130,24 @@ def conifer_trunk(b, H, r0, slot, z_top=None, segments=6, flare=1.35):
                          cap_start=False, cap_end=True)
 
 
-def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0):
+def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0,
+                 snow_slot=None, snow_t=(0.10, 0.80), snow_lift=0.05):
     """MASA DE DEPARTE: fiecare etaj e un trunchi de con deschis jos, cu marginea zimtata
     (varfurile pare atarna `jag` x h, cele impare se retrag la `notch` din raza: coltii
     crengilor in contur), plus o fusta interioara care inchide etajul catre ax (din profil
     nu se vede cer prin el). `seg` PAR (alternanta varf/crestatura). Etajul de sus se
     inchide in varf. `fill`: raza inelului de la mijlocul etajului, ca fractie din raza la
     margine (0,70 = etaj plin, conul vechi; mai mic = etaj subtire, arborele pare mai ingust
-    decat acelasi arbore cu carduri). Triunghiuri: ~4 * seg pe etaj."""
+    decat acelasi arbore cu carduri). Triunghiuri: ~4 * seg pe etaj.
+
+    ZAPADA (optionala; Baikal, dec 2026): cu `snow_slot`, fiecare etaj primeste o banda pe
+    CRESTET, pe fata dintre marginea zimtata si inelul de la mijloc (acolo unde zapada se
+    aduna pe crengi), de la `snow_t[0]` la `snow_t[1]` din drumul margine -> mijloc,
+    ridicata cu `snow_lift` m. Marginea ei urmeaza zimtii. Banda are varfurile ei (nu le
+    imparte cu masa verde), deci o tenta pe varf data masei in `post` n-o coloreaza; nu
+    consuma numere aleatoare, deci fara zapada masa iese identica. +2 * seg tri pe etaj."""
     rnd = _lcg(seed * 97 + 5)
+    snow_quads = []
     bm = b.bm
     verts = []
     seg = seg + (seg % 2)
@@ -174,7 +183,27 @@ def conifer_mass(b, tiers, slot, seg=10, jag=0.16, notch=0.84, fill=0.70, seed=0
                 bm.faces.new((mid[k], mid[j], top_ring[j], top_ring[k]))
             bm.faces.new((rim[j], rim[k], hub))
         verts += rim + mid + top_ring + [hub] + ([apex] if apex else [])
-    return b._tag(verts, slot)
+        if snow_slot is not None:
+            outer, inner = [], []
+            for k in range(seg):
+                pr, pm = rim[k].co, mid[k].co
+                po = pr + (pm - pr) * snow_t[0]
+                pi = pr + (pm - pr) * snow_t[1]
+                outer.append((po.x, po.y, po.z + snow_lift))
+                inner.append((pi.x, pi.y, pi.z + snow_lift))
+            snow_quads.append((outer, inner))
+    faces = b._tag(verts, slot)
+    if snow_slot is not None:
+        sv = []
+        for outer, inner in snow_quads:
+            ov = [bm.verts.new(p) for p in outer]
+            iv = [bm.verts.new(p) for p in inner]
+            for k in range(len(ov)):
+                j = (k + 1) % len(ov)
+                bm.faces.new((ov[k], ov[j], iv[j], iv[k]))
+            sv += ov + iv
+        faces = faces | b._tag(sv, snow_slot)
+    return faces
 
 
 def conifer_core(b, tiers, slot, shrink=0.70, seg=8, rings=6, z_from=None, tip=0.94):
@@ -197,7 +226,8 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
                   size=(0.55, 0.80), shell=(0.86, 1.06), branches=(7, 9), clump=0.55,
                   tip_out=0.12, under=0.10, accent=0.16, shade_lo=0.42, edge_light=0.55,
                   height_light=0.45, axis_mix=0.25, edge_bias=1.0, snow_hex=None, snow=0.0,
-                  snow_band=(0.15, 0.55), snow_min_nz=0.25):
+                  snow_band=(0.15, 0.55), snow_min_nz=0.25, snow_up=0.0, snow_lift=0.0,
+                  snow_branches=1.0):
     """Cardurile punctate ale unei conifere, pe suprafata etajelor.
 
     Asezarea: `count` carduri impartite pe etaje dupa aria laterala; pe fiecare etaj
@@ -221,6 +251,15 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
     ZAPADA (optionala, nefolosita pe Transfagarasan; pentru Baikal): cu `snow_hex` si
     `snow > 0`, o fractie `snow` din cardurile de pe CRESTETUL fiecarui etaj (`u` in
     `snow_band`, normala cu z >= `snow_min_nz`) iau culoarea zapezii, umbrita la fel.
+    Baikal (prima folosire, dec 2026): pe carduri cu normala etajului, zapada din partea
+    umbrita iesea gri-albastra (lumina cerului pe o normala laterala), iar crestetul nu se
+    citea. `snow_up` (0..1) apleaca normala cardului de zapada spre vertical (zapada sta
+    DEASUPRA crengii: o lumineaza soarele si cerul, ca stratul de pe sol), iar `snow_lift`
+    (m) il ridica putin, peste cardurile verzi de dedesubt. Amandoua 0 = ca inainte (nici
+    nu consuma numere aleatoare: molizii fara zapada ies identici).
+    `snow_branches` (0..1): fractia de CRENGI ale etajului care poarta zapada (alese
+    determinist, fara numere aleatoare). Sub 1, zapada se aduna in palcuri pe crengi, nu
+    in puncte albe presarate peste tot (care citeau flori, nu zapada).
 
     Intoarce numarul de carduri facute. Contractul cu shaderul e identic cu `leaf_cards`."""
     rnd = _lcg(seed * 7919 + 29)
@@ -303,8 +342,14 @@ def conifer_cards(b, tiers, slot, count, base_hex, accent_hex=None, seed=0,
             if acc is not None and not is_under and rnd() < accent * (0.20 + 1.6 * el * el) * (0.5 + tg):
                 col = acc * max(v, 0.84)
             if (sno is not None and not is_under and snow_band[0] <= u <= snow_band[1]
-                    and nm.z >= snow_min_nz and rnd() < snow):
+                    and nm.z >= snow_min_nz
+                    and ((ti * 7 + bi * 5 + seed * 3) % 20) < snow_branches * 20.0
+                    and rnd() < snow):
                 col = sno * max(v, 0.80)
+                if snow_up > 0.0:
+                    nm = (nm * (1.0 - snow_up) + Vector((0.0, 0.0, 1.0)) * snow_up).normalized()
+                if snow_lift > 0.0:
+                    p = p + Vector((0.0, 0.0, snow_lift))
             sd = Vector((rnd(), rnd(), 0.0))
             t1 = Vector((0, 0, 1)).cross(nm).normalized()
             t2 = nm.cross(t1)

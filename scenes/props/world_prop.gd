@@ -1644,6 +1644,21 @@ const CLASSES_BY_MODEL := {
 		"Spruce_D_Crown": Palette.CROWN_PREFIX, "Spruce_D_Core": Palette.CORE_PREFIX,
 		"Spruce_D_Leaves": Palette.LEAF_PREFIX,
 	},
+	# Baikal, pinul siberian de iarna (dec 2026): COROANA PUNCTATA, cate un arbore pe GLB
+	# (tools/blender/build_baikal_pines.py, formele din conifer_shapes.py), cu zapada pe
+	# crestetul etajelor (carduri albe aproape, banda alba pe masa de departe). Pana atunci
+	# `PineCrown_X` pe clasa `pine_needles` si `PineSnow_X` pe `snow` (TrackDecor.BAIKAL_CLASSES).
+	# Maparea e GLOBALA: decorul din benzi (`TrackDecor.SCATTER_BAIKAL`) o citeste de aici.
+	"pine_siberian_a": {
+		"PineSiberian_A_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_A_Crown": Palette.CROWN_PREFIX, "PineSiberian_A_Core": Palette.CORE_PREFIX,
+		"PineSiberian_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"pine_siberian_b": {
+		"PineSiberian_B_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_B_Crown": Palette.CROWN_PREFIX, "PineSiberian_B_Core": Palette.CORE_PREFIX,
+		"PineSiberian_B_Leaves": Palette.LEAF_PREFIX,
+	},
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
 	},

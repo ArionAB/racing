@@ -183,16 +183,16 @@ def build_chestnut(variant):
             fork = Vector((0.05, 0.03, 2.50 * kz))
             twisted_trunk(tr, [(0.0, 0.0, 0.0), (0.02, 0.01, 1.2 * kz), tuple(fork)],
                           [0.56, 0.48, 0.45], BARK, BARK_LIGHT, segments=15, flutes=5,
-                          depth=0.15, turns=0.45, crest=0.35)
-            root_flare(tr, 0.56, 6, BARK, seed=41, height=0.95, reach=1.6, thick=0.30,
+                          depth=0.15, turns=0.45, crest=0.22)
+            root_flare(tr, 0.56, 5, BARK, seed=41, height=0.65, reach=1.6, thick=0.26,
                        segments=6, toe=True)
         else:
             # mai gros si mai scurt (O 1,25 m), rasucit mai tare; furca la 2,2 m
             fork = Vector((0.04, 0.0, 2.20 * kz))
             twisted_trunk(tr, [(0.0, 0.0, 0.0), (0.02, 0.0, 1.1 * kz), tuple(fork)],
                           [0.62, 0.54, 0.50], BARK, BARK_LIGHT, segments=15, flutes=5,
-                          depth=0.17, turns=0.60, crest=0.35, phase=0.8)
-            root_flare(tr, 0.62, 6, BARK, seed=47, height=1.0, reach=1.6, thick=0.33,
+                          depth=0.17, turns=0.60, crest=0.22, phase=0.8)
+            root_flare(tr, 0.62, 5, BARK, seed=47, height=0.70, reach=1.6, thick=0.28,
                        segments=6, toe=True)
         # BRATELE GROASE: pleaca din furca aproape orizontal si se ridica spre capete, sub
         # inelul de jos al coroanei (se vad intre sol si frunzis)
@@ -207,9 +207,12 @@ def build_chestnut(variant):
                            ccy * 0.5 + d.y * reach * ky,
                            zmin - 0.25 * kz + 0.45 * arm_rise[i] * kz))
             mid = fork + Vector((d.x * reach * 0.45 * kx, d.y * reach * 0.45 * ky, 0.75 * kz))
-            tr.taper_sweep([fork - Vector((0, 0, 0.30)), mid, knot],
-                           [0.30, 0.22, 0.13] if variant == 0 else [0.33, 0.24, 0.14],
-                           BARK, segments=7)
+            # bratele groase poarta si ele brazdele rasucite (runda 6: pe trunchiul scurt,
+            # ascuns intre pinteni, dungile deschise abia se vedeau; 12 laturi / 4 caneluri)
+            twisted_trunk(tr, [fork - Vector((0, 0, 0.30)), mid, knot],
+                          [0.30, 0.22, 0.13] if variant == 0 else [0.33, 0.24, 0.14],
+                          BARK, BARK_LIGHT, segments=12, flutes=4, depth=0.12, turns=0.40,
+                          crest=0.30, phase=1.3 * i, flat_start=False)
             knots.append(knot)
         # conducatorul din mijloc, spre crestet
         lead = Vector((ccx, ccy, (8.3 if variant == 0 else 7.6) * kz))

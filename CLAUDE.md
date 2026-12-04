@@ -125,6 +125,11 @@ pur plus haosul fizic, nu proiectilele.
     `RaceGaps`), înghețat în clipa sosirii tale, ca și ordinea.
   - **Cupă: clasamentul cupei** (punctele cursei, „+6”, și totalul), iar
     ecranul final urcă pe podium primii trei ai cupei, nu ai ultimei curse.
+  - **Treptele sunt blocuri de piatră** (`PodiumBlock`, cerute de dezvoltator
+    după machetă): muchii rotunjite și ciobite, cifra în relief, cununa de
+    lauri la locul 1. Uzura e pictată în `podium_stone.gdshader` — **pete
+    late, cerute explicit**, nu stratul de granulație stins pe obiecte; nu se
+    ia drept precedent pentru decor.
   - Gărzi: `ProbePodium` (6 sabotaje) și `ProbeRaceGaps` (3 sabotaje).
 - Touch controls: **numai butoane** — ◀ ▶ viraj (stânga-jos), ▲ gaz și ▼
   frână/marșarier (dreapta-jos, ca o pereche de pedale), TURBO/DRIFT pe rândul

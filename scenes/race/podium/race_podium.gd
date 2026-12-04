@@ -18,23 +18,24 @@ extends Node3D
 ## asaza camera ca treptele, masinile si etichetele de deasupra lor sa incapa
 ## in el — pe orice raport de aspect.
 
-const FONT := preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
-
 @export_group("Trepte")
-@export var block_width: float = 3.7
+@export var block_width: float = 3.8
 @export var block_depth: float = 4.8
 ## Inaltimea treptei pentru locul 1, 2, 3.
-@export var block_heights: Array[float] = [1.2, 0.85, 0.6]
+@export var block_heights: Array[float] = [1.55, 1.15, 0.9]
 ## Cat coboara treapta sub cota soselei (acopera panta).
 @export var block_sink: float = 2.5
 ## Cat sunt intoarse masinile fata de camera (botul spre stanga ecranului).
-@export var car_yaw_deg: float = 24.0
+@export var car_yaw_deg: float = 21.0
 ## Aerul lasat intre masina si marginea treptei.
 @export var car_margin: float = 0.05
-@export var block_colors: Array[Color] = [Color(0.80, 0.80, 0.78),
-	Color(0.62, 0.65, 0.69), Color(0.74, 0.58, 0.42)]
-@export var number_colors: Array[Color] = [Color(0.86, 0.62, 0.10),
-	Color(0.95, 0.96, 0.98), Color(0.97, 0.90, 0.80)]
+## Piatra fiecarei trepte (locul 1, 2, 3): gri cald, gri rece, gresie.
+@export var block_colors: Array[Color] = [Color(0.54, 0.53, 0.51),
+	Color(0.46, 0.48, 0.53), Color(0.66, 0.54, 0.40)]
+@export var number_colors: Array[Color] = [Color(0.97, 0.88, 0.60),
+	Color(0.90, 0.91, 0.94), Color(0.96, 0.92, 0.84)]
+## Cununa de lauri de pe treapta locului 1.
+@export var wreath_color: Color = Color(0.88, 0.60, 0.10)
 
 @export_group("Loc pe pista")
 ## Cati metri inaintea liniei de start sta podiumul (pe grila).
@@ -143,7 +144,7 @@ func seat(visuals: Array[Node3D]) -> void:
 		child.free()
 	for place in mini(visuals.size(), SLOT_X.size()):
 		var height := block_heights[place]
-		_build_block(place, height)
+		var block := _build_block(place, height)
 		var holder := Node3D.new()
 		holder.name = "Place%d" % (place + 1)
 		add_child(holder)
@@ -160,14 +161,14 @@ func seat(visuals: Array[Node3D]) -> void:
 				holder.add_child(visual)
 			visual.transform = Transform3D.IDENTITY
 			visual.visible = true
-			top = _fit_on_block(holder, visual)
+			top = _fit_on_block(holder, visual, block.top_size())
 		_car_tops.append(height + top)
 	_frame()
 
 
 ## Masina incape pe treapta ei: micsorata daca amprenta (rotita) depaseste
 ## treapta, apoi centrata. Intoarce cota varfului ei deasupra treptei.
-func _fit_on_block(holder: Node3D, visual: Node3D) -> float:
+func _fit_on_block(holder: Node3D, visual: Node3D, top_size: Vector2) -> float:
 	var box := _aabb_in(holder, visual)
 	if box.size == Vector3.ZERO:
 		return 1.6
@@ -176,8 +177,8 @@ func _fit_on_block(holder: Node3D, visual: Node3D) -> float:
 	var s := absf(sin(holder.rotation.y))
 	var foot_x := box.size.x * c + box.size.z * s
 	var foot_z := box.size.x * s + box.size.z * c
-	var fit := minf(1.0, minf((block_width - car_margin * 2.0) / maxf(foot_x, 0.01),
-		(block_depth - car_margin * 2.0) / maxf(foot_z, 0.01)))
+	var fit := minf(1.0, minf((top_size.x - car_margin * 2.0) / maxf(foot_x, 0.01),
+		(top_size.y - car_margin * 2.0) / maxf(foot_z, 0.01)))
 	visual.scale = Vector3.ONE * fit
 	var center := box.get_center() * fit
 	visual.position = Vector3(-center.x, 0.0, -center.z)
@@ -203,44 +204,23 @@ func _aabb_in(space: Node3D, node: Node3D) -> AABB:
 	return out
 
 
-func _build_block(place: int, height: float) -> void:
-	var body := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(block_width - 0.05, height + block_sink, block_depth)
-	body.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = block_colors[place]
-	mat.roughness = 0.92
-	body.material_override = mat
-	body.position = Vector3(SLOT_X[place] * block_width, (height - block_sink) * 0.5, 0.0)
-	_blocks.add_child(body)
-	# Muchia de sus, o idee mai deschisa: treapta se citeste ca piatra taiata,
-	# nu ca o cutie.
-	var cap := MeshInstance3D.new()
-	var cap_mesh := BoxMesh.new()
-	cap_mesh.size = Vector3(block_width, 0.1, block_depth + 0.06)
-	cap.mesh = cap_mesh
-	var cap_mat := StandardMaterial3D.new()
-	cap_mat.albedo_color = block_colors[place].lightened(0.18)
-	cap_mat.roughness = 0.9
-	cap.material_override = cap_mat
-	cap.position = Vector3(SLOT_X[place] * block_width, height - 0.05, 0.0)
-	_blocks.add_child(cap)
-	var number := Label3D.new()
-	number.text = str(place + 1)
-	number.font = FONT
-	number.font_size = 220
-	# Conturul in culoarea cifrei: ingroasa SemiBold-ul, care de la distanta
-	# se citea subtire.
-	number.outline_size = 22
-	number.outline_modulate = number_colors[place]
-	# Cifra umple ~70% din inaltimea vizibila a treptei.
-	number.pixel_size = height * 0.7 / 165.0
-	number.modulate = number_colors[place]
-	number.shaded = false
-	number.position = Vector3(SLOT_X[place] * block_width, height * 0.47,
-		block_depth * 0.5 + 0.02)
-	_blocks.add_child(number)
+func _build_block(place: int, height: float) -> PodiumBlock:
+	var block := PodiumBlock.new()
+	block.name = "Block%d" % (place + 1)
+	block.width = block_width
+	block.depth = block_depth
+	block.height = height
+	block.sink = block_sink
+	block.stone_color = block_colors[place]
+	block.number_color = number_colors[place]
+	block.number_text = str(place + 1)
+	block.wreath = place == 0
+	block.wreath_color = wreath_color
+	block.seed_value = place + 1
+	block.position = Vector3(SLOT_X[place] * block_width, 0.0, 0.0)
+	_blocks.add_child(block)
+	block.build()
+	return block
 
 
 func _build_fill(track: Track) -> void:

@@ -58,7 +58,11 @@ const CASCADA := Vector2(-72.0, -302.5)
 
 const MODELS := {
 	"g_flock": ["Script", "res://scenes/props/flock.gd"],
-	"g_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"g_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"g_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"g_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"g_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"g_beech_a": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_a.glb"],
 	"g_beech_b": ["PackedScene", "res://assets/models/transfagarasan/plants/beech_tree_b.glb"],
 	"g_jneapan_a": ["PackedScene", "res://assets/models/transfagarasan/plants/jneapan_a.glb"],
@@ -576,16 +580,17 @@ func _lot_specs(key: String) -> Array:
 	var parts := key.split("_")
 	match parts[0]:
 		"pine":
-			return [{"model": "g_pines", "mesh": "Pine_" + parts[1], "cls": "tf_jneapan", "nm": "G_Molid_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "g_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "G_Molid_%s_%s" % [parts[1], parts[2]]}]
 		"pinem":
-			return [{"model": "g_pines", "mesh": "Pine_" + parts[1], "cls": "", "nm": "G_MolidM_%s_%s" % [parts[1], parts[2]]}]
+			return [{"model": "g_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "G_MolidM_%s_%s" % [parts[1], parts[2]]}]
 		"fag":
 			return [
-				{"model": "g_beech_" + parts[1], "mesh": "Beech_Bark", "cls": "", "nm": "G_FagScoarta_%s_%s" % [parts[1], parts[2]]},
-				{"model": "g_beech_" + parts[1], "mesh": "Beech_Leaves", "cls": "tf_beech", "nm": "G_FagCoroana_%s_%s" % [parts[1], parts[2]]},
+				# coroana punctata (dec 2026): UN stol pe tot fagul, `mesh` gol (FlockProp._stipple_parts)
+				{"model": "g_beech_" + parts[1], "mesh": "", "cls": "", "nm": "G_FagScoarta_%s_%s" % [parts[1], parts[2]]},
 			]
 		"trunk":
-			return [{"model": "g_pines", "mesh": "Trunk_" + parts[1], "cls": "", "nm": "G_Trunchi_%s_%s" % [parts[1], parts[2]]}]
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return []
 		"jn":
 			return [
 				{"model": "g_jneapan_" + parts[1], "mesh": "Jneapan_Needles", "cls": "tf_jneapan", "nm": "G_JnAce_%s_%s" % [parts[1], parts[2]]},

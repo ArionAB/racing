@@ -250,10 +250,8 @@ check "rocks/jodhpur_horizon.glb"    2100 --origin=assembly
 
 echo "== natura si candelele (brief §1.7, val 5 grupa natura) =="
 # build_jodhpur_nature.py. Bugetele sunt plafoanele BRIEF-ului (contract, nu
-# estimare): stanca <= 200, euforbia <= 300, copacii <= 400, diya <= 24,
-# floating_diya <= 40. verify_glb compara bugetul PE NOD; la copaci (Trunk +
-# Crown) totalul de <= 400 il verifica build-ul (`bugete depasite: 0`).
-# Copacii: --origin=assembly -- Crown nu atinge solul la baza lui proprie.
+# estimare): stanca <= 200, euforbia <= 300, diya <= 24,
+# floating_diya <= 40. verify_glb compara bugetul PE NOD.
 # Candelele: O SINGURA plasa (FlockProp ia primul MeshInstance3D); TILE_TERRACOTTA
 # e interzis pe gresie, dar corect pe lut ars (brief §1.7).
 check "rocks/rhyolite_boulder_a.glb"    200
@@ -261,8 +259,12 @@ check "rocks/rhyolite_boulder_b.glb"    200
 check "rocks/rhyolite_boulder_c.glb"    200
 check "rocks/rock_slab.glb"             200
 check "plants/euphorbia.glb"            300
-check "plants/neem_tree.glb"            400 --origin=assembly
-check "plants/khejri_tree.glb"          400 --origin=assembly
+# Arborii: coroana punctata din dec 2026 (build_jodhpur_trees.py), patru noduri
+# (*_Trunk, *_Crown, *_Core, *_Leaves). Bugetul numara si masa de departe (`*_Crown`),
+# pe care WorldProp o ascunde pe arborii pusi ca nod; costul real e aria cardurilor
+# (tiparita de build), nu triunghiurile. --origin=assembly: coroana nu atinge solul.
+check "plants/neem_tree.glb"           2600 --origin=assembly
+check "plants/khejri_tree.glb"         1800 --origin=assembly
 check "props/diya.glb"                   24
 check "props/floating_diya.glb"          40
 

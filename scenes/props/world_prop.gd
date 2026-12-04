@@ -42,9 +42,9 @@ const TRUNK_MIN_RADIUS: float = 0.22
 ## de 12 m ar da 12 x 0,13 = 1,6 m raza (stalp invizibil de 3,2 m). Valorile sunt
 ## masurate pe nodul de trunchi din GLB (baza evazata, Ø ~1-1,9 m la artar).
 const TRUNK_RADIUS := {
-	# Carrara: castanii (build_crr_kit_a_lipsa.py) au coroana de 10-13 m pe un trunchi de
-	# O 1,0-1,15 m; raza masurata pe `Chestnut_Bark` sub 1 m (fara pintenii de radacina).
-	"chestnut_tree_a": 0.5, "chestnut_tree_b": 0.58,
+	# Carrara: castanii (build_carrara_trees.py) au coroana de 10-13 m pe un trunchi de
+	# O 1,1-1,25 m; raza masurata pe `CrrChestnut_*_Trunk` (fara pintenii de radacina).
+	"chestnut_tree_a": 0.56, "chestnut_tree_b": 0.62,
 	"momiji_a": 0.6, "momiji_b": 0.55, "momiji_c": 0.55,
 	"ginkgo": 0.6, "niwaki_pine": 0.5,
 	"moso_culm": 0.16, "bamboo_crown": 1.2,
@@ -55,8 +55,16 @@ const TRUNK_RADIUS := {
 	# Okinawa: coroana fukugi (2,8 m) si evantaiele palmierului nu sunt trunchi.
 	# Raze masurate pe nodul `*_Bark` la y < 1 m (fukugi 0,21-0,23; palmier 0,35;
 	# pinul are baza evazata, r 1,35 la y < 1, dar trunchiul real e ~0,7).
+	# Dec 2026 (coroana punctata, build_okinawa_trees.py): ciotul fukugi e acelasi;
+	# pinul are trunchi inalt si mai zvelt, r 0,60 la baza (contraforturile apar abia
+	# sub 0,65 m), deci raza a coborat pe trunchiul nou.
 	"fukugi_tree_a": 0.25, "fukugi_tree_b": 0.25, "fukugi_tree_c": 0.25,
-	"ryukyu_pine": 0.7, "fan_palm": 0.35, "convex_mirror": 0.1,
+	"ryukyu_pine": 0.6, "fan_palm": 0.35, "convex_mirror": 0.1,
+	# Banianul punctat (okinawa/plants/banyan_tree.glb, dec 2026): stalpul de tulpini
+	# sudate are r 0,62-0,74 (cu caneluri ~0,85) la y 0,3..1 m; asezat la scara 1,3-1,6,
+	# deci ~1,0 pe sol (cat dadea si AABB-ul vechiului `banyan`, 0,13 x latimea).
+	# Radacinile-stalp de sub coroana raman fara corp: sunt subtiri si stau la 27+ m de drum.
+	"banyan_tree": 1.0,
 	# San Francisco, valul 2: coroana chiparosului are 10-13 m (AABB-ul ar da un stalp de
 	# 3 m); raza pe trunchiul de la baza (O 1,76-2,34 cu contraforturi, measure_sf_plants.py).
 	# Stalpii si arborele de strada: raza fusului (O 0,35 / 0,25 / ~0,4).
@@ -65,6 +73,12 @@ const TRUNK_RADIUS := {
 	# Arborele de strada: scoarta are 0,26-0,27 m raza (SurveyGhosts, dec 2026); la 0,2 masina
 	# intra 7 cm in trunchi inainte sa-l atinga.
 	"sf_street_tree": 0.27,
+	# Machu Picchu, quenualul cu coroana punctata (dec 2026): originea GLB-ului e talpa
+	# tulpinii (inainte era centrul casetei), iar coroana nu e centrata pe ea, deci axa
+	# trebuie sa fie a modelului. Raze masurate pe `Polylepis_*_Trunk` la y 0,3..1 m
+	# (canelurile + umerii radacinilor): a 0,28, b 0,43 (doua tulpini din aceeasi talpa).
+	# Din AABB ar fi iesit 0,33 / 0,60, centrate pe coroana.
+	"polylepis_a": 0.28, "polylepis_b": 0.43,
 }
 
 ## Numele metadatei prin care o INSTANTA anume iese din regula generala.
@@ -132,7 +146,7 @@ const PROP_COLLISION := {
 	"birch_winter_b": "trunk", "birch_winter_c": "trunk",
 	"pine_siberian_a": "trunk", "pine_siberian_b": "trunk",
 	"coconut_palm": "trunk", "beach_palm_bent": "trunk",
-	"pandanus": "trunk", "banyan": "trunk",
+	"pandanus": "trunk", "banyan": "trunk", "banyan_tree": "trunk",
 	"serge_pole_a": "trunk", "serge_pole_b": "trunk", "serge_pole_c": "trunk",
 	"village_signpost": "trunk", "power_pylon_soviet": "trunk",
 	"well_crane": "trunk",
@@ -267,6 +281,7 @@ const PROP_COLLISION := {
 	# Rapoartele raza-baza/semi-latime masurate sunt sub pragul de 0,5 —
 	# bamboo_clump 0,40, polylepis_a 0,41, polylepis_b 0,47 — adica coroana
 	# depaseste masiv baza, iar hull-ul ar fi un bloc care te opreste in aer.
+	# (Quenualul punctat, dec 2026: raza din TRUNK_RADIUS, pe axa tulpinii.)
 	"bamboo_clump": "trunk", "polylepis_a": "trunk", "polylepis_b": "trunk",
 	# Feriga arborescenta, raportul cel mai extrem din kit (0,30/2,07 = 0,15):
 	# stipa de 0,30 m sub o coroana de 4,13 m. ATENTIE, cilindrul automat e
@@ -672,17 +687,11 @@ const SPLIT_MODELS := {
 	"elephant": true,
 	# Elefantul asiatic (Angkor, kit §1.3): acelasi schelet si acelasi `Elephant_Mesh`.
 	"asian_elephant": true,
-	# Rata (Fiordland, lotul PADUREA DE FAGI): tufa densa cu flori rosii, UN
-	# SINGUR nod de mesh (`Rata`, nu Trunk+Crown ca fagii). Masurat
-	# (probe_slots.gd): 28.2% slot 7 (KERB_RED, florile — brief-ul le numeste
-	# accent), 38.8% slot 21 (TROPICAL_GREEN) + 33.0% slot 28 (LOG_DARK), toate
-	# TREI pe acelasi interval de inaltime (0-3.67 m) — nu se separa pe
-	# verticala, e o tufa amestecata, nu copac cu coroana dezlipita de
-	# trunchi (masuratori §2: raport raza-baza/semi-latime 0.930 -> `hull`).
-	# `true` (nu lista de grupuri): fisierul e unic in tot proiectul (verificat
-	# cu find pe assets/models), deci nu exista risc de coliziune de nume ca la
-	# `fig_tree`.
-	"rata_tree": true,
+	# Rata (Fiordland): NU se mai rupe din dec 2026. A devenit arbore cu
+	# COROANA PUNCTATA (tools/blender/build_fiordland_trees.py), cu trunchiul,
+	# miezul si cardurile pe noduri separate (vezi CLASSES_BY_MODEL); florile
+	# carmin sunt in culoarea cardurilor. Pana atunci era un singur nod `Rata`
+	# rupt pe slot (florile KERB_RED pe corp, tufa pe `_Accente`/`beech_canopy`).
 	# guard_rock (Fiordland, lotul STANCA UDA): un singur nod (`Rock_002`),
 	# 74.0% MARBLE_GREY (corp, y 0.00-0.46) + 26.0% TROPICAL_GREEN (capacul de
 	# muschi, y 0.44-0.58, piesa 0.585 m). Corectie fata de runda 1 a lotului:
@@ -813,15 +822,6 @@ const ACCENT_SPLIT := {
 	# `Kopje_Camp` unde iarba (mica) ramane si granitul (mare) e cel ce
 	# primeste clasa prin ACCENT_HOLDS_CLASS.
 	"Elephant_Mesh": Palette.FOAM_WHITE,
-	# Rata (Fiordland): se PASTREAZA slotul 7 (KERB_RED, florile, piesa MICA)
-	# pe corp, ca la `Euphorbia` de mai sus — nu ca la
-	# `Elephant_Mesh` (unde piesa mica e cea care pleaca). Tufa mare
-	# (sloturile 21+28, 71.8% din arie) pleaca in `_Accente` si ia clasa
-	# `beech_canopy` prin ACCENT_HOLDS_CLASS mai jos, iar florile raman
-	# pictate pe atlas, ca sa nu le imbrace clasa de frunzis. Masurat
-	# (probe_slots.gd): slot 7 y 1.23..3.45, aproape acelasi interval ca 21
-	# (0.30..3.67) — nu se poate separa pe inaltime, doar pe slot.
-	"Rata": Palette.KERB_RED,
 	# guard_rock (Fiordland): corpul de piatra (29 MARBLE_GREY, 74.0%) ramane
 	# in CORP si primeste `wet_gneiss` (CLASSES_BY_MODEL, mai jos); capacul de
 	# muschi (21 TROPICAL_GREEN, 26.0%, y 0.44-0.58) pleaca in `_Accente` si
@@ -860,12 +860,6 @@ const ACCENT_HOLDS_CLASS := {
 	"elephant": true,
 	# Elefantul asiatic (Angkor, kit §1.3): acelasi schelet si acelasi `Elephant_Mesh`.
 	"asian_elephant": true,
-	# Rata (Fiordland, lotul PADUREA DE FAGI): accentul (`Rata_Accente`, tufa
-	# de frunzis 21+28) ia `beech_canopy`; corpul original ramane cu florile
-	# (KERB_RED) pe atlas. Nu exista astazi vreo instanta cu metadata
-	# `racire`/`lumina` pe Rata, dar intrarea tine constanta consistenta cu
-	# restul ruptelor inversate, pentru cazul in care un lot viitor adauga.
-	"rata_tree": true,
 }
 
 
@@ -890,6 +884,28 @@ const SF_ROW_CLASSES := {
 const SF_CYPRESS_CLASSES := {
 	"Cypress_Trunk": Palette.ATLAS_PREFIX, "Cypress_Crown": Palette.CROWN_PREFIX,
 	"Cypress_Core": Palette.CORE_PREFIX, "Cypress_Leaves": Palette.LEAF_PREFIX,
+}
+
+## Maslinul si smochinul Stromboli (dec 2026): arbori cu COROANA PUNCTATA
+## (tools/blender/build_stromboli_trees.py). Trunchiurile isi pastreaza scoarta
+## (`bark`, ca `Olive_Trunk_` / `Fig_Trunk` din kitul vechi); dungile deschise de
+## pe crestele trunchiului de maslin sunt in culoarea de varf, deci clasa
+## triplanara nu le sterge. Culoarea coroanei e in carduri (galben-oliv la maslin,
+## familia vechii `macchia_dry`; verde cald la smochin). Scrise o data, citite si
+## de `CLASSES_BY_MODEL` (nodurile din Track11.tscn), si de scatter-ul
+## `TrackDecor.SCATTER_STROMBOLI` (MultiMesh).
+const STR_OLIVE := {
+	"StrOlive_A_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrOlive_A_Crown": Palette.CROWN_PREFIX, "StrOlive_A_Core": Palette.CORE_PREFIX,
+	"StrOlive_A_Leaves": Palette.LEAF_PREFIX,
+	"StrOlive_B_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrOlive_B_Crown": Palette.CROWN_PREFIX, "StrOlive_B_Core": Palette.CORE_PREFIX,
+	"StrOlive_B_Leaves": Palette.LEAF_PREFIX,
+}
+const STR_FIG := {
+	"StrFig_Trunk": Palette.TRI_PREFIX + "bark",
+	"StrFig_Crown": Palette.CROWN_PREFIX, "StrFig_Core": Palette.CORE_PREFIX,
+	"StrFig_Leaves": Palette.LEAF_PREFIX,
 }
 
 ## Cheia e numele fisierului .glb (fara extensie); valoarea, o mapare
@@ -987,6 +1003,20 @@ const CLASSES_BY_MODEL := {
 	# de la inaltimea ochiului, deci lata pe hartie si subtire pe ecran.
 	# Aceeasi lectie ca `Bollard` si `Jib` pe Chongqing.
 	"talus_block": {"Talus_Block": Palette.TRI_PREFIX + "tuff_cream"},
+	# Plopii piramidali (dec 2026): COROANA PUNCTATA, ca acaciile Serengeti
+	# (tools/blender/build_cappadocia_trees.py). Trunchiul ramane pe atlas, ca in
+	# kitul vechi (un singur nod `Poplar_A/B` pe atlas, fara clasa); masa de departe
+	# e ascunsa pe arborii pusi ca nod, miezul e neluminat, culoarea e in carduri.
+	"poplar_a": {
+		"Poplar_A_Trunk": Palette.ATLAS_PREFIX,
+		"Poplar_A_Crown": Palette.CROWN_PREFIX, "Poplar_A_Core": Palette.CORE_PREFIX,
+		"Poplar_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"poplar_b": {
+		"Poplar_B_Trunk": Palette.ATLAS_PREFIX,
+		"Poplar_B_Crown": Palette.CROWN_PREFIX, "Poplar_B_Core": Palette.CORE_PREFIX,
+		"Poplar_B_Leaves": Palette.LEAF_PREFIX,
+	},
 
 	"stromboli_church": {
 		"Church_Body": Palette.TRI_PREFIX + "village_plaster",
@@ -1329,6 +1359,67 @@ const CLASSES_BY_MODEL := {
 	# "House_Stone" prinde si "House_Stone_001" — verificat pe fisier.
 	"inca_house_a": {"House_Stone": Palette.TRI_PREFIX + "inca_stone"},
 	"guardhouse": {"House_Stone": Palette.TRI_PREFIX + "inca_stone"},
+	# Quenualul (polylepis_a / _b), DEC 2026: COROANA PUNCTATA (stilul Kyoto /
+	# San Francisco, vezi `Palette.CROWN_PREFIX`). Pana atunci era un singur
+	# nod (`Polylepis_A` / `Polylepis_B`) pe atlas, fara clasa: tulpina pe
+	# LARCH_RUST, coroana din bulgari pe 21/12. GLB-urile din tools/blender/
+	# build_machupicchu_trees.py au tulpinile, masa de departe, miezul si
+	# cardurile pe noduri separate; scoarta ramane pe atlas (ruginiu, crestele
+	# rasucite pe TILE_TERRACOTTA), culoarea frunzisului e in carduri.
+	"polylepis_a": {
+		"Polylepis_A_Trunk": Palette.ATLAS_PREFIX,
+		"Polylepis_A_Crown": Palette.CROWN_PREFIX, "Polylepis_A_Core": Palette.CORE_PREFIX,
+		"Polylepis_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"polylepis_b": {
+		"Polylepis_B_Trunk": Palette.ATLAS_PREFIX,
+		"Polylepis_B_Crown": Palette.CROWN_PREFIX, "Polylepis_B_Core": Palette.CORE_PREFIX,
+		"Polylepis_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Okinawa, fukugi (a/b/c) si pinul Ryukyu, DEC 2026: COROANA PUNCTATA (stilul
+	# Kyoto / San Francisco, vezi `Palette.CROWN_PREFIX`). Pana atunci frunzisul era
+	# din ciorchini pe doua noduri (`Fukugi_Leaves` cu tenta `ok_leaves`,
+	# `Fukugi_Leaves_Tip` pe atlas) si trunchiul `Fukugi_Bark` / `Pine_Bark` pe atlas.
+	# GLB-urile din tools/blender/build_okinawa_trees.py au trunchiul, masa de
+	# departe, miezul si cardurile pe noduri separate; trunchiul ramane pe atlas,
+	# culoarea frunzisului e in carduri (verdele inchis pe care il dadea tenta).
+	# Nodurile au prefixul variantei / speciei: `Pine_*` e si pinul niwaki (Kyoto).
+	# Maparea e AICI, nu in `CLASSES_OKINAWA`: stolurile (`FlockProp._stipple_parts`)
+	# citesc doar CLASSES_BY_MODEL, iar covorul (`TrackDecor._oki_template`) le
+	# citeste pe amandoua.
+	"fukugi_tree_a": {
+		"Fukugi_A_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_A_Crown": Palette.CROWN_PREFIX, "Fukugi_A_Core": Palette.CORE_PREFIX,
+		"Fukugi_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"fukugi_tree_b": {
+		"Fukugi_B_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_B_Crown": Palette.CROWN_PREFIX, "Fukugi_B_Core": Palette.CORE_PREFIX,
+		"Fukugi_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	"fukugi_tree_c": {
+		"Fukugi_C_Trunk": Palette.ATLAS_PREFIX,
+		"Fukugi_C_Crown": Palette.CROWN_PREFIX, "Fukugi_C_Core": Palette.CORE_PREFIX,
+		"Fukugi_C_Leaves": Palette.LEAF_PREFIX,
+	},
+	"ryukyu_pine": {
+		"RyukyuPine_Trunk": Palette.ATLAS_PREFIX,
+		"RyukyuPine_Crown": Palette.CROWN_PREFIX, "RyukyuPine_Core": Palette.CORE_PREFIX,
+		"RyukyuPine_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Banianul (gajumaru) din Okinawa, DEC 2026, fisier NOU `okinawa/plants/banyan_tree.glb`
+	# (tools/blender/build_okinawa_banyan.py), doar pe Track20: `trees/banyan.glb` ramane
+	# al bancului de test Track08, cu `Banyan_Bark` -> `bark` din ISLAND_CLASSES. Trunchiul
+	# (tulpini, crengi, radacini aeriene) pastreaza scoarta `bark` (UV-uri cubice, aceeasi
+	# culoare pe ecran ca azi); prefixul `OkiBanyan_` nu se loveste de `Banyan_`.
+	# Trunchiul NU e aici: o clasa fara prefix din CLASSES_BY_MODEL iese TRIPLANARA
+	# (`_model_class_material`), adica un material nou pe pista (masurat: 27 -> 28). Scoarta
+	# cu UV-uri vine din `prop_classes()` (ISLAND_CLASSES["OkiBanyan_Trunk"]), aceeasi
+	# instanta ca la pandanus; covorul o ia de acolo (`TrackDecor._oki_template`).
+	"banyan_tree": {
+		"OkiBanyan_Crown": Palette.CROWN_PREFIX, "OkiBanyan_Core": Palette.CORE_PREFIX,
+		"OkiBanyan_Leaves": Palette.LEAF_PREFIX,
+	},
 	# inca_house_b (ruina) si fountain_basin NU intra: vezi nota de respingere
 	# de sub CLASS_TEXTURES["inca_stone"] din palette.gd.
 	#
@@ -1573,18 +1664,111 @@ const CLASSES_BY_MODEL := {
 		"Fever_Crown": Palette.CROWN_PREFIX, "Fever_Core": Palette.CORE_PREFIX,
 		"Fever_Leaves": Palette.LEAF_PREFIX,
 	},
-	# fig_tree: nodurile sunt `SerFig_*`, nu `Fig_*` — stem-ul "fig_tree" e si
-	# smochinul de Stromboli (Fig_Trunk / Fig_Canopy, din track_decor.gd), iar
-	# maparea cheie pe stem: numele de nod diferite le tin despartite. Lichenii
-	# stau in nodul trunchiului si iau scoarta, ca in kitul vechi (pe atlas,
-	# FOAM_WHITE curat, ieseau turturi albi in toata padurea de ceata).
+	# fig_tree: stem-ul e al DOUA fisiere — smochinul padurii de ceata
+	# (serengeti/plants/, noduri `SerFig_*`) si smochinul de pe flancul
+	# Stromboli (stromboli/trees/, noduri `StrFig_*`, dec 2026). Maparea cheie pe
+	# stem si potriveste pe prefix de nod, deci prefixele diferite le tin
+	# despartite in aceeasi intrare. Lichenii Serengeti stau in nodul
+	# trunchiului si iau scoarta, ca in kitul vechi (pe atlas, FOAM_WHITE curat,
+	# ieseau turturi albi in toata padurea de ceata).
 	"fig_tree": {
 		"SerFig_Trunk": Palette.TRI_PREFIX + "bark",
 		"SerFig_Crown": Palette.CROWN_PREFIX, "SerFig_Core": Palette.CORE_PREFIX,
 		"SerFig_Leaves": Palette.LEAF_PREFIX,
+		"StrFig_Trunk": Palette.TRI_PREFIX + "bark",
+		"StrFig_Crown": Palette.CROWN_PREFIX, "StrFig_Core": Palette.CORE_PREFIX,
+		"StrFig_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Stromboli: maslinul batran (dec 2026, coroana punctata, doua variante A/B in
+	# acelasi fisier). Scris o data in `STR_OLIVE`, citit si de scatter-ul din
+	# `TrackDecor.SCATTER_STROMBOLI` (vezi `TrackDecor._stromboli_classes`).
+	"olive_tree": STR_OLIVE,
+	# Transfagarasan, fagul european (dec 2026): COROANA PUNCTATA (tools/blender/
+	# build_transfagarasan_trees.py). Pana atunci `Beech_Bark` pe atlas (remapat pe
+	# VOLCANIC_BLACK prin tema) si `Beech_Leaves` pe clasa `tf_beech`. Maparea e GLOBALA, nu pe
+	# tema: stolurile `FlockProp` de pe Track21 (~300 de fagi) citesc doar CLASSES_BY_MODEL ca
+	# sa-si gaseasca miezul, cardurile si masa de departe. Stem-urile `beech_tree_a/b` exista
+	# doar in kitul Transfagarasan; nodurile sunt `TfBeech_*` (fagul sudic din Fiordland, alt
+	# fisier, are `Beech_A_*`). Trunchiul ramane pe atlas (gri + dungi argintii, in GLB).
+	"beech_tree_a": {
+		"TfBeech_A_Trunk": Palette.ATLAS_PREFIX,
+		"TfBeech_A_Crown": Palette.CROWN_PREFIX, "TfBeech_A_Core": Palette.CORE_PREFIX,
+		"TfBeech_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"beech_tree_b": {
+		"TfBeech_B_Trunk": Palette.ATLAS_PREFIX,
+		"TfBeech_B_Crown": Palette.CROWN_PREFIX, "TfBeech_B_Core": Palette.CORE_PREFIX,
+		"TfBeech_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Transfagarasan, molidul carpatin (dec 2026): COROANA PUNCTATA, cate un arbore pe GLB
+	# (tools/blender/build_transfagarasan_spruces.py, formele din conifer_shapes.py). Pana
+	# atunci molizii pistei erau `Pine_A..D` + `Trunk_A..D` din `trees/alpine_pines.glb`
+	# (pe `tf_jneapan` sau atlas), fisier ramas NEATINS pentru Alpi (Track09) si garaj.
+	# Maparea e GLOBALA: ~8.400 de molizi stau in stoluri `FlockProp`, care citesc doar
+	# CLASSES_BY_MODEL; restul de ~300 vin din benzile de decor (Track._tf_stipple_pines).
+	"spruce_a": {
+		"Spruce_A_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_A_Crown": Palette.CROWN_PREFIX, "Spruce_A_Core": Palette.CORE_PREFIX,
+		"Spruce_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_b": {
+		"Spruce_B_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_B_Crown": Palette.CROWN_PREFIX, "Spruce_B_Core": Palette.CORE_PREFIX,
+		"Spruce_B_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_c": {
+		"Spruce_C_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_C_Crown": Palette.CROWN_PREFIX, "Spruce_C_Core": Palette.CORE_PREFIX,
+		"Spruce_C_Leaves": Palette.LEAF_PREFIX,
+	},
+	"spruce_d": {
+		"Spruce_D_Trunk": Palette.ATLAS_PREFIX,
+		"Spruce_D_Crown": Palette.CROWN_PREFIX, "Spruce_D_Core": Palette.CORE_PREFIX,
+		"Spruce_D_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Baikal, pinul siberian de iarna (dec 2026): COROANA PUNCTATA, cate un arbore pe GLB
+	# (tools/blender/build_baikal_pines.py, formele din conifer_shapes.py), cu zapada pe
+	# crestetul etajelor (carduri albe aproape, banda alba pe masa de departe). Pana atunci
+	# `PineCrown_X` pe clasa `pine_needles` si `PineSnow_X` pe `snow` (TrackDecor.BAIKAL_CLASSES).
+	# Maparea e GLOBALA: decorul din benzi (`TrackDecor.SCATTER_BAIKAL`) o citeste de aici.
+	"pine_siberian_a": {
+		"PineSiberian_A_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_A_Crown": Palette.CROWN_PREFIX, "PineSiberian_A_Core": Palette.CORE_PREFIX,
+		"PineSiberian_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"pine_siberian_b": {
+		"PineSiberian_B_Trunk": Palette.ATLAS_PREFIX,
+		"PineSiberian_B_Crown": Palette.CROWN_PREFIX, "PineSiberian_B_Core": Palette.CORE_PREFIX,
+		"PineSiberian_B_Leaves": Palette.LEAF_PREFIX,
 	},
 	"euphorbia": {
 		"Euphorbia_Accente": Palette.TRI_PREFIX + "acacia_canopy",
+	},
+	# Monument Valley: ienuparul de Utah (dec 2026) e arbore cu COROANA PUNCTATA
+	# (tools/blender/build_monument_trees.py). Trunchiul ramane pe atlas (scoarta
+	# maro cu fasii argintii si ciotul uscat sunt sloturi, nu clasa). Culoarea
+	# coroanei — verde-oliv inchis, rece — e in carduri. Covorul de vegetatie
+	# (`TrackDecor.MV_PLANT_CLASSES`) foloseste aceeasi mapare.
+	"juniper": MV_JUNIPER,
+
+	# --- Ha Long: ficusul de carst, COROANA PUNCTATA (dec 2026) -------------
+	#
+	# tools/blender/build_halong_trees.py. Pana atunci `Ficus_Wood` + `Ficus_Leaf`
+	# stateau pe atlasul gol (nicio intrare nicaieri, nici in CLASSES_HALONG).
+	# Trunchiul ramane pe atlas (`ATLAS_PREFIX`: pista n-are clasa de scoarta),
+	# masa de departe se ascunde, miezul si cardurile iau materialele comune.
+	# Prefixul `HlFicus_` tine nodurile departe de numele generice ale altor kituri.
+	# Pe GLOBAL, nu pe tema: stem-ul `karst_ficus_*` exista doar pe Ha Long, iar
+	# maparea de aici ruleaza sincron, deci masa ascunsa nu intra in coliziune.
+	"karst_ficus_a": {
+		"HlFicus_A_Trunk": Palette.ATLAS_PREFIX,
+		"HlFicus_A_Crown": Palette.CROWN_PREFIX, "HlFicus_A_Core": Palette.CORE_PREFIX,
+		"HlFicus_A_Leaves": Palette.LEAF_PREFIX,
+	},
+	"karst_ficus_b": {
+		"HlFicus_B_Trunk": Palette.ATLAS_PREFIX,
+		"HlFicus_B_Crown": Palette.CROWN_PREFIX, "HlFicus_B_Core": Palette.CORE_PREFIX,
+		"HlFicus_B_Leaves": Palette.LEAF_PREFIX,
 	},
 
 	# --- Serengeti: PIELEA elefantului -------------------------------------
@@ -1676,27 +1860,27 @@ const CLASSES_BY_MODEL := {
 	#
 	# DOUA materiale noi (buget lot: +2, exact la limita).
 	#
-	# beech_a/b/c: kitul exporta DEJA Trunk/Crown ca noduri SEPARATE (nu
-	# necesita SPLIT_MODELS/ACCENT_SPLIT, spre deosebire de Rata mai jos).
-	# Masurat (probe_slots.gd): Trunk/Trunk_001/Trunk_002 100% slot 28
-	# (LOG_DARK) — deja monocrom SI deja pe culoarea tinta, trunchiul primeste
-	# doar granulatie de scoarta (`bark_beech`, tenta calculata in palette.gd).
-	# Crown/Crown_001/Crown_002: 56% slot 21 (TROPICAL_GREEN) + 44% slot 28
-	# (LOG_DARK), PE ACELASI interval de inaltime (nu se separa pe verticala
-	# ca la Serengeti) — o clasa pe tot nodul ia ambele sloturi deodata, deci
-	# `beech_canopy` e tentata pe media ponderata a lor (palette.gd), nu pe un
-	# singur slot ales cu ochiul.
+	# DEC 2026: COROANA PUNCTATA (stilul Kyoto / San Francisco, vezi
+	# `Palette.CROWN_PREFIX`). Fagii sudici si rata nu mai poarta
+	# `beech_canopy`: GLB-urile din tools/blender/build_fiordland_trees.py au
+	# trunchiul, masa de departe, miezul si cardurile pe noduri separate, cu
+	# prefixul speciei (kitul vechi exporta `Trunk`/`Crown`/`Crown_001`, nume
+	# generice). Culoarea coroanei (verdele inchis de padure in ceata, florile
+	# carmin ale ratei) e in carduri. Trunchiurile isi pastreaza `bark_beech`.
 	"beech_a": {
-		"Trunk": Palette.TRI_PREFIX + "bark_beech",
-		"Crown": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_A_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_A_Crown": Palette.CROWN_PREFIX, "Beech_A_Core": Palette.CORE_PREFIX,
+		"Beech_A_Leaves": Palette.LEAF_PREFIX,
 	},
 	"beech_b": {
-		"Trunk_001": Palette.TRI_PREFIX + "bark_beech",
-		"Crown_001": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_B_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_B_Crown": Palette.CROWN_PREFIX, "Beech_B_Core": Palette.CORE_PREFIX,
+		"Beech_B_Leaves": Palette.LEAF_PREFIX,
 	},
 	"beech_c": {
-		"Trunk_002": Palette.TRI_PREFIX + "bark_beech",
-		"Crown_002": Palette.TRI_PREFIX + "beech_canopy",
+		"Beech_C_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Beech_C_Crown": Palette.CROWN_PREFIX, "Beech_C_Core": Palette.CORE_PREFIX,
+		"Beech_C_Leaves": Palette.LEAF_PREFIX,
 	},
 	# beech_dead: UN SINGUR nod (`Beech_Dead`, nu Trunk+Crown) — 94.4% slot 28
 	# (LOG_DARK, acelasi trunchi negru) + 5.6% slot 12 (CACTUS_GREEN, licheni/
@@ -1709,14 +1893,12 @@ const CLASSES_BY_MODEL := {
 	"beech_dead": {
 		"Beech_Dead": Palette.TRI_PREFIX + "bark_beech",
 	},
-	# rata_tree: vezi SPLIT_MODELS["rata_tree"] si ACCENT_SPLIT["Rata"] —
-	# corpul pastreaza florile (KERB_RED, slot 7), tufa de frunzis (21+28)
-	# pleaca in `Rata_Accente` si ia `beech_canopy`. Tinta ponderata a Ratei
-	# (renormalizat pe 21/28: 54.0%/46.0%) cade la (68.1, 90.3, 49.9) — sub 2
-	# unitati pe canal fata de tinta fagului (67.8, 91.8, 50.4), aceeasi
-	# familie, deci ACEEASI clasa (nu un al treilea material).
+	# rata_tree: coroana punctata ca fagii (florile carmin sunt sclipirile
+	# cardurilor de pe crestete); trunchiul ia scoarta fagului.
 	"rata_tree": {
-		"Rata_Accente": Palette.TRI_PREFIX + "beech_canopy",
+		"Rata_Trunk": Palette.TRI_PREFIX + "bark_beech",
+		"Rata_Crown": Palette.CROWN_PREFIX, "Rata_Core": Palette.CORE_PREFIX,
+		"Rata_Leaves": Palette.LEAF_PREFIX,
 	},
 	# --- Fiordland: LEMNUL UD (Track16, lotul C) ---------------------------
 	#
@@ -1871,6 +2053,18 @@ const CLASSES_BY_MODEL := {
 	"sf_street_tree": {"StreetTree_Trunk": Palette.ATLAS_PREFIX,
 		"StreetTree_Crown": Palette.CROWN_PREFIX, "StreetTree_Core": Palette.CORE_PREFIX,
 		"StreetTree_Leaves": Palette.LEAF_PREFIX},
+	# Jodhpur, arborii (dec 2026): COROANA PUNCTATA (tools/blender/build_jodhpur_trees.py),
+	# khejri rar si prafuit, neem lat si des. Pana atunci erau `Trunk` + `Crown` pe atlas,
+	# fara nicio mapare; numele de nod au acum prefixul speciei (`Trunk`/`Crown` goale sunt
+	# si fagii din Fiordland). Trunchiul ramane pe atlas (scoarta din kitul vechi), scris
+	# explicit ca nicio mapare globala de prefix sa nu-l prinda. Culoarea coroanei e in
+	# carduri, deci nicio remapare de slot / VERTEX_DIM pe aceste modele.
+	"neem_tree": {"Neem_Trunk": Palette.ATLAS_PREFIX,
+		"Neem_Crown": Palette.CROWN_PREFIX, "Neem_Core": Palette.CORE_PREFIX,
+		"Neem_Leaves": Palette.LEAF_PREFIX},
+	"khejri_tree": {"Khejri_Trunk": Palette.ATLAS_PREFIX,
+		"Khejri_Crown": Palette.CROWN_PREFIX, "Khejri_Core": Palette.CORE_PREFIX,
+		"Khejri_Leaves": Palette.LEAF_PREFIX},
 	"blue_house_a": {
 		"House_Wall": Palette.TRI_PREFIX + "blue_lime_light",
 		"House_Rail": Palette.ATLAS_PREFIX, "House_Trim": Palette.ATLAS_PREFIX,
@@ -2062,8 +2256,13 @@ const CLASSES_BY_MODEL := {
 		"Ginkgo_Core": Palette.CORE_PREFIX,
 		"Ginkgo_Leaves": Palette.LEAF_PREFIX,
 		"Ginkgo_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
-	"niwaki_pine": {"Pine_Crown": Palette.TRI_PREFIX + "cedar_needles",
-		"Pine_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
+	# Pinul niwaki, COROANA PUNCTATA din dec 2026 (tools/blender/build_kyoto_niwaki.py):
+	# nori de ace despartiti, fiecare cu miezul lui. Nodurile vechi `Pine_*` (coroana pe
+	# `cedar_needles`) nu mai exista; prefixul `Niwaki_` le tine departe de `Pine*`.
+	"niwaki_pine": {"Niwaki_Crown": Palette.CROWN_PREFIX,
+		"Niwaki_Core": Palette.CORE_PREFIX,
+		"Niwaki_Leaves": Palette.LEAF_PREFIX,
+		"Niwaki_Trunk": Palette.TRI_PREFIX + "bark_kyoto"},
 	# Cedrul: 97% slot 21 + 3% slot 28 (piciorul trunchiului, sub prag — ca
 	# `beech_dead`, 5.6%). Tot nodul ia acele.
 	"cedar_dark": {"Cedar_Dark": Palette.TRI_PREFIX + "cedar_needles"},
@@ -2117,6 +2316,13 @@ const CLASSES_BY_MODEL := {
 	# cenotaful (22/29, marmura), animalele, bazarul, candelele, tuk-tuk-ul,
 	# copacii (`Crown`/`Trunk` — niciun prefix global nu-i prinde, verificat
 	# cu tools/ProbeJodClase.tscn), orizontul (clasa lui vine din tema).
+}
+
+## Ienuparul punctat (dec 2026): masa de departe, miezul si cardurile. Scris o data,
+## citit si de `CLASSES_BY_MODEL["juniper"]`, si de covorul `TrackDecor.MV_PLANT_CLASSES`.
+const MV_JUNIPER := {
+	"Juniper_Crown": Palette.CROWN_PREFIX, "Juniper_Core": Palette.CORE_PREFIX,
+	"Juniper_Leaves": Palette.LEAF_PREFIX,
 }
 
 ## Clasele pieselor de stanca Monument Valley (vezi `CLASSES_BY_THEME`).
@@ -2212,10 +2418,8 @@ const CLASSES_OKINAWA := {
 	"tetrapod": {"Tetrapod": _OK_LIME},
 	"coral_stone_wall": {"Coral_Wall_Coral": _OK_CORAL},
 	"vending_machine": {"Vending_Plaster": _OK_PLASTER},
-	"fukugi_tree_a": {"Fukugi_Leaves": _OK_LEAVES},
-	"fukugi_tree_b": {"Fukugi_Leaves": _OK_LEAVES},
-	"fukugi_tree_c": {"Fukugi_Leaves": _OK_LEAVES},
-	"ryukyu_pine": {"Pine_Leaves": _OK_LEAVES},
+	# fukugi_tree_a/b/c si ryukyu_pine: din dec 2026 arbori cu coroana punctata,
+	# mapati in CLASSES_BY_MODEL (vezi nota de acolo).
 	"cycad": {"Cycad_Leaves": _OK_LEAVES},
 	# `Palm_Bark` e cheie GLOBALA (`bark`, non-triplanar, deci un singur texel pe
 	# UV-urile colapsate): trunchiul palmierului revine explicit pe atlas.
@@ -2237,7 +2441,8 @@ const CLASSES_OKINAWA := {
 ##   `tf_schist`   sistul        #7E8478  (dala `alpine_granite`)
 ##   `tf_stone`    zidaria       ~#9B978B (dala `stone_wall`, fara tenta)
 ##   `tf_jneapan`  jneapanul     #34503A  (dala `pine_needles`)
-##   `tf_beech`    coroana fagului #5E8A3A (dala `acacia_canopy`, ridicata)
+##   (`tf_beech`, coroana fagului #5E8A3A, nu mai e folosita din dec 2026: fagii au coroana
+##   punctata, vezi CLASSES_BY_MODEL["beech_tree_a"])
 ##   `snow`        zapada        (clasa existenta, netentata)
 ##   `concrete`    betonul       (clasa existenta, netentata)
 ##   `plaster`     tencuiala     (ATLAS: clasa iesea bej-maro, vezi `_TF_PLASTER`)
@@ -2259,13 +2464,11 @@ const _TF_CONCRETE: String = Palette.TRI_PREFIX + "concrete"
 # (`_OK_PLASTER`), ramane pe atlas: mai aproape de alb si zero material.
 const _TF_PLASTER: String = Palette.ATLAS_PREFIX
 const _TF_JNEAPAN: String = Palette.TRI_PREFIX + "tf_jneapan"
-const _TF_BEECH: String = Palette.TRI_PREFIX + "tf_beech"
 const _TF_BLOOM: String = Palette.ATINT_PREFIX + "tf_bloom"
 const _TF_OUTCROP := {"Schist_Schist": _TF_SCHIST}
 const _TF_HOUSE := {"House_Stone": _TF_STONE, "House_Plaster": _TF_PLASTER,
 	"House_Roof": Palette.ATLAS_PREFIX}
 const _TF_WALL := {"Wall_Stone": _TF_STONE}
-const _TF_BEECH_TREE := {"Beech_Leaves": _TF_BEECH}
 const _TF_JNEAPAN_BUSH := {"Jneapan_Needles": _TF_JNEAPAN}
 ## Carrara (Track23, brief §4): coroana castanului ia clasa `tf_beech` (ca pe Transfagarasan),
 ## iar conurile de moloz stau pe marmura la baza peretilor; marmura pistei in sine nu trece pe
@@ -2274,8 +2477,6 @@ const _CRR_MARBLE: String = Palette.TRI_PREFIX + "carrara_marble"
 const _CRR_RUST: String = Palette.TRI_PREFIX + "rust_metal"
 const _CRR_HOUSE := {"House_Stone": _CRR_MARBLE, "House_Roof": Palette.ATLAS_PREFIX}
 const CLASSES_CARRARA := {
-	"beech_tree_a": {"Beech_Leaves": _TF_BEECH},
-	"beech_tree_b": {"Beech_Leaves": _TF_BEECH},
 	"scree_cone": {"Scree_Schist": _CRR_MARBLE},
 	# Kitul Carrara (docs/asset_briefs/carrara_kit.md, regula 8): marmura e pe doua noduri,
 	# `*_Marble` (crem) si `*_MarbleBase` (patina). Prefixul `X_Marble` le prinde pe AMANDOUA,
@@ -2341,16 +2542,19 @@ const CLASSES_CARRARA := {
 	# (ca `ginestra_bush`), florile raman pe atlas, galbene. Zero materiale noi: toate exista pe pista.
 	"stone_tower": {"StoneTower_Stone": _CRR_MARBLE},
 	"ginestra_fiorita": {"GinestraBloom_Stems": Palette.TRI_PREFIX + "macchia"},
-	# Castanul (inlocuieste fagul Transfagarasan pe Carrara). Masurat pe captura de joc (--vitrina,
-	# fractia 0,01), pixelii coroanei: fagul pe `tf_beech` iese H 112 / S 0,69 (verde saturat,
-	# „blob verde"), bara_poi_G.png are coroanele la H ~70 / S ~0,40. Castanul pe atlas
-	# (CACTUS_GREEN 12) iesea H 95 / S 0,82 si cu stratul de detaliu al atlasului in dungi drepte.
-	# Pe `macchia` (frunza lata, deja pe pista prin ginestra) cu tenta oliv COAPTA in vertex color
-	# (G si B taiate, build_crr_kit_a_lipsa.py `_leaf_tint`): H 84 / S 0,57, varfurile galben-oliv.
-	# Zero materiale noi (macchia exista); clasa `tf_beech` nu poate ajunge la oliv: dala ei n-are
-	# rosu, iar vertex color-ul doar intuneca.
-	"chestnut_tree_a": {"Chestnut_Leaves": Palette.TRI_PREFIX + "macchia"},
-	"chestnut_tree_b": {"Chestnut_Leaves": Palette.TRI_PREFIX + "macchia"},
+	# Castanul (inlocuieste fagul Transfagarasan pe Carrara). COROANA PUNCTATA din dec 2026
+	# (tools/blender/build_carrara_trees.py, vezi `Palette.CROWN_PREFIX`): de aproape miezul
+	# `*_Core` + cardurile `*_Leaves`, de departe (padurea `MeshForest`, peste `lod_m`) masa
+	# `*_Crown` pe culoarea plata a slotului. Trunchiul ramane pe atlas (LOG_DARK 28 cu dungi
+	# WOOD 9 in spirala). Pana atunci coroana era un singur nod `Chestnut_Leaves` pe clasa
+	# `macchia` cu tenta oliv coapta (H 84 / S 0,57 pe captura); oliv-ul inchis e acum in
+	# culoarea absoluta a cardurilor, potrivita pe capturile de dinainte.
+	"chestnut_tree_a": {"CrrChestnut_A_Crown": Palette.CROWN_PREFIX,
+		"CrrChestnut_A_Core": Palette.CORE_PREFIX,
+		"CrrChestnut_A_Leaves": Palette.LEAF_PREFIX},
+	"chestnut_tree_b": {"CrrChestnut_B_Crown": Palette.CROWN_PREFIX,
+		"CrrChestnut_B_Core": Palette.CORE_PREFIX,
+		"CrrChestnut_B_Leaves": Palette.LEAF_PREFIX},
 }
 ## Clasele kitului Ha Long (Track22): piatra de carst, pe FISIER si pe numele
 ## nodului. Pana la #598 pista n-avea NICIO intrare aici, deci turnurile,
@@ -2442,7 +2646,8 @@ const CLASSES_TRANSFAGARASAN := {
 		"Cascada_Roof": Palette.ATLAS_PREFIX},
 	"stana": {"Stana_Roof": Palette.ATLAS_PREFIX},
 	"jneapan_a": _TF_JNEAPAN_BUSH, "jneapan_b": _TF_JNEAPAN_BUSH,
-	"beech_tree_a": _TF_BEECH_TREE, "beech_tree_b": _TF_BEECH_TREE,
+	# Fagii (beech_tree_a/b) au iesit de aici in dec 2026: coroana punctata, mapata in
+	# CLASSES_BY_MODEL (stolurile citesc doar maparea globala, vezi FlockProp._stipple_parts).
 	"bujor_de_munte": {"Bujor_Bloom": _TF_BLOOM},
 }
 
@@ -2747,8 +2952,6 @@ const SLOT_REMAP_BY_GROUP := {
 ## si o remapare globala pe model le-ar fi schimbat si pe Track15.
 const SLOTS_CARRARA := {
 	"kamaz_truck": {7: Palette.RUST_METAL, 22: Palette.DRY_VEGETATION},
-	"beech_tree_a": {29: Palette.VOLCANIC_BLACK},
-	"beech_tree_b": {29: Palette.VOLCANIC_BLACK},
 	# Excavatorul: PAINTED_METAL 11 (albastrui) -> galben-spalacit 13; rugina 10 ramane.
 	"rusted_digger": {11: Palette.DRY_VEGETATION},
 }
@@ -2777,11 +2980,9 @@ const SLOT_REMAP_BY_THEME := {
 		"prometheus_statue": {27: Palette.DRY_VEGETATION},
 		"cabana_balea_cascada": {10: Palette.LARCH_RUST},
 		"stana": {6: Palette.MARBLE_GREY, 10: Palette.LARCH_RUST},
-		# Trunchiul fagului: scoarta neteda dar INCHISA, nu cremul slotului 29 (#B8B4AC).
-		# Mutata pe VOLCANIC_BLACK 20 (#55535A), fara material nou (tenta doar intuneca,
-		# dar un ATINT ar fi costat un material pentru un trunchi).
-		"beech_tree_a": {29: Palette.VOLCANIC_BLACK},
-		"beech_tree_b": {29: Palette.VOLCANIC_BLACK},
+		# Trunchiul fagului (beech_tree_a/b) a iesit de aici in dec 2026: GLB-ul cu coroana
+		# punctata il construieste direct pe gri (ASPHALT_EDGE + dungi MARBLE_GREY), iar o
+		# remapare de slot ar strica UV-urile cardurilor (sunt SEMINTE pentru shader).
 	},
 	# Angkor (Track24), jungla in masa (J, runda 2): trunchiurile copacilor-kit stau pe slotul 19 CORAL_SAND
 	# (crem-alb) si citeau ca mesteceni / padure moarta (4/4 critici orbi). Trec pe LOG_DARK 28 (brun

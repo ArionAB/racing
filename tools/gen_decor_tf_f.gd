@@ -70,7 +70,11 @@ const MODELS := {
 	"f_outcrop_c": ["PackedScene", "res://assets/models/transfagarasan/rocks/schist_outcrop_c.glb"],
 	"f_scree": ["PackedScene", "res://assets/models/transfagarasan/rocks/scree_cone.glb"],
 	"f_snow_wall": ["PackedScene", "res://assets/models/transfagarasan/structures/snow_wall.glb"],
-	"f_pines": ["PackedScene", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din trees/alpine_pines.glb (ramas al Alpilor)
+	"f_spruce_a": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"f_spruce_b": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"f_spruce_c": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"f_spruce_d": ["PackedScene", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"f_flower": ["PackedScene", "res://assets/models/flowers/flower_cluster.glb"],
 }
 
@@ -619,9 +623,10 @@ func _lot_spec(key: String) -> Dictionary:
 		"afin":
 			return {"model": "f_afin", "mesh": "Afin_Leaves", "cls": "", "nm": "F_Afin"}
 		"pine":
-			return {"model": "f_pines", "mesh": "Pine_" + parts[1].to_upper(), "cls": "", "nm": "F_Molid_" + parts[1] + "_" + parts[2]}
+			return {"model": "f_spruce_" + parts[1].to_lower(), "mesh": "", "cls": "", "nm": "F_Molid_" + parts[1] + "_" + parts[2]}
 		"trunk":
-			return {"model": "f_pines", "mesh": "Trunk_" + parts[1].to_upper(), "cls": "", "nm": "F_Trunchi_" + parts[1] + "_" + parts[2]}
+			# coroana punctata (dec 2026): trunchiul e in GLB-ul molidului, stolul separat a iesit
+			return {}
 		"snow":
 			return {"model": "f_snow_wall", "mesh": "SnowWall_B_Snow", "cls": "snow", "nm": "F_Banc_" + parts[1]}
 		"flori":
@@ -641,7 +646,7 @@ func _flock_block(key: String) -> Array[String]:
 	var d: Dictionary = _flocks[key]
 	var spec := _lot_spec(key)
 	var pos: PackedVector3Array = d["pos"]
-	if pos.is_empty():
+	if spec.is_empty() or pos.is_empty():
 		return lines
 	var scl: Array[Vector3] = []
 	scl.assign(d["scl"])

@@ -11,6 +11,8 @@
 #                       twin_chimney_gate (puntea sta la 12 m intre gaturi),
 #                       cracked_chimney_b (hornul culcat sta pe moloz),
 #                       uchisar_castle / erciyes (corpuri suprapuse).
+#                       Plopii (poplar_a/b, coroana punctata) la fel: doar
+#                       trunchiul atinge solul.
 #   --origin=center     piese care se ROSTOGOLESC: millstone_door. Vezi
 #                       `bake_ao(gradient="spherical")` din dio_lib.
 #   --allow-car-slots   sloturile 14-16 sunt rezervate masinilor; baloanele
@@ -82,7 +84,12 @@ echo "== sat si figuranti =="
 for n in cave_house_a cave_house_b cave_house_c dovecote farmhouse; do
   check "buildings/$n.glb"; done
 for n in carpet_terrace pottery_cart pot_stack; do check "props/$n.glb"; done
-for n in poplar_a poplar_b vine_row shrub_dry pigeon; do check "plants/$n.glb"; done
+# Plopii au coroana punctata (dec 2026, build_cappadocia_trees.py): patru noduri, iar
+# bugetul numara si masa de departe (`*_Crown`), pe care WorldProp o ascunde pe arborii
+# pusi ca nod. `--origin=assembly`: cardurile si pernele nu ating solul, doar trunchiul.
+check "plants/poplar_a.glb" 1500 --origin=assembly
+check "plants/poplar_b.glb" 1500 --origin=assembly
+for n in vine_row shrub_dry pigeon; do check "plants/$n.glb"; done
 
 echo
 echo "== fundal =="

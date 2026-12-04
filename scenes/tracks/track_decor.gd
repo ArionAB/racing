@@ -596,8 +596,13 @@ const MV_TALUS: Array[String] = ["rocks/talus_boulders_a.glb",
 
 ## Aceeasi clasa de salvie ca la DecorManual (`WorldProp.CLASSES_BY_THEME`), ca
 ## scatterul si piesele puse de mana sa fie aceeasi planta.
+## Ienuparul (dec 2026) e arbore cu coroana punctata: aceeasi mapare ca DecorManual
+## (`WorldProp.MV_JUNIPER`). In MultiMesh nu exista LOD pe instanta, deci covorul
+## poarta infatisarea de aproape (miez + carduri); masa de departe se ascunde in
+## `_mv_parts`, ca la arborii pusi ca nod.
 const MV_PLANT_CLASSES := {
 	"sagebrush": {"Sagebrush_Foliage": Palette.TRI_PREFIX + "mv_sage"},
+	"juniper": WorldProp.MV_JUNIPER,
 }
 const MV_TALUS_CLASSES := {"Talus_Scree": Palette.TRI_PREFIX + "mv_sandstone"}
 
@@ -1010,11 +1015,22 @@ static func _mv_parts(key: String) -> Array:
 			else:
 				Palette.apply_class_materials(node, MV_PLANT_CLASSES.get(
 					key.get_file().get_basename(), {}))
+				_mv_hide_crowns(node)
 	if node != null:
 		_mv_collect(node, Transform3D.IDENTITY, true, parts)
 		node.free()
 	_mv_tpl[key] = parts
 	return parts
+
+
+## Arbore punctat in covor: masa de departe (`*_Crown`) nu intra in MultiMesh
+## (`_mv_collect` sare nodurile ascunse), ramane miezul + cardurile.
+static func _mv_hide_crowns(n: Node) -> void:
+	for c in n.get_children():
+		_mv_hide_crowns(c)
+	var mi := n as MeshInstance3D
+	if mi != null and Palette.is_crown_material(mi.material_override):
+		mi.visible = false
 
 
 static func _mv_collect(n: Node3D, xf: Transform3D, is_root: bool,
@@ -1203,6 +1219,9 @@ const ISLAND_CLASSES := {
 	"BentPalm_Bark": "bark",
 	"Pandanus_Bark": "bark",
 	"Banyan_Bark": "bark",
+	# Banianul punctat de pe Track20 (okinawa/plants/banyan_tree.glb, dec 2026): aceeasi
+	# scoarta cu UV-uri. Pe Track08 nu exista nod cu numele asta.
+	"OkiBanyan_Trunk": "bark",
 	"Coral_Rock": Palette.TRI_PREFIX + "coral_rock",
 	"Tetrapod": "concrete",
 	"Sea_Wall": "concrete",
@@ -1224,8 +1243,9 @@ const ISLAND_CLASSES := {
 ## cu tenta slotului — vezi CLASS_TINT in palette.gd; pe `ice` curat, torosii
 ## ieseau piatra sparta palida), roca pe `alpine_granite` (Olkhonul e aceeasi
 ## geologie de sisturi ca Alpii, nu gresia rosiatica din `rock`).
-## `PineCrown`/`PineSnow` sunt partile pinului siberian spart la export
-## (build_baikal_forest.py), pe modelul pinilor alpini (PINE_CLASSES).
+## Pinul siberian nu mai e aici din dec 2026 (`PineCrown`/`PineSnow` pe
+## `pine_needles`/`snow`): e arbore cu coroana punctata, mapat in
+## WorldProp.CLASSES_BY_MODEL (vezi `_place_from_set`).
 const BAIKAL_CLASSES := {
 	"Toros": Palette.TRI_PREFIX + "ice_bloc",
 	"IceShards": Palette.TRI_PREFIX + "ice_bloc",
@@ -1240,8 +1260,6 @@ const BAIKAL_CLASSES := {
 	"Tunnel_Bore_Ice": Palette.TRI_PREFIX + "ice_bloc",
 	"Viaduct_Arch_Ice": Palette.TRI_PREFIX + "ice_bloc",
 	"BoulderLichen": Palette.TRI_PREFIX + "alpine_granite",
-	"PineCrown": Palette.TRI_PREFIX + "pine_needles",
-	"PineSnow": Palette.TRI_PREFIX + "snow",
 	# --- Roca insulei -----------------------------------------------------
 	#
 	# In #313 grota, coltii Samanului si faleza au ramas pe atlas, fiindca dala
@@ -1458,11 +1476,10 @@ const STROMBOLI_CLASSES := {
 	"Pier_Fittings": Palette.TRI_PREFIX + "rust_metal",
 	# --- Scoarta: `bark` --------------------------------------------------
 	#
-	# Trunchiuri de maslin si de smochin (slot 9). Coroanele raman pe atlas:
-	# verdele argintiu al maslinului e slotul 13, si e chiar identitatea
-	# etajului de jos. `Olive_Trunk_` prinde ambele variante A/B.
-	"Olive_Trunk_": Palette.TRI_PREFIX + "bark",
-	"Fig_Trunk": Palette.TRI_PREFIX + "bark",
+	# Trunchiurile de maslin si de smochin (`Olive_Trunk_`, `Fig_Trunk`) au iesit
+	# de aici in dec 2026: arborii au COROANA PUNCTATA (noduri `StrOlive_*` /
+	# `StrFig_*`, tools/blender/build_stromboli_trees.py) si maparea lor, cu tot
+	# cu scoarta, e `WorldProp.STR_OLIVE` / `STR_FIG` (vezi `_stromboli_classes`).
 	# --- Frunzisul: `macchia` ---------------------------------------------
 	#
 	# Pana in august 2026 TOT frunzisul pistei statea pe atlas, adica pe o
@@ -1485,8 +1502,8 @@ const STROMBOLI_CLASSES := {
 	#
 	#   Cane_Clump      slot 21 = 100%
 	#   Caper_Bush      slot 13 = 100%
-	#   Fig_Canopy      slot 21 = 100%
-	#   Olive_Canopy_A  slot 13 = 100%      (la fel B)
+	#   Fig_Canopy      slot 21 = 100%      (pana in dec 2026, vezi mai jos)
+	#   Olive_Canopy_A  slot 13 = 100%      (la fel B; idem)
 	#   Ginestra_A      slot 21 =  87%, slot 13 = 13%    (la fel B: 86/14)
 	#   Prickly_A       slot 21 =  98%, slot 23 =  2%
 	#   Prickly_B       slot 21 =  91%, slot 23 =  9%
@@ -1523,10 +1540,11 @@ const STROMBOLI_CLASSES := {
 	# suculent (slot 21) si tufa arsa de soare (slot 13). Costa zero
 	# triunghiuri si un material, si e chiar ce spune un flanc mediteranean
 	# despre cat de uscata e panta.
-	"Fig_Canopy": Palette.TRI_PREFIX + "macchia",           # slot 21
+	# Coroanele maslinului si smochinului (`Olive_Canopy_` -> macchia_dry,
+	# `Fig_Canopy` -> macchia) au iesit in dec 2026: sunt carduri punctate, cu
+	# culoarea in varf (maslinul pastreaza familia galben-oliv a lui macchia_dry).
 	"Prickly_": Palette.TRI_PREFIX + "macchia",             # slot 21, ambele
 	"Ginestra_": Palette.TRI_PREFIX + "macchia",            # 87% slot 21
-	"Olive_Canopy_": Palette.TRI_PREFIX + "macchia_dry",    # slot 13, ambele
 	"Caper_Bush": Palette.TRI_PREFIX + "macchia_dry",       # slot 13
 	# --- Lemnaria: `wood` -------------------------------------------------
 	#
@@ -1922,14 +1940,22 @@ static func _place_alpine_prop(parent: Node3D, spec: TrackDecorSpec,
 ##    de zece ori mai scump.
 const SCATTER_STROMBOLI: Array[Dictionary] = [
 	# --- etajul de jos: terase, masline, vita ---------------------------------
-	{"glb": "stromboli/trees/olive_tree", "node": "Olive_Trunk_A",
-		"extra": ["Olive_Canopy_A"], "bands": ["mid", "back"],
+	# Arborii au coroana punctata (dec 2026): trunchi + miez + carduri. Masa de
+	# departe (`*_Crown`) NU se ia: in MultiMesh nu exista LOD pe instanta, deci
+	# arborele poarta mereu infatisarea de aproape, ca arborii pusi ca nod (unde
+	# WorldProp o ascunde). Ascunsa n-ar fi ajuns: `TrackDecorBatch.bake` coace
+	# si nodurile ascunse — pe captura ieseau perne galbene pline.
+	{"glb": "stromboli/trees/olive_tree", "node": "StrOlive_A_Trunk",
+		"extra": ["StrOlive_A_Core", "StrOlive_A_Leaves"],
+		"bands": ["mid", "back"],
 		"weight": 1.4, "scale": [0.85, 1.15], "collide": "trunk"},
-	{"glb": "stromboli/trees/olive_tree", "node": "Olive_Trunk_B",
-		"extra": ["Olive_Canopy_B"], "bands": ["back", "far"],
+	{"glb": "stromboli/trees/olive_tree", "node": "StrOlive_B_Trunk",
+		"extra": ["StrOlive_B_Core", "StrOlive_B_Leaves"],
+		"bands": ["back", "far"],
 		"weight": 1.0, "scale": [0.85, 1.20], "collide": "trunk"},
-	{"glb": "stromboli/trees/fig_tree", "node": "Fig_Trunk",
-		"extra": ["Fig_Canopy"], "bands": ["mid", "back"],
+	{"glb": "stromboli/trees/fig_tree", "node": "StrFig_Trunk",
+		"extra": ["StrFig_Core", "StrFig_Leaves"],
+		"bands": ["mid", "back"],
 		"weight": 0.8, "scale": [0.85, 1.15], "collide": "trunk"},
 	# --- tufaris: ieftin, deci des ---------------------------------------------
 	{"glb": "stromboli/plants/caper_bush", "node": "Caper_Bush",
@@ -2097,11 +2123,66 @@ static func _place_from_set(parent: Node3D, set: Array, band_name: String,
 	elif not forced.is_empty():
 		Palette.apply_triplanar_class(model, forced)
 	else:
-		# Prin mapare, nu direct pe atlas: bolovanii cu licheni si coroanele
-		# pinilor isi iau clasa pictata, restul cade oricum pe materialul
-		# lumii (apply_class_materials face exact asta pentru nemapate).
-		Palette.apply_class_materials(model, classes)
+		# Prin mapare, nu direct pe atlas: bolovanii cu licheni isi iau clasa
+		# pictata, restul cade oricum pe materialul lumii (apply_class_materials
+		# face exact asta pentru nemapate).
+		var stipple := _stipple_classes(path.get_file().get_basename())
+		if stipple.is_empty():
+			Palette.apply_class_materials(model, classes)
+		else:
+			var merged := classes.duplicate()
+			merged.merge(stipple, true)
+			Palette.apply_class_materials(model, merged)
+			_strip_stipple_crown(model)
 	return true
+
+
+## Maparea scatter-ului Stromboli: STROMBOLI_CLASSES plus arborii punctati
+## (`WorldProp.STR_OLIVE` / `STR_FIG`, aceeasi mapare ca nodurile din scena).
+static var _str_classes: Dictionary = {}
+
+static func _stromboli_classes() -> Dictionary:
+	if _str_classes.is_empty():
+		_str_classes = STROMBOLI_CLASSES.duplicate()
+		_str_classes.merge(WorldProp.STR_OLIVE)
+		_str_classes.merge(WorldProp.STR_FIG)
+	return _str_classes
+
+
+## Arbore cu COROANA PUNCTATA in decorul din benzi (pinul siberian al Baikalului, dec
+## 2026): maparea lui e in `WorldProp.CLASSES_BY_MODEL` (globala, o citesc si nodurile din
+## scena), nu in maparea temei. Doar modelele care au carduri (`LEAF_PREFIX`) — un model
+## obisnuit din CLASSES_BY_MODEL (clasele lui de nod din scena) nu se amesteca aici. Nodurile
+## pe atlas raman nemapate (`apply_class_materials` nu stie de ATLAS_PREFIX; nemapat =
+## materialul lumii, adica tot atlasul).
+static func _stipple_classes(stem: String) -> Dictionary:
+	var out := {}
+	var mapping: Dictionary = WorldProp.CLASSES_BY_MODEL.get(stem, {})
+	if not mapping.values().has(Palette.LEAF_PREFIX):
+		return out
+	for part: String in mapping:
+		if String(mapping[part]) != Palette.ATLAS_PREFIX:
+			out[part] = mapping[part]
+	return out
+
+
+## Arborele punctat din benzi e mereu „de aproape" (decorul copt n-are LOD pe distanta):
+## masa de departe (`*_Crown`) se SCOATE — `TrackDecorBatch.bake` coace si nodurile ascunse
+## (lectia Stromboli) — iar cardurile nu arunca umbra (o arunca miezul), ca in
+## `FlockProp._add_stipple`.
+static func _strip_stipple_crown(root: Node) -> void:
+	var crowns: Array[Node] = []
+	for node in Palette._walk(root):
+		var mi := node as MeshInstance3D
+		if mi == null:
+			continue
+		if Palette.is_crown_material(mi.material_override):
+			crowns.append(mi)
+		elif Palette.is_leaf_material(mi.material_override):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in crowns:
+		c.get_parent().remove_child(c)
+		c.free()
 
 
 ## Iarna pe Baikal: piesele vin din SCATTER_BAIKAL (lista de mai sus). Ce urmeaza
@@ -2119,7 +2200,7 @@ static func _place_stromboli_prop(parent: Node3D, spec: TrackDecorSpec,
 		band: Dictionary, rng: RandomNumberGenerator, mat: Callable,
 		satellite: bool) -> void:
 	if _place_from_set(parent, SCATTER_STROMBOLI, String(band["name"]),
-			spec.position, rng, satellite, STROMBOLI_CLASSES):
+			spec.position, rng, satellite, _stromboli_classes()):
 		return
 	_add_scatter(parent, spec.position, rng, mat)
 
@@ -3373,7 +3454,8 @@ const OKI_PINE: String = "oki:plants/ryukyu_pine.glb"
 const OKI_CYCAD: String = "oki:plants/cycad.glb"
 const OKI_FAN: String = "oki:plants/fan_palm.glb"
 const OKI_BOUG: String = "oki:plants/bougainvillea.glb"
-const OKI_BANYAN: String = "old:trees/banyan.glb"
+## Banianul punctat (dec 2026): fisier nou al kitului; `trees/banyan.glb` ramane al Track08.
+const OKI_BANYAN: String = "oki:plants/banyan_tree.glb"
 const OKI_PANDANUS: String = "old:trees/pandanus.glb"
 const OKI_HIBISCUS: String = "old:plants/hibiscus_bush.glb"
 const OKI_NOTCH: Array[String] = ["oki:rocks/notch_rock_a.glb",
@@ -3474,16 +3556,40 @@ static func _oki_template(key: String) -> Node3D:
 		# Nodurile marcate ATLAS_PREFIX raman pe materialul lumii (= atlasul): pentru
 		# `apply_class_materials` asta inseamna "fara intrare in mapare".
 		var cls: Dictionary = {}
-		var all: Dictionary = WorldProp.CLASSES_OKINAWA.get(stem, {})
+		var all: Dictionary = WorldProp.CLASSES_OKINAWA.get(stem, {}).duplicate()
+		# Arborii cu coroana punctata (fukugi, pinul Ryukyu, banianul; dec 2026) sunt mapati in
+		# CLASSES_BY_MODEL, ca sa-i gaseasca si stolurile (`FlockProp._stipple_parts`).
+		all.merge(WorldProp.CLASSES_BY_MODEL.get(stem, {}))
 		for node_name: String in all:
 			if String(all[node_name]) != Palette.ATLAS_PREFIX:
 				cls[node_name] = all[node_name]
+		# Trunchiul banianului e pe scoarta cu UV-uri din ISLAND_CLASSES (pe nodurile din
+		# DecorManual o pune WorldProp din `prop_classes()`), nu in CLASSES_BY_MODEL.
+		if stem == "banyan_tree":
+			cls["OkiBanyan_Trunk"] = ISLAND_CLASSES["OkiBanyan_Trunk"]
 		Palette.apply_class_materials(node, cls)
-	elif stem == "banyan" or stem == "pandanus":
+		_oki_stipple_parts(node)
+	elif stem == "pandanus":
 		Palette.apply_class_materials(node, ISLAND_CLASSES)
 	else:
 		Palette.apply_world_material(node)
 	return node
+
+
+## Arbore punctat in covor: un MultiMesh n-are LOD pe instanta, deci covorul poarta
+## infatisarea de aproape, ca arborii pusi ca nod. Masa de departe (`*_Crown`) se
+## ascunde (`_mv_collect` sare nodurile ascunse); cardurile nu arunca umbra (shaderul
+## le strange oricum in pasa de umbra, o arunca miezul), ca in `FlockProp._add_stipple`.
+static func _oki_stipple_parts(n: Node) -> void:
+	for c in n.get_children():
+		_oki_stipple_parts(c)
+	var mi := n as MeshInstance3D
+	if mi == null:
+		return
+	if Palette.is_crown_material(mi.material_override):
+		mi.visible = false
+	elif Palette.is_leaf_material(mi.material_override):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Un loc bun pentru o planta? (departe de asfalt, pe uscat, nu in canal, nu pe

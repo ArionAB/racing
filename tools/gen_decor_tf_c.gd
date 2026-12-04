@@ -74,7 +74,12 @@ const RES := {
 	"outcrop_b": ["c_outcrop_b", "res://assets/models/transfagarasan/rocks/schist_outcrop_b.glb"],
 	"outcrop_c": ["c_outcrop_c", "res://assets/models/transfagarasan/rocks/schist_outcrop_c.glb"],
 	"scree": ["c_scree", "res://assets/models/transfagarasan/rocks/scree_cone.glb"],
-	"pines": ["c_pines", "res://assets/models/trees/alpine_pines.glb"],
+	# molizii cu coroana punctata (dec 2026): cate un GLB pe talie, fostele Pine_A..D din
+	# trees/alpine_pines.glb (ramas al Alpilor)
+	"spruce_a": ["c_spruce_a", "res://assets/models/transfagarasan/plants/spruce_a.glb"],
+	"spruce_b": ["c_spruce_b", "res://assets/models/transfagarasan/plants/spruce_b.glb"],
+	"spruce_c": ["c_spruce_c", "res://assets/models/transfagarasan/plants/spruce_c.glb"],
+	"spruce_d": ["c_spruce_d", "res://assets/models/transfagarasan/plants/spruce_d.glb"],
 	"bujor": ["c_bujor", "res://assets/models/transfagarasan/plants/bujor_de_munte.glb"],
 	"jneapan_a": ["c_jneapan_a", "res://assets/models/transfagarasan/plants/jneapan_a.glb"],
 	"jneapan_b": ["c_jneapan_b", "res://assets/models/transfagarasan/plants/jneapan_b.glb"],
@@ -408,13 +413,13 @@ func _slice(pos: Array, yaw: Array, sl: Array, which: int) -> Array:
 
 func _write() -> void:
 	for nm: String in PINES:
-		var tr := nm.replace("Pine_", "Trunk_")
 		var sc: Array = PINE_SCALE[nm]
 		for sl in 2:
 			var pp := _slice(_pine_pos[nm], _pine_yaw[nm], _pine_sl[nm], sl)
 			var sd := 5100 + PINES.find(nm) * 10 + sl
-			_flock("C_%s_S%d" % [nm, sl], "pines", nm, pp[0], pp[1], sc[0], sc[1], "tf_jneapan", sd)
-			_flock("C_%s_S%d" % [tr, sl], "pines", tr, pp[0], pp[1], sc[0], sc[1], "", sd)
+			# coroana punctata (dec 2026): UN stol pe tot molidul (`mesh_name` gol), trunchiul
+			# e in GLB; stolul de trunchi separat a iesit
+			_flock("C_%s_S%d" % [nm, sl], "spruce_" + nm.right(1).to_lower(), "", pp[0], pp[1], sc[0], sc[1], "", sd)
 	for sl in 2:
 		var b := _slice(_bujor_pos, _bujor_yaw, _patch_slice, sl)
 		_flock("C_BujorFloare_S%d" % sl, "bujor", "Bujor_Bloom", b[0], b[1], 1.0, 1.4, "atint:tf_bloom", 6201 + sl)

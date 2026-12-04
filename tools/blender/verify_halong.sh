@@ -154,16 +154,19 @@ echo "== vegetatie =="
 # --origin=assembly pe piesele cu FRUNZIS separat, din exact acelasi motiv ca
 # la turnuri (`Tower_Scrub`): o planta se sparge in lemn + frunze, fiindca la
 # integrare lemnul si frunzisul iau sloturi diferite (brief §0.6). Nodul de
-# frunze NU atinge niciodata pamantul — masurat pe GLB, `Ficus_Wood` merge de
+# frunze NU atinge niciodata pamantul — masurat pe GLB-ul din oct 2026, `Ficus_Wood` merge de
 # la 0,000 la 5,486 iar `Ficus_Leaf` de la 4,072 la 5,777. O garda per-nod ar
 # cere ca frunzele sa stea pe sol, ceea ce ar fi o planta culcata.
 # `scrub_tuft` rtamane pe --origin=base: tufa e UN nod (miez + frunze impreuna,
 # la 0,8 m nu merita spart), deci regula per-nod i se aplica si trebuie sa stea
 # pe sol.
-# 500, nu 400: coroana remodelata (lata si joasa, dupa verdictul la volan)
-# costa mai mult decat una ingusta pe trunchi lung.
-check "plants/karst_ficus_a.glb"             500 --origin=assembly
-check "plants/karst_ficus_b.glb"             500 --origin=assembly
+# Ficusul de carst, COROANA PUNCTATA din dec 2026 (build_halong_trees.py): patru
+# noduri (`HlFicus_*_Trunk/_Crown/_Core/_Leaves`), iar coroana, miezul si cardurile
+# nu ating solul — de aici --origin=assembly. Bugetul numara si masa de departe
+# (`*_Crown`, ~580 tri), pe care WorldProp o ascunde pe arborii pusi ca nod; costul
+# real al cardurilor e in ARIE (pixeli), nu in triunghiuri.
+check "plants/karst_ficus_a.glb"            2400 --origin=assembly
+check "plants/karst_ficus_b.glb"            2000 --origin=assembly
 check "plants/bamboo_clump.glb"              300 --origin=assembly
 check "plants/scrub_tuft.glb"                120
 

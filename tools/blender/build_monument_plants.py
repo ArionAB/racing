@@ -1,14 +1,15 @@
 """Monument Valley -- plantele (brief docs/asset_briefs/monumentvalley_kit.md §1.3).
 
   monumentvalley/plants/sagebrush.glb     salvie 1,0 x 1,4 m   (Sagebrush)
-  monumentvalley/plants/juniper.glb       ienupar 4 m          (Juniper_Trunk, Juniper_Crown)
   monumentvalley/plants/yucca.glb         yucca 1,2 m          (Yucca)
   monumentvalley/plants/rabbitbrush.glb   tufa cu flori 1,2 m  (Rabbitbrush, Rabbitbrush_Bloom)
   monumentvalley/plants/tumbleweed.glb    bila de crengute, diametru 0,9 m (Tumbleweed)
 
+Ienuparul (juniper.glb) a iesit de aici in dec 2026: e arbore cu COROANA PUNCTATA,
+construit de `build_monument_trees.py`. O rulare a scriptului asta nu-l mai atinge.
+
 Plantele mici se vor pune pe MultiMesh: un mesh compact, cat mai putine noduri
-(un nod per material cand materialul cere nod: floarea rabbitbrush, trunchiul
-ienuparului). Toate primitivele rotunde au segmente setate (CLAUDE.md).
+(un nod per material cand materialul cere nod: floarea rabbitbrush). Toate primitivele rotunde au segmente setate (CLAUDE.md).
 
 Rulare:
     D:/Blender/blender.exe --background --factory-startup \\
@@ -23,15 +24,12 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 SAGE = CACTUS_GREEN        # 12 oliv (varfuri / smocuri interioare)
 COPPER = LARCH_RUST        # 27 arama (tumbleweed)
-JUNI = CACTUS_GREEN        # 12 oliv (decis pe randarea masurata)
 BARK = WOOD                # 9
 DRY = DRY_VEGETATION       # 13
 BLOOM = CAR_YELLOW         # 16 (--allow-car-slots=Rabbitbrush_Bloom)
 
 AO_PLANT = dict(samples=16, dist=0.6, gradient="vertical",
                 low=0.55, high=1.0, power=0.9, floor=0.30)
-AO_TREE = dict(samples=16, dist=2.5, gradient="vertical",
-               low=0.50, high=1.0, power=0.85, floor=0.25)
 
 clear_built()
 
@@ -107,65 +105,6 @@ def build_sagebrush():
         b.blade([polar(0.28, a, 0.03), polar(0.50, a, 0.05), polar(0.66, a, 0.03)],
                 [0.0, 0.07, 0.0], 0.015, DRY)
     return [b.to_object("Sagebrush"), fo.to_object("Sagebrush_Foliage")]
-
-
-# ---------------------------------------------------------------------------
-def build_juniper():
-    """`juniper.png` -- elemente numarate pe decupare (revizia 3):
-
-    - TRUNCHI: NOROS, 3 tulpini rasucite care pornesc din pamant impreuna (baza
-      comuna ingusta), se desfac jos si se ramifica la 0,9-1,4 m; maro-rosietic
-      (WOOD), cu 2 ramuri joase aproape orizontale spre laturi;
-    - CROANE: 8 ciorchini TURTITI la inaltimi diferite (2 joase pe laturi, 3 la
-      mijloc, 3 sus), fiecare 5 bulgari, goluri de cer intre ei; oliv
-      (CACTUS_GREEN 12, fetele de jos inchise de AO);
-    - silueta: latime ~ inaltime (h/l ~0,9), varfuri neregulate.
-    Cote: 4 m inalt, ~4,5 m lat."""
-    t = Builder()
-    c = Builder()
-    ends = []     # (punct, azimut, scara ciorchinelui)
-
-    def twisted(a, lean, top_z, r0, r1, phase):
-        pts = []
-        n = 6
-        for i in range(n):
-            u = i / (n - 1.0)
-            ang = a + 55 * u * math.sin(phase + u)           # rasucire
-            rad = 0.22 + lean * u * u
-            pts.append(polar(rad, ang, top_z * u))
-        stem(t, pts, r0, r1, BARK, segments=7)
-        return pts
-
-    stems = [(15, 0.55, 1.40, 0.0), (135, 0.60, 1.15, 2.1), (255, 0.50, 1.50, 4.0)]
-    for k, (a, lean, tz, ph) in enumerate(stems):
-        pts = twisted(a, lean, tz, 0.20, 0.12, ph)
-        top = pts[-1]
-        for sgn, (dr, dz, scl) in zip((1, -1), ((0.95, 1.25 + 0.4 * k, 1.0),
-                                                (0.7, 1.0 + 0.5 * k, 0.9))):
-            aa = a + 50 * sgn
-            end = top + polar(dr, aa, dz)
-            stem(t, [top, top + polar(0.5 * dr, aa + 15 * sgn, 0.4 * dz), end],
-                 0.11, 0.045, BARK, segments=5)
-            ends.append((end, aa, scl))
-    # doua ramuri joase, aproape orizontale, spre laturi
-    for a, dr, z0 in ((190, 1.30, 0.55), (335, 1.40, 0.70)):
-        p0 = polar(0.35, a, z0)
-        end = polar(dr + 0.35, a, z0 + 0.55)
-        stem(t, [p0, polar(0.9, a + 10, z0 + 0.15), end], 0.12, 0.05, BARK,
-             segments=5)
-        ends.append((end, a, 0.85))
-
-    for k, (p, a, scl) in enumerate(ends):
-        R = 0.74 * scl + 0.1
-        for j, (da, dr, dz, sz) in enumerate(
-                [(0, 0.0, 0.10, 1.0), (80, 0.55, -0.02, 0.72),
-                 (190, 0.55, -0.04, 0.70), (290, 0.50, 0.16, 0.62),
-                 (140, 0.30, 0.42, 0.55)]):
-            cen = p + polar(dr * R, a + da, dz * R + 0.10)
-            lump(c, cen, (R * 1.30 * sz, R * 1.15 * sz, R * 0.85 * sz), JUNI,
-                 seed=50 + 7 * k + j, tilt_deg=5, azim_deg=a,
-                 segments=7, rings=3, deviation=0.30)
-    return [t.to_object("Juniper_Trunk"), c.to_object("Juniper_Crown")]
 
 
 # ---------------------------------------------------------------------------
@@ -305,8 +244,6 @@ def build_tumbleweed():
 if __name__ == "__main__" or True:
     emit(build_sagebrush(), "plants/sagebrush.glb", AO_PLANT,
          keep_xy=True, smooth_angle=55.0, budget=4000)
-    emit(build_juniper(), "plants/juniper.glb", AO_TREE,
-         keep_xy=True, smooth_angle=55.0, budget=6000)
     emit(build_yucca(), "plants/yucca.glb", AO_PLANT,
          keep_xy=True, smooth_angle=None, budget=3000)
     emit(build_rabbitbrush(), "plants/rabbitbrush.glb", AO_PLANT,

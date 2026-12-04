@@ -48,7 +48,9 @@ echo "== arborii (kit §1.2, grupa kit-c) =="
 check "plants/momiji_b.glb"           2500 --origin=assembly
 check "plants/momiji_c.glb"           3100 --origin=assembly
 check "plants/ginkgo.glb"             3100 --origin=assembly --allow-car-slots=Ginkgo_Crown
-check "plants/niwaki_pine.glb"         750 --origin=assembly
+# niwaki: coroana punctata (dec 2026, build_kyoto_niwaki.py); bugetul numara si masa
+# de departe (`Niwaki_Crown`), pe care WorldProp o ascunde pe arborii pusi ca nod.
+check "plants/niwaki_pine.glb"        2600 --origin=assembly
 
 echo
 echo "== orasul (kit §1.6, grupa kit-d) =="

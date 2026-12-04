@@ -60,6 +60,11 @@ const TRUNK_RADIUS := {
 	# sub 0,65 m), deci raza a coborat pe trunchiul nou.
 	"fukugi_tree_a": 0.25, "fukugi_tree_b": 0.25, "fukugi_tree_c": 0.25,
 	"ryukyu_pine": 0.6, "fan_palm": 0.35, "convex_mirror": 0.1,
+	# Banianul punctat (okinawa/plants/banyan_tree.glb, dec 2026): stalpul de tulpini
+	# sudate are r 0,62-0,74 (cu caneluri ~0,85) la y 0,3..1 m; asezat la scara 1,3-1,6,
+	# deci ~1,0 pe sol (cat dadea si AABB-ul vechiului `banyan`, 0,13 x latimea).
+	# Radacinile-stalp de sub coroana raman fara corp: sunt subtiri si stau la 27+ m de drum.
+	"banyan_tree": 1.0,
 	# San Francisco, valul 2: coroana chiparosului are 10-13 m (AABB-ul ar da un stalp de
 	# 3 m); raza pe trunchiul de la baza (O 1,76-2,34 cu contraforturi, measure_sf_plants.py).
 	# Stalpii si arborele de strada: raza fusului (O 0,35 / 0,25 / ~0,4).
@@ -141,7 +146,7 @@ const PROP_COLLISION := {
 	"birch_winter_b": "trunk", "birch_winter_c": "trunk",
 	"pine_siberian_a": "trunk", "pine_siberian_b": "trunk",
 	"coconut_palm": "trunk", "beach_palm_bent": "trunk",
-	"pandanus": "trunk", "banyan": "trunk",
+	"pandanus": "trunk", "banyan": "trunk", "banyan_tree": "trunk",
 	"serge_pole_a": "trunk", "serge_pole_b": "trunk", "serge_pole_c": "trunk",
 	"village_signpost": "trunk", "power_pylon_soviet": "trunk",
 	"well_crane": "trunk",
@@ -1401,6 +1406,19 @@ const CLASSES_BY_MODEL := {
 		"RyukyuPine_Trunk": Palette.ATLAS_PREFIX,
 		"RyukyuPine_Crown": Palette.CROWN_PREFIX, "RyukyuPine_Core": Palette.CORE_PREFIX,
 		"RyukyuPine_Leaves": Palette.LEAF_PREFIX,
+	},
+	# Banianul (gajumaru) din Okinawa, DEC 2026, fisier NOU `okinawa/plants/banyan_tree.glb`
+	# (tools/blender/build_okinawa_banyan.py), doar pe Track20: `trees/banyan.glb` ramane
+	# al bancului de test Track08, cu `Banyan_Bark` -> `bark` din ISLAND_CLASSES. Trunchiul
+	# (tulpini, crengi, radacini aeriene) pastreaza scoarta `bark` (UV-uri cubice, aceeasi
+	# culoare pe ecran ca azi); prefixul `OkiBanyan_` nu se loveste de `Banyan_`.
+	# Trunchiul NU e aici: o clasa fara prefix din CLASSES_BY_MODEL iese TRIPLANARA
+	# (`_model_class_material`), adica un material nou pe pista (masurat: 27 -> 28). Scoarta
+	# cu UV-uri vine din `prop_classes()` (ISLAND_CLASSES["OkiBanyan_Trunk"]), aceeasi
+	# instanta ca la pandanus; covorul o ia de acolo (`TrackDecor._oki_template`).
+	"banyan_tree": {
+		"OkiBanyan_Crown": Palette.CROWN_PREFIX, "OkiBanyan_Core": Palette.CORE_PREFIX,
+		"OkiBanyan_Leaves": Palette.LEAF_PREFIX,
 	},
 	# inca_house_b (ruina) si fountain_basin NU intra: vezi nota de respingere
 	# de sub CLASS_TEXTURES["inca_stone"] din palette.gd.

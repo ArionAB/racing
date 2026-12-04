@@ -4345,7 +4345,7 @@ static func themes() -> Dictionary:
 		# varfurile de pe GPU pentru fiecare nod ramas WorldProp (~3,7 s din incarcare).
 		"prop_foot_cache": true,
 		"prop_contact_flat": ["hibiscus_bush", "cycad", "bougainvillea", "pandanus", "fan_palm",
-			"fukugi_tree_a", "fukugi_tree_b", "fukugi_tree_c", "ryukyu_pine", "banyan"],
+			"fukugi_tree_a", "fukugi_tree_b", "fukugi_tree_c", "ryukyu_pine", "banyan_tree"],
 		# Inelele 3D de fundal (Ie si trei Kerama, 230-340 m, pozitii fixe in mare)
 		# sunt SCOASE din nov 2026: departarea o da banda de orizont (`sky_band`),
 		# cu Ie-jima si conul ei la NV si Kerama la V-SV, la kilometri. Siluetele 3D

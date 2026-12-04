@@ -27,7 +27,7 @@ const RES := {
 	"fukugi_c": M_OK + "plants/fukugi_tree_c.glb",
 	"cycad": M_OK + "plants/cycad.glb",
 	"bougainvillea": M_OK + "plants/bougainvillea.glb",
-	"banyan": "res://assets/models/trees/banyan.glb",
+	"banyan": "res://assets/models/okinawa/plants/banyan_tree.glb",
 	"hibiscus": "res://assets/models/plants/hibiscus_bush.glb",
 	"shisa": "res://assets/models/props/shisa_statue.glb",
 	"shisa_c": "res://assets/models/props/shisa_statue_closed.glb",

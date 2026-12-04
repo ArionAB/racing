@@ -616,20 +616,25 @@ func _check_texts() -> void:
 	var hud := RaceHUD.new()
 	add_child(hud)
 	await get_tree().process_frame
-	var rows: Array[Dictionary] = [{"name": "1. Tu (Taxi)", "color": Color.WHITE,
-		"right": "", "is_player": true}]
-	hud.show_results("RESULTS — TEST\n3RD PLACE +1  =  1 PTS", rows, "BACK TO CAREER", banner)
-	var box: VBoxContainer = hud.get("_results_box")
-	var label := box.get_node_or_null("NewCarLabel") as Label
-	_check("7", label != null and label.visible and "POLICE" in label.text,
+	var rows: Array[Dictionary] = [{"rank": 1, "name": "Tu", "car": "Taxi",
+		"color": Color.WHITE, "right": "", "is_player": true}]
+	var view := {"kicker": "CAREER", "headline": "RACE COMPLETE!",
+		"note": "3RD PLACE +1  =  1 PTS", "banner": banner, "track": "TEST",
+		"panel_title": "RACE RESULTS", "rows": rows, "primary": "BACK TO CAREER"}
+	hud.show_results(view)
+	var label := hud.results.find_child("NewCarLabel", true, false) as Label
+	_check("7", label != null and label.is_visible_in_tree() and "POLICE" in label.text,
 		"eticheta NewCarLabel din RaceHUD arata Politia ('%s')"
 			% (label.text if label != null else "<lipsa>"))
-	_check("7", box.get_child(0) is Label and box.get_child(1) == label,
-		"titlul ramane pe pozitia 0, randul masinii imediat sub el")
+	_check("7", hud.results.banner_text() == banner and hud.results.note_text() != "",
+		"vestea sta pe randul ei, langa punctele cursei")
 	# Fara masina noua: niciun rand in plus (cursa rapida, cupa, contratimp).
-	hud.show_results("RESULTS — TEST", rows, "RESTART")
-	_check("7", box.get_node_or_null("NewCarLabel") == null,
-		"fara masina noua panoul nu are randul NEW CAR")
+	view.banner = ""
+	view.note = ""
+	view.primary = "RESTART"
+	hud.show_results(view)
+	_check("7", not label.is_visible_in_tree() and hud.results.banner_text() == "",
+		"fara masina noua ecranul nu are randul NEW CAR")
 	_check("7", Race.new_cars_text([&"hotrod", &"tow_truck"]) == "NEW CAR: HOT ROD\nNEW CAR: TOW TRUCK",
 		"doua praguri odata: doua randuri ('%s')"
 			% Race.new_cars_text([&"hotrod", &"tow_truck"]).replace("\n", " | "))

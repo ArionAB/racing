@@ -281,28 +281,41 @@ msgstr "5º"
 msgid "6th"
 msgstr "6º"
 
-#: scenes/race/race.gd:885
-msgid "+%d pts  (total %d)"
-msgstr "+%d pt  (totale %d)"
-
 #: scenes/race/race.gd:889
 msgid "RECORD!"
 msgstr "RECORD!"
 
-#. %s = track name.
-#: scenes/race/race.gd:897
-msgid "RESULTS — %s"
-msgstr "RISULTATI — %s"
+#. Big title of the screen shown after every race, over the podium.
+#: scenes/race/race.gd
+msgid "RACE COMPLETE!"
+msgstr "GARA CONCLUSA!"
+
+#. Header of the finishing-order list on the results screen.
+#: scenes/race/race.gd
+msgid "RACE RESULTS"
+msgstr "RISULTATI"
+
+#. Header of the cup points table on the results screen.
+#: scenes/race/race.gd
+msgid "CUP STANDINGS"
+msgstr "CLASSIFICA DELLA COPPA"
+
+#. Track card on the results screen: lap length, then laps in the race. km is the SI symbol.
+#: scenes/race/race.gd
+msgid "%.1f km  ·  %d LAP"
+msgid_plural "%.1f km  ·  %d LAPS"
+msgstr[0] "%.1f km  ·  %d GIRO"
+msgstr[1] "%.1f km  ·  %d GIRI"
 
 #: scenes/race/race.gd:902
 #: scenes/race/race.gd:906
 msgid "BACK TO CAREER"
 msgstr "TORNA ALLA CARRIERA"
 
-#. Cup name — race number / races in the cup — track name.
+#. Cup name — race number / races in the cup.
 #: scenes/race/race.gd:910
-msgid "%s — RACE %d/%d — %s"
-msgstr "%s — GARA %d/%d — %s"
+msgid "%s — RACE %d/%d"
+msgstr "%s — GARA %d/%d"
 
 #: scenes/race/race.gd:912
 msgid "FINAL STANDINGS"

@@ -250,25 +250,19 @@ func _check_race() -> void:
 	_check(first.contains(race.pilot_label(race.cars[hi])),
 		"egalitate la 30: %s (locul 2 in ultima cursa) e inaintea lui %s — \"%s\""
 			% [race.cars[hi].pilot_name, race.cars[lo].pilot_name, first])
-	_check(_results_title(race).begins_with(cup.display_name + " WINNER"),
-		"titlul final: \"%s\"" % _results_title(race))
+	_check(race.hud.results.headline_text().begins_with(cup.display_name + " WINNER"),
+		"titlul final: \"%s\"" % race.hud.results.headline_text())
 	GameState.track_scene_override = ""
 
 
+## Randul mic de deasupra titlului: in cupa, numele cupei si cursa.
 func _results_title(race: Race) -> String:
-	var box: VBoxContainer = race.hud.get("_results_box")
-	return (box.get_child(0) as Label).text if box.get_child_count() > 0 else ""
+	return race.hud.results.kicker_text()
 
 
-## Numele de pe randurile clasamentului (al doilea Label din fiecare rand).
+## Numele de pe randurile clasamentului.
 func _results_rows(race: Race) -> Array[String]:
-	var out: Array[String] = []
-	var box: VBoxContainer = race.hud.get("_results_box")
-	for child in box.get_children():
-		if child is HBoxContainer and child.get_child_count() >= 2 \
-				and child.get_child(1) is Label:
-			out.append((child.get_child(1) as Label).text)
-	return out
+	return race.hud.results.row_texts("Name")
 
 
 func _finish() -> void:

@@ -424,9 +424,9 @@ func _check_race_kept() -> void:
 	Career.leave()
 
 
+## Randul de sub titlu: in cariera, punctele cursei.
 func _results_title(race: Race) -> String:
-	var box: VBoxContainer = race.hud.get("_results_box")
-	return (box.get_child(0) as Label).text if box != null and box.get_child_count() > 0 else ""
+	return race.hud.results.note_text()
 
 
 # ------------------------------------------- 2b. cursa reala: RESET cerut

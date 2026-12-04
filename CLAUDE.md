@@ -108,6 +108,29 @@ pur plus haosul fizic, nu proiectilele.
     contează. CONTINUE reia cupa cu mașina ei; RESET cere două atingeri (SURE?,
     3 s; schimbarea nivelului îl dezarmează) și șterge doar (cupă, nivel).
     Save nepotrivit = absent. Garda: `ProbeWorldCupSave`.
+- **Podium după fiecare cursă** ✓ (dec 2026, după macheta dezvoltatorului):
+  la 1,5 s după sosire, o tăietură pe întuneric urcă primele trei mașini pe un
+  podium pus de-a latul șoselei, lângă linia de start, cu pista ca fundal
+  (`RacePodium`, `scenes/race/podium/`). Pe trepte stau **modelele mașinilor
+  din cursă** (`Car.retire_to_display`; corpurile rămân oprite și nevăzute), nu
+  copii. Podiumul e doar imagine, fără coliziune: corpurile mobile care intră
+  în scenă se ascund, poarta de start la fel, iar noaptea se aprinde o lumină
+  de umplere. Ecranul e `ResultsScreen` (`scenes/ui/`): banda cu titlul,
+  cartonașul pistei, câte o etichetă deasupra fiecărei mașini, panoul din
+  dreapta și butoanele jos-dreapta — surde 0,8 s, fiindcă stau sub degetul care
+  ținea gazul.
+  - **Cursă rapidă și carieră: ordinea sosirii cu ecartul față de jucător.**
+    Exact pentru cei din față (minus), estimat pentru cei din spate (plus: de
+    cât timp ai trecut tu prin locul în care se află ei — ecartul de pe pistă,
+    `RaceGaps`), înghețat în clipa sosirii tale, ca și ordinea.
+  - **Cupă: clasamentul cupei** (punctele cursei, „+6”, și totalul), iar
+    ecranul final urcă pe podium primii trei ai cupei, nu ai ultimei curse.
+  - **Treptele sunt blocuri de piatră** (`PodiumBlock`, cerute de dezvoltator
+    după machetă): muchii rotunjite și ciobite, cifra în relief, cununa de
+    lauri la locul 1. Uzura e pictată în `podium_stone.gdshader` — **pete
+    late, cerute explicit**, nu stratul de granulație stins pe obiecte; nu se
+    ia drept precedent pentru decor.
+  - Gărzi: `ProbePodium` (6 sabotaje) și `ProbeRaceGaps` (3 sabotaje).
 - Touch controls: **numai butoane** — ◀ ▶ viraj (stânga-jos), ▲ gaz și ▼
   frână/marșarier (dreapta-jos, ca o pereche de pedale), TURBO/DRIFT pe rândul
   de deasupra lor ✔ — validat pe iPhone (oct 2026, trei iterații).

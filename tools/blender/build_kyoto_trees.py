@@ -4,7 +4,9 @@
   kyoto/plants/momiji_b.glb    artar rosu-portocaliu, 3 etaje inguste (LAVA_ORANGE)
   kyoto/plants/momiji_c.glb    artar ruginiu, tabular asimetric (LARCH_RUST)
   kyoto/plants/ginkgo.glb      ginkgo auriu in con (CAR_YELLOW, --allow-car-slots)
-  kyoto/plants/niwaki_pine.glb pin tuns in nori (TROPICAL_GREEN)
+
+Pinul niwaki (`kyoto/plants/niwaki_pine.glb`) s-a mutat in dec 2026 in
+build_kyoto_niwaki.py, cu coroana punctata: scriptul asta nu-l mai scrie.
 
 Fiecare copac = DOUA noduri: `<Nume>_Trunk` si `<Nume>_Crown` (clasele se leaga
 per nod, brief pistei §5.6). Coroana e din ciorchini turtiti cu margine lobata,
@@ -32,7 +34,7 @@ AO_TREE = dict(gradient="vertical",
 
 # Frunzis din carduri punctate (`leaf_cards`): carduri per arbore (2 triunghiuri
 # fiecare, ~14 puncte decupate in shader), culoarea de baza si cea a sclipirilor.
-# 0 carduri = arborele vechi. Pinul niwaki ramane sculptat in nori.
+# 0 carduri = arborele vechi.
 #                 carduri  baza (slotul coroanei)   sclipiri
 CARDS = {
     "momiji_a": (280, "BB3522", "E8622D"),     # carmin KERB_RED, sclipiri portocalii
@@ -207,45 +209,6 @@ def build_ginkgo():
                  subdiv=3, jag=0.34, limb_w=(0.55, 0.4), cards=CARDS["ginkgo"])
 
 
-def build_niwaki_pine():
-    """`niwaki_pine.png` + contract: pin tuns in NORI.
-
-    - trunchi SINUOS (S-uri), gros jos (Ø ~1,1 m) si subtiat sus, ~4 m;
-    - 5 etaje PLATE de muschi verde (nori), fiecare pe o creanga ORIZONTALA
-      lunga: varf 1 (centru, sus), 2 mijlocii (stanga mai sus, dreapta), 2
-      joase (stanga extinsa, dreapta extinsa);
-    - nori = icosfera subdiv 1 foarte turtita (rz/rx ~0,3), fete mari fatetate;
-    - ~5 m inalt x ~7 m lat (h/l ~0,7); trunchiul se vede intre nori.
-    - doua noduri: Pine_Trunk (WOOD), Pine_Crown (TROPICAL_GREEN).
-    """
-    pads = [
-        (0.2, 0.0, 4.3, 1.5, 1.35, 0.6),     # varf
-        (-2.2, 0.2, 3.2, 1.5, 1.35, 0.58),     # mijloc stanga
-        (2.3, -0.1, 2.95, 1.5, 1.3, 0.58),   # mijloc dreapta
-        (-2.7, 0.1, 1.55, 1.5, 1.3, 0.58),   # jos stanga
-        (2.8, 0.3, 1.3, 1.5, 1.25, 0.56),    # jos dreapta
-    ]
-
-    def trunk(tr, bark):
-        # S sinuos din frustumuri scurte suprapuse (rotund, nu cutii)
-        n = 9
-        for i in range(n):
-            t = i / (n - 1.0)
-            z = 0.15 + t * 3.7
-            x = 0.32 * math.sin(t * 2 * math.pi * 1.1)
-            r = 0.9 - 0.55 * t
-            tr.frustum((x, 0.0, z), r * 1.05, r * 0.9, 0.7, bark, segments=7)
-        for tx, tz, th in ((-1.9, 3.0, 0.22), (2.0, 2.8, 0.22),
-                           (-2.4, 1.45, 0.24), (2.5, 1.2, 0.24)):
-            z0 = tz - 1.3
-            tr.beam((0.0, 0.0, z0), (tx * 0.5, 0.05, z0 + 0.45), (th * 1.5, th * 1.5), bark)
-            tr.beam((tx * 0.5, 0.05, z0 + 0.45), (tx, 0.1, tz - 0.35), (th, th), bark)
-        return (0.1, 0.0, 3.9)
-
-    return _tree("Pine", pads, [], TROPICAL_GREEN, seed=33, subdiv=2, jag=0.30,
-                 trunk_fn=trunk)
-
-
 def _emit_tree(fn, name, budget):
     clear_built()      # nume stabile de noduri (fara sufix .001)
     emit(list(fn()), "plants/%s.glb" % name, AO_TREE, bevel=0.0, smooth_angle=None,
@@ -256,5 +219,4 @@ _emit_tree(build_momiji_a, "momiji_a", 4200)
 _emit_tree(build_momiji_b, "momiji_b", 3500)
 _emit_tree(build_momiji_c, "momiji_c", 4200)
 _emit_tree(build_ginkgo, "ginkgo", 4600)
-_emit_tree(build_niwaki_pine, "niwaki_pine", 1500)
 report()

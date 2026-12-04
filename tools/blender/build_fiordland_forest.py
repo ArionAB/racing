@@ -1,14 +1,15 @@
 """Fiordland — Padurea (brief §1.4 din docs/asset_briefs/fiordland_kit.md).
 
-  fiordland/plants/beech_a.glb           fag argintiu 8 m
-  fiordland/plants/beech_b.glb           fag argintiu 11 m
-  fiordland/plants/beech_c.glb           fag argintiu 14 m
   fiordland/plants/beech_dead.glb        fag uscat 9 m
-  fiordland/plants/rata_tree.glb         rata in floare 5 m
   fiordland/plants/tussock_clump.glb     smoc de tussock 0.8 m
   fiordland/props/stump.glb              ciot cu muschi 1.0 m
   fiordland/props/driftwood.glb          trunchi pe mal 4 m
   fiordland/structures/chasm_bridge_rail.glb   balustrade pod, 40 m
+
+DEC 2026: fagii (beech_a/b/c) si rata au iesit de aici. Au devenit arbori cu
+COROANA PUNCTATA in `build_fiordland_trees.py` (aceleasi fisiere, aceleasi cote);
+o rulare a scriptului asta nu-i mai suprascrie. Notele de mai jos despre fagi
+descriu kitul din nov 2026.
 
 BEECH_A INTAI, verificat pe silueta (goluri intre etaje) si pe buget (<300)
 INAINTE de b/c (brief §3, val 2). Trunchi NEGRU (LOG_DARK) si SUBTIRE
@@ -36,9 +37,7 @@ from mathutils import Matrix, Vector
 
 # Sloturile legale pe Fiordland (brief §0.4).
 TRUNK = LOG_DARK              # trunchiuri negre, umbra adanca de padure, lemn putred
-CROWN = TROPICAL_GREEN        # coronament de fag, muschi pe piatra
 MOSS = CACTUS_GREEN           # tussock, muschi uscat, iarba oliv
-FLOWER = KERB_RED             # flori de rata (accent rar)
 WOOD_SLOT = WOOD              # scanduri, barne, cheiul de lemn
 
 AO_TREE = dict(samples=16, dist=5.0, gradient="vertical",
@@ -86,142 +85,6 @@ def _trunk_at(pts, z):
             t = (z - p0.z) / max(p1.z - p0.z, 1e-6)
             return p0.lerp(p1, t)
     return pts[-1].copy() if z > pts[-1].z else pts[0].copy()
-
-
-def _make_trunk(bt, top_z, r_mid, lean_to, seg=6, flare=1.45):
-    """Trunchi cu EVAZARE la baza (planșa: baza se lateste in 3-4 radacini),
-    subtiindu-se spre varf; liderul urca pana sub masa cea mai de sus."""
-    fr = [0.0, 0.05, 0.16, 0.45, 0.72, 1.0]
-    rr = [flare, 1.18, 1.0, 0.82, 0.58, 0.34]
-    pts = [Vector((lean_to[0] * t ** 1.6, lean_to[1] * t ** 1.6, top_z * t))
-           for t in fr]
-    bt.taper_sweep(pts, [r_mid * r for r in rr], TRUNK, segments=seg)
-    return pts
-
-
-def _roots(bt, r_mid, n, seed, seg=4):
-    """Radacini joase, care pleaca din evazarea trunchiului si intra in sol."""
-    rand = _lcg(seed)
-    for k in range(n):
-        a = 2.0 * math.pi * k / n + rand() * 0.7
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        L = r_mid * (2.1 + rand() * 0.6)
-        bt.taper_sweep([d * (r_mid * 0.7) + Vector((0, 0, r_mid * 0.75)),
-                        d * (L * 0.55) + Vector((0, 0, r_mid * 0.30)),
-                        d * L + Vector((0, 0, 0.0))],
-                       [r_mid * 0.55, r_mid * 0.38, r_mid * 0.06], TRUNK,
-                       segments=seg)
-
-
-def _branches(bt, clumps, tpts, r_mid, r_factor=0.5, split_lo=0.42, seg=5):
-    """Ramuri groase care pleaca din FURCA trunchiului (V clar) spre masele
-    de coroana: masele joase pleaca chiar din furca, cele inalte mai sus pe
-    lider. Ramura urca aproape vertical intai, apoi se departeaza (arc)."""
-    top_z = tpts[-1].z
-    split_z = split_lo * top_z
-    for (c, wx, wy, hz) in clumps:
-        horiz = math.hypot(c.x, c.y)
-        if horiz < 0.3 and c.z > top_z * 0.75:
-            continue
-        t = min(max((c.z - split_z) / max(top_z - split_z, 1e-6), 0.0), 1.0)
-        z_a = split_z + t * 0.8 * (c.z - 0.4 - split_z)
-        if z_a > c.z - 0.3:
-            z_a = c.z * 0.7
-        p0 = _trunk_at(tpts, z_a)
-        tgt = Vector((c.x, c.y, c.z - 0.15 * hz))
-        if (tgt - p0).length < 0.35:
-            continue
-        mid = p0.lerp(tgt, 0.45)
-        mid.z = p0.z + (tgt.z - p0.z) * 0.75
-        r0 = r_mid * r_factor * (1.0 if t < 0.3 else 0.85)
-        bt.taper_sweep([p0, mid, tgt], [r0, r0 * 0.66, r0 * 0.25], TRUNK,
-                       segments=seg)
-
-
-def _clump_records(spec, ppm, axis_x, base_y, k, dspan, grow=1.22):
-    kx, ky, kz = k
-    out = []
-    for (px, py, w, h, df) in spec:
-        out.append((Vector(((px - axis_x) / ppm * kx, df * dspan * ky,
-                            (base_y - py) / ppm * kz)),
-                    w / ppm * (0.55 + 0.45 * kx) * grow,
-                    w / ppm * (0.55 + 0.45 * ky) * 0.95 * grow,
-                    h / ppm * kz * (0.85 + 0.2 * grow)))
-    return out
-
-
-# --- beech (fag argintiu) ----------------------------------------------------
-#
-# Layout citit de pe decupare: (x_px, y_px, latime_px, inaltime_px, adancime
-# in [-1,1]). Coroana = 9 mase fatetate in ETAJE cu cer intre ele, mai late
-# decat inalte; trunchi gros cu evazare + 4 radacini, ramuri groase.
-
-BEECH_A_SPEC = [
-    (160, 48, 120, 66, 0.0),      # cupola de sus
-    (103, 98, 82, 54, -0.7),      # sus-stanga
-    (215, 122, 104, 66, 0.5),     # sus-dreapta
-    (130, 128, 52, 40, 0.15),     # umplutura dintre ele
-    (78, 160, 128, 80, 0.7),      # mijloc-stanga, masa mare
-    (198, 186, 100, 58, 0.95),    # mijloc-fata
-    (276, 214, 94, 70, -0.45),    # dreapta
-    (76, 240, 108, 40, -0.8),     # etajul de jos, stanga
-    (206, 242, 70, 34, 0.55),     # etajul de jos, dreapta
-]
-BEECH_B_SPEC = [
-    (190, 40, 80, 60, 0.0),
-    (150, 80, 90, 55, -0.7),
-    (295, 108, 100, 50, 0.4),
-    (215, 112, 52, 40, -0.2),
-    (160, 155, 85, 60, 0.8),
-    (255, 160, 130, 60, -0.5),
-    (97, 218, 110, 80, 0.9),       # ramura joasa pe o parte, ca pe planșă
-    (290, 224, 80, 55, -0.7),
-]
-BEECH_C_SPEC = [
-    (205, 40, 95, 50, 0.0),
-    (152, 85, 90, 55, -0.8),
-    (250, 100, 95, 55, 0.6),
-    (205, 118, 42, 40, 0.1),
-    (102, 130, 105, 65, 0.7),
-    (170, 166, 95, 55, -0.4),
-    (290, 186, 130, 60, -0.6),
-    (130, 236, 90, 40, 0.9),
-    (285, 262, 120, 50, 0.5),
-]
-
-
-def build_beech(spec, ppm, axis_x, base_y, target, r_mid, seed, dspan):
-    def assemble(k):
-        clumps = _clump_records(spec, ppm, axis_x, base_y, k, dspan, grow=1.5)
-        bc = Builder()
-        allf = set()
-        for i, (c, wx, wy, hz) in enumerate(clumps):
-            # mase ROTUNJITE (v3): inaltime/latime ~0.72, nu discuri
-            hh = max(hz, 0.72 * 0.5 * (wx + wy))
-            allf |= bc.boulder((c.x, c.y, c.z), (wx, wy, hh * 0.95), CROWN,
-                               seed=seed + i * 13, segments=8, rings=3,
-                               deviation=0.16)
-            br = _lcg(seed + i * 7)
-            ph = 2.0 * math.pi * br()
-            # lob suplimentar atarnat spre exterior (margine de conopida)
-            allf |= bc.boulder(
-                (c.x + math.cos(ph) * wx * 0.40, c.y + math.sin(ph) * wy * 0.40,
-                 c.z - hh * 0.22),
-                (wx * 0.55, wy * 0.55, hh * 0.55), CROWN,
-                seed=seed + i * 31, segments=6, rings=2, deviation=0.18)
-        bc.retag(allf, TRUNK, where="down")
-        bc.retag(allf, CROWN, where="up")
-        top = max(clumps, key=lambda q: q[0].z)
-        top_z = top[0].z - top[3] * 0.30
-        bt = Builder()
-        tpts = _make_trunk(bt, top_z, r_mid, (top[0].x * 0.35, top[0].y * 0.35), flare=1.7)
-        _roots(bt, r_mid, 4, seed + 7)
-        _branches(bt, clumps, tpts, r_mid, r_factor=0.70, split_lo=0.42)
-        return [bt, bc]
-
-    (bt, bc), k = _fit(assemble, target, (1.0, 1.0, 1.0))
-    print("beech fit k=%.3f %.3f %.3f" % tuple(k))
-    return bt.to_object("Trunk"), bc.to_object("Crown")
 
 
 # --- beech_dead ----------------------------------------------------------------
@@ -343,82 +206,6 @@ def build_beech_dead():
             and (int(c.x * 7 + c.y * 5) % 4 == 0))
     return b.to_object("Beech_Dead")
 
-
-
-# --- rata_tree -----------------------------------------------------------------
-
-RATA_SPEC = [
-    (178, 40, 70, 38, 0.0),        # varf
-    (246, 86, 90, 52, 0.55),       # dreapta-sus, cea mai mare masa
-    (108, 100, 72, 48, -0.6),      # stanga-sus
-    (158, 110, 52, 40, -0.1),      # mijloc, in spate
-    (282, 150, 52, 42, -0.4),      # dreapta-mijloc
-    (150, 128, 76, 40, 0.8),       # mijloc-fata
-    (128, 166, 78, 46, -0.5),      # stanga-jos
-    (214, 166, 54, 36, 0.6),       # dreapta-jos
-]
-
-
-def build_rata_tree():
-    """Rata in floare: COPACEL cu trunchi vizibil (~35% din inaltime) care se
-    ramifica, coroana deschisa din 8 mase rotunjite, cu cer intre ele; florile
-    sunt petice turtite de ciorchini (rosu 7) care ies putin din suprafata
-    frunzisului, 5 pe masa — nu piramide in picioare. Frunzis 21 + 28."""
-    ppm, ax, by = 54.0, 190.0, 285.0
-    TARGET = (4.3, 4.2, 5.0)
-    spec = RATA_SPEC
-
-    def assemble(k):
-        clumps = _clump_records(spec, ppm, ax, by, k, 1.7)
-        bcr = Builder()
-        rand = _lcg(5401)
-        allf = set()
-        for i, (c, wx, wy, hz) in enumerate(clumps):
-            allf |= bcr.boulder((c.x, c.y, c.z), (wx, wy, hz), CROWN,
-                                seed=5311 + i * 11, segments=6, rings=2,
-                                deviation=0.20)
-        bcr.retag(allf, TRUNK, where="down")
-        bcr.retag(allf, CROWN, where="up")
-        for i, (c, wx, wy, hz) in enumerate(clumps):
-            n_cl = 5
-            for j in range(n_cl):
-                th = math.radians(6.0 + rand() * 54.0)
-                ph = 2.0 * math.pi * (j + rand() * 0.6) / n_cl
-                p = Vector((c.x + math.sin(th) * math.cos(ph) * wx * 0.5,
-                            c.y + math.sin(th) * math.sin(ph) * wy * 0.5,
-                            c.z + math.cos(th) * hz * 0.5)) \
-                    + Vector((0, 0, -0.03))
-                s = 0.34 + rand() * 0.14
-                bcr.boulder((p.x, p.y, p.z), (s, s, s * 0.42), FLOWER,
-                            seed=5600 + i * 17 + j, segments=5, rings=1,
-                            deviation=0.12)
-        top = max(clumps, key=lambda q: q[0].z)
-        top_z = top[0].z - top[3] * 0.25
-        tr = Builder()
-        r_mid = 0.20
-        tpts = _make_trunk(tr, top_z, r_mid, (top[0].x * 0.3, top[0].y * 0.3),
-                           seg=5, flare=1.5)
-        _roots(tr, r_mid, 3, 5303, seg=3)
-        _branches(tr, clumps, tpts, r_mid, r_factor=0.62, split_lo=0.44, seg=4)
-        bmesh_ops_join(bcr, tr)
-        return [bcr]
-
-    (b,), k = _fit(assemble, TARGET, (0.8, 0.8, 1.0))
-    print("rata fit k=%.3f %.3f %.3f" % tuple(k))
-    n_red = sum(1 for f in b.bm.faces if f[b.slot] == FLOWER)
-    print("rata_tree: %d fete FLOWER din %d" % (n_red, len(b.bm.faces)))
-    return b.to_object("Rata")
-
-
-def bmesh_ops_join(dst, src):
-    """Copiaza geometria + slotul fetelor din `src` in `dst`."""
-    vmap = {}
-    for v in src.bm.verts:
-        vmap[v] = dst.bm.verts.new(v.co)
-    for f in src.bm.faces:
-        nf = dst.bm.faces.new([vmap[v] for v in f.verts])
-        nf[dst.slot] = f[src.slot]
-    src.bm.free()
 
 
 # --- tussock_clump ---------------------------------------------------------------
@@ -651,55 +438,8 @@ def emit(objs, path, ao, origin="base", bevel=0.02, smooth_angle=45.0,
     return total_tris
 
 
-# Fagul: A intai, verificat, apoi B/C. tint usor pe coroana (baza spre umbra
-# rece, varf spre culoarea slotului) - vezi tint_gradient in dio_lib.
-CROWN_TINT = ((0.56, 0.62, 0.52), (1.04, 1.00, 0.82))
-
-def emit_beech(objs, path, budget=900):
-    trunk_obj, crown_obj = objs
-    # tint DOAR pe Crown (verde) — Trunk e LOG_DARK, tint_gradient l-ar sari
-    # oricum (green_only), dar apelul separat e mai clar decat un tint comun.
-    st_t = finish(trunk_obj, bevel=0.0, ao=AO_TREE, origin=None,
-                 smooth_angle=45.0)
-    st_c = finish(crown_obj, bevel=0.0, ao=AO_TREE, origin=None,
-                 smooth_angle=45.0)
-    tint_gradient(crown_obj, base=CROWN_TINT[0], tip=CROWN_TINT[1])
-    # origine comuna: baza trunchiului e deja la Z=0 (taper_sweep incepe la
-    # (0,0,0)), deci NU trebuie offset suplimentar — dar se calculeaza oricum
-    # din bbox-ul ambelor, ca la stirling_ledge, in caz ca trunchiul se
-    # apleaca sub 0 din bevel/jitter.
-    xs, ys, zs = [], [], []
-    for o in (trunk_obj, crown_obj):
-        for v in o.data.vertices:
-            xs.append(v.co.x); ys.append(v.co.y); zs.append(v.co.z)
-    place = Vector((0.0, 0.0, -min(zs)))
-    for o in (trunk_obj, crown_obj):
-        for v in o.data.vertices:
-            v.co += place
-    total_tris = st_t["tris"] + st_c["tris"]
-    ao_lo = min(st_t["ao_min"], st_c["ao_min"])
-    ao_hi = max(st_t["ao_max"], st_c["ao_max"])
-    _, sz = export_glb([trunk_obj, crown_obj], "fiordland/" + path)
-    results.append((path, total_tris, sz / 1024.0, ao_lo, ao_hi, budget))
-    return trunk_obj, crown_obj
-
-
-beech_a_t, beech_a_c = emit_beech(
-    build_beech(BEECH_A_SPEC, 54.0, 155.0, 420.0, (6.0, 5.6, 7.5), 0.36, 6101, 1.0),
-    "plants/beech_a.glb", 900)
-beech_b_t, beech_b_c = emit_beech(
-    build_beech(BEECH_B_SPEC, 36.1, 200.0, 395.0, (8.0, 7.4, 10.6), 0.44, 6201, 1.0),
-    "plants/beech_b.glb", 1000)
-beech_c_t, beech_c_c = emit_beech(
-    build_beech(BEECH_C_SPEC, 28.0, 200.0, 415.0, (11.0, 10.2, 14.3), 0.55, 6301, 1.0),
-    "plants/beech_c.glb", 1100)
-
 dead_obj = build_beech_dead()
 emit(dead_obj, "plants/beech_dead.glb", AO_TREE, origin="base_axis", bevel=0.0, budget=900)
-
-rata_obj = build_rata_tree()
-emit(rata_obj, "plants/rata_tree.glb", AO_TREE, bevel=0.0, budget=400,
-     tint=CROWN_TINT)
 
 tussock_obj = build_tussock_clump()
 emit(tussock_obj, "plants/tussock_clump.glb", AO_SMALL, bevel=0.0, budget=150)
@@ -724,7 +464,6 @@ for path, tris, kb, ao_lo, ao_hi, budget in results:
           % (path, tris, flag, kb, ao_lo, ao_hi))
 print("TOTAL forest: %d tris" % sum(t for _, t, _, _, _, _ in results))
 
-save_blend([beech_a_t, beech_a_c, beech_b_t, beech_b_c, beech_c_t, beech_c_c,
-            dead_obj, rata_obj, tussock_obj, stump_obj, driftwood_obj,
+save_blend([dead_obj, tussock_obj, stump_obj, driftwood_obj,
             rail_l, rail_r],
            "fiordland_forest.blend")

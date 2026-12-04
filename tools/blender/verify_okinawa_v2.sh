@@ -91,6 +91,9 @@ echo "== val 1, ok-c: plantele =="
 # se masoara cu ProbePerf.
 for v in a b c; do check "plants/fukugi_tree_$v.glb" 1500 --origin=assembly; done
 check "plants/ryukyu_pine.glb" 4000 --origin=assembly
+# Banianul punctat (dec 2026, build_okinawa_banyan.py): fisier nou, doar Track20; trunchiul
+# (tulpini, crengi, radacini aeriene) e pe clasa `bark`, cu UV-uri cubice reale.
+check "plants/banyan_tree.glb" 5500 --origin=assembly --class-parts=OkiBanyan_Trunk
 check "plants/cycad.glb" 6500 --origin=assembly
 check "plants/fan_palm.glb" 4000 --origin=assembly
 check "plants/bougainvillea.glb" 3500 --origin=assembly --allow-slots=31

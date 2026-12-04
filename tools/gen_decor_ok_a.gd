@@ -29,7 +29,7 @@ const PATHS := {
 	"fishing_boat": "res://assets/models/okinawa/vehicles/fishing_boat.glb",
 	"sabani_boat": "res://assets/models/vehicles/sabani_boat.glb",
 	"beach_clutter": "res://assets/models/scatter/beach_clutter.glb",
-	"banyan": "res://assets/models/trees/banyan.glb",
+	"banyan": "res://assets/models/okinawa/plants/banyan_tree.glb",
 	"shisa_statue": "res://assets/models/props/shisa_statue.glb",
 	"shisa_statue_closed": "res://assets/models/props/shisa_statue_closed.glb",
 	"hibiscus_bush": "res://assets/models/plants/hibiscus_bush.glb",

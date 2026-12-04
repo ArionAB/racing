@@ -1203,6 +1203,9 @@ const ISLAND_CLASSES := {
 	"BentPalm_Bark": "bark",
 	"Pandanus_Bark": "bark",
 	"Banyan_Bark": "bark",
+	# Banianul punctat de pe Track20 (okinawa/plants/banyan_tree.glb, dec 2026): aceeasi
+	# scoarta cu UV-uri. Pe Track08 nu exista nod cu numele asta.
+	"OkiBanyan_Trunk": "bark",
 	"Coral_Rock": Palette.TRI_PREFIX + "coral_rock",
 	"Tetrapod": "concrete",
 	"Sea_Wall": "concrete",
@@ -3358,7 +3361,8 @@ const OKI_PINE: String = "oki:plants/ryukyu_pine.glb"
 const OKI_CYCAD: String = "oki:plants/cycad.glb"
 const OKI_FAN: String = "oki:plants/fan_palm.glb"
 const OKI_BOUG: String = "oki:plants/bougainvillea.glb"
-const OKI_BANYAN: String = "old:trees/banyan.glb"
+## Banianul punctat (dec 2026): fisier nou al kitului; `trees/banyan.glb` ramane al Track08.
+const OKI_BANYAN: String = "oki:plants/banyan_tree.glb"
 const OKI_PANDANUS: String = "old:trees/pandanus.glb"
 const OKI_HIBISCUS: String = "old:plants/hibiscus_bush.glb"
 const OKI_NOTCH: Array[String] = ["oki:rocks/notch_rock_a.glb",
@@ -3460,15 +3464,19 @@ static func _oki_template(key: String) -> Node3D:
 		# `apply_class_materials` asta inseamna "fara intrare in mapare".
 		var cls: Dictionary = {}
 		var all: Dictionary = WorldProp.CLASSES_OKINAWA.get(stem, {}).duplicate()
-		# Arborii cu coroana punctata (fukugi, pinul Ryukyu; dec 2026) sunt mapati in
+		# Arborii cu coroana punctata (fukugi, pinul Ryukyu, banianul; dec 2026) sunt mapati in
 		# CLASSES_BY_MODEL, ca sa-i gaseasca si stolurile (`FlockProp._stipple_parts`).
 		all.merge(WorldProp.CLASSES_BY_MODEL.get(stem, {}))
 		for node_name: String in all:
 			if String(all[node_name]) != Palette.ATLAS_PREFIX:
 				cls[node_name] = all[node_name]
+		# Trunchiul banianului e pe scoarta cu UV-uri din ISLAND_CLASSES (pe nodurile din
+		# DecorManual o pune WorldProp din `prop_classes()`), nu in CLASSES_BY_MODEL.
+		if stem == "banyan_tree":
+			cls["OkiBanyan_Trunk"] = ISLAND_CLASSES["OkiBanyan_Trunk"]
 		Palette.apply_class_materials(node, cls)
 		_oki_stipple_parts(node)
-	elif stem == "banyan" or stem == "pandanus":
+	elif stem == "pandanus":
 		Palette.apply_class_materials(node, ISLAND_CLASSES)
 	else:
 		Palette.apply_world_material(node)

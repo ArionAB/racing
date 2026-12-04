@@ -88,6 +88,7 @@ const LEAK_ALLOW_PATTERNS := {
 ## A: msgstr-uri japoneze care au voie sa contina litere latine.
 const JA_LATIN_OK := {
 	"%.0f km/h": "simbolul SI km/h",
+	"%.1f km  ·  %d LAP": "simbolul SI km, pe cartonasul pistei din ecranul de rezultate",
 }
 ## C: caractere care vin, de dinainte de localizare, din fontul de simboluri al
 ## sistemului — nu depind de limba; raman semnalate aici, nu ascunse.
@@ -658,28 +659,39 @@ func _check_hud() -> void:
 	# ...contratimpul (titlu + tintele) si cariera (locul, bonusul, punctele).
 	_race.set("_career_medal", Career.MEDAL_SILVER)
 	_race.set("_ghost_saved", true)
-	var rows: Array[Dictionary] = []
-	_race.call("_append_time_trial_targets", rows)
-	hud.show_results(String(_race.call("_time_trial_title")), rows, "BACK TO CAREER")
+	# Starile de cariera refolosesc ecranul cursei rapide (podium, pista,
+	# etichete) si schimba doar randurile care difera.
+	var base := func(note: String, banner: String, rows: Array[Dictionary]) -> Dictionary:
+		return {"kicker": tr("CAREER"), "headline": tr("RACE COMPLETE!"),
+			"note": note, "banner": banner,
+			"track": String(_race.call("_track_title")),
+			"track_detail": String(_race.call("_track_detail")),
+			"panel_title": tr("RACE RESULTS"), "rows": rows,
+			"podium": _race.call("_podium_tags", _race.get("_final_order"),
+				Callable(_race, "_gap_text")),
+			"primary": "BACK TO CAREER"}
+	var tt_rows: Array[Dictionary] = _race.call("_race_rows")
+	_race.call("_append_time_trial_targets", tt_rows)
+	hud.show_results(base.call(String(_race.call("_time_trial_title")), "", tt_rows))
 	await _inspect("hud/contratimp", hud, [], dev)
 	_race.set("_career_points", 4)
-	var no_rows: Array[Dictionary] = []
+	var race_rows: Array[Dictionary] = _race.call("_race_rows")
 	# Cu bonusul pastrat si pierdut (randul punctelor ia ambele forme).
 	var bonus_stub := BonusTracker.new()
 	_race.set("_bonus_tracker", bonus_stub)
 	for kept in [true, false]:
 		_race.set("_bonus_kept", kept)
-		hud.show_results(tr("RESULTS — %s") % String(_race.call("_track_title")) + "\n"
-			+ String(_race.call("_career_points_text")), no_rows, "BACK TO CAREER")
+		hud.show_results(base.call(String(_race.call("_career_points_text")), "",
+			race_rows))
 		await _inspect("hud/cariera_bonus_%s" % ("pastrat" if kept else "pierdut"),
 			hud, [], dev)
 	_race.set("_bonus_tracker", null)
 	bonus_stub.free()
 	# Cu masini castigate in cursa (randul NEW CAR, cele mai lungi nume).
-	hud.show_results(String(_race.call("_career_points_text")), no_rows, "BACK TO CAREER",
-		Race.new_cars_text([&"tow_truck", &"ambulance"]))
+	hud.show_results(base.call(String(_race.call("_career_points_text")),
+		Race.new_cars_text([&"tow_truck", &"ambulance"]), race_rows))
 	await _inspect("hud/cariera_masina_noua", hud, [], dev)
-	(hud.get("_results_panel") as Control).visible = false
+	hud.hide_results()
 
 	# Cartonasele turului, peste acelasi HUD, pe touch si pe tastatura.
 	var cfg := TutorialDirector.DEFAULT_CONFIG

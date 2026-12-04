@@ -63,8 +63,9 @@ var _pause_button: Button
 var _respawn_button: Button
 var _pause_panel: PanelContainer
 var _settings: SettingsPanel
-var _results_panel: PanelContainer
-var _results_box: VBoxContainer
+## Ecranul de dupa cursa. Public: `Race` ii cere dreptunghiul podiumului, iar
+## sondele ii citesc textele.
+var results: ResultsScreen
 var _minimap: Minimap
 ## Voalul alb al rafalelor de abur (fumarolele de pe Stromboli). Sta SUB text
 ## si sub butoane: aburul iti ia vederea la drum, nu si HUD-ul — un jucator
@@ -492,74 +493,59 @@ func _make_button(text: String) -> Button:
 	return button
 
 func _build_results_panel(root: Control) -> void:
-	_results_panel = PanelContainer.new()
-	_results_panel.set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	_results_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_results_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_results_panel.visible = false
-	root.add_child(_results_panel)
-	var margin := MarginContainer.new()
-	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 26)
-	_results_panel.add_child(margin)
-	_results_box = VBoxContainer.new()
-	_results_box.add_theme_constant_override("separation", 10)
-	margin.add_child(_results_box)
+	results = ResultsScreen.new()
+	results.name = "Results"
+	results.visible = false
+	root.add_child(results)
+	results.primary_pressed.connect(func() -> void: results_primary.emit())
+	results.menu_pressed.connect(func() -> void: menu_requested.emit())
 
-## rows: {name, color, right, is_player} in ordinea afisarii.
-## `banner`: randul de vestire de sub titlu (masina castigata in cariera,
-## „NEW CAR: POLITIA"), auriu, ca sa nu se piarda in titlu; gol = fara rand,
-## panoul arata ca inainte. Sta pe pozitia 1, inaintea randurilor clasamentului
-## (sondele citesc titlul pe pozitia 0 si randurile ca HBoxContainer).
-func show_results(title: String, rows: Array[Dictionary], primary_label: String,
-		banner: String = "") -> void:
-	for child in _results_box.get_children():
-		child.free()
-	var title_label := _make_label(34)
-	title_label.text = title
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_results_box.add_child(title_label)
-	if banner != "":
-		var banner_label := _make_label(32)
-		banner_label.name = "NewCarLabel"
-		banner_label.text = banner
-		banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		banner_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22))
-		_results_box.add_child(banner_label)
-	for row in rows:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 12)
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(24, 24)
-		swatch.color = row.color
-		line.add_child(swatch)
-		var name_label := _make_label(24)
-		name_label.text = str(row.name)
-		if bool(row.is_player):
-			name_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-		name_label.custom_minimum_size = Vector2(260, 0)
-		line.add_child(name_label)
-		var right_label := _make_label(24)
-		right_label.text = str(row.right)
-		line.add_child(right_label)
-		_results_box.add_child(line)
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 16)
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	_results_box.add_child(buttons)
-	var primary := _make_button(primary_label)
-	primary.pressed.connect(func() -> void:
-		_results_panel.visible = false
-		results_primary.emit())
-	buttons.add_child(primary)
-	var menu := _make_button("MENU")
-	menu.pressed.connect(func() -> void: menu_requested.emit())
-	buttons.add_child(menu)
-	_results_panel.visible = true
-	_pause_button.visible = false
-	_respawn_button.visible = false
-	_touch.visible = false
+
+## Ecranul de dupa cursa (vezi ResultsScreen pentru campurile lui `view`). Tot
+## ce tine de condus dispare: de aici ecranul e al podiumului.
+func show_results(view: Dictionary) -> void:
+	results.show_view(view)
+	_set_race_hud(false)
+
+
+## Inapoi la HUD-ul de cursa (sondele refolosesc acelasi HUD dupa rezultate).
+func hide_results() -> void:
+	results.visible = false
+	_set_race_hud(true)
+
+
+func _set_race_hud(on: bool) -> void:
+	_pause_button.visible = on and not _pause_locked
+	_respawn_button.visible = on
+	_touch.visible = on
+	_info_panel.visible = on
+	_detail_label.visible = on and OS.is_debug_build()
+	_minimap.visible = on
+	_set_bottom_row(on)
+	if not on:
+		_countdown.visible = false
+		_offroad_label.visible = false
+		_wrong_way_label.visible = false
+		position_popup.hide_now()
+		flash_message("")
+
+
+## Taietura dintre cursa si podium: ecranul se intuneca de tot, scena se
+## schimba pe intuneric, apoi se limpezeste. Acelasi voal ca la repunere.
+func cut_out(seconds: float) -> void:
+	if _recover_tween != null and _recover_tween.is_valid():
+		_recover_tween.kill()
+	_recover_tween = create_tween()
+	_recover_tween.tween_property(_recover_veil, "modulate:a", 1.0,
+		maxf(seconds, 0.05)).set_ease(Tween.EASE_IN)
+
+
+func cut_in(seconds: float) -> void:
+	if _recover_tween != null and _recover_tween.is_valid():
+		_recover_tween.kill()
+	_recover_tween = create_tween()
+	_recover_tween.tween_property(_recover_veil, "modulate:a", 0.0,
+		maxf(seconds, 0.05))
 
 ## Dupa sosire pauza ramane inchisa: rezultatele sunt deja numarate (cupa e
 ## si pe disc), iar un RESTART din pauza ar rejuca aceeasi cursa peste punctele
@@ -571,7 +557,7 @@ func lock_pause() -> void:
 	_pause_button.visible = false
 
 func _open_pause() -> void:
-	if _results_panel.visible or _pause_locked:
+	if results.visible or _pause_locked:
 		return
 	get_tree().paused = true
 	GameState.reset_touch() # altfel virajul "ramane apasat" peste pauza
@@ -604,7 +590,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if _pause_panel.visible or _settings.visible:
 			_close_pause()
-		elif not _results_panel.visible:
+		elif not results.visible:
 			_open_pause()
 
 ## Contorul de performanta se reimprospateaza de 4 ori pe secunda: destul ca

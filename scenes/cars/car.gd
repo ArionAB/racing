@@ -4382,6 +4382,48 @@ static func build_model(car_data: CarData) -> Node3D:
 	return model
 
 
+## Scoate masina din cursa si ii intoarce modelul (`_visual`, cu sofer, faruri
+## si jucarii), ca podiumul de dupa cursa sa-l aseze unde vrea. Corpul ramane in
+## scena, dar oprit de tot: fara fizica (PROCESS_MODE_DISABLED il scoate si din
+## simulare), fara sunet, nevazut. Modelul e adus la pozitia de repaus — rotile
+## la cota lor, fara clipitul repunerii sau turtirea unei aterizari prinse la
+## jumatate. Nu exista drum inapoi: dupa rezultate urmeaza alta scena.
+##
+## Apelantul muta modelul (`reparent`); pana atunci ramane copilul masinii.
+func retire_to_display() -> Node3D:
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	if _squash_tween != null and _squash_tween.is_valid():
+		_squash_tween.kill()
+	for player_node in find_children("*", "AudioStreamPlayer3D", true, false):
+		(player_node as AudioStreamPlayer3D).stop()
+	for player_node in find_children("*", "AudioStreamPlayer", true, false):
+		(player_node as AudioStreamPlayer).stop()
+	process_mode = Node.PROCESS_MODE_DISABLED
+	visible = false
+	if _visual == null:
+		return null
+	for i in _wheels_all.size():
+		if i < _wheel_orig.size() and i < _wheel_orig_pos.size():
+			_wheels_all[i].basis = _wheel_orig[i]
+			_wheels_all[i].position = _wheel_orig_pos[i]
+	_visual.transform = Transform3D.IDENTITY
+	_visual.visible = true
+	# Farurile (noaptea): halourile ar bate drept in camera podiumului, iar
+	# fasciculul de 10 m si balta de lumina ar iesi din treapta. CarLights e
+	# oprit intai (altfel le-ar reaprinde in cadrul urmator); lentilele raman
+	# cum erau.
+	var lights := _visual.get_node_or_null("Lights")
+	if lights != null:
+		lights.process_mode = Node.PROCESS_MODE_DISABLED
+		for part: String in ["Halouri", "Fascicul", "BaltaDeLumina", "FarReal"]:
+			var node := lights.get_node_or_null(part) as Node3D
+			if node != null:
+				node.visible = false
+	return _visual
+
+
 ## ---------------------------------------------------------------- jucaria
 
 ## Mesh de caroserie al modelului (fara roti), in spatiul `_visual`: fiecare

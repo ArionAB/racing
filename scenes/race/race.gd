@@ -92,6 +92,20 @@ var _race_record_new: bool = false
 var _best_lap_ms: int = -1
 var _positions_frozen: bool = false
 var _final_order: Array = [] # sloturi in ordinea sosirii
+## Urma jucatorului (progres -> ceas), din care iese ecartul celor din spate.
+var _gaps := RaceGaps.new()
+## Ecartul fiecarui SLOT fata de jucator in clipa sosirii lui (ms; negativ = a
+## trecut linia inainte) si daca e estimat (masina inca alerga) — vezi RaceGaps.
+## Inghetate odata cu `_final_order`: ecranul de rezultate arata clipa sosirii.
+var _final_gap_ms: Array[int] = []
+var _final_gap_estimated: Array[bool] = []
+## Podiumul de dupa cursa (null pana apar rezultatele) si modelele masinilor,
+## scoase din corpurile lor (`Car.retire_to_display`). Din clipa in care exista,
+## cursa nu mai ticaie: pe pista nu mai e nimeni.
+var podium: RacePodium
+var _display: Dictionary = {} # Car -> Node3D
+## Cat tine intunericul dintre cursa si podium (s), pe fiecare parte.
+const PODIUM_CUT_S: float = 0.22
 var _champion_shown: bool = false
 ## Cat sta fiecare masina impotmolita in afara soselei (secunde).
 var _stalled: Dictionary = {}
@@ -428,6 +442,8 @@ func _physics_process(delta: float) -> void:
 	# In timpul incarcarii nu exista inca masini, HUD sau camera.
 	if state == State.LOADING:
 		return
+	if podium != null:
+		return
 	if state == State.COUNTDOWN:
 		_tick_countdown(delta)
 	else:
@@ -531,6 +547,10 @@ func _tick_race(delta: float) -> void:
 				st.finish_t = _race_clock - delta * over
 			if car == player:
 				_on_player_lap(laps)
+		# Dupa blocul de sosire: tick-ul in care trece linia nu scrie in urma,
+		# punctul exact il pune `_freeze_gaps`.
+		if car == player and not car.finished:
+			_gaps.record(float(st.total), _race_clock)
 	_update_positions()
 
 ## Ceasul de offroad al jucatorului (#497): iesit de pe carosabil, ai atatea
@@ -877,6 +897,7 @@ func _finish_race() -> void:
 	order.sort_custom(func(a: int, b: int) -> bool:
 		return cars[a].race_position < cars[b].race_position)
 	_final_order = order
+	_freeze_gaps()
 	# Cursa de cariera: locul da punctele (1/2/3 = 3/2/1), provocarea reusita
 	# in aceeasi cursa +1; salvate imediat, nu la apasarea unui buton.
 	_career_medal = -1
@@ -905,49 +926,202 @@ func _finish_race() -> void:
 		AudioManager.play_sfx(&"drift_level", 1.5)
 	else:
 		hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position))
-	get_tree().create_timer(1.5, false).timeout.connect(_show_results)
+	get_tree().create_timer(1.5, false).timeout.connect(_reveal_results)
 	race_finished.emit(player.race_position, _player_race_ms)
 
-func _show_results() -> void:
+## Ecarturile la sosirea jucatorului, per slot. Cine a trecut linia are
+## diferenta exacta dintre sosiri; cine inca alearga, ecartul de pe pista (de
+## cat timp a trecut jucatorul prin locul lui) — estimarea intarzierii lui.
+func _freeze_gaps() -> void:
+	var player_slot := cars.find(player)
+	var finish_s := float(_progress[player_slot].finish_t)
+	if finish_s < 0.0:
+		finish_s = _race_clock # sosire fortata (sonde): fara moment interpolat
+	_gaps.close(float(GameState.total_laps), finish_s)
+	_final_gap_ms.clear()
+	_final_gap_estimated.clear()
+	for slot in cars.size():
+		var st := _progress[slot]
+		if slot == player_slot:
+			_final_gap_ms.append(0)
+			_final_gap_estimated.append(false)
+		elif float(st.finish_t) >= 0.0:
+			_final_gap_ms.append(RaceGaps.finished_ms(float(st.finish_t), finish_s))
+			_final_gap_estimated.append(false)
+		else:
+			_final_gap_ms.append(_gaps.behind_ms(float(st.total), finish_s))
+			_final_gap_estimated.append(true)
+
+
+## De la cursa la podium, printr-o taietura pe intuneric: masinile dispar de pe
+## pista si apar pe trepte fara sa se vada mutarea.
+func _reveal_results() -> void:
+	hud.cut_out(PODIUM_CUT_S)
+	await get_tree().create_timer(PODIUM_CUT_S, false).timeout
+	_show_results()
+	hud.cut_in(PODIUM_CUT_S * 1.5)
+
+
+## Urca pe podium primele trei masini din `order` (sloturi). La prima chemare
+## opreste cursa: toate masinile (si traficul) ies de pe pista, iar camera
+## trece pe podium.
+func _stage_podium(order: Array) -> void:
+	if podium == null:
+		for car in cars:
+			_display[car] = car.retire_to_display()
+		for car in traffic:
+			car.retire_to_display()
+		if _ghost_car != null:
+			_ghost_car.visible = false
+		if wipers != null:
+			wipers.visible = false
+		podium = RacePodium.new()
+		podium.name = "Podium"
+		add_child(podium)
+		podium.place_on(track)
+		podium.camera.make_current()
+		get_viewport().size_changed.connect(_frame_podium)
+	var visuals: Array[Node3D] = []
+	for rank in mini(order.size(), RacePodium.SLOT_X.size()):
+		visuals.append(_display.get(cars[int(order[rank])]) as Node3D)
+	podium.seat(visuals)
+
+
+## Camera podiumului se asaza dupa ce ramane liber pe ecran (vezi
+## ResultsScreen.podium_focus) — la fiecare schimbare de marime a ferestrei.
+func _frame_podium() -> void:
+	if podium == null or hud == null:
+		return
+	var view_size := hud.results.size
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		view_size = get_viewport().get_visible_rect().size
+	podium.frame(hud.results.podium_focus(), view_size.x / maxf(view_size.y, 1.0))
+
+
+## Etichetele de deasupra masinilor de pe podium. `detail_of` primeste slotul
+## si intoarce randul de jos (timpul, ecartul, punctele).
+func _podium_tags(order: Array, detail_of: Callable) -> Array[Dictionary]:
+	var tags: Array[Dictionary] = []
+	for rank in mini(order.size(), RacePodium.SLOT_X.size()):
+		var slot := int(order[rank])
+		tags.append({
+			"title": _ordinal(rank + 1),
+			"name": pilot_label(cars[slot]),
+			"detail": String(detail_of.call(slot)),
+			"anchor": podium.tag_screen.bind(rank),
+		})
+	return tags
+
+
+## Ecartul unui slot fata de jucator, ca text; pentru jucator, timpul cursei.
+func _gap_text(slot: int) -> String:
+	if cars[slot].is_player:
+		return _fmt_ms(_player_race_ms) if _player_race_ms >= 0 else ""
+	if slot >= _final_gap_ms.size():
+		return ""
+	# Doar o ESTIMARE poate lipsi; -1 ms exact e un ecart adevarat.
+	if _final_gap_estimated[slot] and _final_gap_ms[slot] == RaceGaps.UNKNOWN:
+		return ""
+	return RaceGaps.format(_final_gap_ms[slot])
+
+
+## Randurile cursei, in ordinea sosirii: ecartul fata de jucator (exact pentru
+## cei din fata, estimat pentru cei din spate), iar la jucator timpul cursei.
+func _race_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for rank in _final_order.size():
 		var slot: int = _final_order[rank]
 		var car := cars[slot]
-		var right := ""
-		if GameState.champ_active:
-			# Sub baremul de puncte nu se mai da nimic — vezi record_results.
-			var gained: int = GameState.CHAMP_POINTS[rank] \
-				if rank < GameState.CHAMP_POINTS.size() else 0
-			right = tr("+%d pts  (total %d)") % [gained, GameState.champ_points[slot]]
+		var right := _gap_text(slot)
 		# Timpul tau pe toata cursa, si daca e record pe pista (#498).
-		if car.is_player and _player_race_ms >= 0:
-			var time_text := _fmt_ms(_player_race_ms) \
-				+ ("  " + tr("RECORD!") if _race_record_new else "")
-			right = time_text if right == "" else right + "   " + time_text
+		if car.is_player and _race_record_new:
+			right += "  " + tr("RECORD!")
 		rows.append({
-			"name": "%d. %s (%s)" % [rank + 1, pilot_label(car), tr(car.car_name)],
+			"rank": rank + 1,
+			"name": pilot_label(car),
+			"car": tr(car.car_name),
 			"color": car.body_color,
+			"extra": "",
 			"right": right,
 			"is_player": car.is_player,
+			"gap_ms": _final_gap_ms[slot] if slot < _final_gap_ms.size() else 0,
+			"gap_estimated": slot < _final_gap_estimated.size() \
+				and _final_gap_estimated[slot],
 		})
-	var title := tr("RESULTS — %s") % _track_title()
-	var primary := "RESTART"
-	var banner := ""
+	return rows
+
+
+## Clasamentul cupei (vezi `cup_order`): totalul de puncte si, cat cupa inca
+## se joaca (`with_gain`), cate a adus cursa asta.
+func _cup_rows(with_gain: bool) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var order := cup_order()
+	for rank in order.size():
+		var slot := int(order[rank])
+		var car := cars[slot]
+		var finish_rank := _final_order.find(slot)
+		# Sub baremul de puncte nu se mai da nimic — vezi record_results.
+		var gained: int = GameState.CHAMP_POINTS[finish_rank] \
+			if finish_rank >= 0 and finish_rank < GameState.CHAMP_POINTS.size() else 0
+		rows.append({
+			"rank": rank + 1,
+			"name": pilot_label(car),
+			"car": tr(car.car_name),
+			"color": car.body_color,
+			"extra": "+%d" % gained if with_gain else "",
+			"right": _points_text(GameState.champ_points[slot]),
+			"is_player": car.is_player,
+		})
+	return rows
+
+
+func _points_text(points: int) -> String:
+	return tr_n("%d point", "%d points", points) % points
+
+
+## Lungimea unui tur si numarul de tururi, pentru cartonasul pistei.
+func _track_detail() -> String:
+	var km := track.curve.get_baked_length() / 1000.0
+	return tr_n("%.1f km  ·  %d LAP", "%.1f km  ·  %d LAPS", GameState.total_laps) \
+		% [km, GameState.total_laps]
+
+
+func _show_results() -> void:
+	_stage_podium(_final_order)
+	var view := {
+		"kicker": "" if GameState.tutorial_run else tr("QUICK RACE"),
+		"headline": tr("RACE COMPLETE!"),
+		"note": "",
+		"banner": "",
+		"track": _track_title(),
+		"track_detail": _track_detail(),
+		"panel_title": tr("RACE RESULTS"),
+		"rows": _race_rows(),
+		"podium": _podium_tags(_final_order, _gap_text),
+		"primary": "RESTART",
+	}
 	if Career.is_time_trial():
-		title = _time_trial_title()
-		primary = "BACK TO CAREER"
-		_append_time_trial_targets(rows)
+		view.kicker = tr("CAREER")
+		view.note = _time_trial_title()
+		view.primary = "BACK TO CAREER"
+		_append_time_trial_targets(view.rows)
 	elif Career.active:
-		title += "\n" + _career_points_text()
-		primary = "BACK TO CAREER"
+		view.kicker = tr("CAREER")
+		view.note = _career_points_text()
+		view.primary = "BACK TO CAREER"
 		# Masinile castigate de cursa asta (zavorate de finish_active).
-		banner = new_cars_text(Career.last_unlocked_cars)
+		view.banner = new_cars_text(Career.last_unlocked_cars)
 	if GameState.champ_active:
-		title = tr("%s — RACE %d/%d — %s") % [tr(GameState.champ_cup.display_name),
-			GameState.champ_round + 1, GameState.champ_rounds(), _track_title()]
-		primary = "FINAL STANDINGS" if GameState.champ_is_last_round() \
+		view.kicker = tr("%s — RACE %d/%d") % [tr(GameState.champ_cup.display_name),
+			GameState.champ_round + 1, GameState.champ_rounds()]
+		view.panel_title = tr("CUP STANDINGS")
+		view.rows = _cup_rows(true)
+		view.primary = "FINAL STANDINGS" if GameState.champ_is_last_round() \
 			else "NEXT RACE"
-	hud.show_results(title, rows, primary, banner)
+	hud.show_results(view)
+	_frame_podium()
+	# Marimile panourilor se asaza abia dupa un cadru.
+	_frame_podium.call_deferred()
 
 
 ## „NEW CAR: POLICE", cate un rand per masina castigata (o cursa poate trece
@@ -979,8 +1153,11 @@ func _append_time_trial_targets(rows: Array[Dictionary]) -> void:
 			["SILVER", info.tt_silver_ms, CareerPanel.SILVER],
 			["BRONZE", info.tt_bronze_ms, CareerPanel.BRONZE]]:
 		rows.append({
+			"rank": 0,
 			"name": tr(entry[0]),
+			"car": "",
 			"color": entry[2],
+			"extra": "",
 			"right": _fmt_ms(int(entry[1])) if int(entry[1]) > 0 else "--",
 			"is_player": false,
 		})
@@ -1023,11 +1200,11 @@ func _on_results_primary() -> void:
 	else:
 		GameState.champ_next_race()
 
-## Clasamentul final al cupei, sortat dupa puncte. La egalitate castiga cine
-## a terminat mai sus ultima cursa — altfel ordinea ar fi a sortarii, care nu
-## e stabila.
-func _show_champion() -> void:
-	_champion_shown = true
+## Sloturile in ordinea clasamentului cupei, cu punctele de ACUM (dupa
+## `record_results`, cursa asta e deja numarata). La egalitate castiga cine a
+## terminat mai sus ultima cursa — altfel ordinea ar fi a sortarii, care nu e
+## stabila. Acelasi clasament dupa fiecare cursa si pe ecranul final.
+func cup_order() -> Array:
 	var slots := range(cars.size())
 	slots.sort_custom(func(a: int, b: int) -> bool:
 		var pa: int = GameState.champ_points[a]
@@ -1035,23 +1212,35 @@ func _show_champion() -> void:
 		if pa != pb:
 			return pa > pb
 		return _final_order.find(a) < _final_order.find(b))
-	var rows: Array[Dictionary] = []
-	for rank in slots.size():
-		var slot: int = slots[rank]
-		var car := cars[slot]
-		rows.append({
-			"name": "%d. %s (%s)" % [rank + 1, pilot_label(car), tr(car.car_name)],
-			"color": car.body_color,
-			"right": tr_n("%d point", "%d points", GameState.champ_points[slot]) \
-				% GameState.champ_points[slot],
-			"is_player": car.is_player,
-		})
-	var champion := cars[slots[0]]
-	var title := tr("%s WINNER: %s!") % [tr(GameState.champ_cup.display_name),
-		pilot_label(champion)]
+	return slots
+
+
+## Clasamentul final al cupei (vezi `cup_order`): pe podium urca primii trei
+## ai CUPEI, nu ai ultimei curse.
+func _show_champion() -> void:
+	_champion_shown = true
+	var order := cup_order()
+	_stage_podium(order)
+	var champion := cars[int(order[0])]
 	AudioManager.play_sfx(&"go_beep", 1.3)
-	# PLAY AGAIN = aceeasi cupa de la capat, cu adversari trasi din nou.
-	hud.show_results(title, rows, "PLAY AGAIN")
+	hud.show_results({
+		"kicker": tr("FINAL STANDINGS"),
+		"headline": tr("%s WINNER: %s!") % [tr(GameState.champ_cup.display_name),
+			pilot_label(champion)],
+		"note": "",
+		"banner": "",
+		"track": tr(GameState.champ_cup.display_name),
+		"track_detail": tr_n("%d RACE", "%d RACES", GameState.champ_rounds()) \
+			% GameState.champ_rounds(),
+		"panel_title": tr("CUP STANDINGS"),
+		"rows": _cup_rows(false),
+		"podium": _podium_tags(order, func(slot: int) -> String:
+			return _points_text(GameState.champ_points[slot])),
+		# PLAY AGAIN = aceeasi cupa de la capat, cu adversari trasi din nou.
+		"primary": "PLAY AGAIN",
+	})
+	_frame_podium()
+	_frame_podium.call_deferred()
 
 # -------------------------------------------------------------------- HUD
 
@@ -1080,6 +1269,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	# Pe podium nu mai e nimic de condus (si masinile nu-si mai au modelele).
+	if podium != null:
 		return
 	# Actiunea "reset" (tasta R) exista in project.godot de la inceput dar nu era
 	# citita de nicaieri — cod mort. Legata prin ACTIUNE, nu prin KEY_R, ca sa

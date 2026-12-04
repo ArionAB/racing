@@ -242,9 +242,9 @@ func _run_finished_race() -> Race:
 	return race
 
 
+## Randul mic de deasupra titlului (cupa si cursa) si pista de pe cartonas.
 func _results_title(race: Race) -> String:
-	var box: VBoxContainer = race.hud.get("_results_box")
-	return (box.get_child(0) as Label).text if box != null and box.get_child_count() > 0 else ""
+	return race.hud.results.kicker_text() + " — " + race.hud.results.track_text()
 
 
 func _sum(points: Array[int]) -> int:

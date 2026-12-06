@@ -177,3 +177,12 @@ func report() -> void:
 		print("=== ANGKOR perdea: treceri=%d iesire/intrare med=%.3f min=%.3f sub_98%%=%d rafale=%d declansari=%d (fereastra %.3f..%.3f)" % [
 			r.size(), med, low, under, int(_curtain.get("burst_count")) if _curtain else 0,
 			int(_curtain.get("pass_count")) if _curtain else 0, _cur_win.x, _cur_win.y])
+	# Statuile de foc din serpentina (6 dec 2026): cate masini a aprins fiecare, pe toata cursa.
+	var fire: Array[String] = []
+	var fire_tot := 0
+	for n in _race.track.find_children("StatuieFoc*", "FireStatueHazard", true, false):
+		var b := int(n.get("burns"))
+		fire_tot += b
+		fire.append("%s=%d" % [n.name, b])
+	if not fire.is_empty():
+		print("=== ANGKOR foc: aprinderi=%d (%s)" % [fire_tot, ", ".join(fire)])

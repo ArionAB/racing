@@ -996,11 +996,13 @@ func _fireball_line(speed: float, line: float) -> float:
 	var n_pts: int = track.route_at(car.route).count()
 	var my_idx: int = car.road_index
 	var bake: float = track.curve.bake_interval
-	var best: FireballGeyser = null
+	# Grupul tine si statuile care scuipa foc (`FireStatueHazard`, Angkor): alta clasa, aceleasi
+	# doua intrebari (`safe_side`, `ai_line_offset`), deci acelasi cititor.
+	var best: Node3D = null
 	var best_d := INF
 	for node in geysers:
-		var g := node as FireballGeyser
-		if g == null:
+		var g := node as Node3D
+		if g == null or not g.has_method(&"safe_side"):
 			continue
 		var g_idx: int = track.closest_index_global(g.global_position, car.route)
 		var d_idx := g_idx - my_idx
@@ -1034,7 +1036,7 @@ func _fireball_line(speed: float, line: float) -> float:
 		# tinut bate unul recalculat impecabil si niciodata urmat.
 		side = _fb_side
 	else:
-		side = best.safe_side(ahead)
+		side = float(best.call(&"safe_side", ahead))
 		_fb_pair = best
 		_fb_side = side
 	if absf(side) < 0.01:
@@ -1042,7 +1044,7 @@ func _fireball_line(speed: float, line: float) -> float:
 	# Cat de lateral: se DERIVA din geometria perechii, nu se alege (vezi
 	# `FireballGeyser.ai_line_offset` — culoarul liber tine de la marginea
 	# drumului pana la buza zonei de impact, iar masina sta la mijlocul lui).
-	var target := clampf(side * best.ai_line_offset(), -LINE_MAX, LINE_MAX)
+	var target := clampf(side * float(best.call(&"ai_line_offset")), -LINE_MAX, LINE_MAX)
 	# MUTARE PROGRESIVA, ca la `_avoid_line`: aproape = mutare completa, departe
 	# = abia schitata.
 	#

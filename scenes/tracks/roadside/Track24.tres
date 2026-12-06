@@ -30,7 +30,7 @@ pieces = {
 }
 groups = Array[Dictionary]([{
 "count": 4,
-"frac": 0.0113,
+"frac": 0.0111,
 "gap": 1.2,
 "note": "open, viraj 0 grade",
 "pattern": "cluster",
@@ -38,7 +38,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.145,
+"frac": 0.1429,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, cotul legaturii spre Bakheng (fost arcul R30 din B)",
@@ -47,7 +47,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 5,
-"frac": 0.2061,
+"frac": 0.2032,
 "gap": 1.2,
 "note": "exit, viraj 84 grade",
 "pattern": "cluster",
@@ -55,7 +55,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 4,
-"frac": 0.2351,
+"frac": 0.2317,
 "gap": 1.2,
 "note": "exit, viraj 103 grade",
 "pattern": "row",
@@ -63,7 +63,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 3,
-"frac": 0.3027,
+"frac": 0.2984,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj -87 grade",
@@ -72,7 +72,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.3905,
+"frac": 0.3849,
 "gap": 1.2,
 "lying": true,
 "note": "outside, viraj -30 grade",
@@ -81,7 +81,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 5,
-"frac": 0.409,
+"frac": 0.4032,
 "gap": 1.2,
 "note": "exit, viraj -88 grade",
 "pattern": "cluster",
@@ -89,7 +89,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.5072,
+"frac": 0.5,
 "gap": 1.2,
 "note": "outside, viraj -37 grade",
 "pattern": "row",
@@ -97,23 +97,23 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 4,
-"frac": 0.5539,
+"frac": 0.5095,
 "gap": 1.2,
-"note": "exit, viraj -48 grade",
+"note": "diagonala spre templul-serpentina, pe dreapta (nu pe elanul sariturii: nimic de lovit inaintea muchiei)",
+"pattern": "cluster",
+"piece": ["coconut", "rice", "jar"],
+"side": 1
+}, {
+"count": 4,
+"frac": 0.5167,
+"gap": 1.2,
+"note": "diagonala spre templul-serpentina, inainte de ziduri",
 "pattern": "row",
 "piece": "rice",
 "side": -1
 }, {
-"count": 4,
-"frac": 0.5918,
-"gap": 1.2,
-"note": "straight, viraj 0 grade",
-"pattern": "cluster",
-"piece": ["coconut", "rice", "jar"],
-"side": -1
-}, {
 "count": 3,
-"frac": 0.6764,
+"frac": 0.681,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj 50 grade",
@@ -122,7 +122,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 5,
-"frac": 0.7134,
+"frac": 0.7175,
 "gap": 1.2,
 "note": "exit, viraj -84 grade",
 "pattern": "cluster",
@@ -130,7 +130,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 4,
-"frac": 0.7762,
+"frac": 0.7794,
 "gap": 1.2,
 "note": "exit, viraj -72 grade",
 "pattern": "row",
@@ -138,7 +138,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 2,
-"frac": 0.8454,
+"frac": 0.8476,
 "gap": 1.2,
 "lying": true,
 "note": "straight, viraj 0 grade",
@@ -147,7 +147,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 4,
-"frac": 0.9276,
+"frac": 0.9286,
 "gap": 1.2,
 "note": "outside, viraj -45 grade",
 "pattern": "taper",
@@ -155,7 +155,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.9452,
+"frac": 0.946,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj -75 grade",

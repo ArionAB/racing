@@ -300,6 +300,16 @@ run_step "Angkor: soseaua trece prin templu, cu gongurile in el" angkor_templu.l
 	--headless --fixed-fps 60 --path . res://tools/ProbeAngkorTemplu.tscn
 run_step "Gongul de templu: masa decide, nu arunca soferul" gong.log 'PROBE GONG:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeGong.tscn
+# Angkor, serpentina templului (6 dec 2026, cererea dezvoltatorului): patru statui care scuipa foc,
+# doua pe fiecare parte, la 5 s, pe rand. Jetul aprinde doar in rafala, dupa un avertisment vizibil,
+# acopera doar jumatatea lui de drum, iar AI-ul il citeste. Sabotaj pe fiecare contract.
+run_step "Angkor: statuile de foc din serpentina" fire_statue.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeFireStatue.tscn
+# Angkor, pasul 6 (perdeaua, turnurile Bayon, balustradele, musonul). Adusa aici la 6 dec 2026: n-a
+# fost in verificare si a prins, rulata de mana, doua goluri de balustrada latite de la 7 la 12 m de
+# o rotunjire din generator, cand serpentina a lungit turul.
+run_step "Angkor: perdeaua, turnurile, golurile balustradei, musonul" angkor_pas6.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeAngkorPas6.tscn
 run_step "Serengeti: animalele nu stau in copaci si stanci" animal_overlap.log 'VERDICT:|PICAT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeAnimalOverlap.tscn -- --track=7 --no-batch
 # Cariera pasul 1: config validat (cu sabotaj), persistenta pe pista, stampile

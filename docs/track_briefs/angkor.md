@@ -1255,3 +1255,195 @@ striviri, airtime 0,65 s, 24 de zboruri pe cursă).
 3. **Recordurile** de pe Angkor sunt ținute pe `angkor` fără versiune de traseu: timpii vechi (tur de
    2.415 m) rămân în `records.cfg` și sunt imbatabili pe traseul nou. De șters sau de versionat.
 4. Datoriile vechi rămân: sculptura (fețe, uriași), copacii.
+
+## 11. Templul-serpentină și statuile de foc (6 dec 2026) — F refăcut
+
+**De ce.** Cererea dezvoltatorului, pe o captură din editor cu dreapta Terasei Elefanților: *„i want
+instead of the part in the picture to have like a serpentine temple and then jump at the top of the
+temple back in the road, there must be a hazard in the temple as well … fire spitting statues … every
+5s they spit fire that flames their part of the track … 4 of them in total 2 on each side and they
+intermittently fire.”* Dreapta de 150 m era singura bucată din tur fără nicio decizie de luat.
+
+**Stare: greybox.** Traseul, zidurile, statuile și săritura se conduc și sunt păzite de sonde.
+**Templul propriu-zis (ziduri înalte, poartă, terase, statuile sculptate, focul cu particule) NU e
+făcut** — vine după verdictul la volan și după imaginea de referință (§11.5).
+
+### 11.1 Traseul
+
+| | înainte | acum |
+|---|---|---|
+| F | diagonală din piață, apoi 150 m drept pe x = 112 (creasta terasei) | diagonală, apoi **patru viraje alternate** (103°, 116°, 116°, 116° la R 16) și un al cincilea de 58° (R 26) care te pune pe x = 112 |
+| lățime | 9 m | **11 m** între ziduri (`SERP_HW` = 5,5), cu rampe de 30 m |
+| margini | deschis (gazon) | **zid pe ambele părți** (balustrada naga, până apare kitul templului): fără el serpentina se taie drept prin iarbă |
+| cotă | +14 → +18 pe dreaptă | +14 la poartă → **+22** la vârf (3,2% mediu); muchia săriturii la +22, aterizarea la +13,4 (căderea de 8,6 m e cea veche, reglată) |
+| elan | 150 m | **≈ 40 m drepți** de la ultimul viraj la muchie (100 m de la ultima statuie) |
+| tur | 2.487,6 m, 207 puncte de control | **2.523,6 m, 210 puncte** (+36,0 m) |
+
+- **Adaosul e exact 3 × 12 m**, nu „cât a ieșit”: traseul se eșantionează la 12 m, iar decorul din
+  aval (G, H) stă pe punctele de control. Cu +36,0 m, punctele vechi k ≥ 125 sunt exact punctele
+  noi k + 3 (verificat: 82 din 82), deci nimic din aval nu s-a mișcat. `remap_idx` are acum două
+  trepte (201 → 207 → 210), iar fișierele de zonă își declară baza cu `FRAC_BASE`.
+- **Cum se re-reglează forma:** constantele `SERP_*` din `tools/gen_angkor_route.py` (`SERP_XW` =
+  cât de adânc intră virajele spre vest, `SERP_PHI` = unghiul laturilor, `SERP_R*` = razele). După
+  orice schimbare: `python -I tools/angkor_serp_solve.py` re-rezolvă `SERP_D` ca lungimea să rămână
+  pe multiplul de 12 m. Capcană: `fillet_loop` eșantionează arcele din 15° în 15°, deci un viraj
+  multiplu exact de 15° face lungimea discontinuă și bisectia nu converge — de aceea φ = 58°, nu 60°.
+- Generatorul rulează în două treceri (prima scrie scena, `ProbeCarraraFracmap` coace curba în
+  `tools/data/angkor_fracmap.tsv`, a doua așază statuile și zidurile pe curba coaptă).
+- Scoase: piesele Terasei Elefanților de pe dreapta veche (`Terasa*`, `StalpTrompa*`), banca de
+  teren a pieței. Regele Lepros a rămas lângă muchie, la cota nouă.
+
+### 11.2 Hazardul: statuile care scuipă foc
+
+`scenes/hazards/fire_statue_hazard.gd` (`FireStatueHazard`), patru noduri `Hazarduri/StatuieFoc0..3`.
+
+- **Unde:** la apexul **interior** al fiecăruia dintre cele patru viraje mari. Virajele alternează,
+  deci statuile ies singure dreapta, stânga, dreapta, stânga — **două pe fiecare parte**.
+- **Ceasul:** perioadă **5 s** = 0,9 s avertisment (flacăra de veghe crește, dâra de pe asfalt
+  pulsează) + 1,4 s rafală + 2,7 s pauză. Perechea din dreapta are faza 0, cea din stânga 0,5:
+  **niciodată nu ard ambele părți odată**, iar la 2,5 s una după alta.
+- **Ce arde:** jumătatea ei de drum — 45% din lățime dinspre interior (4,9 m din 11), pe 3,2 m în
+  lungul drumului. **Exteriorul virajului e mereu liber** (culoar măsurat ≥ 2,9 m). Decizia
+  jucătorului: linia scurtă pe la interior e un pariu pe ceas, linia lungă pe la exterior e sigură.
+  Dâra de pe asfalt are exact amprenta zonei care arde (ce vezi aprins e ce te arde).
+- **Pedeapsa:** `Car.ignite(2,6 s; 0,78; 0,72)` — mașina arde, pierde pe loc 28% din viteză, e
+  plafonată la 78% cât arde, bara de turbo se golește, plus o împingere spre exterior (9 m/s²).
+  **Fără repunere și fără ejectare**, deci nu costă bonusul NO RETRY.
+- **AI-ul** le citește prin grupul gheizerelor (`FireballGeyser.AI_GROUP`): `safe_side(ahead)`
+  răspunde „ține exteriorul” doar dacă rafala cade la ±0,45 s de sosirea lui. Zarul de nivel
+  (`hazard_dice`) li se aplică la fel ca oricărui hazard mobil: pe o față pierzătoare pilotul trece
+  pe linia lui, pe nevăzute.
+- **Statuia** e deocamdată capul de naga din kit (scalat 1,5) pe un soclu din cutii de paletă, iar
+  focul e geometrie emisivă pe un slot de atlas (`LAVA_ORANGE`): **zero materiale noi**.
+- Reglaje, toate în generator: `FIRE_PERIOD`, `FIRE_COVER` (cât din lățime), `FIRE_OUT`; pe nod:
+  `telegraph`, `blast`, `burn_seconds`, `push_accel`, `jet_width`.
+
+**Ceasul și turul — de decis** (§2, lecția Stromboli: un ceas care împarte durata turului te prinde
+în aceeași fază tur de tur). Turul mediu al AI-ului e 89,6–89,8 s, adică **aproape exact 18 × 5 s**:
+faza la care ajungi la statui se mută cu doar 0,2–0,4 s pe tur. La jucător turul variază cu secunde,
+deci în practică nu e un metronom, dar cine conduce constant va găsi aceleași statui aprinse. Perioada
+a rămas 5 s fiindcă așa a fost cerută; dacă la volan se simte repetitiv, `FIRE_PERIOD = 4,6` (19,5
+perioade pe tur) rupe rezonanța fără să schimbe caracterul.
+
+### 11.3 Măsurat (ProbeRace `--angkor`, 16 seed-uri × 8 mașini × 250 s, același cod)
+
+| seed-urile 1–16 | main (207 puncte) | serpentină |
+|---|---|---|
+| tur mediu (mediana pe seed-uri) | 85,8 s | **89,8 s** (+3,9 s) |
+| cel mai bun tur (mediana) | 79,2 s | 81,9 s |
+| repuneri | 21 | 18 |
+| ejectări | 21 | 15 |
+| ejectări în F | 6 — toate într-un stâlp al terasei vechi, la (106, −322), în turul 1 | 4 — una în zidul exterior al ultimului viraj, **trei la aterizarea săriturii** (vezi mai jos) |
+| blocaje | 15 (13 la poarta elefantului) | 25 (20 la poarta elefantului, 2 în serpentină: două mașini agățate una de alta la statuia 2) |
+| săritura: zboruri / airtime median | 376 / 0,65 s | 371 / 0,69 s |
+| galeria: treceri / striviri | 325 / 25 | 314 / 24 |
+| **aprinderi de la statui** | — | **24** pe 16 curse (0–5 pe cursă), toate cele patru statui au prins pe cineva |
+| erori de script | 0 | 0 |
+
+- **Focul prinde AI-ul rar, cum trebuie:** 24 de aprinderi la ~345 de treceri de mașină prin serpentină
+  (≈ 7%). AI-ul implicit citește fiecare statuie; nivelurile BRONZE/SILVER/GOLD o vor citi cu zarul lor.
+- **Poarta elefantului (0,38)** dă mai multe blocaje (13 → 20): nimic nu s-a schimbat acolo, e gruparea
+  plutonului (lecția (4) din §10: un traseu schimbat în alt loc schimbă cine cu cine ajunge la poartă).
+- **Aterizarea săriturii:** trei ejectări „perete” la 39–47 m/s, toate cu mașini grele (Bus ×2, Fire
+  Truck), la ~27 m după muchie, pe carosabil. Nu e nimic în drum (terenul de lângă șosea e la ±0,2 m,
+  niciun corp în culoarul de zbor — măsurat): e aterizarea cu botul din nota generatorului
+  („genunchiul”), pe care profilul vechi o scosese. Prima cursă pe traseul nou (aceleași seed-uri,
+  înainte de reașezarea decorului) a avut 0 din 373 de zboruri.
+- **Confirmarea pe seed-uri noi (17–32, scena finală):** **0 incidente în F** — nicio ejectare, niciun
+  blocaj, nicio repunere între 0,505 și 0,664, deci nici la aterizare (371 zboruri). Pe tot turul:
+  13 repuneri, 12 ejectări (main: 21 / 21), tur mediu 89,6 s, 31 de aprinderi de la statui. Cele trei
+  aterizări cu botul nu s-au repetat; rămân de urmărit la volan cu mașinile grele. Dominoul din
+  galerie a strivit 37 din 299 de treceri (12%) pe seed-urile astea față de 24 din 314 (8%) pe primele
+  — hazard neatins, în plaja lui obișnuită (13% la sondele pasului 1).
+- Scena măsurată mai sus avea încă două goluri de balustradă de 12 m pe calea de vest (rotunjirea din
+  §11.4) și un grup de decor lovibil pe elanul săriturii; amândouă au fost reparate/mutate înainte de
+  cursa de confirmare.
+
+### 11.4 Gărzi
+
+- **`tools/ProbeFireStatue.tscn`** (nouă, 8 contracte, 7 sabotaje `-- --sabotaj=<nume>` care pică
+  fiecare): pe podea plată, cu mașini reale — (a) în jet te aprinzi la ≤ 0,15 s de la pornirea
+  rafalei, (b) dâra se vede ≥ 0,7 s înainte de orice aprindere și nimic nu aprinde în afara rafalei,
+  (c) pe partea liberă nu te aprinzi niciodată; pe Track24 — (d) exact 4 statui, 2 pe parte, fiecare
+  la interiorul virajului ei, (e) perioada 5 s, părțile opuse nu ard niciodată împreună, o rafală pe
+  ciclu, (f) jetul pornește de la marginea drumului, nu trece de axă, culoar liber ≥ 1,5 m, (g) sunt
+  în grupul AI și `safe_side` răspunde corect (86 de întrebări, 0 greșite), (h) ≥ 60 m de la ultima
+  statuie la muchia săriturii. În `tools/verify_local.sh`.
+- `tools/probe_angkor_watch.gd`: linie nouă `ANGKOR foc: aprinderi=N` (câte mașini a aprins fiecare
+  statuie); `angkor_race_sum.py` o adună (`foc_aprinderi`) și are ferestrele pe traseul de 210 puncte.
+- `tools/angkor_race_run.sh`: ferestrele mutate (elefant 0,372–0,394, creastă 0,612–0,648).
+- `tools/snapshot.gd`: `--fire-at=<s>` pune ceasul statuilor (altfel jetul nu apare în nicio captură).
+- `scenes/tracks/roadside/Track24.tres`: 14 grupuri remapate pe aceeași poziție în lume, cele două
+  din F mutate (diagonala dinaintea zidurilor, elanul de după serpentină).
+- **`ProbeAngkorPas6` a prins o rotunjire veche:** marginile golurilor din balustrada căii de vest se
+  rotunjeau la 4 zecimale „la cel mai apropiat”; pe turul mai lung rotunjirea a căzut sub punctul copt
+  al capătului și golurile de 7 m au devenit de 12 m. Acum marginile se rotunjesc **spre zid**
+  (`lenx_end` / `lenx_start` în generator). Garda nu era în `verify_local.sh`; a fost rulată de mână.
+- `ProbeLaneClear`: linia de bază Angkor **48 → 68**, cu fiecare adaos numit în sondă: +3 pe gonguri
+  (aceleași corpuri, alte stații pe un tur mai lung) și +17 pe scurtătură, unde corpul terenului stă
+  peste linia benzii cu 0,44–0,47 m în loc de 0,37–0,38 (pragul sondei e 0,4): suprafața pe care se
+  rulează, nu un obstacol. Nimic în serpentină.
+- `probe_manual --track=24`: 18 „în drum” = 14 capete de naga de la capetele balustradelor (12 vechi +
+  2 la capătul zidurilor serpentinei) + 4 altare din E, neatinse. Nimic care plutește sau e îngropat:
+  cotele decorului din F au fost remăsurate pe terenul nou (`ProbeCarraraMontaj --decor
+  --no-manual-batch`, trei treceri până la convergență).
+- Verzi, neschimbate: ProbeLayout (rază minimă 14,2 m, pantă maximă 13,6%), ProbeBuried,
+  ProbeAngkorTemplu, ProbeHazardGround, ProbeRoadside.
+
+### 11.5 Imaginea de referință (ChatGPT) — după greybox, din geometria reală
+
+Regula din §9 (memoria `diorama-din-geometria-reala`): imaginea se cere **după** ce traseul se
+conduce, cu **capturile reale atașate** — altfel modelul desenează un templu frumos care nu încape
+pe drumul nostru. Se atașează amândouă:
+
+- `img/angkor_serpentina_plan.jpg` — planul de sus, cu legenda (A poarta, S1–S4 statuile, B vârful,
+  C săritura);
+- `img/angkor_serpentina_volan.jpg` — vederea din mașină, cu S1 în rafală.
+
+> *Attached are two images from my game, a toy-car arcade racer in a stylized low-poly diorama
+> style. Image 1 is the real top-down plan of one road section, with a legend. Image 2 is the
+> driver's view of the same section in its current greybox state. The geometry is real and
+> mandatory: keep the road shape and width, the four alternating bends, the positions of the four
+> statues S1 to S4 on the inside of each bend, the climb from A to B and the jump at C exactly
+> where they are. The labels are a legend, do not paint them.*
+>
+> *Dress this section as a ruined Khmer temple (Angkor Thom / Bayon / Ta Prohm vocabulary) that the
+> road snakes THROUGH while it climbs. The road becomes a processional way of worn sandstone slabs,
+> 11 m wide, between continuous gallery walls about 3 m high with baluster windows, partly
+> collapsed. At A a gate tower (gopura with a four-faced Bayon tower) stands over the road. The
+> temple rises in stepped terraces with the road, so B is the top platform, 8 m above the gate. At C
+> the road leaves the top terrace through a broken gate and the car jumps off the last step, down
+> to a red laterite jungle road 8 to 9 m below.*
+>
+> *At each of S1 to S4, on the inside of the bend, a guardian statue 4 m tall on a 2 m plinth leans
+> over the wall toward the road: a seven-headed naga or a kala / lion guardian with a wide open
+> mouth and a bronze brazier inside it. Show S1 and S3 breathing a tongue of fire 5 m long across
+> the inner half of the road, with scorch marks on the slabs under it; S2 and S4 idle, with only a
+> small pilot flame in the mouth. The outer half of the road at every statue stays clear.*
+>
+> *Palette: grey-ochre sandstone with orange lichen and black monsoon streaks, porous rust-red
+> laterite foundations, silver-pale strangler fig roots gripping the walls, deep dark-green jungle
+> canopy, warm low sun from the west-south-west against a violet storm sky in the east. Flat
+> colors, chunky readable shapes, no text, no people on the road.*
+>
+> *Give me two images: (a) a three-quarter aerial view from the south-east, high, with the whole
+> section from A to C in frame; (b) the driver's view, same camera as image 2, with S1 firing.*
+
+Pentru statuia singură (planșă de asset pentru Blender), după ce (a) și (b) sunt alese:
+
+> *Asset sheet, same style as the previous images: the fire-breathing guardian statue alone, on a
+> neutral background. Front, side and three-quarter views, idle (pilot flame) and firing. 4 m tall
+> on a 2 m stepped plinth, grey-ochre sandstone with lichen, mouth wide open with a bronze brazier,
+> chunky low-poly shapes that read from 40 m away. No text.*
+
+### 11.6 Ce rămâne al dezvoltatorului
+
+1. **Verdictul la volan**, pe greybox: e serpentina prea blândă sau prea strânsă (`SERP_XW`,
+   `SERP_R`), ajunge elanul până la săritură, cât de des te prinde focul și cât doare
+   (`burn_seconds`, plafonul de 78%).
+2. **Imaginea** (§11.5), apoi kitul templului și statuia în Blender, apoi focul cu particule.
+3. **Perioada de 5 s** e cea cerută, dar cade aproape exact de 18 ori într-un tur (§11.2): de
+   simțit la volan dacă statuile par mereu în aceeași fază; `FIRE_PERIOD` e un singur număr. La
+   ~25 m/s cele patru statui se trec în ~8 s, deci într-un tur prinzi una sau două rafale pe linia ta.
+4. **Recordurile** de pe Angkor rămân ținute fără versiune de traseu (§10.6 punctul 3): turul e
+   acum cu ~3,3 s mai lung, deci timpii vechi din `records.cfg` nu mai pot fi bătuți.

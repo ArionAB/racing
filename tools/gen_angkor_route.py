@@ -21,7 +21,10 @@
 #   de est si pe muchia de nord, platforma spre SUD (DEZVALUIREA: Angkor Wat in stanga-fata,
 #   virajul de intrare cu concavitatea spre el), coborarea pe flancul de vest -> D calea
 #   uriasilor spre N + Poarta de Sud + piata elefantului -> E Bayon spre E (terasa de 14 m)
-#   -> F Terasa Elefantilor spre S, SARITURA de la capat -> G Ta Prohm spre S, ocolul pe
+#   -> F TEMPLUL-SERPENTINA (6 dec 2026, cererea dezvoltatorului: „instead of the [terrace straight]
+#   a serpentine temple and then jump at the top of the temple back in the road ... fire spitting
+#   statues”): patru viraje alternate care urca, statuile care scuipa foc la apexuri, coama scurta
+#   si SARITURA de la capat -> G Ta Prohm spre S, ocolul pe
 #   langa incinta (scurtatura prin galerie pe coarda) -> H Srah Srang (stanga) si malul
 #   de sud al santului Angkor Wat (DREAPTA: intr-o bucla orara cu templul in interior,
 #   santul nu poate fi in stanga — brief §2 corectat) -> coltul de SV -> A.
@@ -52,7 +55,7 @@ Y_BAK = 31.0   # brief: +38; coborat ca urcarea si coborarea sa incapa in ~2,4 k
 Y_PIATA = 14.0   # piata regala, sub fata de 4 m a Terasei Elefantilor
 Y_POARTA = 14.0  # brief: +6; cetatea Angkor Thom pe un dam, vezi D
 Y_BAYON = 20.0
-Y_TERASA = 18.0
+Y_TERASA = 22.0   # varful templului-serpentina = muchia sariturii (pana la 6 dec 2026: coama terasei, +18)
 
 # Templul (B). Vezi comentariul de la waypoints pentru TEMPLE_TURN_R.
 TEMPLE_FLAT_X = -240.0 + 154.0 + 7.5 * math.pi   # -62.438: de aici spre E drumul e plat la Y_GAL
@@ -63,6 +66,31 @@ TEMPLE_HALF = 52.0          # fatadele masivului la +-52 (portalurile: V la x -5
 OLD_CTRL_N = 201
 OLD_SPLIT_A = 13            # pana aici (x <= -84) punctele de control sunt aceleasi
 OLD_SPLIT_B = 33            # de aici incolo punctul vechi k e punctul nou k + 6
+# A doua mutare (6 dec 2026, templul-serpentina din F): 207 -> 210 puncte de control. Primele 112 sunt
+# aceleasi, iar de la vechiul 125 (112, 234,03 — pe coama, inaintea muchiei) punctul vechi k e noul k + 3.
+MID_CTRL_N = 207
+MID_SPLIT_A = 111
+MID_SPLIT_B = 125
+
+# Serpentina din F (vezi comentariul de la waypoints).
+SERP_D = 60.94446357712624
+SERP_XW = 64.0              # colturile de vest (cele de est stau pe x = 52 + SERP_D ~ 112,94)
+SERP_PHI = math.radians(58.0)
+SERP_R1, SERP_R, SERP_R5 = 20.0, 16.0, 26.0
+SERP_HW = 5.5               # semilatimea in serpentina (11 m): jetul unei statui ia jumatatea ei, cealalta ramane
+
+
+def _serp_y(k):
+    """y al coltului k (0 = primul, pe diagonala; 4 = ultimul, pe x = 112)."""
+    xe = 52.0 + SERP_D
+    y = 437.0 - SERP_D
+    x = xe
+    for j in range(1, k + 1):
+        nx = 112.0 if j == 4 else (SERP_XW if j % 2 == 1 else xe)
+        y -= abs(nx - x) / math.tan(SERP_PHI)
+        x = nx
+    return y
+
 
 # (x, y, fillet_r, cota, eticheta). `cota` None = interpolata pe lungime intre ancore.
 WPTS = [
@@ -111,14 +139,27 @@ WPTS = [
     (-125.0, 437.0, 0, Y_BAYON, "E terasa V"),
     (-30.0, 437.0, 0, Y_BAYON, "E terasa E"),
     (22.0, 437.0, 0, Y_PIATA, "E rampa E jos"),
-    # F: Terasa Elefantilor, spre S. Din piata, drumul o ia pe DIAGONALA spre SE si urca pe terasa
-    # prin capatul ei de nord: pe diagonala, fata de vest (4 m, sculptata) sta la ~30 de grade in
-    # dreapta-fata — "drumul vine spre terasa din piata Bayonului in unghi" (brief §2.0). Prima
-    # varianta urca pe terasa din lateral si mergea pe coama paralel cu fata: captura --gamecam n-a
-    # aratat-o niciodata (memoria `perete-paralel-nu-se-vede`).
+    # F: TEMPLUL-SERPENTINA, spre S (6 dec 2026; pana atunci: diagonala + 150 m drepti pe coama Terasei
+    # Elefantilor). Din piata drumul o ia pe diagonala spre SE, ca inainte, si intra intr-un zigzag de
+    # patru viraje alternate (dreapta ~103, stanga 116, dreapta 116, stanga 116 de grade, R 16) care urca
+    # de la +14 la +22; al cincilea colt (58 de grade, R 26) il aseaza pe x = 112, cu ~40 m de coama pana
+    # la muchie. Laturile stau la 58 de grade fata de sud, NU la 60: fillet_loop esantioneaza arcul din 15
+    # in 15 grade, iar un viraj multiplu exact de 15 isi schimba numarul de pasi dupa zgomotul de virgula
+    # mobila (lungimea sare cu ~3 cm si nu se mai poate rezolva).
+    #   - SERP_D (cat merge diagonala dincolo de "F colt piata") NU e ales din ochi: e solutia pentru care
+    #     traseul creste cu EXACT 36 m (3 puncte de control), deci punctele de control de pe coama incolo
+    #     cad pe pozitiile lor vechi (abatere < 1e-6 m, masurat) si tot ce e asezat pe G si H ramane unde
+    #     era. Daca muti ceva in serpentina (SERP_XW, razele, unghiul), rezolv-o din nou.
+    #   - de ce 4 viraje stranse si nu un S larg: bugetul e sudul (437 -> 200 = 237 m, din care ~40 de
+    #     coama). Cu R mai mare amplitudinea laterala scade sub latimea drumului si serpentina se poate
+    #     taia in linie dreapta (leaganul axei = SERP_XE - SERP_XW - 2 R (1/cos 58 - 1) ~ 21 m pe 11 m de
+    #     drum).
     (52.0, 437.0, 30, Y_PIATA, "F colt piata"),
-    (112.0, 377.0, 30, Y_TERASA, "F colt terasa"),
-    (112.0, 350.0, 0, Y_TERASA, "F coama inceput"),
+    (52.0 + SERP_D, 437.0 - SERP_D, SERP_R1, None, "F serp 1"),
+    (SERP_XW, _serp_y(1), SERP_R, None, "F serp 2"),
+    (52.0 + SERP_D, _serp_y(2), SERP_R, None, "F serp 3"),
+    (SERP_XW, _serp_y(3), SERP_R, None, "F serp 4"),
+    (112.0, _serp_y(4), SERP_R5, Y_TERASA, "F serp 5"),
     (112.0, 200.0, 0, Y_TERASA, "F coama sfarsit"),
     (112.0, 128.0, 0, Y_TERASA - 8.6, "F aterizare"),  # = -CREST_DROP
     # G: Ta Prohm, spre S, coborand lin spre sant. Perdeaua de liane (pasul 6, dupa aterizare),
@@ -408,7 +449,7 @@ section_slopes("C platforma", "C platforma N", "C platforma S")
 section_slopes("C-D coborarea", "C platforma S", "D cale inceput")
 section_slopes("E rampa V", "E rampa V jos", "E terasa V")
 section_slopes("E rampa E", "E terasa E", "E rampa E jos")
-section_slopes("F diagonala", "F colt piata", "F colt terasa")
+section_slopes("F serpentina", "F colt piata", "F serp 5")
 section_slopes("F creasta", "F coama sfarsit", "F aterizare")
 
 print("\nfractii waypoint (pe lungimea poligonului de control):")
@@ -686,6 +727,12 @@ TEMPLE_HALL_CEIL = 15.0     # tavanul salii centrale (unde soseaua e cea mai lat
 #   - 66 m: pe exterior, la iesirea din arc: pedeapsa iesirii largi;
 #   - 74 m: POARTA, doua gonguri la +-3,6 m: golul din mijloc are 4,6 m;
 #   - 87 m: chiar inaintea portalului de nord, pe dreapta: stanga ramane libera (in prelungirea golului).
+# STATUILE CARE SCUIPA FOC din serpentina (F). Perioada de 5 s e cererea dezvoltatorului.
+FIRE_PERIOD = 5.0
+FIRE_OUT = 2.0              # cat sta soclul in afara marginii drumului (in spatele balustradei, care e la +0,5)
+FIRE_COVER = 0.45           # cat din latimea drumului ia jetul, de la marginea interioara
+FIRE_HEAD_SCALE = 1.5
+LEPER_Y = 21.16             # cota Regelui Lepros (terenul de langa muchie; probe_manual o verifica)
 TEMPLE_GONGS = [(28.0, 0.0, 0.75), (66.0, 5.0, 0.84), (74.0, -3.6, 1.0), (74.0, 3.6, 1.12), (87.0, 2.2, 1.26)]
 
 if OUT_PATH:
@@ -728,7 +775,48 @@ if OUT_PATH:
             d_ = a_ - sv if sv < a_ else (sv - b_ if sv > b_ else 0.0)
             out = min(out, w_ + d_ / 15.0)
         return out
+    # F: serpentina, 11 m (SERP_HW) — vezi FIRE_COVER: jetul unei statui ia partea ei, cealalta trebuie sa
+    # ramana un culoar adevarat. Rampele de 30 m ale sectorului stau in AFARA lui (Track._width_blend):
+    # spre nord pe diagonala, spre sud pe coama, unde drumul revine la 9 m cu ~10 m inaintea muchiei.
+    S_SERP0 = tag_s["F serp 1"] - 22.0
+    S_SERP1 = tag_s["F serp 5"] - 2.0
+    _hw_flow = hw_at
+
+    def hw_at(sv):   # noqa: F811 — inveleste regula ferestrei de curgere cu sectorul serpentinei
+        sv = sv % total
+        if S_SERP0 <= sv <= S_SERP1:
+            return SERP_HW
+        d_ = S_SERP0 - sv if sv < S_SERP0 else sv - S_SERP1
+        if d_ < 30.0:
+            k_ = 1.0 - d_ / 30.0
+            return HALF_WIDTH + (SERP_HW - HALF_WIDTH) * (k_ * k_ * (3.0 - 2.0 * k_))
+        return _hw_flow(sv)
+
+    def axis_baked(px, py):
+        """Punctul de pe axa COAPTA cel mai apropiat de (px, py) de harta, cu tangenta lui. Poligonul de
+        control taie arcele (sageata de ~1,2 m pe R 16), curba coapta nu: ce se aseaza la marginea drumului
+        intr-un viraj strans (zidurile serpentinei, statuile) se masoara de la curba, nu de la poligon."""
+        if not fmap:
+            return None
+        j = min(range(len(fmap)), key=lambda q: (fmap[q][0] - px) ** 2 + (-fmap[q][1] - py) ** 2)
+        best = None
+        for q in (j - 1, j):
+            a_, b_ = fmap[q % len(fmap)], fmap[(q + 1) % len(fmap)]
+            ax_, ay_, bx_, by_ = a_[0], -a_[1], b_[0], -b_[1]
+            dx_, dy_ = bx_ - ax_, by_ - ay_
+            l2_ = dx_ * dx_ + dy_ * dy_
+            if l2_ < 1e-9:
+                continue
+            u_ = max(0.0, min(1.0, ((px - ax_) * dx_ + (py - ay_) * dy_) / l2_))
+            cx_, cy_ = ax_ + u_ * dx_, ay_ + u_ * dy_
+            dd_ = (cx_ - px) ** 2 + (cy_ - py) ** 2
+            if best is None or dd_ < best[0]:
+                ln_ = math.sqrt(l2_)
+                best = (dd_, cx_, cy_, dx_ / ln_, dy_ / ln_)
+        return best[1:] if best else None
+
     width_segments = [(IDXs(a_), IDXs(b_), w_) for a_, b_, w_ in FLOW_PIECES] + [
+        (IDXs(S_SERP0), IDXs(S_SERP1), SERP_HW),
         # C: Bakheng, 7 m (urcarea, platforma, coborarea pana la calea uriasilor).
         (IDX("B cale N sfarsit", 15.0), IDX("D cale inceput", -20.0), 3.5),
         # E: terasa Bayonului, 14 m (turnurile cu fete stau PE ea, pasul 6).
@@ -752,15 +840,10 @@ if OUT_PATH:
         # 4: santul Angkor Thom, pe ambele parti ale caii uriasilor.
         (LEN("D cale inceput"), LEN("D poarta", -12.0), 20, 0),
     ]
-    # PIATA REGALA (brief §2 randul F): platou de banc (`custom_bench_patches`, tiparul gradonilor
-    # Carrara) la +14, cu marginea de EST DURA pe linia fetei Terasei Elefantilor (marginea dreapta a
-    # coamei): caderea de 4 m e verticala. O rapa-cornisa (prima incercare) cobora terenul doar in
-    # panta, pe grila de 7,92 m: din fata ieseau ~1,5 m. Celelalte margini sunt moi: spre S piata se
-    # scurge in panta de aterizare, ca o masina cazuta de pe coama sa revina fara repunere.
-    face_x = next(w for w in WPTS if w[4] == CREST_TAG)[0] - HALF_WIDTH - 0.5
-    face_y0 = next(w for w in WPTS if w[4] == CREST_TAG)[1]
-    face_y1 = next(w for w in WPTS if w[4] == "F coama inceput")[1] + 16.0
-    bench = [(face_x - 47.0, face_x, face_y0, face_y1, Y_PIATA + 0.3, 25.0, 0.0, 15.0, 30.0)]
+    # PIATA REGALA: pana la 6 dec 2026 un platou de banc (`custom_bench_patches`) la +14, cu marginea de
+    # est dura pe fata Terasei Elefantilor. Serpentina trece acum chiar prin locul lui (x 58..119), deci
+    # platoul a iesit: terenul urmeaza soseaua, iar zidurile serpentinei tin masinile pe ea.
+    bench = []
     floors = [(0, -2.0), (1, -2.0), (2, -2.0), (3, -1.5), (4, 8.5)]
     widths = [(0, 70.0), (1, 40.0), (2, 36.0), (3, 45.0), (4, 40.0)]
     # Rapa 2 (bratul de S) NU are intrare: apa ei vine din umplerea rapei 0 (inelul santului e o singura
@@ -775,7 +858,7 @@ if OUT_PATH:
         (IDX("A start", -30.0), IDXp(0.0, 112.0)),   # calea de vest, gopura, TEMPLUL, gopura N, calea de nord
         (IDX("D cale inceput"), IDX("D colt piata", -20.0)),         # calea uriasilor + poarta
         (IDX("E rampa V jos"), IDX("E rampa E jos")),               # terasa Bayonului
-        (IDX("F colt terasa"), IDX("F coama sfarsit")),             # Terasa Elefantilor
+        (IDX("F serp 1", -30.0), IDX("F coama sfarsit")),           # templul-serpentina + coama
     ])
     dirt = []
     for k, (a, b) in enumerate(stone):
@@ -801,12 +884,23 @@ if OUT_PATH:
     # 12 m (masurat cu tools/probe_angkor_pas6.gd).
     def lenx(x):
         return round(F_s(s_near(x, 0.0))[1], 4)
+
+    # Marginile GOLULUI se rotunjesc SPRE zid, nu la cel mai apropiat: `F_s` intoarce fractia unui
+    # punct copt, iar Track ia in zid doar punctele cu fractia in interval. Rotunjit la cel mai
+    # apropiat, capatul cadea cand deasupra, cand dedesubtul punctului sau (0,046221 -> 0,0462: punctul
+    # de la x -123,4 iesea din zid) si golul de 7 m devenea de 12 — s-a vazut la 6 dec 2026, cand
+    # serpentina a lungit turul si a mutat toate rotunjirile (ProbeAngkorPas6 (c)).
+    def lenx_end(x):
+        return math.ceil(F_s(s_near(x, 0.0))[1] * 1e4) / 1e4
+
+    def lenx_start(x):
+        return math.floor(F_s(s_near(x, 0.0))[1] * 1e4) / 1e4
     parapets = [
         # calea de vest, latura +1: de la malul de vest la gol, apoi de la gol la gopura
-        (lenx(-198.0), lenx(-120.0 - GAP / 2), 1, 3), (lenx(-120.0 + GAP / 2), lenx(-MOAT_IN_W - 2.0), 1, 3),
+        (lenx(-198.0), lenx_end(-120.0 - GAP / 2), 1, 3), (lenx_start(-120.0 + GAP / 2), lenx(-MOAT_IN_W - 2.0), 1, 3),
         # latura -1, golul mai departe
         # golul de pe -1 era la -95: cu malul mutat la -104 cadea pe uscat (val 1) -> -140
-        (lenx(-198.0), lenx(-140.0 - GAP / 2), -1, 3), (lenx(-140.0 + GAP / 2), lenx(-MOAT_IN_W - 2.0), -1, 3),
+        (lenx(-198.0), lenx_end(-140.0 - GAP / 2), -1, 3), (lenx_start(-140.0 + GAP / 2), lenx(-MOAT_IN_W - 2.0), -1, 3),
         # curtea de vest a templului (B), ambele laturi: de la iesirea din gopura pana la aripile portalului
         # (care incep la x -66 si sunt din model, pe corpul tubului). Aici soseaua se largeste de la 9 la ~11 m:
         # zidul din cod urmeaza marginea reala, iar pielea naga la fel (`hw_at`).
@@ -831,7 +925,13 @@ if OUT_PATH:
         # preexistent pe main), deci masina cazuta nu intra in plasa de apa — ramane in santul uscat,
         # cu 1 m sub sosea. Balustrada joasa nu ascunde reflexia de la camera de joc (10 m).
         (round(F_s(s_near(100.0, -112.0))[1], 4), round(F_s(s_near(-196.0, -112.0))[1], 4), 1, 3),
+        # TEMPLUL-SERPENTINA (F), ambele laturi, de pe diagonala pana dupa ultimul colt. Fara ziduri
+        # serpentina se taie prin iarba (122 m in linie dreapta fata de ~230 m de drum: chiar la 45% din
+        # viteza iese mai repede). Capatul desfacut sta pe diagonala dreapta, la ~20 m inaintea primului arc
+        # (lectia portalului de nord: niciun capat de balustrada intr-o palnie sau intr-un viraj).
+        (round(F_s(tag_s["F serp 1"] - 44.0)[1], 4), round(F_s(tag_s["F serp 5"] + 10.0)[1], 4), 0, 3),
     ]
+    SERP_WALL_L0 = parapets[-1][0]
 
     # ---- masive (coordonate Godot: gx = x, gz = -y)
     def peak(name, x, y, e, r):
@@ -1070,7 +1170,7 @@ blend_time = 0.35
     def s_of_len(L):
         return min(_len_tab, key=lambda t: abs(t[1] - L))[0]
 
-    def wall_pt(sv, sign, s_first, extra=0.0):
+    def wall_pt(sv, sign, s_first, extra=0.0, baked_axis=False):
         """Punct pe axa zidului (harta) + tangenta lui (harta), cu desfacerea capatului."""
         def raw(u):
             px, py = pos_at(u)
@@ -1079,6 +1179,10 @@ blend_time = 0.35
             tx, ty = ax - bx, ay - by
             n = math.hypot(tx, ty)
             tx, ty = tx / n, ty / n
+            if baked_axis:
+                fix_ = axis_baked(px, py)
+                if fix_ is not None:
+                    px, py, tx, ty = fix_
             k = min(1.0, max(0.0, u - s_first) / 16.0)
             fl = 2.5 * (1.0 - (k * k * (3.0 - 2.0 * k)))
             off = hw_at(u) + 0.25 + 0.25 + fl + extra
@@ -1125,6 +1229,7 @@ blend_time = 0.35
         giants_ = abs(L0 - LEN("D cale inceput", 2.0)) < 1e-4
         for sign_ in ((-1.0, 1.0) if side_ == 0 else (float(side_),)):
             # capul naga la inceputul segmentului (spre masinile care vin), pe linia desfacuta
+            serp_ = abs(L0 - SERP_WALL_L0) < 1e-6
             hx_, hy_, htx_, hty_ = wall_pt(s0_, sign_, s0_)
             X_, Y_, Z_ = g_basis_fwd(htx_, hty_)
             decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, hx_, elev_at(s0_), -hy_, col="hull")
@@ -1137,7 +1242,7 @@ blend_time = 0.35
                     wx_, wy_, wtx_, wty_ = wall_pt(sv_, sign_, s0_, extra=0.55)
                 else:
                     rid_ = "18_naga"
-                    wx_, wy_, wtx_, wty_ = wall_pt(sv_, sign_, s0_)
+                    wx_, wy_, wtx_, wty_ = wall_pt(sv_, sign_, s0_, baked_axis=serp_)
                 X_, Y_, Z_ = g_basis_out(wtx_, wty_, sign_)
                 decor_txt += place(f"{'Urias' if giants_ else 'Naga'}{nb_}_{k_}", rid_, X_, Y_, Z_,
                                    wx_, elev_at(sv_), -wy_)
@@ -1149,24 +1254,62 @@ blend_time = 0.35
             decor_txt += place(f"NagaCap{nb_}", "19_nagahead", X_, Y_, Z_, ex_, elev_at(s1_), -ey_, col="trunk")
             nb_ += 1
 
-    # Terasa Elefantilor (kit §1.4): fata sculptata (+X model) spre VEST (piata) -> rotatie de 180 de
-    # grade; fata cade pe linia muchiei dure a platoului (face_x), baza la cota pietei, varful = coama.
-    tf_x = face_x + 0.71
-    tf_n = int((face_y1 - face_y0) // 8.0)
-    for k_ in range(tf_n):
-        cy_ = face_y0 + 4.0 + 8.0 * k_
-        decor_txt += place(f"Terasa{k_}", "23_terrace", (-1, 0, 0), (0, 1, 0), (0, 0, -1), tf_x, Y_PIATA, -cy_,
-                           anchor=(1.2, 0, 0))
-        if k_ % 3 == 2:
-            # Stalpul cu trompe e piatra (1,6 m, 4 m inaltime, varful la cota coamei): cu `hull` (1 dec 2026),
-            # ca masina care cade de pe coama sau iese pe umar sa nu treaca prin el.
-            decor_txt += place(f"StalpTrompa{k_}", "25_pillar", (-1, 0, 0), (0, 1, 0), (0, 0, -1),
-                               face_x + 0.4, Y_PIATA, -(cy_ + 4.0), col="hull", anchor=(1.3, 0, 0))
-    decor_txt += place("TerasaCapat", "24_terrace_end", (-1, 0, 0), (0, 1, 0), (0, 0, -1),
-                       tf_x, Y_PIATA, -(face_y0 + 8.0 * tf_n + 3.97), anchor=(1.2, 0, 0))
-    # Regele Lepros: in piata, la capatul de sud al fetei, in afara benzii, privind spre drum (+X lume).
+    # Terasa Elefantilor (kit §1.4): modulele fetei, stalpii cu trompe si capatul au stat aici pana la
+    # 6 dec 2026, pe muchia dura a platoului pietei. Au iesit odata cu platoul (vezi `bench`): in locul
+    # coamei drepte e templul-serpentina. Regele Lepros ramane la muchia sariturii, pe dreapta, in afara
+    # benzii, privind spre drum (+X lume).
+    crest_w_ = next(w for w in WPTS if w[4] == CREST_TAG)
     decor_txt += place("RegeleLepros", "26_leper", (0, 0, 1), (0, 1, 0), (-1, 0, 0),
-                       face_x - 7.0, Y_PIATA + 0.3, -(face_y0 + 10.0), col="hull")
+                       crest_w_[0] - 13.0, LEPER_Y, -(crest_w_[1] + 10.0), col="hull")
+
+    # ---- STATUILE CARE SCUIPA FOC (`FireStatueHazard`): una la APEXUL fiecarui viraj mare al serpentinei,
+    # pe INTERIOR (linia rapida), in spatele balustradei. Virajele alterneaza dreapta / stanga / dreapta /
+    # stanga, deci ies doua pe fiecare parte a drumului („4 of them in total, 2 on each side”); cele de pe
+    # dreapta bat pe faza 0, cele de pe stanga pe 0,5 („they intermittently fire”): cand o parte arde,
+    # cealalta e stinsa. Jetul ia FIRE_COVER din latimea drumului, de la marginea interioara.
+    # Nodul sta la baza soclului, cu -Z local spre axa drumului. Apexul se ia de pe curba COAPTA.
+    for k_ in range(4):
+        wi_ = next(i for i, w in enumerate(WPTS) if w[4] == f"F serp {k_ + 1}")
+        wp_, w_, wn_ = WPTS[wi_ - 1], WPTS[wi_], WPTS[wi_ + 1]
+        d1_, d2_ = norm(v(w_, wp_)), norm(v(w_, wn_))
+        ang_ = math.acos(max(-1.0, min(1.0, d1_[0] * d2_[0] + d1_[1] * d2_[1])))
+        bis_ = norm((d1_[0] + d2_[0], d1_[1] + d2_[1]))
+        pull_ = w_[2] / math.sin(ang_ / 2.0) - w_[2]          # de la colt la mijlocul arcului
+        apx_, apy_ = w_[0] + bis_[0] * pull_, w_[1] + bis_[1] * pull_
+        fix_ = axis_baked(apx_, apy_)
+        if fix_ is None:
+            sa_ = s_near(apx_, apy_)
+            pa_, pb_ = pos_at(sa_ - 0.5), pos_at(sa_ + 0.5)
+            fix_ = (apx_, apy_) + norm((pb_[0] - pa_[0], pb_[1] - pa_[1]))
+        fax_, fay_, ftx_, fty_ = fix_
+        fs_ = s_near(fax_, fay_)
+        # interiorul virajului = partea spre care arata bisectoarea; dreapta sensului pe harta: (ty, -tx)
+        fsign_ = 1.0 if (bis_[0] * fty_ - bis_[1] * ftx_) > 0.0 else -1.0
+        fhw_ = hw_at(fs_)
+        fpx_, fpy_ = fax_ + fty_ * fsign_ * (fhw_ + FIRE_OUT), fay_ - ftx_ * fsign_ * (fhw_ + FIRE_OUT)
+        fjx_, fjz_ = -fty_ * fsign_, -ftx_ * fsign_           # jetul in Godot: (-dreapta * semn) cu z = -y
+        fzx_, fzz_ = -fjx_, -fjz_                             # basis.z = -jet
+        fxx_, fxz_ = fzz_, -fzx_                              # basis.x = up x basis.z
+        fy_ = elev_at(fs_)
+        hz_txt += f"""
+[node name="StatuieFoc{k_}" type="Node3D" parent="Hazarduri"]
+transform = Transform3D({r3(fxx_)}, 0, {r3(fzx_)}, 0, 1, 0, {r3(fxz_)}, 0, {r3(fzz_)}, {r2(fpx_)}, {r2(fy_)}, {r2(-fpy_)})
+script = ExtResource("58_fire")
+period = {FIRE_PERIOD}
+phase = {0.0 if fsign_ > 0 else 0.5}
+jet_from = {r2(FIRE_OUT - 0.2)}
+jet_to = {r2(FIRE_OUT + 2.0 * fhw_ * FIRE_COVER)}
+"""
+        # Statuia: pana la asset-ul ei, capul naga din kit (cele sapte guri), marit, pe soclul hazardului,
+        # privind spre drum. Fara corp: sta in spatele balustradei, care e deja zid.
+        fh_ = (fjx_, 0.0, fjz_)
+        fX_ = _cross((0.0, 1.0, 0.0), (-fh_[0], 0.0, -fh_[2]))
+        k1_ = FIRE_HEAD_SCALE
+        decor_txt += place(f"StatuieFocCap{k_}", "19_nagahead",
+                           tuple(c_ * k1_ for c_ in fX_), (0.0, k1_, 0.0), tuple(-c_ * k1_ for c_ in fh_),
+                           fpx_, fy_ + 1.1, -fpy_)
+        print(f"  statuie {k_}: apex ({fax_:.1f}, {fay_:.1f}) s {fs_:.1f} idx {IDXs(fs_)}, "
+              f"{'dreapta' if fsign_ > 0 else 'stanga'}, semilatime {fhw_:.2f}, cota {fy_:.2f}")
 
     # Galeria Ta Prohm (kit §1.5): bolti de 4 m pe ramura, prabusite (`vault_broken`) unde cade dominoul,
     # cu partea deschisa (+X model) spre peretele de VEST (rotatie de 180: +X model -> -X lume), ca
@@ -1335,20 +1478,28 @@ fade_m = Vector2(1.5, 5.0)
     # are 207, cu primele 13 identice si cu vechiul k >= 33 pe pozitia noului k + 6, deci traducerea e
     # exacta in afara lui B; intre ele (B vechi, unde nu mai e drum) e o intindere liniara, folosita
     # doar de benzile de padure. Un fisier rescris pe traseul nou declara `FRAC_BASE = 2`.
+    # A doua mutare (6 dec 2026): 207 -> 210, cu primele 112 identice si cu vechiul k >= 125 pe noul
+    # k + 3 (templul-serpentina). Fisierele pe traseul de 201 trec prin amandoua traducerile, cele cu
+    # `FRAC_BASE = 2` (207) doar prin a doua; un fisier rescris pe traseul de 210 declara `FRAC_BASE = 3`.
     _n_new = len(pts)
 
-    def remap_idx(f):
+    def _stretch(f, n_old, split_a, split_b, n_to):
         if f >= 1.0:
             return f
-        c = f * OLD_CTRL_N
-        if c <= OLD_SPLIT_A:
+        c = f * n_old
+        if c <= split_a:
             cn = c
-        elif c >= OLD_SPLIT_B:
-            cn = c + (_n_new - OLD_CTRL_N)
+        elif c >= split_b:
+            cn = c + (n_to - n_old)
         else:
-            cn = OLD_SPLIT_A + (c - OLD_SPLIT_A) * (OLD_SPLIT_B + _n_new - OLD_CTRL_N - OLD_SPLIT_A) / (
-                OLD_SPLIT_B - OLD_SPLIT_A)
-        return cn / _n_new
+            cn = split_a + (c - split_a) * (split_b + n_to - n_old - split_a) / (split_b - split_a)
+        return cn / n_to
+
+    def remap_mid(f):
+        return _stretch(f, MID_CTRL_N, MID_SPLIT_A, MID_SPLIT_B, _n_new)
+
+    def remap_idx(f):
+        return remap_mid(_stretch(f, OLD_CTRL_N, OLD_SPLIT_A, OLD_SPLIT_B, MID_CTRL_N))
 
     def road_frame(fr, lat, along=0.0):
         """(gx, gy_drum, gz, tx, ty, s): punctul la (frac pe INDEX, lateral + dreapta, along m inainte)."""
@@ -1395,7 +1546,8 @@ fade_m = Vector2(1.5, 5.0)
         zm_ = importlib.import_module(f"angkor_decor.{zf_}")
         items_ = list(getattr(zm_, "ITEMS", []))
         kit_y_ = dict(getattr(zm_, "KIT_Y", {}))
-        fmap_ = remap_idx if int(getattr(zm_, "FRAC_BASE", 1)) < 2 else (lambda f: f)
+        base_ = int(getattr(zm_, "FRAC_BASE", 1))
+        fmap_ = remap_idx if base_ < 2 else (remap_mid if base_ == 2 else (lambda f: f))
         for d_ in getattr(zm_, "FOREST", []):
             d_ = dict(d_, label=d_.get("label", zf_))
             if "frac_from" in d_:
@@ -1619,11 +1771,7 @@ material = SubResource("Mat_macheta")
     # Angkor Wat: machetele au iesit la val 3 (angkor_wat_temple.glb, aceleasi cote, DecorManual).
     mach = ""
     # Poarta de Sud: macheta a iesit la val 1 (south_gate_face_tower.glb, DecorManual).
-    # Terasa Elefantilor: fata de vest (4 m) de-a lungul coamei.
-    c0_ = next(w for w in WPTS if w[4] == "F coama inceput")
-    c1_ = next(w for w in WPTS if w[4] == CREST_TAG)
-    f0_, f1_ = face_y1, face_y0
-    # (macheta fetei de vest a iesit la val 2: modulele terasei, in DecorManual)
+    # (Terasa Elefantilor: macheta fetei de vest a iesit la val 2, modulele ei la 6 dec 2026.)
 
     # zonele pentru sonde (fractii pe INDEX)
     zz = [("A", IDX("A start"), IDXp(-102.0, 0.0)),
@@ -1702,6 +1850,7 @@ material = SubResource("Mat_macheta")
 [ext_resource type="Script" path="res://scenes/hazards/tunnel_signal_hazard.gd" id="55_signal"]
 [ext_resource type="Script" path="res://scenes/props/light_shaft.gd" id="56_shaft"]
 [ext_resource type="Script" path="res://scenes/hazards/gong_hazard.gd" id="57_gong"]
+[ext_resource type="Script" path="res://scenes/hazards/fire_statue_hazard.gd" id="58_fire"]
 {zone_ext}
 [sub_resource type="StandardMaterial3D" id="Mat_macheta"]
 albedo_color = Color(0.72, 0.64, 0.52, 1)

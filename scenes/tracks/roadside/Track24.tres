@@ -30,7 +30,7 @@ pieces = {
 }
 groups = Array[Dictionary]([{
 "count": 4,
-"frac": 0.0111,
+"frac": 0.0105,
 "gap": 1.2,
 "note": "open, viraj 0 grade",
 "pattern": "cluster",
@@ -38,7 +38,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.1429,
+"frac": 0.1345,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, cotul legaturii spre Bakheng (fost arcul R30 din B)",
@@ -47,7 +47,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 5,
-"frac": 0.2032,
+"frac": 0.1913,
 "gap": 1.2,
 "note": "exit, viraj 84 grade",
 "pattern": "cluster",
@@ -55,7 +55,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 4,
-"frac": 0.2317,
+"frac": 0.2182,
 "gap": 1.2,
 "note": "exit, viraj 103 grade",
 "pattern": "row",
@@ -63,7 +63,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 3,
-"frac": 0.2984,
+"frac": 0.281,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj -87 grade",
@@ -72,7 +72,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.3849,
+"frac": 0.3625,
 "gap": 1.2,
 "lying": true,
 "note": "outside, viraj -30 grade",
@@ -81,7 +81,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 5,
-"frac": 0.4032,
+"frac": 0.3797,
 "gap": 1.2,
 "note": "exit, viraj -88 grade",
 "pattern": "cluster",
@@ -89,31 +89,31 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.5,
+"frac": 0.4671,
 "gap": 1.2,
-"note": "outside, viraj -37 grade",
+"note": "dreapta din piata, inaintea balustradelor templului vertical",
 "pattern": "row",
 "piece": "coconut",
 "side": -1
 }, {
 "count": 4,
-"frac": 0.5095,
+"frac": 0.633,
 "gap": 1.2,
-"note": "diagonala spre templul-serpentina, pe dreapta (nu pe elanul sariturii: nimic de lovit inaintea muchiei)",
+"note": "coborarea de dupa templul vertical, pe dreapta, dincolo de aterizare (nimic de lovit pe elan sau pe zbor)",
 "pattern": "cluster",
 "piece": ["coconut", "rice", "jar"],
 "side": 1
 }, {
 "count": 4,
-"frac": 0.5167,
+"frac": 0.6495,
 "gap": 1.2,
-"note": "diagonala spre templul-serpentina, inainte de ziduri",
+"note": "coborarea de dupa templul vertical, pe stanga, spre capatul ei",
 "pattern": "row",
 "piece": "rice",
 "side": -1
 }, {
 "count": 3,
-"frac": 0.681,
+"frac": 0.6996,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj 50 grade",
@@ -122,7 +122,7 @@ groups = Array[Dictionary]([{
 "side": 1
 }, {
 "count": 5,
-"frac": 0.7175,
+"frac": 0.7339,
 "gap": 1.2,
 "note": "exit, viraj -84 grade",
 "pattern": "cluster",
@@ -130,7 +130,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 4,
-"frac": 0.7794,
+"frac": 0.7922,
 "gap": 1.2,
 "note": "exit, viraj -72 grade",
 "pattern": "row",
@@ -138,7 +138,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 2,
-"frac": 0.8476,
+"frac": 0.8565,
 "gap": 1.2,
 "lying": true,
 "note": "straight, viraj 0 grade",
@@ -147,7 +147,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 4,
-"frac": 0.9286,
+"frac": 0.9327,
 "gap": 1.2,
 "note": "outside, viraj -45 grade",
 "pattern": "taper",
@@ -155,7 +155,7 @@ groups = Array[Dictionary]([{
 "side": -1
 }, {
 "count": 3,
-"frac": 0.946,
+"frac": 0.9492,
 "gap": 1.2,
 "layers": 2,
 "note": "exit, viraj -75 grade",

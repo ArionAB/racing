@@ -26,14 +26,15 @@
 import math
 import random
 
-# ---- POI F: piata regala + TEMPLUL-SERPENTINA (6 dec 2026; pana atunci Terasa Elefantilor, cu coama
-# dreapta pe x 112). Drumul: diagonala din piata, patru viraje alternate intre x ~64 si ~113 (Godot z
-# -376 -> -254), apoi coama pe x 112 pana la muchia de la z -200. DREAPTA coamei = vest (piata),
-# STANGA = est (curtea palatului). Piesele din generator (zidurile naga ale serpentinei, statuile care
-# scuipa foc, RegeleLepros) nu se ating.
+# ---- POI F: piata regala + TEMPLUL VERTICAL (6 dec 2026; pana atunci Terasa Elefantilor, cu coama
+# dreapta pe x 112). Drumul: dreapta din piata spre E (z -437), templul rotund cu rampa in spirala (axa la
+# x 85,6 / z -410,6, zidul pana la ~37 m de ea), iesirea pe x 112 spre S: causeway-ul din varful templului,
+# muchia la z -354 si coborarea pana la z -128. DREAPTA coborarii = vest (piata), STANGA = est (curtea
+# palatului). Piesele din generator (macheta templului, balustradele naga, statuile care scuipa foc,
+# RegeleLepros) nu se ating.
 # Totul e pus cu "world": (x, z) Godot; yaw absolut (0 = -Z spre nord, 90 = spre vest, -90 = spre est).
-# Reguli: nimic solid in piata sub coama (masinile cazute aterizeaza acolo); nimic cu corp la < 18 m de axa pe
-# interiorul diagonalei piata->terasa (AI-ul taie pana la ~14 m); nimic pe zbor/aterizare (z > -215).
+# Reguli: nimic solid in piata sub coborare (masinile cazute aterizeaza acolo); nimic in templu sau lipit de
+# el; nimic pe zbor/aterizare.
 rnd = random.Random(498)
 ITEMS = []
 KIT_Y = {}
@@ -71,21 +72,22 @@ def seg_dist(px, pz, ax, az, bx, bz):
     return math.hypot(px - ax - t * dx, pz - az - t * dz)
 
 
-# Colturile serpentinei (tools/gen_angkor_route.py: SERP_D, SERP_XW, _serp_y), in Godot (x, z). Poligonul cu
-# colturi ascutite e mai larg decat drumul racordat: distanta iese prudenta in dreptul virajelor.
-SERP = [(22.0, -437.0), (52.0, -437.0), (112.94, -376.06), (64.0, -345.47), (112.94, -314.89),
-        (64.0, -284.30), (112.0, -254.31), (112.0, -128.0)]
+# Drumul in F (tools/gen_angkor_route.py: HEL_R, HEL_CX, HEL_CY), in Godot (x, z).
+TEMPLE = (85.56, -410.56)     # axa templului vertical
+TEMPLE_CLEAR = 46.0           # zidul rotund ajunge la ~37 m de axa, turnurile de pe buza la ~41
 
 
 def road_dist(x, z):
-    """Distanta la axa drumului in F (capatul de E-rampa + diagonala + serpentina + coama)."""
-    return min(seg_dist(x, z, SERP[k][0], SERP[k][1], SERP[k + 1][0], SERP[k + 1][1]) for k in range(len(SERP) - 1))
+    """Distanta la axa drumului in F (dreapta din piata + causeway-ul si coborarea pe x 112); templul
+    intreg conteaza ca drum: sub 13 m inseamna si „in templu sau lipit de el”."""
+    d = min(seg_dist(x, z, 22.0, -437.0, TEMPLE[0], -437.0), seg_dist(x, z, 112.0, TEMPLE[1], 112.0, -128.0))
+    return min(d, max(0.0, math.hypot(x - TEMPLE[0], z - TEMPLE[1]) - (TEMPLE_CLEAR - 13.0)))
 
 
 # 1) Phimeanakas: templu in trepte pe stanga coamei, la ~55 m de axa. 3 etaje, turn central + 4 turnuri de
 #    colt. Axa lunga a etajelor merge pe Z (paralela cu drumul). Cotele de la baza vin din masuratoare.
 PH = (168.0, -285.0)
-PH_Y = 18.25   # @@PHY cota terenului sub etajul 0
+PH_Y = 21.95   # @@PHY cota terenului sub etajul 0
 cum = 0.0
 for k, sc in enumerate((4.0, 3.0, 2.2)):
     ITEMS.append(("F_Phim%d" % k, TIER, 0.55, 0.0, 90.0,
@@ -133,7 +135,7 @@ while k < 34 and tries < 400:
     tries += 1
     x = rnd.uniform(46, 100)
     z = rnd.uniform(-424, -228)
-    # 13 m: serpentina are 11 m latime si ziduri la +0,5 m de margine; nimic in ele si nici lipit de ele.
+    # 13 m de drum (9-11 m latime, balustrade la +0,5 m de margine) si nimic in templu: vezi road_dist.
     if road_dist(x, z) < 13.0 or math.hypot(x - 100, z + 210) < 8.0 or z > -224:
         continue
     g = rnd.choice((RUB, RUB, BLK, BLK, NUM))
@@ -142,10 +144,10 @@ while k < 34 and tries < 400:
     k += 1
 for k, (x, z) in enumerate([(84, -302), (68, -262), (60, -386), (88, -350), (76, -414)]):
     if road_dist(x, z) < 13.0:
-        continue   # grupul a ramas pe serpentina
+        continue   # grupul a ramas in templu sau pe drum
     for j in range(2 + k % 2):
         W("Calugar%d_%d" % (k, j), MONK, x + 1.3 * j, z + 0.8 * j * (-1) ** j, rnd.uniform(0, 360), 0.0, coliziune="none")
-W("TukTuk0", TUK, 62.0, -392.0, 25)
+W("TukTuk0", TUK, 36.0, -416.0, 25)
 W("TukTuk1", TUK, 56.0, -270.0, -70)
 
 # 4) Fragmente de incinta la marginea de vest a pietei (x ~ 36-44, la 70+ m de drum): placi, colturi,
@@ -165,13 +167,14 @@ W("IncintaCorner1", CORNER, 40.0, -230.0, -90, -1.4)
 W("IncintaVault", VAULTB, 38.0, -285.0, -90, -0.4)
 
 # @@KITY (teren minim - 0,03, din ProbeCarraraMontaj; Phim* au cota explicita)
-BASE = {'F_Phim0': 18.25, 'F_Phim1': 18.5, 'F_Phim2': 18.79, 'F_PhimTurn': 19.39, 'F_PhimCol0': 19.22, 'F_PhimCol1': 20.52, 'F_PhimCol2': 18.39, 'F_PhimCol3': 19.88, 'F_CurteZid0': 17.5, 'F_CurteZid1': 17.69, 'F_CurteZid2': 17.91, 'F_CurteZid3': 18.13, 'F_CurteZid4': 18.32, 'F_CurteZid5': 18.52, 'F_CurteZid6': 18.69, 'F_CurteZid7': 18.87, 'F_CurteZid8': 19.04, 'F_CurteZid9': 19.22, 'F_CurteZid10': 19.41, 'F_CurteZid17': 20.92, 'F_CurteZid18': 21.07, 'F_CurteZid19': 21.2, 'F_CurteZid20': 21.29, 'F_CurteZid21': 21.36, 'F_CurteZid22': 21.41, 'F_CurteZid27': 21.39, 'F_CurteZid28': 21.32, 'F_CurteZid29': 21.23, 'F_CurteZid30': 21.1, 'F_CurteCol0': 17.79, 'F_CurteCol1': 18.02, 'F_CurteCol2': 18.23, 'F_CurteCol3': 18.43, 'F_CurteRoof0': 17.76, 'F_CurteRoof1': 18.2, 'F_CurteCorner': 18.68, 'F_CurteVault': 21.27, 'F_CurteFrag0': 17.14, 'F_CurteFrag1': 18.95, 'F_CurteFrag2': 16.38, 'F_CurteMol0': 19.49, 'F_CurteMol1': 20.42, 'F_CurteMol2': 21.09, 'F_CurteMol3': 17.03, 'F_CurteMol4': 16.65, 'F_CurteMol5': 19.53, 'F_CurteMol6': 20.45, 'F_CurteMol7': 18.78, 'F_CurteMol8': 14.82, 'F_CurteCalugar0': 20.0, 'F_CurteCalugar1': 20.08, 'F_CurteCalugar2': 21.4, 'F_CurteCalugar3': 14.51, 'F_PiataBloc0': 20.41, 'F_PiataBloc1': 15.56, 'F_PiataBloc2': 21.08, 'F_PiataBloc3': 16.17, 'F_PiataBloc4': 15.01, 'F_PiataBloc5': 20.62, 'F_PiataBloc6': 20.52, 'F_PiataBloc7': 17.84, 'F_PiataBloc8': 18.21, 'F_PiataBloc9': 21.49, 'F_PiataBloc10': 14.65, 'F_PiataBloc11': 15.12, 'F_PiataBloc12': 20.73, 'F_PiataBloc13': 14.59, 'F_PiataBloc14': 20.89, 'F_PiataBloc15': 18.75, 'F_PiataBloc16': 21.33, 'F_PiataBloc17': 20.99, 'F_PiataBloc18': 20.65, 'F_PiataBloc19': 15.19, 'F_PiataBloc20': 20.43, 'F_PiataBloc21': 14.66, 'F_PiataBloc22': 17.52, 'F_PiataBloc23': 19.25, 'F_PiataBloc24': 21.1, 'F_PiataBloc25': 20.37, 'F_PiataBloc26': 19.11, 'F_PiataBloc27': 20.84, 'F_PiataBloc28': 15.85, 'F_PiataBloc29': 21.46, 'F_PiataBloc30': 14.91, 'F_PiataBloc31': 20.39, 'F_PiataBloc32': 13.92, 'F_PiataBloc33': 21.47, 'F_Calugar0_0': 16.88, 'F_Calugar0_1': 16.82, 'F_Calugar1_0': 20.57, 'F_Calugar1_1': 20.56, 'F_Calugar1_2': 20.62, 'F_Calugar2_0': 15.55, 'F_Calugar2_1': 15.51, 'F_Calugar3_0': 17.29, 'F_Calugar3_1': 17.23, 'F_Calugar3_2': 17.32, 'F_Calugar4_0': 15.03, 'F_Calugar4_1': 15.04, 'F_TukTuk0': 15.14, 'F_TukTuk1': 20.32, 'F_IncintaZid0': 15.6, 'F_IncintaZid1': 15.87, 'F_IncintaZid2': 16.22, 'F_IncintaZid3': 16.5, 'F_IncintaZid4': 16.79, 'F_IncintaZid5': 17.0, 'F_IncintaZid6': 17.2, 'F_IncintaZid7': 17.37, 'F_IncintaZid8': 17.53, 'F_IncintaZid9': 17.66, 'F_IncintaZid15': 18.63, 'F_IncintaZid16': 18.82, 'F_IncintaZid17': 19.03, 'F_IncintaZid18': 19.22, 'F_IncintaZid19': 19.4, 'F_IncintaZid20': 19.56, 'F_IncintaZid21': 19.7, 'F_IncintaZid22': 19.82, 'F_IncintaZid25': 20.09, 'F_IncintaZid26': 20.17, 'F_IncintaZid27': 20.23, 'F_IncintaZid28': 20.3, 'F_IncintaZid29': 20.35, 'F_IncintaZid30': 20.38, 'F_IncintaZid31': 20.43, 'F_IncintaZid32': 20.49, 'F_IncintaZid33': 20.54, 'F_IncintaZid34': 20.45, 'F_IncintaZid35': 20.18, 'F_IncintaCol0': 17.85, 'F_IncintaCol1': 18.49, 'F_IncintaCorner0': 15.12, 'F_IncintaCorner1': 19.52, 'F_IncintaVault': 19.85}
+BASE = {'F_Phim0': 21.95, 'F_Phim1': 22.34, 'F_Phim2': 22.66, 'F_PhimTurn': 23.24, 'F_PhimCol0': 24.48, 'F_PhimCol1': 22.74, 'F_PhimCol2': 23.89, 'F_PhimCol3': 22.24, 'F_CurteZid0': 30.07, 'F_CurteZid1': 29.56, 'F_CurteZid2': 29.06, 'F_CurteZid3': 28.55, 'F_CurteZid4': 28.07, 'F_CurteZid5': 27.59, 'F_CurteZid6': 27.13, 'F_CurteZid7': 26.68, 'F_CurteZid8': 26.25, 'F_CurteZid9': 25.83, 'F_CurteZid10': 25.42, 'F_CurteZid17': 22.7, 'F_CurteZid18': 22.32, 'F_CurteZid19': 21.95, 'F_CurteZid20': 21.57, 'F_CurteZid21': 21.19, 'F_CurteZid22': 20.82, 'F_CurteZid27': 18.94, 'F_CurteZid28': 18.57, 'F_CurteZid29': 18.19, 'F_CurteZid30': 17.82, 'F_CurteCol0': 28.75, 'F_CurteCol1': 28.3, 'F_CurteCol2': 27.84, 'F_CurteCol3': 27.39, 'F_CurteRoof0': 28.36, 'F_CurteRoof1': 27.45, 'F_CurteCorner': 26.36, 'F_CurteVault': 21.46, 'F_CurteFrag0': 30.38, 'F_CurteFrag1': 17.27, 'F_CurteFrag2': 16.04, 'F_CurteMol0': 25.21, 'F_CurteMol1': 23.63, 'F_CurteMol2': 22.29, 'F_CurteMol3': 29.73, 'F_CurteMol4': 26.45, 'F_CurteMol5': 18.98, 'F_CurteMol6': 20.52, 'F_CurteMol7': 27.06, 'F_CurteMol8': 21.02, 'F_CurteCalugar0': 24.48, 'F_CurteCalugar1': 24.33, 'F_CurteCalugar2': 20.94, 'F_CurteCalugar3': 25.7, 'F_PiataBloc0': 21.38, 'F_PiataBloc1': 24.84, 'F_PiataBloc2': 16.09, 'F_PiataBloc3': 22.38, 'F_PiataBloc4': 28.92, 'F_PiataBloc5': 29.98, 'F_PiataBloc6': 25.35, 'F_PiataBloc7': 29.3, 'F_PiataBloc8': 22.48, 'F_PiataBloc9': 20.56, 'F_PiataBloc10': 32.19, 'F_PiataBloc11': 27.0, 'F_PiataBloc12': 21.17, 'F_PiataBloc13': 31.3, 'F_PiataBloc14': 28.84, 'F_PiataBloc15': 18.23, 'F_PiataBloc16': 28.31, 'F_PiataBloc17': 21.46, 'F_PiataBloc18': 20.24, 'F_PiataBloc19': 24.91, 'F_PiataBloc20': 24.73, 'F_PiataBloc21': 31.56, 'F_PiataBloc22': 27.37, 'F_PiataBloc23': 29.99, 'F_PiataBloc24': 20.56, 'F_PiataBloc25': 27.94, 'F_PiataBloc26': 25.66, 'F_PiataBloc27': 27.78, 'F_PiataBloc28': 23.84, 'F_PiataBloc29': 29.61, 'F_PiataBloc30': 26.39, 'F_PiataBloc31': 24.94, 'F_PiataBloc32': 24.73, 'F_PiataBloc33': 21.95, 'F_Calugar0_0': 25.44, 'F_Calugar0_1': 25.51, 'F_Calugar1_0': 21.61, 'F_Calugar1_1': 21.68, 'F_Calugar1_2': 21.46, 'F_Calugar3_0': 31.46, 'F_Calugar3_1': 31.62, 'F_Calugar3_2': 31.32, 'F_TukTuk0': 13.92, 'F_TukTuk1': 21.94, 'F_IncintaZid0': 15.54, 'F_IncintaZid1': 16.6, 'F_IncintaZid2': 17.15, 'F_IncintaZid3': 18.57, 'F_IncintaZid4': 19.52, 'F_IncintaZid5': 21.01, 'F_IncintaZid6': 23.12, 'F_IncintaZid7': 24.08, 'F_IncintaZid8': 25.55, 'F_IncintaZid9': 25.89, 'F_IncintaZid15': 24.91, 'F_IncintaZid16': 24.5, 'F_IncintaZid17': 24.21, 'F_IncintaZid18': 23.66, 'F_IncintaZid19': 23.44, 'F_IncintaZid20': 23.15, 'F_IncintaZid21': 22.6, 'F_IncintaZid22': 22.39, 'F_IncintaZid25': 21.35, 'F_IncintaZid26': 20.93, 'F_IncintaZid27': 20.58, 'F_IncintaZid28': 20.28, 'F_IncintaZid29': 19.97, 'F_IncintaZid30': 19.74, 'F_IncintaZid31': 19.28, 'F_IncintaZid32': 18.9, 'F_IncintaZid33': 18.51, 'F_IncintaZid34': 18.28, 'F_IncintaZid35': 18.0, 'F_IncintaCol0': 27.06, 'F_IncintaCol1': 25.99, 'F_IncintaCorner0': 14.84, 'F_IncintaCorner1': 16.84, 'F_IncintaVault': 21.08}
 for _n, _y in BASE.items():
     KIT_Y[_n] = round(_y + OFFS.get(_n, 0.0), 2)
 
 # Luminis: curtea palatului (platoul de est al coamei) ramane fara copaci inalti, ca Phimeanakas sa se vada
 # de pe coama; doar subarboret mic in jurul lui. Piata are deja luminisurile din jungla.py.
 FOREST = [
+    dict(label='templul vertical', kind='disc', center=TEMPLE, radius=54.0, claim=True),
     dict(label='curtea Phimeanakas', kind='disc', center=(172.0, -285.0), radius=62.0, claim=True),
     dict(label='curtea Phimeanakas subarboret', kind='disc', center=(172.0, -285.0), radius=62.0,
          species=('fern_cluster', 'tropical_shrub'), weights=(0.6, 0.4), spacing=7.0, edge_clear_m=22.0,

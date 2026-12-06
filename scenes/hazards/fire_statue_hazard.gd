@@ -1,7 +1,7 @@
 @tool
 class_name FireStatueHazard
 extends Node3D
-## STATUIA CARE SCUIPA FOC (Angkor, templul-serpentina din F; cererea dezvoltatorului, 6 dec 2026:
+## STATUIA CARE SCUIPA FOC (Angkor, templul vertical din F; cererea dezvoltatorului, 6 dec 2026:
 ## „fire spitting statues ... every 5 s they spit fire that flames their part of the track ...
 ## 4 of them in total, 2 on each side, and they intermittently fire").
 ##
@@ -9,16 +9,17 @@ extends Node3D
 ## umfla (telegraful), apoi un jet traverseaza PARTEA EI de drum si arde ce prinde. Cealalta
 ## parte ramane libera mereu: hazardul nu inchide drumul, iti ia linia.
 ##
-## [b]De ce la apexul virajului.[/b] In serpentina, linia rapida trece pe la interiorul fiecarui
-## viraj, exact pe unde bate jetul. Intrebarea pe care o pune statuia e deci una de pilotaj, nu
-## de noroc: tai apexul (daca gura e stinsa sau apuci sa treci in telegraf) sau ocolesti pe
-## exterior, mai lung dar sigur. Telegraful e obligatoriu din acelasi motiv ca la arzatorul din
-## Cappadocia: fara el n-ai ce decide.
+## [b]De ce alterneaza partile.[/b] In templu drumul urca in spirala, mereu la dreapta. Statuile
+## dinspre atrium bat pe interiorul elicei, adica pe linia rapida; cele din zid bat pe exterior,
+## adica acolo unde te duce viteza. Intrebarea pe care o pune fiecare e deci una de pilotaj, nu de
+## noroc: tii linia (daca gura e stinsa sau apuci sa treci in telegraf) sau schimbi culoarul, iar
+## doua rafale la rand pe parti opuse fac un slalom. Telegraful e obligatoriu din acelasi motiv ca
+## la arzatorul din Cappadocia: fara el n-ai ce decide.
 ##
 ## [b]Pedeapsa[/b] e cea a gheizerelor din Stromboli ([method Car.ignite]): masina ia foc
 ## cateva secunde, plafonul de viteza scade, bara de turbo se goleste. Ramai in cursa, pe roti,
-## fara repunere. Pe deasupra jetul te impinge putin spre exteriorul virajului (o acceleratie,
-## nu un impuls: aceeasi pentru orice masa).
+## fara repunere. Pe deasupra jetul te impinge putin pe directia lui (o acceleratie, nu un
+## impuls: aceeasi pentru orice masa).
 ##
 ## [b]Directia se deriva.[/b] Jetul pleaca pe -Z local al nodului: statuia se roteste in editor
 ## si scuipa vizibil incolo. Nodul sta la baza statuii, in afara drumului; [member jet_from] si
@@ -26,9 +27,12 @@ extends Node3D
 ##
 ## [b]AI onest.[/b] Statuia intra in grupul gheizerelor ([constant FireballGeyser.AI_GROUP]) si
 ## raspunde la aceleasi doua intrebari, [method safe_side] si [method ai_line_offset]: pilotul
-## vede ceasul ca jucatorul (flacara care se umfla), cu timpul LUI de sosire, si trece pe
-## exterior doar cand jetul ar fi aprins la sosire. Zarul de nivel ([code]hazard_dice[/code]) se
-## aplica la fel ca la orice hazard mobil.
+## vede ceasul ca jucatorul (flacara care se umfla), cu timpul LUI de sosire, si trece pe partea
+## cealalta doar cand jetul ar fi aprins la sosire. Zarul de nivel ([code]hazard_dice[/code]) se
+## aplica la fel ca la orice hazard mobil. Pe deasupra statuia ii cere cititorului trei lucruri pe
+## care gheizerele nu le cer (grupul „AI" de mai jos): sa priveasca pana la statuia urmatoare, sa-si
+## mute linia din timp si sa ridice piciorul cat e inca pe partea care arde — fara ele pilotul
+## vedea statuia si tot nu ajungea pe partea libera (brief §11.3).
 ##
 ## [b]Materiale[/b]: soclul pe atlas ([PaletteBox]), flacarile pe [method Palette.glow_material]
 ## cu UV-urile colapsate pe slotul lavei. Un singur material nou pe pista (cel de stralucire).
@@ -67,6 +71,14 @@ const FLAME_SEGMENTS: int = 8
 ## Inaltimea gurii peste nod.
 @export_range(0.5, 5.0, 0.05) var mouth_height: float = 1.9
 
+@export_group("AI")
+## Vezi [method ai_reach_m].
+@export_range(10.0, 80.0, 0.5) var ai_reach: float = 44.0
+## Vezi [method ai_full_at_m].
+@export_range(0.0, 60.0, 0.5) var ai_full_at: float = 20.0
+## Vezi [method ai_wrong_side_speed].
+@export_range(5.0, 60.0, 0.5) var ai_wrong_side_ms: float = 21.0
+
 @export_group("Pedeapsa")
 @export_range(0.5, 8.0, 0.1) var burn_seconds: float = 2.6
 ## Acceleratia cu care jetul te impinge pe directia lui (m/s2), cat esti in el.
@@ -86,6 +98,8 @@ var _scorch: MeshInstance3D
 var _cooldown: Dictionary = {}
 var _was_blasting: bool = false
 var _was_telegraph: bool = false
+var _idx_cache: int = -1
+var _idx_cache_pos: Vector3 = Vector3.INF
 
 
 func _ready() -> void:
@@ -145,9 +159,33 @@ func road_side() -> float:
 	var r: TrackRoute = t.route_at(0)
 	if r == null:
 		return 0.0
-	var idx: int = t.closest_index_global(global_position)
+	var idx: int = _road_idx(t)
 	var off: Vector3 = global_position - t.point_at(idx)
 	return signf(off.dot(r.side_at(idx)))
+
+
+## De la cati metri (pe axa drumului) se uita pilotul la statuie. Mai mult decat raza gheizerelor
+## (34 m nominali): statuile din templul vertical stau la 42 m una de alta si alterneaza partile, deci
+## pilotul trebuie sa vada urmatoarea statuie chiar cand trece de cea dinainte.
+func ai_reach_m() -> float:
+	return ai_reach
+
+
+## De la cati metri pilotul e deja cu TOATA linia pe partea libera (restul razei e rampa).
+func ai_full_at_m() -> float:
+	return ai_full_at
+
+
+## Viteza (m/s) peste care pilotul nu trece cat e inca pe partea care arde: ridica piciorul ca sa
+## poata schimba culoarul. Vezi `AIController._fireball_line`.
+func ai_wrong_side_speed() -> float:
+	return ai_wrong_side_ms
+
+
+## De la cati metri de axa, pe partea libera, masina e in afara jetului (varful jetului + raza
+## masinii). Sub atat, pilotul se socoteste inca pe partea care arde.
+func ai_clear_lateral() -> float:
+	return jet_tip_lateral() + CAR_REACH
 
 
 ## Cat de lateral sta sigur o masina pe partea libera, ca fractie din semilatime (unitatile lui
@@ -157,7 +195,7 @@ func ai_line_offset() -> float:
 	var t := _track()
 	if t == null:
 		return 0.5
-	var idx: int = t.closest_index_global(global_position)
+	var idx: int = _road_idx(t)
 	var half: float = t.width_at(t.frac_at(idx))
 	if half <= 0.0:
 		return 0.5
@@ -176,12 +214,25 @@ func jet_tip_lateral() -> float:
 	var t := _track()
 	if t == null:
 		return 0.0
-	var idx: int = t.closest_index_global(global_position)
+	var idx: int = _road_idx(t)
 	var r: TrackRoute = t.route_at(0)
 	var side: Vector3 = r.side_at(idx)
 	var tip: Vector3 = global_position + jet_dir() * jet_to
 	var lat: float = (tip - t.point_at(idx)).dot(side)
 	return -lat * road_side()
+
+
+## Indexul de traseu al statuii, tinut minte cat nodul sta pe loc.
+##
+## `closest_index_global` scaneaza toata curba coapta, iar pilotii intreaba statuia in fiecare
+## cadru cat sunt in raza ei (`ai_line_offset`, `ai_clear_lateral`): fara asta erau cinci scanari
+## pe cadru de pilot, pentru un raspuns care nu se schimba.
+func _road_idx(t: Track) -> int:
+	var pos := global_position
+	if _idx_cache < 0 or not pos.is_equal_approx(_idx_cache_pos):
+		_idx_cache = t.closest_index_global(pos)
+		_idx_cache_pos = pos
+	return _idx_cache
 
 
 ## Directia jetului in lume (orizontala).

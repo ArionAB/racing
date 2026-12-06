@@ -1,9 +1,10 @@
 extends Node
-## GARDA STATUILOR CARE SCUIPA FOC (`FireStatueHazard`, Angkor, templul-serpentina din F — 6 dec 2026).
+## GARDA STATUILOR CARE SCUIPA FOC (`FireStatueHazard`, Angkor, templul vertical din F — 6 dec 2026).
 ##
 ## Cererea dezvoltatorului: „a serpentine temple and then jump at the top of the temple back in the
 ## road ... fire spitting statues ... every 5 s they spit fire that flames their part of the track ...
-## 4 of them in total, 2 on each side, and they intermittently fire”. Garda tine in viata exact asta.
+## 4 of them in total, 2 on each side, and they intermittently fire”, apoi: „i want to go through a
+## vertical temple something like the cavern in cappadocia”. Garda tine in viata exact asta.
 ##
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeFireStatue.tscn
 ##   ... -- --sabotaj=<nume>     (fiecare contract are sabotajul lui, care trebuie sa-l pice)
@@ -19,7 +20,9 @@ extends Node
 ##       care o recomanda `ai_line_offset` AI-ului, nu ia foc in doua cicluri intregi.
 ## PE Track24 (scena reala):
 ##   (d) PATRU, DOUA PE FIECARE PARTE [sabotaj: numar]: exact 4 statui in `Hazarduri`, doua pe
-##       dreapta sensului si doua pe stanga, fiecare la un viraj al serpentinei, pe INTERIORUL lui.
+##       dreapta sensului (atriumul templului) si doua pe stanga (zidul), ALTERNAND in ordinea in care
+##       le intalnesti, fiecare la cota etajului ei de rampa (etajele elicei stau unul peste altul in
+##       plan: o statuie asezata pe etajul gresit ar arde aerul).
 ##   (e) PE RAND [sabotaj: faza]: perioada de 5 s; statuile de pe parti opuse nu ard niciodata in
 ##       acelasi timp, iar fiecare arde o singura data pe ciclu.
 ##   (f) PARTEA EI DE DRUM [sabotaj: jet]: jetul incepe de la marginea drumului (acopera apexul), nu
@@ -27,8 +30,15 @@ extends Node
 ##   (g) AI ONEST [sabotaj: ai]: statuile sunt in grupul pe care il citeste AI-ul, iar `safe_side`
 ##       trimite pe partea opusa statuii exact cand jetul ar arde la sosire si raspunde 0 cand ar fi
 ##       stins.
+##   (i) AI CARE AJUNGE [sabotaj: privire]: statuile alterneaza partile, deci pilotul trebuie sa vada
+##       statuia urmatoare chiar cand trece de cea dinainte (`ai_reach_m` >= distanta pe drum dintre
+##       doua statui vecine), sa aiba linia mutata de tot inainte de ea (`ai_full_at_m` < raza), sa
+##       ridice piciorul cat e pe partea care arde (`ai_wrong_side_speed` sub viteza cu care trece
+##       AI-ul prin templu) si sa stie unde incepe culoarul (`ai_clear_lateral` inauntrul drumului).
+##       Masurat inainte: cu raza de 34 m a gheizerelor si fara plafon, 277 de aprinderi pe 16 curse
+##       (0,8 pe masina si tur), aproape toate la statuile din zid.
 ##   (h) SARITURA [sabotaj: coama]: dupa ultima statuie raman >= `RUNUP_MIN` m pana la muchia
-##       declarata in `metadata/jump_crests` (locul in care arzi bara incarcata in serpentina).
+##       declarata in `metadata/jump_crests` (locul in care arzi bara incarcata pe rampa).
 
 const STEP: float = 1.0 / 60.0
 const LANE_GAP: float = 60.0
@@ -222,11 +232,15 @@ func _run_track() -> void:
 	var statues := _statues(track)
 	if _sab == "ai" and statues.size() > 0:
 		statues[0].remove_from_group(FireballGeyser.AI_GROUP)   # AI-ul nu mai vede statuia
+	if _sab == "privire":
+		for s in statues:
+			s.ai_reach = FireballGeyser.AI_REACH_M   # privirea scurta a gheizerelor
 	print("-- pe Track24 --")
 	_check_count(track, statues)
 	await _check_rhythm(statues)
 	_check_lane(track, statues)
 	_check_ai(statues)
+	_check_ai_reach(track, statues)
 	_check_runup(track, statues)
 	print("")
 	if _fails.is_empty():
@@ -239,24 +253,10 @@ func _run_track() -> void:
 		get_tree().quit(1)
 
 
-## Curbura cu semn a axei la index: + = viraj la dreapta. Pe ~16 m de o parte si de alta.
-func _turn_sign(track: Track, idx: int) -> float:
-	var r: TrackRoute = track.route_at(0)
-	var n := r.count()
-	var k := maxi(1, int(round(16.0 / maxf(track.curve.bake_interval, 0.1))))
-	var a := track.point_at(posmod(idx - k, n))
-	var b := track.point_at(idx)
-	var c := track.point_at(posmod(idx + k, n))
-	var d1 := (b - a)
-	var d2 := (c - b)
-	# dreapta = dir x UP; virajul la dreapta are d2 spre dreapta lui d1.
-	return signf(d2.dot(d1.cross(Vector3.UP)))
-
-
 func _check_count(track: Track, statues: Array[FireStatueHazard]) -> void:
 	var right := 0
 	var left := 0
-	var inside := 0
+	var order: Array = []          # [frac, latura]
 	for s in statues:
 		var side := s.road_side()
 		if side > 0.0:
@@ -264,16 +264,21 @@ func _check_count(track: Track, statues: Array[FireStatueHazard]) -> void:
 		elif side < 0.0:
 			left += 1
 		var idx: int = track.closest_index_global(s.global_position)
-		if _turn_sign(track, idx) == side:
-			inside += 1
-		print("  %s: frac %.3f, %s, faza %.2f, jet %.1f..%.1f m, varf fata de axa %+.2f m" % [
+		var dy: float = s.global_position.y - track.point_at(idx).y
+		order.append([track.frac_at(idx), side])
+		print("  %s: frac %.3f, %s, faza %.2f, jet %.1f..%.1f m, varf fata de axa %+.2f m, cota fata de drum %+.2f m" % [
 			s.name, track.frac_at(idx), "dreapta" if side > 0.0 else "stanga", s.phase,
-			s.jet_from, s.jet_to, s.jet_tip_lateral()])
+			s.jet_from, s.jet_to, s.jet_tip_lateral(), dy])
+		if absf(dy) > 0.6:
+			_fails.append("(d) %s sta la %+.2f m de cota drumului ei (alt etaj al rampei?)" % [s.name, dy])
 	if statues.size() != 4 or right != 2 or left != 2:
 		_fails.append("(d) statui: %d (dreapta %d, stanga %d); cerute 4, cate 2 pe parte" % [
 			statues.size(), right, left])
-	if inside != statues.size():
-		_fails.append("(d) doar %d din %d statui stau pe interiorul virajului lor" % [inside, statues.size()])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for k in range(1, order.size()):
+		if float(order[k][1]) == float(order[k - 1][1]):
+			_fails.append("(d) doua statui la rand pe aceeasi parte (frac %.3f si %.3f): nu mai alterneaza" % [
+				float(order[k - 1][0]), float(order[k][0])])
 
 
 func _check_rhythm(statues: Array[FireStatueHazard]) -> void:
@@ -365,6 +370,44 @@ func _check_ai(statues: Array[FireStatueHazard]) -> void:
 	print("  AI: %d intrebari `safe_side`, %d raspunsuri gresite" % [asked, wrong])
 	if wrong > 0:
 		_fails.append("(g) `safe_side` a raspuns gresit de %d ori din %d" % [wrong, asked])
+
+
+## Viteza cu care AI-ul trece prin templu (ProbeRace, felia 0.50-0.55: 23,5-24,5 m/s). Plafonul de
+## pe partea care arde trebuie sa fie sub ea, altfel nu ridica nimeni piciorul.
+const AI_TEMPLE_SPEED: float = 23.5
+
+func _check_ai_reach(track: Track, statues: Array[FireStatueHazard]) -> void:
+	var order := statues.duplicate()
+	order.sort_custom(func(a: FireStatueHazard, b: FireStatueHazard) -> bool:
+		return track.closest_index_global(a.global_position) < track.closest_index_global(b.global_position))
+	var gap_max := 0.0
+	for k in range(1, order.size()):
+		var a: FireStatueHazard = order[k - 1]
+		var b: FireStatueHazard = order[k]
+		# metri REALI pe axa (suma segmentelor coapte), ca in cititorul AI-ului
+		var gap := 0.0
+		for i in range(track.closest_index_global(a.global_position),
+				track.closest_index_global(b.global_position)):
+			gap += track.point_at(i).distance_to(track.point_at(i + 1))
+		gap_max = maxf(gap_max, gap)
+		if a.road_side() != b.road_side() and b.ai_reach_m() < gap:
+			_fails.append("(i) %s: pilotul o vede de la %.1f m, dar e la %.1f m de %s, care e pe partea cealalta" % [
+				b.name, b.ai_reach_m(), gap, a.name])
+	for s in statues:
+		var half: float = track.width_at(track.frac_at(track.closest_index_global(s.global_position)))
+		if s.ai_full_at_m() >= s.ai_reach_m() - 5.0:
+			_fails.append("(i) %s: linia e mutata de tot abia la %.1f m din %.1f m de privire" % [
+				s.name, s.ai_full_at_m(), s.ai_reach_m()])
+		if s.ai_wrong_side_speed() >= AI_TEMPLE_SPEED:
+			_fails.append("(i) %s: plafonul de pe partea care arde (%.1f m/s) nu e sub viteza din templu (%.1f)" % [
+				s.name, s.ai_wrong_side_speed(), AI_TEMPLE_SPEED])
+		if s.ai_clear_lateral() <= 0.0 or s.ai_clear_lateral() >= half - 0.5:
+			_fails.append("(i) %s: culoarul liber incepe la %.2f m de axa, pe un drum de %.2f m semilatime" % [
+				s.name, s.ai_clear_lateral(), half])
+	if not statues.is_empty():
+		print("  AI, privirea: %.1f m (cel mai mare gol intre statui vecine %.1f m), linia mutata la %.1f m, plafon %.1f m/s, culoar de la %.2f m de axa" % [
+			statues[0].ai_reach_m(), gap_max, statues[0].ai_full_at_m(), statues[0].ai_wrong_side_speed(),
+			statues[0].ai_clear_lateral()])
 
 
 func _check_runup(track: Track, statues: Array[FireStatueHazard]) -> void:

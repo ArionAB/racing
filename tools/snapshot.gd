@@ -1482,6 +1482,12 @@ func _set_fire_clock(root: Node, t: float) -> void:
 		node.set("_clock", t)
 		node.set_physics_process(false)
 		node.call("_animate", node.call("cycle_time"), node.call("is_telegraphing"), node.call("is_blasting"))
+		# Particulele (bulgarii rafalei, scanteile telegrafului) n-au cadre de simulare pana la poza:
+		# cele care emit pornesc cu o viata intreaga deja simulata.
+		for p: CPUParticles3D in node.find_children("*", "CPUParticles3D", true, false):
+			if p.emitting:
+				p.preprocess = p.lifetime
+				p.restart()
 		found += 1
 	print("--fire-at=%.2f: %d statui de foc" % [t, found])
 

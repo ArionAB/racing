@@ -2589,6 +2589,9 @@ const CLASSES_ANGKOR := {
 	"angkor_wat_temple": {"Temple_Stone": _ANK_SANDSTONE},
 	# Templul prin care se trece (19 nov 2026): acelasi contract de noduri, alt prefix.
 	"angkor_wat_drive": {"TempleDrive_Stone": _ANK_SANDSTONE},
+	"vertical_temple": {"VerticalTemple_Stone": _ANK_SANDSTONE},
+	"fire_kala_head": {"Kala_Stone": _ANK_SANDSTONE},
+	"fire_singha": {"Singha_Stone": _ANK_SANDSTONE},
 	"gallery_column": {"GalleryColumn_Stone": _ANK_SANDSTONE},
 	"gallery_roof": {"GalleryRoof_Stone": _ANK_SANDSTONE},
 	"gallery_relief_wall": {"GalleryRelief_Stone": _ANK_SANDSTONE},

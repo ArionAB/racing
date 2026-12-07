@@ -51,6 +51,15 @@ const PRISM_STRIDE: int = 11
 ## trage in fata lui doar pentru corpurile de pe stratul acela.
 @export var solid: bool = true
 
+## Stins = macheta e doar CORP: mesh-ul nu se mai adauga in scena, coliziunea se construieste la fel
+## din aceleasi fete. Pentru volumele imbracate de un model (templul vertical din Angkor:
+## `vertical_temple.glb` sta pe fetele machetei, fara coliziune proprie).
+@export var show_mesh: bool = true:
+	set(value):
+		show_mesh = value
+		if is_inside_tree():
+			_rebuild()
+
 
 func _ready() -> void:
 	_rebuild()
@@ -131,8 +140,11 @@ func _rebuild() -> void:
 	if mi == null:
 		return
 	mi.mesh = _front_out(mi.mesh as ArrayMesh)
-	add_child(mi)
+	if show_mesh:
+		add_child(mi)
 	if not solid:
+		if not show_mesh:
+			mi.free()
 		return
 	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(mi.mesh.get_faces())
@@ -143,3 +155,5 @@ func _rebuild() -> void:
 	col.shape = shape
 	body.add_child(col)
 	add_child(body)
+	if not show_mesh:
+		mi.free()

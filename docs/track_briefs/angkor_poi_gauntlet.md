@@ -179,7 +179,12 @@ rămân libere: incinta Angkor Wat (peluza dintre galerie și templu), piața re
 
 **Capcana:**
 - doar `MeshForest` (fantome, fără coliziune); primul rând cu trunchi lângă drum
-  e treaba POI-urilor, nu a junglei;
+  e treaba POI-urilor, nu a junglei. **Excepția (7 dec 2026, feedback: „copacii de pe
+  marginea drumului nu au coliziune”):** palmierii de zahăr din banda apropiată (etajul de
+  mijloc și ciorchinii, de la 4 m de asfalt) primesc cilindru pe trunchi până la 14 m de
+  margine — `trunk_species` / `trunk_edge_m` în `FOREST_SETTINGS` (`jungla.py`), un singur
+  `StaticBody3D` `PadureMasa/Trunchiuri` (563 de trunchiuri, 23 de forme). Raza e cea din
+  `WorldProp.TRUNK_RADIUS` × scara instanței. Tufele și ferigile rămân fantome;
 - apa: `max_below_road_m` mic pe zonele de lângă șanțuri, ca să nu urce copaci din
   apă; măsoară pe captură, nu presupune;
 - **costul**: triunghiuri × instanțe; `MeshForest` tipărește totalul și LOD-urile.

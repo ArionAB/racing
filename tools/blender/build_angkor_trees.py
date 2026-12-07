@@ -217,16 +217,98 @@ def fan(b, c, d, Lp, R, slot, pet_slot, rnd, segs=8, spread_deg=170.0, droop=0.3
         hull(b, pts, slot)
 
 
+PALM_BARK = VOLCANIC_BLACK   # 20, gri-negru: scoarta Borassus (pe Angkor sta langa trunchiurile brune LOG_DARK)
+PALM_SCAR = LOG_DARK         # 28: buza fiecarei cicatrici de frunza, linie intunecata
+PALM_BOOT = LOG_DARK         # cozile frunzelor vechi de sub coroana
+PALM_BOOT_B = ROCK_DARK      # 4, brun mai cald: cateva cozi, ca sa nu fie un bloc
+
+
+def palm_trunk(bt, H, rnd):
+    """Trunchiul Borassus (dec 2026, feedback: „tulpina arata ca un cilindru maro simplu").
+
+    Ce il face palmier si nu teava, in ordinea in care se vede de la volan:
+      * SILUETA IN TREPTE: fusul e o stiva de trunchiuri de con (fiecare cicatrice de frunza e un
+        guler usor mai lat sus decat jos), deci conturul e dintat, nu drept;
+      * baza EVAZATA, cu cativa umeri de radacina care intra in sol;
+      * sub coroana, pe ~2,2 m, COZILE FRUNZELOR VECHI (petiolii ramasi), in cruce, brune;
+      * culoarea: gri-negru, nu brun (brunul e al copacilor inalti din jur).
+    Un singur sweep cu raze in dinti de fierastrau (doua inele la aceeasi cota: buza si retragerea),
+    9 laturi: ~36 de triunghiuri pe cicatrice."""
+    def axis(z):
+        return Vector((0.10 * math.sin(z * 0.31), 0.08 * math.cos(z * 0.27), z))
+
+    def rad(z):
+        flare = 0.27 * math.exp(-z / 0.5)
+        swell = 0.035 * math.exp(-((z - 0.6 * H) / 2.4) ** 2)
+        return 0.31 + flare + swell - 0.007 * z
+
+    # 9 laturi: unghiul dintre fete (40 grade) ramane sub `smooth_angle` 45, deci fusul se umbreste
+    # rotund. Cu 7 (51 grade) fiecare fata iesea plata si trunchiul citea a stiva de cutii.
+    SEG = 9
+    z_boot = H - 2.3
+    # baza: de la sol la prima cicatrice, neteda (evazarea)
+    zs = [0.0, 0.25, 0.55, 0.95]
+    path, radii, slots = [], [], []
+    for z in zs:
+        path.append(axis(z)); radii.append(rad(z))
+    bt.taper_sweep(path, radii, PALM_BARK, segments=SEG, cap_end=False)
+    # fusul: dinti de fierastrau. Fiecare treapta: de la (z, r) la (z + p, r + lip), apoi retragerea la r.
+    z = zs[-1]
+    k = 0
+    while z < z_boot - 0.2:
+        p = 0.38 + 0.17 * rnd()
+        z1 = min(z + p, z_boot)
+        r0, r1 = rad(z), rad(z1)
+        # Buza mica: 3-4 cm faceau dinti de lego (umbra AO sub fiecare buza, contrast mare).
+        lip = 0.014 + 0.012 * rnd()
+        bt.taper_sweep([axis(z), axis(z1)], [r0, r1 + lip], PALM_BARK, segments=SEG,
+                       cap_start=False, cap_end=False)
+        bt.taper_sweep([axis(z1), axis(z1 + 0.001)], [r1 + lip, r1], PALM_SCAR, segments=SEG,
+                       cap_start=False, cap_end=False)
+        z = z1
+        k += 1
+    # zona cozilor: tub brun pana in coroana
+    bt.taper_sweep([axis(z), axis(H - 0.6), axis(H)], [rad(z), rad(H - 0.6) + 0.04, rad(H) + 0.02],
+                   PALM_BOOT, segments=SEG, cap_start=False)
+    # cozile frunzelor vechi: pene plate care pleaca din trunchi in sus si in afara, in spirala
+    ga = math.pi * (3.0 - math.sqrt(5.0))
+    n_boot = 16
+    for i in range(n_boot):
+        zb = z_boot + 0.1 + (H - 0.3 - z_boot) * (i + 0.5) / n_boot
+        a = i * ga * 2.0 + rnd() * 0.3
+        ax = axis(zb)
+        out = Vector((math.cos(a), math.sin(a), 0.0))
+        side = Vector((-math.sin(a), math.cos(a), 0.0))
+        rr = rad(zb) + 0.02
+        L = 0.45 + 0.2 * rnd()
+        w0, w1, th = 0.20, 0.13, 0.05
+        root = ax + out * (rr - 0.06)
+        tip = ax + out * (rr + L * 0.55) + Vector((0, 0, L * 0.85))
+        pts = [root + side * w0 + Vector((0, 0, -0.1)), root - side * w0 + Vector((0, 0, -0.1)),
+               root + side * w0 + Vector((0, 0, 0.12)), root - side * w0 + Vector((0, 0, 0.12)),
+               tip + side * w1 + out * th, tip - side * w1 + out * th,
+               tip + side * w1 - out * th, tip - side * w1 - out * th]
+        hull(bt, pts, PALM_BOOT_B if i % 5 == 1 else PALM_BOOT)
+    # umerii radacinilor: pene joase care intra in sol
+    for i in range(5):
+        a = i * 2.0 * math.pi / 5 + rnd() * 0.5
+        out = Vector((math.cos(a), math.sin(a), 0.0))
+        side = Vector((-math.sin(a), math.cos(a), 0.0))
+        o = axis(0.0)
+        r0 = rad(0.0)
+        hull(bt, [o + out * (r0 - 0.15) + side * 0.16, o + out * (r0 - 0.15) - side * 0.16,
+                  o + out * (r0 - 0.1) + Vector((0, 0, 0.45)),
+                  o + out * (r0 + 0.32) + side * 0.07, o + out * (r0 + 0.32) - side * 0.07,
+                  o + out * (r0 + 0.32) + Vector((0, 0, 0.04))], PALM_BARK)
+    return axis(H)
+
+
 def sugar_palm():
     H_TRUNK = 12.0
     rnd = lcg(71)
     bt = Builder()
-    ztk = [0.0, 1.2, 4.0, 8.0, H_TRUNK]
-    path = [Vector((0.10 * math.sin(z * 0.31), 0.08 * math.cos(z * 0.27), z)) for z in ztk]
-    bt.taper_sweep(path, [0.56, 0.42, 0.35, 0.31, 0.29], WOODS, segments=8)
-    for z in (3.0, 6.5, 10.0):
-        r = 0.34 - 0.0085 * z + 0.04
-        bt.torus((path[0].x, path[0].y, z), r, 0.055, WOODS, major_seg=8, minor_seg=3)
+    top = palm_trunk(bt, H_TRUNK, rnd)
+    path = [top]
     bf = Builder()
     c = Vector((path[-1].x, path[-1].y, H_TRUNK + 0.5))
     n_fans = 22

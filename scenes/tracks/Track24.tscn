@@ -9127,6 +9127,8 @@ lod_m = 50.0
 slice_near_m = 40.0
 mid_from_far_species = PackedStringArray("tropical_shrub", "fern_cluster")
 frond_thin_species = PackedStringArray("sugar_palm", "tropical_shrub", "fern_cluster")
+trunk_species = PackedStringArray("sugar_palm")
+trunk_edge_m = 14.0
 
 [node name="FumTamaie" type="CPUParticles3D" parent="."]
 script = ExtResource("smoke_script")

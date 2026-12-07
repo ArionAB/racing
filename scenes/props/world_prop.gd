@@ -73,6 +73,11 @@ const TRUNK_RADIUS := {
 	# Arborele de strada: scoarta are 0,26-0,27 m raza (SurveyGhosts, dec 2026); la 0,2 masina
 	# intra 7 cm in trunchi inainte sa-l atinga.
 	"sf_street_tree": 0.27,
+	# Angkor, palmierul de zahar cu trunchiul nou (dec 2026, build_angkor_trees.py `palm_trunk`):
+	# fusul are r 0,35-0,41 la 0,5-1 m (baza evazata pana la 0,58 la sol, umerii radacinilor
+	# 0,9). 0,4 e raza la inaltimea barei de protectie. O foloseste si padurea (MeshForest
+	# `trunk_species`), inmultita cu scara instantei.
+	"sugar_palm": 0.4,
 	# Machu Picchu, quenualul cu coroana punctata (dec 2026): originea GLB-ului e talpa
 	# tulpinii (inainte era centrul casetei), iar coroana nu e centrata pe ea, deci axa
 	# trebuie sa fie a modelului. Raze masurate pe `Polylepis_*_Trunk` la y 0,3..1 m
@@ -145,7 +150,7 @@ const PROP_COLLISION := {
 	"larch_winter_c": "trunk", "birch_winter_a": "trunk",
 	"birch_winter_b": "trunk", "birch_winter_c": "trunk",
 	"pine_siberian_a": "trunk", "pine_siberian_b": "trunk",
-	"coconut_palm": "trunk", "beach_palm_bent": "trunk",
+	"coconut_palm": "trunk", "beach_palm_bent": "trunk", "sugar_palm": "trunk",
 	"pandanus": "trunk", "banyan": "trunk", "banyan_tree": "trunk",
 	"serge_pole_a": "trunk", "serge_pole_b": "trunk", "serge_pole_c": "trunk",
 	"village_signpost": "trunk", "power_pylon_soviet": "trunk",

@@ -388,7 +388,13 @@ const BASELINE := {
 	# carosabil dinadins, cu o trecere curata pe fiecare rand (`tools/probe_angkor_templu.gd`, (f)).
 	# In tub (0.076-0.113) nimic altceva: peretii stau pe marginea soselei. 34 + 10 + 4 = 48, masurat
 	# de 2 ori.
-	"Angkor (Track24)": 48,
+	# Templul vertical (6 dec 2026, F rescris: rampa in spirala intr-un templu gol, 223 de puncte de
+	# control): 48 -> 47. In F (frac 0,476-0,684) nicio raportare: zidurile si statuile de foc stau in
+	# afara drumului, iar etajele elicei sunt la 16,8 m unul de altul (sonda nu ia tablierul de sus drept
+	# obstacol). Restul sunt hazardele vechi, neatinse; statiile sondei cad altfel pe un tur mai lung. Prima varianta a
+	# lui F (serpentina plata, nepublicata in main) ajunsese la 68, din care +17 `TerrainBody` pe
+	# scurtatura, fiindca ridicase aterizarea sariturii la +13,4; aici capatul lui F e iar la +9,4.
+	"Angkor (Track24)": 47,
 	# San Francisco (Track25), armata la pasul 2 (brief san_francisco.md §7, 11 nov 2026): traseul
 	# gol, plus geometria gri a serpentinelor (straturile retrase 2 m, fatadele la 1 m, acostamentul
 	# la cota drumului — `SerpentineGri`). 0 raportari, masurate de 2 ori. Baza = 0, fara marja: orice

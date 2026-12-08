@@ -495,6 +495,13 @@ var _avoid_side: float = 0.0
 ## deci masina smucea stanga-dreapta in loc sa treaca prin culoarul liber.
 var _fb_pair: Node = null
 var _fb_side: float = 0.0
+## Pentru sonde: linia finala a cadrului (fractie din semilatime, + = dreapta), dupa toate regulile.
+var probe_line: float = 0.0
+## Plafonul de viteza cat pilotul e inca pe partea care arde a unui hazard de foc care il cere
+## (`FireStatueHazard.ai_wrong_side_speed`). INF = fara plafon. Vezi `_fireball_line`.
+var _fb_speed_cap: float = INF
+## Indexul de traseu al fiecarui hazard din grup, per ruta: vezi `_fb_index_of`.
+var _fb_idx: Dictionary = {}
 ## Pasajul rotativ pe care suntem angajati acum, si pe ce parte l-am luat.
 ## Se tine minte din acelasi motiv ca `_fb_pair`: raspunsul „deschis / inchis"
 ## chiar se schimba sub masina (rotatia tine 4 s), iar un culoar ales si tinut
@@ -693,6 +700,7 @@ func update(delta: float) -> void:
 	# trece pe buza, nici nu inchide usa celui de langa noi spre apa.
 	if _drop_side != 0.0:
 		line = _drop_alongside(idx, line)
+	probe_line = line
 	var near := track.lookahead_point(idx, _lookahead_near(speed), line, car.route)
 	# Bifurcatia: cine a decis ca o ia, tinteste banda cealalta cat timp cele
 	# doua sunt inca lipite. Comutarea propriu-zisa de ruta o face Car, pe
@@ -791,6 +799,8 @@ func update(delta: float) -> void:
 	# libera — se scapa prin timing. Ridic piciorul ca sa trec DUPA disc (niciodata
 	# pana la oprire: plafonul are podea), sau trec inainte de lovitura.
 	target = minf(target, _daruma_cap(idx, speed))
+	# Statuile de foc (Angkor): pe partea care arde, cu statuia aproape — vezi `_fireball_line`.
+	target = minf(target, _fb_speed_cap)
 	# Zid de praf (Monument Valley, HaboobHazard): in miezul lui un sofer prudent
 	# ridica piciorul cu ~10%. Fara viteza trisata si fara vedere speciala — vezi
 	# `speed_zone_scale`.
@@ -858,6 +868,9 @@ func update(delta: float) -> void:
 	# Un sofer prudent in zid nu arde turbo: altfel tinta redusa nu s-ar vedea in
 	# viteza reala (turbo-ul depaseste plafonul).
 	if zone_scale < 0.999:
+		_turbo = false
+	# La fel cat ridica piciorul ca sa treaca pe partea libera a unei statui de foc.
+	if _fb_speed_cap < INF:
 		_turbo = false
 
 # ------------------------------------------------------------ zarul de nivel
@@ -981,7 +994,27 @@ func _roll_shortcut() -> void:
 ##
 ## Se aplica doar in raza de decizie a perechii (`AI_REACH_M`) si doar cat timp
 ## e IN FATA — dupa ce am trecut de ea, linia se intoarce la ce cerea virajul.
+## Indexul de traseu al unui hazard din grupul gheizerelor, TINUT MINTE.
+##
+## `closest_index_global` scaneaza toata curba coapta (1.338 de puncte pe Angkor), iar cititorul
+## intreba in fiecare cadru, pentru fiecare hazard din grup: 4 statui x 7 piloti = 28 de scanari
+## pe cadru, ~37.000 de distante in GDScript, pentru un raspuns care nu se schimba — hazardele din
+## grup stau pe loc. Cheia tine si ruta (indicii sunt per ruta) si pozitia (o sonda care muta
+## hazardul primeste un index nou).
+func _fb_index_of(g: Node3D) -> int:
+	var per_route: Dictionary = _fb_idx.get_or_add(car.route, {})
+	var key := g.get_instance_id()
+	var pos := g.global_position
+	var hit: Variant = per_route.get(key)
+	if hit != null and (hit[0] as Vector3).distance_squared_to(pos) < 0.01:
+		return int(hit[1])
+	var idx: int = track.closest_index_global(pos, car.route)
+	per_route[key] = [pos, idx]
+	return idx
+
+
 func _fireball_line(speed: float, line: float) -> float:
+	_fb_speed_cap = INF
 	var geysers := get_tree().get_nodes_in_group(FireballGeyser.AI_GROUP)
 	if geysers.is_empty():
 		return line
@@ -996,21 +1029,37 @@ func _fireball_line(speed: float, line: float) -> float:
 	var n_pts: int = track.route_at(car.route).count()
 	var my_idx: int = car.road_index
 	var bake: float = track.curve.bake_interval
-	var best: FireballGeyser = null
+	# Grupul tine si statuile care scuipa foc (`FireStatueHazard`, Angkor): alta clasa, aceleasi
+	# doua intrebari (`safe_side`, `ai_line_offset`), deci acelasi cititor.
+	var best: Node3D = null
 	var best_d := INF
+	var best_reach := FireballGeyser.AI_REACH_M
 	for node in geysers:
-		var g := node as FireballGeyser
-		if g == null:
+		var g := node as Node3D
+		if g == null or not g.has_method(&"safe_side"):
 			continue
-		var g_idx: int = track.closest_index_global(g.global_position, car.route)
+		var g_idx: int = _fb_index_of(g)
 		var d_idx := g_idx - my_idx
 		if d_idx < -n_pts / 2:
 			d_idx += n_pts
 		elif d_idx > n_pts / 2:
 			d_idx -= n_pts
 		var along := float(d_idx) * bake
+		# Raza de decizie e a hazardului, daca si-o declara (`FireStatueHazard.ai_reach_m`): un sir
+		# de hazarde care alterneaza partile cere privirea pana la urmatorul, nu 34 m ficsi.
+		#
+		# Raza declarata e in metri REALI pe axa (`_arc_to`), nu in `d_idx * bake_interval`:
+		# `bake_interval` e un maxim, pe Angkor punctele coapte stau la 2,0 m, nu la 3,0, deci cei
+		# „34 m” ai gheizerelor sunt acolo 22,7 m de drum. Gheizerele raman pe unitatea lor veche
+		# (pe ea stau liniile de baza de pe Stromboli). Produsul e mereu >= arcul, deci filtrul
+		# ieftin de dinainte nu pierde nimic.
+		var reach := FireballGeyser.AI_REACH_M
+		if g.has_method(&"ai_reach_m"):
+			reach = float(g.call(&"ai_reach_m"))
+			if along >= 0.0 and along <= reach * 2.0:
+				along = _arc_to(track.route_at(car.route), my_idx, d_idx, bake)
 		# Doar ce e in FATA si in raza de decizie.
-		if along < 0.0 or along > FireballGeyser.AI_REACH_M:
+		if along < 0.0 or along > reach:
 			continue
 		# Zarul de nivel: perechea asta, la trecerea asta, pe nevazute?
 		if not _reads_hazard(g):
@@ -1018,6 +1067,7 @@ func _fireball_line(speed: float, line: float) -> float:
 		if along < best_d:
 			best_d = along
 			best = g
+			best_reach = reach
 	if best == null:
 		_fb_pair = null
 		return line
@@ -1034,7 +1084,7 @@ func _fireball_line(speed: float, line: float) -> float:
 		# tinut bate unul recalculat impecabil si niciodata urmat.
 		side = _fb_side
 	else:
-		side = best.safe_side(ahead)
+		side = float(best.call(&"safe_side", ahead))
 		_fb_pair = best
 		_fb_side = side
 	if absf(side) < 0.01:
@@ -1042,7 +1092,7 @@ func _fireball_line(speed: float, line: float) -> float:
 	# Cat de lateral: se DERIVA din geometria perechii, nu se alege (vezi
 	# `FireballGeyser.ai_line_offset` — culoarul liber tine de la marginea
 	# drumului pana la buza zonei de impact, iar masina sta la mijlocul lui).
-	var target := clampf(side * best.ai_line_offset(), -LINE_MAX, LINE_MAX)
+	var target := clampf(side * float(best.call(&"ai_line_offset")), -LINE_MAX, LINE_MAX)
 	# MUTARE PROGRESIVA, ca la `_avoid_line`: aproape = mutare completa, departe
 	# = abia schitata.
 	#
@@ -1051,7 +1101,26 @@ func _fireball_line(speed: float, line: float) -> float:
 	# de pe sosea si se bloca INAINTE sa ajunga la crater (lat 0.6 m -> 5.8 m ->
 	# 12.2 m in trei zecimi de secunda). Numarul lateral era corect; saltul spre
 	# el nu.
+	# INCA PE PARTEA CARE ARDE: ridica piciorul, daca hazardul o cere.
+	#
+	# In templul vertical din Angkor statuile stau pe o elice de 26 m raza, iar cele din zid
+	# (exteriorul virajului) cer mutarea spre INTERIOR. La 28-30 m/s masina e la limita de
+	# aderenta: linia ceruta era +3,1 m si masina ramanea la -1..-2 m, cu gazul la podea si cu
+	# turbo-ul aprins (urma din ProbeRace `--angkor-trace`). Linia era corecta; viteza nu-i dadea
+	# voie s-o tina. Un om ridica piciorul pana trece pe partea libera — plafonul asta face la fel
+	# si cade in clipa in care masina e in culoar.
+	if best.has_method(&"ai_wrong_side_speed") and best.has_method(&"ai_clear_lateral"):
+		var lat: float = (car.global_position - track.point_at(my_idx, car.route)).dot(
+			track.route_at(car.route).side_at(my_idx))
+		if lat * side < float(best.call(&"ai_clear_lateral")):
+			_fb_speed_cap = float(best.call(&"ai_wrong_side_speed"))
 	var t := clampf(1.0 - best_d / FireballGeyser.AI_REACH_M, 0.0, 1.0)
+	# Hazardul poate cere mutarea COMPLETA mai devreme (`ai_full_at_m`): intre doua statui de foc de
+	# pe parti opuse sunt 42 m, iar masina raspunde la o linie noua in ~1 s — cu rampa care se
+	# incheie abia la hazard, pilotul ajungea la el inca pe partea care arde.
+	if best.has_method(&"ai_full_at_m"):
+		var full_at := float(best.call(&"ai_full_at_m"))
+		t = clampf((best_reach - best_d) / maxf(best_reach - full_at, 0.01), 0.0, 1.0)
 	return lerpf(line, target, t)
 
 

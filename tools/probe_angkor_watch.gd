@@ -13,6 +13,11 @@ extends Node
 ##     +-`CURTAIN_WIN_M` in jurul nodului `Hazarduri/PerdeaLiane`, pe ruta principala. Contractul
 ##     brief §3: iesire >= 98% din intrare. Fereastra se gaseste singura din scena; pe o pista fara
 ##     perdea nu se masoara nimic.
+##   - STATUILE DE FOC (templul vertical, F): cate masini a aprins fiecare, cu un rand `[foc]` pe
+##     aprindere (unde era masina pe latimea drumului, + = dreapta sensului, si cu ce viteza);
+##   - URMA (`--angkor-trace=a,b`): toate masinile dintre fractiile a..b, la 10 Hz — lateralul,
+##     viteza, linia ceruta de pilot (`AIController.probe_line`) si culoarul ales pentru hazardul de
+##     foc. Cu ea s-a vazut de ce se aprindea AI-ul in templu (brief §11.3).
 ##
 ## Fractiile ferestrelor vin din argumente (`--angkor-elephant=a,b`, `--angkor-crest=a,b`),
 ## scrise de `tools/gen_angkor_sonda.py` (ramura `angkor/sonde`), nu ghicite aici.
@@ -37,6 +42,9 @@ var _cur_win := Vector2(-1, -1)
 var _cur_in: Array[float] = []       # viteza la intrare, per masina (-1 = nu e in fereastra)
 var _cur_prev: Array[float] = []     # fractia din cadrul trecut, per masina
 var _cur_ratios: Array[float] = []
+var _burn: Array = []        # [t, statuie, pilot, lateral, viteza, partea statuii]
+var _trace_win := Vector2(-1, -1)
+var _trace_tick: int = 0
 
 
 func setup(race: Node) -> void:
@@ -48,6 +56,11 @@ func setup(race: Node) -> void:
 		elif arg.begins_with("--angkor-crest="):
 			var q := arg.trim_prefix("--angkor-crest=").split(",")
 			crest_win = Vector2(float(q[0]), float(q[1]))
+		elif arg.begins_with("--angkor-trace="):
+			# `--angkor-trace=a,b`: urma tuturor masinilor intre fractiile a..b, la 10 Hz (lateral,
+			# viteza, linia ceruta de pilot, culoarul ales pentru hazardul de foc).
+			var w := arg.trim_prefix("--angkor-trace=").split(",")
+			_trace_win = Vector2(float(w[0]), float(w[1]))
 	var cars: Array[Car] = race.cars
 	_curtain = race.track.get_node_or_null("Hazarduri/PerdeaLiane")
 	# MARTORUL: `--angkor-curtain-at=x,z` masoara aceeasi fereastra pe o scena FARA perdea (main),
@@ -86,6 +99,16 @@ func setup(race: Node) -> void:
 		_stop_s.append(0.0)
 		cars[i].crushed.connect(func(c: Car, _sev: float) -> void:
 			_crush.append([_t, i, c.route, _frac(c)]))
+	# Statuile de foc: la fiecare aprindere, unde era masina pe latimea drumului (+ = dreapta
+	# sensului) si cu ce viteza. Fara asta, „16 aprinderi pe cursa” nu spune daca pilotul n-a citit
+	# statuia sau a citit-o si n-a apucat sa schimbe culoarul.
+	for n in race.track.find_children("StatuieFoc*", "FireStatueHazard", true, false):
+		var st := n as FireStatueHazard
+		st.car_burned.connect(func(c: Car) -> void:
+			var tr: Track = race.track
+			var lat: float = (c.global_position - tr.point_at(c.road_index, c.route)).dot(
+				tr.route_at(c.route).side_at(c.road_index))
+			_burn.append([_t, st.name, c.pilot_name, lat, c.horizontal_speed(), st.road_side()]))
 
 
 func _frac(c: Car) -> float:
@@ -97,6 +120,22 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	var cars: Array[Car] = _race.cars
+	_trace_tick += 1
+	if _trace_win.x >= 0.0 and _trace_tick % 6 == 0:
+		var tr: Track = _race.track
+		for i in cars.size():
+			var c := cars[i]
+			var f := _frac(c)
+			if c.route != 0 or f < _trace_win.x or f > _trace_win.y:
+				continue
+			var lat: float = (c.global_position - tr.point_at(c.road_index)).dot(
+				tr.route_at(0).side_at(c.road_index))
+			var ai := c.controller as AIController
+			print("    [urma] t=%6.2f %-6s frac=%.4f lat=%+5.2f v=%5.1f linie=%+5.2f foc=%+3.1f gaz=%+4.1f arde=%s" % [
+				_t, c.pilot_name, f, lat, c.horizontal_speed(),
+				ai.probe_line * tr.width_at(f) if ai != null else 0.0,
+				float(ai.get("_fb_side")) if ai != null else 0.0, c.throttle_input,
+				"da" if c.burn_time > 0.0 else "nu"])
 	for i in cars.size():
 		var c := cars[i]
 		var on_b := c.route == 1
@@ -177,3 +216,16 @@ func report() -> void:
 		print("=== ANGKOR perdea: treceri=%d iesire/intrare med=%.3f min=%.3f sub_98%%=%d rafale=%d declansari=%d (fereastra %.3f..%.3f)" % [
 			r.size(), med, low, under, int(_curtain.get("burst_count")) if _curtain else 0,
 			int(_curtain.get("pass_count")) if _curtain else 0, _cur_win.x, _cur_win.y])
+	# Statuile de foc din templul vertical (6 dec 2026): cate masini a aprins fiecare, pe toata cursa.
+	var fire: Array[String] = []
+	var fire_tot := 0
+	for n in _race.track.find_children("StatuieFoc*", "FireStatueHazard", true, false):
+		var b := int(n.get("burns"))
+		fire_tot += b
+		fire.append("%s=%d" % [n.name, b])
+	if not fire.is_empty():
+		print("=== ANGKOR foc: aprinderi=%d (%s)" % [fire_tot, ", ".join(fire)])
+		for e in _burn:
+			print("    [foc] t=%5.1fs %-12s %-18s lat=%+5.1f m  v=%4.1f m/s  statuia pe %s" % [
+				float(e[0]), e[1], e[2], float(e[3]), float(e[4]),
+				"dreapta" if float(e[5]) > 0.0 else "stanga"])

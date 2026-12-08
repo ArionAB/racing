@@ -17,14 +17,17 @@ def parse(path):
     m = re.search(r"ejectari: (\d+) \(perete (\d+), aterizare (\d+)\)", t)
     d["ejectari"] = int(m[1]) if m else None
     d["blocaje"] = len(re.findall(r"^\[blocaj\]", t, re.M))
-    # Ferestrele sunt pe traseul prin templu (19 nov 2026, 207 puncte de control): A <= 0.056,
-    # B (templul) 0.056-0.135, E 0.42-0.51.
+    # Ferestrele sunt zonele din generator pe traseul cu templul vertical (6 dec 2026, 223 de
+    # puncte de control): A <= 0.052, B (templul) 0.052-0.126, E 0.39-0.476, F (spirala +
+    # coama) 0.476-0.684. Pe traseul de 207 puncte erau 0.056 / 0.135 / 0.42-0.51.
     d["blocaje_E"] = len([x for x in re.findall(r"^\[blocaj\].*?frac=([\d.]+)", t, re.M)
-                          if 0.42 <= float(x) <= 0.51])
+                          if 0.39 <= float(x) <= 0.476])
     d["blocaje_A"] = len([x for x in re.findall(r"^\[blocaj\].*?frac=([\d.]+)", t, re.M)
-                          if float(x) <= 0.056])
+                          if float(x) <= 0.052])
     d["blocaje_B"] = len([x for x in re.findall(r"^\[blocaj\].*?frac=([\d.]+)", t, re.M)
-                          if 0.056 < float(x) <= 0.135])
+                          if 0.052 < float(x) <= 0.126])
+    d["blocaje_F"] = len([x for x in re.findall(r"^\[blocaj\].*?frac=([\d.]+)", t, re.M)
+                          if 0.476 < float(x) <= 0.684])
     m = re.search(r"galerie: treceri=(\d+) striviri_galerie=(\d+)", t)
     if m:
         d["gal_treceri"], d["gal_striviri"] = int(m[1]), int(m[2])
@@ -43,6 +46,9 @@ def parse(path):
     pw = 0
     for a, n in re.findall(r"^\s+(0\.4[05])-0\.\d\d\s+[\d.]+ m/s\s+[\d.]+% lent\s+(\d+) pereti", t, re.M):
         pw += int(n)
+    m = re.search(r"foc: aprinderi=(\d+)", t)
+    if m:
+        d["foc_aprinderi"] = int(m[1])
     d["pereti_E"] = pw
     d["offroad_max"] = None
     m = re.search(r"cel mai mult in afara soselei: ([\d.]+)%", t)
@@ -70,7 +76,7 @@ na = sys.argv[3] if len(sys.argv) > 3 else "A"
 nb = sys.argv[4] if len(sys.argv) > 4 else "B"
 ra, rb = summarize(A), summarize(B)
 print(f"seed-uri: {na} {len(ra)}, {nb} {len(rb)}")
-keys = ["tur_min", "tur_med", "repuneri", "ejectari", "blocaje", "blocaje_A", "blocaje_B", "blocaje_E", "pereti_E",
+keys = ["tur_min", "tur_med", "repuneri", "ejectari", "blocaje", "blocaje_A", "blocaje_B", "blocaje_E", "blocaje_F", "pereti_E", "foc_aprinderi",
         "gal_treceri", "gal_striviri", "zboruri", "airtime", "elefant_s", "perdea_treceri",
         "perdea_med", "perdea_min", "perdea_sub98", "perdea_rafale", "erori"]
 print(f"{'metrica':16s} | {na:>28s} | {nb:>28s}")

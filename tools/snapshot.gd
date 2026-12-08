@@ -437,6 +437,7 @@ func _ready() -> void:
 	var landmark_dist := 30.0
 	var train_at := -1.0
 	var mover_time := -1.0
+	var fire_at := -1.0
 	var bridge_at := -1.0
 	var typhoon_at := -1.0
 	var wave_at := -1.0
@@ -580,6 +581,8 @@ func _ready() -> void:
 			train_at = float(arg.trim_prefix("--train-at="))
 		elif arg.begins_with("--mover-time="):
 			mover_time = float(arg.trim_prefix("--mover-time="))
+		elif arg.begins_with("--fire-at="):
+			fire_at = float(arg.trim_prefix("--fire-at="))
 		elif arg.begins_with("--bridge-at="):
 			bridge_at = float(arg.trim_prefix("--bridge-at="))
 		elif arg.begins_with("--typhoon-at="):
@@ -809,6 +812,8 @@ func _ready() -> void:
 		_set_train_phase(track, train_at)
 	if mover_time >= 0.0:
 		_set_mover_time(track, mover_time)
+	if fire_at >= 0.0:
+		_set_fire_clock(track, fire_at)
 	if door_at >= 0.0:
 		await _set_door_phase(track, door_at)
 	if herd_at >= 0.0:
@@ -1468,6 +1473,19 @@ func _show_wipers_demo(count: int) -> void:
 ## `--mover-time=S`: fiecare PathMover (bucla) acolo unde ar fi dupa S secunde de mers din faza
 ## LUI (`phase * lungime + speed * S`), deci grupurile raman decalate ca in joc. Pentru SECVENTE:
 ## acelasi cadru la S = 0, 1, 2 arata miscarea (SF pasul 8e: papagalii si pescarusii in zbor).
+## Pune ceasul statuilor de foc la `t` secunde: la pornire toate sunt in avertisment sau stinse,
+## deci jetul n-ar aparea in nicio captura. 1.4 prinde perechea cu faza 0 in plina rafala.
+func _set_fire_clock(root: Node, t: float) -> void:
+	var found := 0
+	for node in root.find_children("*", "FireStatueHazard", true, false):
+		node.set("_started", true)
+		node.set("_clock", t)
+		node.set_physics_process(false)
+		node.call("_animate", node.call("cycle_time"), node.call("is_telegraphing"), node.call("is_blasting"))
+		found += 1
+	print("--fire-at=%.2f: %d statui de foc" % [t, found])
+
+
 func _set_mover_time(root: Node, t: float) -> void:
 	var found := 0
 	for node in root.find_children("*", "PathMover", true, false):

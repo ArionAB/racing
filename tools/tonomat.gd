@@ -117,7 +117,8 @@ func _capture(path: String) -> void:
 		_set_verdict("reglat")
 		saved = JSON.parse_string(FileAccess.get_file_as_string(
 			ProjectSettings.globalize_path(TRIERE_PATH)))
-		round_trip = on_disk and saved is Dictionary 			and not ((saved as Dictionary).get("verdicte", {}) as Dictionary).has(key)
+		round_trip = on_disk and saved is Dictionary \
+			and not ((saved as Dictionary).get("verdicte", {}) as Dictionary).has(key)
 	print("CAPTURA: verdict scris si sters pe disc: ", round_trip)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
@@ -301,8 +302,7 @@ func _build_ui() -> void:
 	var help := Label.new()
 	help.modulate = Color(0.5, 0.52, 0.56)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.text = "Sus/jos = alt sunet · Enter = ca in joc (mediu) · B = brut · Z X C = incet, mediu, tare · Backspace = stop · 1 2 3 = verdict (a doua apasare il sterge).
-Verdictele se salveaza singure in docs/audio/triere.json. Nivelurile sunt cele din joc, fara atenuarea de distanta: hazardele se aud aici mai tare decat de pe pista."
+	help.text = "Sus/jos = alt sunet · Enter = ca in joc (mediu) · B = brut · Z X C = incet, mediu, tare · Backspace = stop · 1 2 3 = verdict (a doua apasare il sterge).\nVerdictele se salveaza singure in docs/audio/triere.json. Nivelurile sunt cele din joc, fara atenuarea de distanta: hazardele se aud aici mai tare decat de pe pista."
 	panel.add_child(help)
 
 

@@ -11,17 +11,30 @@ audio le listeaza pe **toate**, nu doar pe cele cu atribuire obligatorie: la
 audio mai probabil greseala e sa nu stii *de unde* vine un fisier, nu sa uiti sa
 scrii un nume.
 
-## Starea de acum (22 oct 2026)
+## Starea de acum (8 dec 2026)
 
 **Zero assets audio externe. Zero obligatii de licenta.**
 
-Toate cele **59** de fisiere din `assets/audio/` sunt sintetizate procedural
+Toate cele **74** de fisiere din `assets/audio/` sunt sintetizate procedural
 (WAV mono 22050 Hz / 16-bit): cele 28 vechi si cele 16 de eveniment de
 `tools/generate_sfx.gd`, cele 11 ale vocilor continue de masina (motor, derapaj,
 suprafete, turbo, vant) si cele 4 ale paletei de jucarie (clacuri de plastic,
-arc si clichet de rocket start) de `tools/generate_sfx_car.gd` — cod scris in cadrul
+arc si clichet de rocket start) de `tools/generate_sfx_car.gd`, plus cele 15
+adaugate dupa 22 oct 2026 de `tools/generate_sfx.gd` (ciripitul de iesire din
+drift, Angkor, San Francisco) — cod scris in cadrul
 proiectului, deci drepturile sunt ale noastre. Nu exista nicio inregistrare
 descarcata, niciun sample de biblioteca, nimic generat de AI.
+
+**Sursa de adevar e `tools/audio/catalog.json`**: un rand per fisier, cu unde se
+aude in joc, nivelurile din joc, sursa si licenta. Tabelul de mai jos e copia
+lizibila. Garda `ProbeAudioCatalog` (in `tools/verify_local.sh`) pica daca un
+fisier din `assets/audio/` n-are rand in catalog, n-are sursa si licenta, sau
+lipseste din tabelul de aici — registrul ramasese cu 15 fisiere in urma tocmai
+fiindca nimic nu-l verifica.
+
+**Cum se asculta:** `godot --path . res://tools/Tonomat.tscn` (cu fereastra).
+Toate sunetele pe categorii si pe pista, brut si la nivelul din joc, cu verdict
+per sunet salvat in `docs/audio/triere.json`.
 
 Verificat prin regenerare in worktree curat (14 oct 2026): 26 din 28 de fisiere
 ies **identice bit-pentru-bit** cu cele din git, si doua rulari consecutive dau
@@ -51,7 +64,7 @@ Pentru cele doua excepții vezi [Datoria tehnica](#datorie-tehnica-doua-fisiere-
 
 | Fisier | Rol | Sursa | Licenta |
 |---|---|---|---|
-| `engine_loop.wav` | bucla de motor veche (inlocuita pe masini de `engine_whine`/`engine_whirr`; ramane ca `AudioManager.ENGINE_LOOP`) | `generate_sfx.gd` | proprietate proiect |
+| `engine_loop.wav` | bucla de motor veche (inlocuita pe masini de `engine_whine`/`engine_whirr`; din dec 2026 nu mai e incarcata de `AudioManager`, fisierul a ramas) | `generate_sfx.gd` | proprietate proiect |
 | `engine_whine.wav` | motor de jucarie, stratul tiuit (bucla 0.5 s, 330 Hz; jucator si AI) | `generate_sfx_car.gd` | proprietate proiect |
 | `engine_whirr.wav` | motor de jucarie, stratul zumzet de angrenaje (bucla 0.5 s; doar jucator, sub sarcina) | `generate_sfx_car.gd` | proprietate proiect |
 | `skid_gravel.wav` | sisait de derapaj pe sol afanat (bucla 0.6 s) | `generate_sfx_car.gd` | proprietate proiect |
@@ -89,6 +102,16 @@ Pentru cele doua excepții vezi [Datoria tehnica](#datorie-tehnica-doua-fisiere-
 | `stinger_up.wav` / `stinger_down.wav` | stinger la depasire / la fiind depasit | `generate_sfx.gd` | proprietate proiect |
 | `hazard_barrier_hit.wav` / `hazard_bus_hit.wav` | contact cu bariera glisanta / cu autobuzul | `generate_sfx.gd` | proprietate proiect |
 | `prop_knock_a.wav` / `prop_knock_b.wav` | decor usor lovit (lemn / plastic) | `generate_sfx.gd` | proprietate proiect |
+| `drift_end.wav` | ciripitul de la iesirea din drift | `generate_sfx.gd` | proprietate proiect |
+| `thunder_roll.wav` / `thunder_crack.wav` | tunet indepartat / apropiat (Angkor) | `generate_sfx.gd` | proprietate proiect |
+| `root_creak.wav` | scartaitul radacinilor, telegraful dominoului (Angkor) | `generate_sfx.gd` | proprietate proiect |
+| `jungle_bed.wav` / `rain_leaves.wav` | ambianta: jungla / ploaia pe frunze (bucle, Angkor) | `generate_sfx.gd` | proprietate proiect |
+| `elephant_trumpet.wav` | trambita elefantului la contact (Angkor) | `generate_sfx.gd` | proprietate proiect |
+| `gong_hit.wav` | gongul de bronz din templu (Angkor) | `generate_sfx.gd` | proprietate proiect |
+| `cable_bell_climb.wav` / `cable_bell_mouth.wav` | clopotele celor doua tramvaie (San Francisco) | `generate_sfx.gd` | proprietate proiect |
+| `cable_hum.wav` | zumzetul cablului de tramvai (bucla, San Francisco) | `generate_sfx.gd` | proprietate proiect |
+| `plank_rattle.wav` | scandurile pontonului sub roti (bucla, San Francisco) | `generate_sfx.gd` | proprietate proiect |
+| `gull_call.wav` / `sea_lion_bark.wav` / `parrot_squawk.wav` | golful: pescarusi, lei de mare, papagali (San Francisco) | `generate_sfx.gd` | proprietate proiect |
 
 **Muzica: nu exista.** Nici piese, nici ambianta de fundal, nici bus `Music`.
 `AudioManager` are doua bus-uri (`SFX`, `Engine`) si doua slidere in setari
@@ -148,8 +171,9 @@ nevoie de layere pe RPM, nu de un singur sample; aici o inregistrare reala
 1. Verifica licenta **inainte** de download si salveaza dovada (URL, autor,
    text de licenta).
 2. Pune fisierul in `assets/audio/`.
-3. **Adauga un rand in tabelul de mai sus** — fisier, rol, sursa, licenta.
-   Pentru AI: unealta + planul. Pentru CC-BY: si in `assets/CREDITS.md`.
+3. **Adauga un rand in `tools/audio/catalog.json` si in tabelul de mai sus** —
+   fisier, rol, sursa, licenta. Pentru AI: unealta + planul + data. Pentru
+   CC-BY: si in `assets/CREDITS.md`. Fara ele `ProbeAudioCatalog` pica.
 4. Inregistreaza-l in `AudioManager.SFX` (sau pe bus-ul de muzica, cand exista).
 5. Fisierul sursa nemodificat sta **in afara repo-ului** (ca la modele:
    `D:/GameDev/downloaded assets/`).

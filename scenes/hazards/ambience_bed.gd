@@ -53,9 +53,12 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 		return null
 	var wav := stream as AudioStreamWAV
 	if wav != null and wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		# Ca AudioManager.loop_whole, scris aici pe loc: scena de pista se incarca si
+		# din unelte rulate cu `--script` (probe_decor), unde autoload-urile nu exista.
+		# Cadrele vin din durata, nu din `data.size()`: importul comprima QOA.
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		@warning_ignore("integer_division")
-		wav.loop_end = wav.data.size() / 2 # cadre (16-bit mono)
+		wav.loop_begin = 0
+		wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"

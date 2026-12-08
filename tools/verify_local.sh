@@ -232,6 +232,7 @@ run_step "Claxon de jucarie: ranchiuna, frecare, pauze, raza" horn.log 'VERDICT:
 run_step "Stinger de pozitie: urcare, coborare, coalescare, cablaj" stinger.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeStinger.tscn
 run_step "Hazarde mobile: sunet de contact (bariera, autobuz)" hazard_sound.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardSound.tscn
 run_step "Decor lovit: sunet de tac, pauza, prioritate" prop_knock.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbePropKnock.tscn
+run_step "Catalogul de sunete: registru, bucle intregi, una-lovituri" audio_catalog.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeAudioCatalog.tscn
 run_step "Volan: se strange cu viteza, drift scutit, netezire" steer_speed.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeSteerSpeed.tscn
 run_step "Perete: razuire pastreaza viteza, frontal opreste, anti-lipire" wall_glance.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeWallGlance.tscn
 run_step "Rasturnat: se intoarce pe roti pe loc, plasa pentru loc invalid" upright.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeUpright.tscn

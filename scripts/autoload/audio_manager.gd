@@ -112,36 +112,46 @@ static func stream(sfx_name: StringName) -> AudioStream:
 	return found if found != null else EVENT_SFX.get(sfx_name)
 
 
-const ENGINE_LOOP: AudioStream = preload("res://assets/audio/engine_loop.wav")
+## Face dintr-un WAV o bucla pe TOT fisierul.
+##
+## Capatul buclei e in CADRE, iar cadrele se scot din durata, nu din marimea
+## datelor: importul comprima QOA (`compress/mode=2`), unde un cadru ocupa ~0,4
+## octeti, nu 2. Pana in dec 2026 se scria `data.size() / 2` (corect doar pe PCM
+## de 16 biti) si toate buclele se inchideau dupa o cincime din fisier — motorul
+## de 0,5 s canta 0,1 s in bucla, jungla de 8 s canta 1,6 s. Garda:
+## ProbeAudioCatalog.
+static func loop_whole(snd: AudioStream) -> void:
+	var wav := snd as AudioStreamWAV
+	if wav == null:
+		return
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
+
+
 const SKID_LOOP: AudioStream = preload("res://assets/audio/skid_loop.wav")
 const POOL_SIZE: int = 10
 
 var _pool: Array[AudioStreamPlayer] = []
 var _next: int = 0
+## Copiile fara bucla ale streamurilor de bucla trase ca una-lovitura (vezi _one_shot).
+var _one_shots: Dictionary = {}
 
 func _ready() -> void:
 	_create_bus(&"SFX")
 	_create_bus(&"Engine")
 	apply_volumes()
-	for loop_stream: AudioStream in [ENGINE_LOOP, SKID_LOOP, SFX[&"typhoon_roar"],
+	for loop_stream: AudioStream in [SKID_LOOP, SFX[&"typhoon_roar"],
 			SFX[&"wave_wash"], SFX[&"avalanche_rumble"], SFX[&"shishimai_music"],
 			SFX[&"gion_bayashi"], SFX[&"gion_wheels"]]:
-		var wav := loop_stream as AudioStreamWAV
-		if wav != null:
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			@warning_ignore("integer_division")
-			wav.loop_end = wav.data.size() / 2 # frames (16-bit mono)
+		loop_whole(loop_stream)
 	# Buclele vocilor de masina (CarAudio). Lista separata de cea de sus, ca doua
 	# ramuri care adauga bucle sa nu se calce pe aceleasi randuri.
 	for car_loop: StringName in [&"engine_whine", &"engine_whirr", &"skid_gravel",
 			&"roll_grass", &"roll_gravel", &"roll_water", &"kerb_rattle",
 			&"wind_loop", &"turbo_whoosh", &"jungle_bed", &"rain_leaves",
 			&"cable_hum", &"plank_rattle"]:
-		var cwav := SFX[car_loop] as AudioStreamWAV
-		if cwav != null:
-			cwav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			@warning_ignore("integer_division")
-			cwav.loop_end = cwav.data.size() / 2
+		loop_whole(SFX[car_loop])
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		player.bus = &"SFX"
@@ -170,6 +180,7 @@ func play_sfx(sfx_name: StringName, pitch: float = 1.0,
 		stream = EVENT_SFX.get(sfx_name)
 	if stream == null:
 		return
+	stream = _one_shot(stream)
 	var player := _pool[_next]
 	for i in POOL_SIZE:
 		var candidate := _pool[(_next + i) % POOL_SIZE]
@@ -339,10 +350,7 @@ func _events_ready() -> void:
 		_p3_until.append(-1.0e9)
 	for loop_name: StringName in LOOP_STREAMS:
 		var wav := EVENT_SFX[LOOP_STREAMS[loop_name]] as AudioStreamWAV
-		if wav != null:
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			@warning_ignore("integer_division")
-			wav.loop_end = wav.data.size() / 2 # cadre (16-bit mono)
+		loop_whole(wav)
 		var player := AudioStreamPlayer.new()
 		player.bus = &"SFX"
 		player.stream = wav
@@ -527,7 +535,7 @@ func _step_loop(l: Dictionary, delta: float) -> void:
 ## pierde. Prioritati: 3 jucatorul/hazard, 2 claxon, 1 AI-AI, 0 decor.
 func play_sfx_at(sfx_name: StringName, pos: Vector3, pitch: float = 1.0,
 		volume_db: float = -6.0, priority: int = 1, jitter: float = 0.03) -> AudioStreamPlayer3D:
-	var snd := stream(sfx_name)
+	var snd := _one_shot(stream(sfx_name))
 	if snd == null or _pool3d.is_empty():
 		return null
 	var now := float(clock.call())
@@ -664,11 +672,28 @@ func _pick_variant(layer: StringName) -> StringName:
 	return names[i]
 
 
+## Streamul de pus pe un player de POOL: o una-lovitura. Un stream de bucla tras
+## asa (fosnetul tufei si al lianelor refoloseste `roll_grass`, bucla de rulare pe
+## iarba) ar canta la nesfarsit pe playerul lui pana il fura alt sunet, iar pe
+## cele 2D playerul n-ar mai fi niciodata liber. Copia fara bucla se face o data
+## si imparte datele cu originalul.
+func _one_shot(snd: AudioStream) -> AudioStream:
+	var wav := snd as AudioStreamWAV
+	if wav == null or wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		return snd
+	var copy: AudioStreamWAV = _one_shots.get(wav)
+	if copy == null:
+		copy = wav.duplicate() as AudioStreamWAV
+		copy.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		_one_shots[wav] = copy
+	return copy
+
+
 ## Ca play_sfx(), dar cu zgomotul de pitch ales de apelant (0 = niciunul: stinger-ele
 ## sunt note, nu zgomote) si cu intrare in jurnal.
 func _play_2d(sfx_name: StringName, pitch: float, volume_db: float,
 		jitter: float = 0.04) -> void:
-	var snd := stream(sfx_name)
+	var snd := _one_shot(stream(sfx_name))
 	if snd == null:
 		return
 	var player := _pool[_next]

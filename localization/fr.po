@@ -67,6 +67,10 @@ msgstr "Volume des effets"
 msgid "Engine volume"
 msgstr "Volume du moteur"
 
+#: scenes/ui/settings_panel.gd:75
+msgid "Music volume"
+msgstr "Volume de la musique"
+
 #: scenes/ui/settings_panel.gd:76
 msgid "Vibration"
 msgstr "Vibration"

@@ -1,0 +1,44 @@
+{
+	"_despre": "Lista de generat pentru FELIA de sunet (faza 2): meniul, cursa pe Monument Valley, rezultatele. Citita de tools/audio/genereaza.py. Prompturile sunt in engleza (asa raspunde cel mai bine API-ul). `pentru` leaga intrarea de un loc mut din tools/audio/catalog.json. `secunde`: 0,5-30 la efecte, 3-600 la muzica. `variante`: cate incercari se genereaza, din care dezvoltatorul alege una in Tonomat. E un punct de plecare: se ajusteaza dupa verdictele din docs/audio/triere.json, inainte de platit abonamentul.",
+	"stil_sfx": "Clean isolated game sound effect, no voices, no music, no background noise.",
+	"stil_muzica": "Instrumental only, no vocals. Steady energy from start to end so it can loop, for a cheerful arcade racing game with small toy cars.",
+	"sunete": [
+		{"id": "ui_click", "tip": "sfx", "secunde": 0.5, "variante": 4, "influenta": 0.6, "pentru": "mut:ui_buton",
+			"prompt": "Short soft plastic toy button click, a single tap, bright and friendly, dry and close."},
+		{"id": "ui_back", "tip": "sfx", "secunde": 0.5, "variante": 4, "influenta": 0.6, "pentru": "mut:ui_buton",
+			"prompt": "Short soft plastic toy button click, slightly lower and duller than a normal click, a single tap, dry and close."},
+		{"id": "ui_select", "tip": "sfx", "secunde": 0.5, "variante": 4, "influenta": 0.6, "pentru": "mut:ui_selector",
+			"prompt": "One quick light plastic ratchet tick, like turning a toy dial a single notch, dry and close."},
+		{"id": "ui_pause", "tip": "sfx", "secunde": 0.6, "variante": 4, "influenta": 0.5, "pentru": "mut:ui_pauza",
+			"prompt": "Soft descending two-note plastic pop, like a toy switch being turned off, gentle, dry."},
+		{"id": "ui_step_ok", "tip": "sfx", "secunde": 0.8, "variante": 4, "influenta": 0.5, "pentru": "mut:ui_tutorial", "fara_stil": true,
+			"prompt": "Short happy two-note ascending chime on a toy glockenspiel, like a correct answer in a children's game, clean, no reverb tail."},
+
+		{"id": "lap_chime", "tip": "sfx", "secunde": 1.0, "variante": 4, "influenta": 0.5, "pentru": "mut:cursa_tur", "fara_stil": true,
+			"prompt": "Bright quick two-note ascending chime on a toy xylophone, cheerful, clean, short."},
+		{"id": "final_lap", "tip": "sfx", "secunde": 1.5, "variante": 4, "influenta": 0.5, "pentru": "mut:cursa_ultimul_tur", "fara_stil": true,
+			"prompt": "Fast exciting three-note ascending toy xylophone fanfare ending with one small bell ring, urgent and fun, clean."},
+		{"id": "finish_sting", "tip": "sfx", "secunde": 3.0, "variante": 4, "influenta": 0.4, "pentru": "mut:cursa_finis", "fara_stil": true,
+			"prompt": "Short triumphant toy fanfare, toy trumpet and xylophone playing a playful victory sting, ends cleanly on a bright final note."},
+		{"id": "respawn_pop", "tip": "sfx", "secunde": 0.8, "variante": 4, "influenta": 0.5, "pentru": "mut:cursa_repunere",
+			"prompt": "Cartoon pop followed by a quick soft whoosh, like a small toy snapping back into place, light and friendly."},
+		{"id": "car_unlocked", "tip": "sfx", "secunde": 3.0, "variante": 4, "influenta": 0.4, "pentru": "mut:ui_masina_castigata", "fara_stil": true,
+			"prompt": "Magical reward jingle, sparkling glockenspiel run going upward and ending on a bright bell chord, toy-like and joyful."},
+
+		{"id": "amb_monument_valley", "tip": "sfx", "secunde": 22, "bucla": true, "fara_stil": true, "variante": 3, "influenta": 0.4, "pentru": "mut:amb_monument_valley",
+			"prompt": "Wide open desert ambience, steady dry wind over sandstone cliffs, faint hiss of blowing dust, calm and spacious, constant level, seamless loop."},
+		{"id": "haboob_roar", "tip": "sfx", "secunde": 12, "bucla": true, "fara_stil": true, "variante": 3, "influenta": 0.4, "pentru": "mut:haz_haboob",
+			"prompt": "A huge sandstorm wall approaching, deep rumbling wind roar with gritty sand blasting, heavy and threatening, continuous, constant level, seamless loop."},
+		{"id": "horse_neigh", "tip": "sfx", "secunde": 2.0, "variante": 4, "influenta": 0.5, "pentru": "mut:haz_animale",
+			"prompt": "A horse neighs once, outdoors in an open dry desert, clear and close."},
+		{"id": "raven_caw", "tip": "sfx", "secunde": 1.5, "variante": 4, "influenta": 0.5, "pentru": "mut:amb_monument_valley",
+			"prompt": "A single raven caws twice in open desert air, a little distant, dry."},
+
+		{"id": "muzica_meniu", "tip": "muzica", "secunde": 75, "variante": 2, "pentru": "muzica de meniu",
+			"prompt": "Cheerful laid-back menu theme for a toy car racing game: ukulele, marimba, glockenspiel, melodica lead melody, soft upright bass, light brushed drums, medium tempo around 105 BPM, warm, sunny, toy-box charm."},
+		{"id": "muzica_monument_valley", "tip": "muzica", "secunde": 90, "variante": 2, "pentru": "muzica de cursa, Monument Valley",
+			"prompt": "Upbeat desert western surf-rock racing theme with a playful toy feel: twangy baritone guitar riff, galloping drums, tambourine, harmonica accents, slide guitar, around 150 BPM, driving, fun, adventurous road-trip energy."},
+		{"id": "muzica_rezultate", "tip": "muzica", "secunde": 40, "variante": 2, "pentru": "muzica ecranului de rezultate si a podiumului",
+			"prompt": "Relaxed and satisfied after-race theme: mellow ukulele and marimba, soft shaker, gentle bass, around 90 BPM, warm and content."}
+	]
+}

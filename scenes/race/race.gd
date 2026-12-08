@@ -126,6 +126,10 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	# Incarcarea si numaratoarea sunt in liniste: bipurile de start se aud curat, iar
+	# piesa pistei porneste la GO. (Un RESTART din pauza vine cu muzica inca coborata.)
+	AudioManager.duck_music(false)
+	AudioManager.stop_music()
 	# Din joc (meniu, restart, campionat) cursa se incarca in spatele ecranului
 	# de incarcare. Sondele si F6 din editor instantiaza Race direct si raman
 	# pe drumul sincron de mai jos: citesc `player`/`track` imediat dupa
@@ -487,6 +491,8 @@ func _go() -> void:
 		_ghost_car.set_clock_ms(0.0)
 	hud.show_countdown("GO!")
 	AudioManager.play_sfx(&"go_beep")
+	AudioManager.play_music(&"race",
+		GameState.TRACK_SCENES[GameState.selected_track].get_file().get_basename())
 	get_tree().create_timer(0.7, false).timeout.connect(
 		func() -> void: hud.show_countdown(""))
 	_race_clock = 0.0
@@ -1087,6 +1093,7 @@ func _track_detail() -> String:
 
 
 func _show_results() -> void:
+	AudioManager.play_music(&"results")
 	_stage_podium(_final_order)
 	var view := {
 		"kicker": "" if GameState.tutorial_run else tr("QUICK RACE"),

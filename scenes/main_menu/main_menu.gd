@@ -7,6 +7,9 @@ var _panels: Array[Control] = []
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Muzica de meniu. Venit din pauza unei curse, muzica e inca coborata.
+	AudioManager.duck_music(false)
+	AudioManager.play_music(&"menu")
 	# Masinile se castiga in cariera (19 nov 2026): o selectie incuiata (save gol
 	# cu implicitul Muscle, sau comutatorul de dezvoltator stins) trece pe prima
 	# masina de start, inainte ca garajul sa citeasca selectia. Doar aici, nu in

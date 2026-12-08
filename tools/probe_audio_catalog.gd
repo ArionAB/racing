@@ -111,13 +111,24 @@ func _registry(catalog: Dictionary, rows: Array) -> void:
 			undocumented.append(f)
 	_check(undocumented.is_empty(), "fiecare fisier apare in docs/audio_licente.md%s"
 		% _list(undocumented))
+	# Muzica nu sta in dictionarele de efecte: e „folosita" daca biblioteca de muzica o are.
+	var in_music: Dictionary = {}
+	var lib: MusicLibrary = AudioManager.music.library if AudioManager.music != null else null
+	if lib != null:
+		var pieces: Array = [lib.menu, lib.results, lib.race_default]
+		pieces.append_array(lib.race_by_track.values())
+		for piece: Variant in pieces:
+			if piece is AudioStream:
+				in_music[(piece as AudioStream).resource_path.get_file()] = true
 	var unreachable: Array[String] = []
 	for r: Dictionary in rows:
 		var stem := String(r["fisier"]).get_basename()
 		if String(r["cat"]) != "nefolosit" and stem != "skid_loop" \
+				and not in_music.has(String(r["fisier"])) \
 				and AudioManager.stream(StringName(stem)) == null:
 			unreachable.append(stem)
-	_check(unreachable.is_empty(), "fiecare sunet folosit se gaseste in AudioManager%s"
+	_check(unreachable.is_empty(),
+		"fiecare sunet folosit se gaseste in AudioManager sau in biblioteca de muzica%s"
 		% _list(unreachable))
 
 

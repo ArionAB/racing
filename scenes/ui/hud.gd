@@ -560,6 +560,7 @@ func _open_pause() -> void:
 	if results.visible or _pause_locked:
 		return
 	get_tree().paused = true
+	AudioManager.duck_music(true)
 	GameState.reset_touch() # altfel virajul "ramane apasat" peste pauza
 	_touch.visible = false
 	_pause_button.visible = false
@@ -569,6 +570,7 @@ func _open_pause() -> void:
 
 func _close_pause() -> void:
 	get_tree().paused = false
+	AudioManager.duck_music(false)
 	_touch.visible = true
 	_pause_button.visible = true
 	_respawn_button.visible = true

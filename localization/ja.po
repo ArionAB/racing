@@ -67,6 +67,10 @@ msgstr "効果音の音量"
 msgid "Engine volume"
 msgstr "エンジン音の音量"
 
+#: scenes/ui/settings_panel.gd:75
+msgid "Music volume"
+msgstr "音楽の音量"
+
 #: scenes/ui/settings_panel.gd:76
 msgid "Vibration"
 msgstr "振動"

@@ -7,6 +7,8 @@
 		{"id": "cursa", "nume": "Cursa: numaratoare, pozitii"},
 		{"id": "hazarde", "nume": "Hazarde"},
 		{"id": "ambianta", "nume": "Ambianta de pista"},
+		{"id": "muzica", "nume": "Muzica"},
+		{"id": "interfata", "nume": "Meniuri si interfata"},
 		{"id": "nefolosit", "nume": "Nu se aud in joc"}
 	],
 	"sunete": [

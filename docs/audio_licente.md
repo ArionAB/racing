@@ -113,10 +113,27 @@ Pentru cele doua excepții vezi [Datoria tehnica](#datorie-tehnica-doua-fisiere-
 | `plank_rattle.wav` | scandurile pontonului sub roti (bucla, San Francisco) | `generate_sfx.gd` | proprietate proiect |
 | `gull_call.wav` / `sea_lion_bark.wav` / `parrot_squawk.wav` | golful: pescarusi, lei de mare, papagali (San Francisco) | `generate_sfx.gd` | proprietate proiect |
 
-**Muzica: nu exista.** Nici piese, nici ambianta de fundal, nici bus `Music`.
-`AudioManager` are doua bus-uri (`SFX`, `Engine`) si doua slidere in setari
-(«Volum efecte», «Volum motor»). Primul fisier de muzica adus in proiect cere si
-bus + slider, altfel n-are volum reglabil.
+**Muzica: nicio piesa inca, dar locul ei exista** (dec 2026). Bus `Music` cu
+sliderul «Music volume», redare cu treceri in `scenes/audio/music_player.gd`,
+iar ce piesa se aude unde (meniu, cursa per pista, rezultate) sta in
+`scenes/audio/music_library.tres`. Un loc gol inseamna liniste. Garda:
+`ProbeMusic`.
+
+## Generare cu AI: conducta
+
+1. `tools/audio/prompturi/*.json` — lista de prompturi (id, tip, secunde, variante).
+2. `python tools/audio/genereaza.py <lista>` arata ce s-ar genera si cat costa;
+   cu `--trimite --plan <plan>` cheama API-ul ElevenLabs (cheia in variabila de
+   mediu `ELEVENLABS_API_KEY`) si scrie candidatii **in afara repo-ului**
+   (`D:/GameDev/audio_candidati/`), fiecare cu fisa lui: prompt, model, plan,
+   data, sha256. Fisa e dovada de licenta.
+3. `tools/Tonomat.tscn` ii arata ca „Candidati AI”, langa sunetul din joc pe
+   care l-ar inlocui; dezvoltatorul alege.
+4. `python tools/audio/ingest.py <candidat> --id ... --tip sfx|bucla|ambianta|muzica`
+   il taie, il egalizeaza, coase bucla, il pune in `assets/audio/` si scrie
+   randul in catalog si in tabelul «Generate cu AI» de mai jos.
+5. Cablarea in cod (`AudioManager.SFX`, sau `music_library.tres` pentru muzica).
+   Pana atunci `ProbeAudioCatalog` pica: un sunet adus si necablat nu trece.
 
 ## Regula de licenta
 

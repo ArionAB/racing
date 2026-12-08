@@ -137,10 +137,20 @@ var _next: int = 0
 ## Copiile fara bucla ale streamurilor de bucla trase ca una-lovitura (vezi _one_shot).
 var _one_shots: Dictionary = {}
 
+## Ce piesa se aude unde (meniu, cursa per pista, rezultate). Locurile goale = liniste.
+const MUSIC_LIBRARY_PATH := "res://scenes/audio/music_library.tres"
+## Redarea muzicii (treceri, pauza). Sondele ii citesc starea prin `music.info()`.
+var music: MusicPlayer
+
 func _ready() -> void:
 	_create_bus(&"SFX")
 	_create_bus(&"Engine")
+	_create_bus(&"Music")
 	apply_volumes()
+	music = MusicPlayer.new()
+	if ResourceLoader.exists(MUSIC_LIBRARY_PATH):
+		music.library = load(MUSIC_LIBRARY_PATH) as MusicLibrary
+	add_child(music)
 	for loop_stream: AudioStream in [SKID_LOOP, SFX[&"typhoon_roar"],
 			SFX[&"wave_wash"], SFX[&"avalanche_rumble"], SFX[&"shishimai_music"],
 			SFX[&"gion_bayashi"], SFX[&"gion_wheels"]]:
@@ -170,6 +180,24 @@ func apply_volumes() -> void:
 		AudioServer.get_bus_index(&"SFX"), linear_to_db(GameState.sfx_volume))
 	AudioServer.set_bus_volume_db(
 		AudioServer.get_bus_index(&"Engine"), linear_to_db(GameState.engine_volume))
+	AudioServer.set_bus_volume_db(
+		AudioServer.get_bus_index(&"Music"), linear_to_db(GameState.music_volume))
+
+
+## Muzica unui loc: &"menu", &"race" (cu `track_key` = numele scenei de pista, de ex.
+## "Track19") sau &"results". Aceeasi piesa ceruta iar nu reporneste; un loc fara piesa
+## stinge muzica. Intoarce true daca locul are piesa.
+func play_music(slot: StringName, track_key: String = "", fade: float = -1.0) -> bool:
+	return music.play(slot, track_key, fade)
+
+
+func stop_music(fade: float = -1.0) -> void:
+	music.stop(fade)
+
+
+## Pauza: muzica ramane, coborata.
+func duck_music(on: bool) -> void:
+	music.duck(on)
 
 ## `volume_db`: -6 e nivelul comun; apelantii care dozeaza dupa intensitate
 ## (ciocnirea intre masini) il dau explicit.

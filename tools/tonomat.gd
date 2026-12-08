@@ -11,12 +11,18 @@ extends Control
 ## JOC (volumul, inaltimea, bucla si bus-ul din joc, la trei intensitati). Nivelurile sunt fara
 ## atenuarea de distanta: un hazard se aude aici mai tare decat de pe pista.
 ##
+## CANDIDATII AI: fisierele generate de tools/audio/genereaza.py (in afara repo-ului, in
+## D:/GameDev/audio_candidati sau in $AUDIO_CANDIDATI) apar ca o categorie in plus, fiecare
+## cu promptul din fisa lui. Se asculta langa sunetul din joc pe care l-ar inlocui si se
+## marcheaza IL ALEG / RESPINS; cel ales se aduce in joc cu tools/audio/ingest.py.
+##
 ## Verdictul per sunet (PASTREZ / INLOCUIESC / DE REGLAT, sau VREAU SUNET / LAS MUT la locurile
 ## mute) si nota libera se scriu la fiecare schimbare in docs/audio/triere.json. Din fisierul
 ## ala iese lista de sunete de generat.
 ##
 ## `-- --captura=<cale.png>`: se auto-verifica (alege un sunet, il porneste ca in joc, tipareste
-## starea playerului), salveaza o captura a ferestrei si iese. Pentru cine modifica unealta.
+## starea playerului), salveaza o captura a ferestrei si iese. `--rand=<bucata de cheie>` alege
+## alt rand decat vantul. Pentru cine modifica unealta.
 ##
 ## Taste (cand cursorul nu e in caseta de nota): sus/jos = alt sunet, Enter/Space = ca in joc
 ## (mediu), B = brut, Z / X / C = incet / mediu / tare, Backspace = stop, 1 / 2 / 3 = verdict.
@@ -29,10 +35,13 @@ const LEVELS: Array = [["Incet", 0.3], ["Mediu", 0.65], ["Tare", 1.0]]
 const VERDICTS_SOUND: Array = [["pastrez", "1  PASTREZ"], ["inlocuiesc", "2  INLOCUIESC"],
 	["reglat", "3  DE REGLAT"]]
 const VERDICTS_MUTE: Array = [["vreau", "1  VREAU SUNET"], ["las_mut", "2  LAS MUT"]]
+const VERDICTS_CANDIDATE: Array = [["ales", "1  IL ALEG"], ["respins", "2  RESPINS"]]
+const CANDIDATES_DEFAULT := "D:/GameDev/audio_candidati"
 const MARKS: Dictionary = {"": "[   ]", "pastrez": "[ok ]", "inlocuiesc": "[ X ]",
-	"reglat": "[ ~ ]", "vreau": "[ + ]", "las_mut": "[ - ]"}
+	"reglat": "[ ~ ]", "vreau": "[ + ]", "las_mut": "[ - ]", "ales": "[>>>]", "respins": "[no ]"}
 const VERDICT_NAMES: Dictionary = {"pastrez": "PASTREZ", "inlocuiesc": "INLOCUIESC",
-	"reglat": "DE REGLAT", "vreau": "VREAU SUNET", "las_mut": "LAS MUT"}
+	"reglat": "DE REGLAT", "vreau": "VREAU SUNET", "las_mut": "LAS MUT", "ales": "IL ALEG",
+	"respins": "RESPINS"}
 const VOICES: int = 8
 
 var _categories: Array = []
@@ -46,6 +55,8 @@ var _player: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
 ## Creste la fiecare Stop: secventele in curs se opresc singure cand il vad schimbat.
 var _gen: int = 0
+## Streamurile candidatilor, incarcate de pe disc la prima ascultare (cale -> AudioStream).
+var _candidate_streams: Dictionary = {}
 
 var _list: ItemList
 var _cat_filter: OptionButton
@@ -73,6 +84,7 @@ func _ready() -> void:
 		add_child(v)
 		_voices.append(v)
 	_load_catalog()
+	_load_candidates()
 	_load_triere()
 	_build_ui()
 	_refill()
@@ -88,10 +100,15 @@ func _ready() -> void:
 func _capture(path: String) -> void:
 	for _f in 5:
 		await get_tree().process_frame
+	var want := "wind_loop.wav"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--rand="):
+			want = a.trim_prefix("--rand=")
 	var at := -1
 	for i in _shown.size():
-		if String(_rows[_shown[i]]["key"]) == "wind_loop.wav":
+		if String(_rows[_shown[i]]["key"]).contains(want):
 			at = i
+			break
 	if at >= 0:
 		_list.select(at)
 		_list.ensure_current_is_visible()
@@ -144,6 +161,48 @@ func _load_catalog() -> void:
 	for m: Dictionary in catalog.get("mute", []):
 		_rows.append({"key": "mut:" + String(m["id"]), "tip": "mut", "cat": "mute",
 			"nume": "%s: %s" % [m["grup"], m["nume"]], "piste": m.get("piste", []), "data": m})
+
+
+## Candidatii generati cu AI: <radacina>/<id>/<id>_vN.(mp3|wav|ogg), cu fisa .json alaturi.
+func _load_candidates() -> void:
+	var root := OS.get_environment("AUDIO_CANDIDATI")
+	if root == "":
+		root = CANDIDATES_DEFAULT
+	if not DirAccess.dir_exists_absolute(root):
+		return
+	var ids := DirAccess.get_directories_at(root)
+	ids.sort()
+	for id_dir in ids:
+		var files := DirAccess.get_files_at(root.path_join(id_dir))
+		files.sort()
+		for f in files:
+			if not (f.get_extension().to_lower() in ["mp3", "wav", "ogg"]):
+				continue
+			var path := root.path_join(id_dir).path_join(f)
+			var sheet: Dictionary = {}
+			var sheet_path := path.get_basename() + ".json"
+			if FileAccess.file_exists(sheet_path):
+				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(sheet_path))
+				if parsed is Dictionary:
+					sheet = parsed
+			_rows.append({"key": "candidat:%s/%s" % [id_dir, f], "tip": "candidat",
+				"cat": "candidati", "nume": f.get_basename(), "piste": [],
+				"data": {"cale": path, "id": String(id_dir), "fisa": sheet}})
+
+
+func _candidate_stream(path: String) -> AudioStream:
+	if _candidate_streams.has(path):
+		return _candidate_streams[path]
+	var snd: AudioStream = null
+	match path.get_extension().to_lower():
+		"mp3":
+			snd = AudioStreamMP3.load_from_file(path)
+		"wav":
+			snd = AudioStreamWAV.load_from_file(path)
+		"ogg":
+			snd = AudioStreamOggVorbis.load_from_file(path)
+	_candidate_streams[path] = snd
+	return snd
 
 
 func _load_triere() -> void:
@@ -213,6 +272,11 @@ func _build_ui() -> void:
 		_cat_filter.set_item_metadata(_cat_filter.item_count - 1, String(c["id"]))
 	_cat_filter.add_item("MUT acum (de facut)")
 	_cat_filter.set_item_metadata(_cat_filter.item_count - 1, "mute")
+	for row in _rows:
+		if String(row["tip"]) == "candidat":
+			_cat_filter.add_item("Candidati AI (de ales)")
+			_cat_filter.set_item_metadata(_cat_filter.item_count - 1, "candidati")
+			break
 	_cat_filter.item_selected.connect(_on_filter)
 	top.add_child(_cat_filter)
 	_track_filter = OptionButton.new()
@@ -233,7 +297,7 @@ func _build_ui() -> void:
 	_verdict_filter = OptionButton.new()
 	for pair: Array in [["", "Orice verdict"], ["-", "Netriate"], ["pastrez", "PASTREZ"],
 			["inlocuiesc", "INLOCUIESC"], ["reglat", "DE REGLAT"], ["vreau", "VREAU SUNET"],
-			["las_mut", "LAS MUT"]]:
+			["las_mut", "LAS MUT"], ["ales", "IL ALEG"], ["respins", "RESPINS"]]:
 		_verdict_filter.add_item(String(pair[1]))
 		_verdict_filter.set_item_metadata(_verdict_filter.item_count - 1, String(pair[0]))
 	_verdict_filter.item_selected.connect(_on_filter)
@@ -323,6 +387,8 @@ func _row_label(row: Dictionary) -> String:
 		if snd != null:
 			text += "   %.2f s%s" % [snd.get_length(),
 				"  (bucla)" if bool((row["data"] as Dictionary)["bucla"]) else ""]
+	elif String(row["tip"]) == "candidat":
+		text = "%s  AI: %s" % [MARKS.get(_verdict_of(row), "[   ]"), row["nume"]]
 	return text
 
 
@@ -417,6 +483,20 @@ func _show(row_index: int) -> void:
 		else:
 			for i in LEVELS.size():
 				_button("%s  %s" % ["ZXC"[i], (LEVELS[i] as Array)[0]], _play_level.bind(i), _play_box)
+	elif tip == "candidat":
+		var sheet: Dictionary = d["fisa"]
+		var request: Dictionary = sheet.get("cerere", {})
+		var snd := _candidate_stream(String(d["cale"]))
+		_meta.text = "CANDIDAT generat cu AI · %.2f s%s · pentru: %s · %s, plan %s, %s" % [
+			snd.get_length() if snd != null else 0.0,
+			" · cerut ca bucla" if bool(request.get("loop", false)) else "",
+			sheet.get("pentru", "?"), sheet.get("unealta", "fara fisa"),
+			sheet.get("plan", "?"), String(sheet.get("data", "?")).left(10)]
+		_where.text = String(request.get("text", request.get("prompt", "(candidatul n-are fisa)")))
+		_code.text = String(d["cale"])
+		_button("Enter  Asculta candidatul", _play_level.bind(1), _play_box)
+		if _current_file_for(String(d["id"])) != "":
+			_button("B  Asculta ce e acum in joc", _play_raw, _play_box)
 	else:
 		var tracks: Array = d.get("piste", [])
 		_meta.text = "MUT ACUM: nu exista niciun sunet aici.%s" % (
@@ -424,12 +504,29 @@ func _show(row_index: int) -> void:
 		_code.text = "Marcheaza ce vrei sa se auda; din asta iese lista de generat."
 	if tip != "mut":
 		_button("Backspace  Stop", _stop_all, _play_box)
-	for pair: Array in (VERDICTS_MUTE if tip == "mut" else VERDICTS_SOUND):
+	for pair: Array in _verdict_set(tip):
 		var b := _button(String(pair[1]), _set_verdict.bind(String(pair[0])), _verdict_box)
 		b.toggle_mode = true
 		b.set_meta(&"verdict", String(pair[0]))
 	_note.text = String((_triere.get(String(row["key"]), {}) as Dictionary).get("nota", ""))
 	_refresh_verdict_buttons()
+
+
+func _verdict_set(tip: String) -> Array:
+	match tip:
+		"mut":
+			return VERDICTS_MUTE
+		"candidat":
+			return VERDICTS_CANDIDATE
+	return VERDICTS_SOUND
+
+
+## Fisierul din joc cu acelasi id ca un candidat (ce ar inlocui), sau "".
+func _current_file_for(id: String) -> String:
+	for row in _rows:
+		if String(row["tip"]) == "sunet" and String(row["nume"]) == id:
+			return String(row["key"])
+	return ""
 
 
 func _range_text(pair: Array) -> String:
@@ -516,7 +613,17 @@ func _stream_for_play(d: Dictionary) -> AudioStream:
 
 
 func _play_raw() -> void:
-	if _current < 0 or String(_rows[_current]["tip"]) != "sunet":
+	if _current < 0:
+		return
+	if String(_rows[_current]["tip"]) == "candidat":
+		# langa un candidat, „brut" = sunetul din joc pe care l-ar inlocui
+		var now_file := _current_file_for(String((_rows[_current]["data"] as Dictionary)["id"]))
+		if now_file != "":
+			_stop_all()
+			_start(_player, _stream_of(now_file), -6.0, 1.0, &"SFX")
+			_status.text = "%s: ce e ACUM in joc (-6 dB)" % now_file
+		return
+	if String(_rows[_current]["tip"]) != "sunet":
 		return
 	_stop_all()
 	var d: Dictionary = _rows[_current]["data"]
@@ -533,6 +640,15 @@ func _play_level(level: int) -> void:
 	if tip == "mut":
 		return
 	_stop_all()
+	if tip == "candidat":
+		var snd := _candidate_stream(String(d["cale"]))
+		var request: Dictionary = (d["fisa"] as Dictionary).get("cerere", {})
+		if snd is AudioStreamMP3:
+			(snd as AudioStreamMP3).loop = bool(request.get("loop", false))
+		_start(_player, snd, -6.0, 1.0,
+			&"Music" if String((d["fisa"] as Dictionary).get("tip", "")) == "muzica" else &"SFX")
+		_status.text = "%s: candidat, -6 dB (neprelucrat: ingest.py il taie si il egalizeaza)" % row["nume"]
+		return
 	var level_name := String((LEVELS[level] as Array)[0]).to_lower()
 	if tip == "sunet":
 		var t := float((LEVELS[level] as Array)[1])
@@ -598,8 +714,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_stop_all()
 		KEY_1, KEY_2, KEY_3:
 			if _current >= 0:
-				var set_: Array = VERDICTS_MUTE if String(_rows[_current]["tip"]) == "mut" \
-					else VERDICTS_SOUND
+				var set_: Array = _verdict_set(String(_rows[_current]["tip"]))
 				var idx := int(key.keycode) - int(KEY_1)
 				if idx < set_.size():
 					_set_verdict(String((set_[idx] as Array)[0]))

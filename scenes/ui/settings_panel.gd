@@ -72,6 +72,11 @@ func _build() -> void:
 			GameState.engine_volume = v
 			AudioManager.apply_volumes()
 			GameState.save_settings())
+	_add_slider(box, "Music volume", 0.0, 1.0, GameState.music_volume,
+		func(v: float) -> void:
+			GameState.music_volume = v
+			AudioManager.apply_volumes()
+			GameState.save_settings())
 
 	_add_toggle(box, "Vibration", GameState.haptics_enabled,
 		func(on: bool) -> void:

@@ -717,6 +717,7 @@ class _Showcase extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		custom_minimum_size = Vector2(0, 90)
+		clip_contents = true
 		_mountains = PostcardStyle.tex("mountains")
 
 	func _draw() -> void:

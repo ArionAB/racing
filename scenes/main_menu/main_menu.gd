@@ -2,11 +2,18 @@ extends Control
 ## Meniul principal: cursa rapida (cu alegerea pistei), cupa lumii, cariera,
 ## garaj (alegerea masinii, persistata), setari. Butoane mari pentru touch.
 
-var _main_box: VBoxContainer
+## Ecranul principal (eticheta cu titlul, cartea postala, butoanele). Ascuns
+## cat e deschis un panou.
+var _main_box: Control
 var _panels: Array[Control] = []
+## Fundalul vechi (bleumarin) ramane sub ecranele care n-au trecut inca pe
+## stilul „carte postala" (cursa rapida, garaj, setari); harta teal e sub
+## meniul principal, WORLD CUP si CAREER.
+var _bg_plain: ColorRect
+var _bg_postcard: TextureRect
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	PostcardStyle.prepare_root(self)
 	# Muzica de meniu. Venit din pauza unei curse, muzica e inca coborata.
 	AudioManager.duck_music(false)
 	AudioManager.play_music(&"menu")
@@ -16,42 +23,107 @@ func _ready() -> void:
 	# Career._ready / race.gd — vezi nota de la `Career.ensure_selected_car`.
 	Career.ensure_selected_car()
 
-	var bg := ColorRect.new()
-	bg.color = Color(0.10, 0.12, 0.18)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	_bg_plain = ColorRect.new()
+	_bg_plain.color = Color(0.10, 0.12, 0.18)
+	_bg_plain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_plain.visible = false
+	add_child(_bg_plain)
+	_bg_postcard = PostcardStyle.background()
+	add_child(_bg_postcard)
 
-	_main_box = _make_center_box()
+	_main_box = Control.new()
+	_main_box.name = "MainScreen"
+	_main_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_main_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_main_box)
 
-	var title := Label.new()
-	title.text = "TOY RACER"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
-	_main_box.add_child(title)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_main_box.add_child(margin)
+	var columns := HBoxContainer.new()
+	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	columns.add_theme_constant_override("separation", 26)
+	margin.add_child(columns)
 
-	var subtitle := Label.new()
-	subtitle.text = "toy cars, drifting and bumping"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 24)
-	subtitle.modulate = Color(1, 1, 1, 0.6)
-	_main_box.add_child(subtitle)
+	# Stanga: eticheta cu titlul peste cartea postala (se suprapun putin).
+	var left := VBoxContainer.new()
+	left.name = "Left"
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.22
+	left.add_theme_constant_override("separation", -26)
+	columns.add_child(left)
+	var tag := TitleTag.new()
+	tag.name = "TitleTag"
+	tag.custom_minimum_size = Vector2(0, 218)
+	tag.z_index = 1
+	left.add_child(tag)
+	# Usor rotita, ca o carte postala pusa pe harta (macheta). Intr-un suport:
+	# containerele readuc rotatia copiilor directi la zero.
+	var hero_holder := Control.new()
+	hero_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hero_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(hero_holder)
+	var hero := HeroPostcard.new()
+	hero.name = "HeroPostcard"
+	hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hero.offset_left = 8.0
+	hero.offset_right = -8.0
+	hero.rotation_degrees = -1.6
+	hero.resized.connect(func() -> void: hero.pivot_offset = hero.size * 0.5)
+	hero_holder.add_child(hero)
 
-	var quick := _make_button("QUICK RACE")
-	_main_box.add_child(quick)
+	# Dreapta: butoanele, centrate pe verticala.
+	var right := VBoxContainer.new()
+	right.name = "Buttons"
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.0
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 24)
+	columns.add_child(right)
+
+	var quick := _make_button("QUICK RACE", "flag", PostcardButton.Look.YELLOW)
+	quick.name = "QuickRaceButton"
+	right.add_child(quick)
 	# WORLD CUP = campionatul din GameState, pe cupe (WorldCupPanel).
-	var cup_btn := _make_button("WORLD CUP")
-	_main_box.add_child(cup_btn)
-	var career_btn := _make_button("CAREER")
-	_main_box.add_child(career_btn)
-	var garage_btn := _make_button("GARAGE")
-	_main_box.add_child(garage_btn)
-	var settings_btn := _make_button("SETTINGS")
-	_main_box.add_child(settings_btn)
+	var cup_btn := _make_button("WORLD CUP", "trophy_menu", PostcardButton.Look.PAPER)
+	cup_btn.name = "WorldCupButton"
+	right.add_child(cup_btn)
+	var career_btn := _make_button("CAREER", "passport", PostcardButton.Look.PAPER)
+	career_btn.name = "CareerButton"
+	right.add_child(career_btn)
+	var small_row := HBoxContainer.new()
+	small_row.add_theme_constant_override("separation", 24)
+	right.add_child(small_row)
+	var garage_btn := _make_small_button("GARAGE", "car_wrench")
+	garage_btn.name = "GarageButton"
+	small_row.add_child(garage_btn)
+	var settings_btn := _make_small_button("SETTINGS", "gear")
+	settings_btn.name = "SettingsButton"
+	small_row.add_child(settings_btn)
 	# QUIT doar pe desktop (#692): Apple respinge aplicatiile cu buton de
 	# iesire, iar pe Android iesirea e gestul / butonul „inapoi” al sistemului.
+	# Mic, in coltul din dreapta-sus: macheta e pentru telefon, unde nu exista.
 	if not _has_platform_feature("mobile"):
-		var quit := _make_button("QUIT")
+		var quit := PostcardButton.new()
+		quit.name = "QuitButton"
+		quit.text = "QUIT"
+		quit.show_arrow = false
+		quit.look = PostcardButton.Look.PAPER_LIGHT
+		quit.font_max = 22
+		quit.font_min = 14
+		quit.pad = 14.0
+		quit.custom_minimum_size = Vector2(96, 44)
+		quit.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		quit.offset_left = -112
+		quit.offset_right = -16
+		quit.offset_top = 10
+		quit.offset_bottom = 54
 		quit.pressed.connect(func() -> void: get_tree().quit())
 		_main_box.add_child(quit)
 
@@ -92,6 +164,9 @@ func _show_panel(panel: Control) -> void:
 	_main_box.visible = false
 	for p in _panels:
 		p.visible = p == panel
+	var postcard := panel is WorldCupPanel or panel is CareerPanel
+	_bg_postcard.visible = postcard
+	_bg_plain.visible = not postcard
 	# Garajul se redeschide pe masina SALVATA, nu pe cea la care te uitai
 	# ultima data fara sa apesi SELECT.
 	var garage := panel as GaragePanel
@@ -100,6 +175,8 @@ func _show_panel(panel: Control) -> void:
 
 func _show_main() -> void:
 	_main_box.visible = true
+	_bg_postcard.visible = true
+	_bg_plain.visible = false
 	for p in _panels:
 		p.visible = false
 
@@ -172,21 +249,32 @@ func _build_garage_panel() -> Control:
 
 # ---------------------------------------------------------------- utilitare
 
-func _make_center_box() -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.add_theme_constant_override("separation", 18)
-	return box
-
-func _make_button(text: String) -> Button:
-	var button := Button.new()
+## Butonul mare al coloanei: hartie cu iconita, bara, text si sageata.
+func _make_button(text: String, icon_name: String, look: PostcardButton.Look) -> PostcardButton:
+	var button := PostcardButton.new()
 	button.text = text
-	# 66, nu 74: cu WORLD CUP sunt sase butoane, iar la 74 QUIT atingea
-	# marginea de jos a ecranului de 720.
-	button.custom_minimum_size = Vector2(360, 66)
-	button.add_theme_font_size_override("font_size", 30)
+	button.icon_name = icon_name
+	button.look = look
+	button.icon_side = 116.0
+	button.stripes = look == PostcardButton.Look.PAPER
+	button.waves = look == PostcardButton.Look.PAPER
+	button.font_max = 74
+	button.custom_minimum_size = Vector2(0, 124)
+	return button
+
+## GARAGE / SETTINGS: jumatate de latime, fara sageata.
+func _make_small_button(text: String, icon_name: String) -> PostcardButton:
+	var button := PostcardButton.new()
+	button.text = text
+	button.icon_name = icon_name
+	button.icon_side = 80.0
+	button.stripes = true
+	button.show_arrow = false
+	button.font_max = 54
+	button.pad = 16.0
+	button.gap = 12.0
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 104)
 	return button
 
 ## Eticheta de platforma (`mobile` = iOS + Android) intr-o functie separata:

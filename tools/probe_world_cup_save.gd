@@ -566,7 +566,7 @@ func _check_reset() -> void:
 	_check("f", b != null and b.points == b_points and b.ai_cars == b_rivals
 		and b.player_car == _car(&"buggy") and b.ai_level == SILVER and b.next_race == 1,
 		"cupa %s ramane intacta" % _cup_b.id)
-	_check("f", primary_a.text == "START" and not reset_a.visible
+	_check("f", primary_a.text == WorldCupPanel.START_TEXT and not reset_a.visible
 		and not (box_a.status as Label).visible,
 		"cutia %s revine pe START, fara RESET si fara stare" % _cup_a.id)
 	_check("f", is_instance_valid(primary_a) and primary_a.is_inside_tree()
@@ -699,7 +699,7 @@ func _expect_absent(panel: WorldCupPanel, primary: Button, what: String) -> void
 	panel.refresh()
 	var continued := GameState.continue_championship(_cup_a, GOLD)
 	var others := (panel.get("_boxes")[_cup_a.id] as Dictionary).others as Label
-	_check("g", entry == null and primary.text == "START" and not continued and _starts == 0
+	_check("g", entry == null and primary.text == WorldCupPanel.START_TEXT and not continued and _starts == 0
 		and WorldCupSave.levels_in_progress(_cup_a).is_empty() and not others.visible,
 		"%s: fara CONTINUE si fara ALSO IN PROGRESS ('%s')" % [what, primary.text])
 	GameState.champ_active = false
@@ -720,7 +720,7 @@ func _check_panel() -> void:
 	for cup_res in GameState.WORLD_CUPS:
 		var cup := cup_res as WorldCup
 		var box: Dictionary = boxes.get(cup.id, {})
-		_check("h", not box.is_empty() and (box.primary as Button).text == "START"
+		_check("h", not box.is_empty() and (box.primary as Button).text == WorldCupPanel.START_TEXT
 			and not (box.reset as Button).visible and not (box.status as Label).visible
 			and not (box.others as Label).visible,
 			"fara save: %s are doar START (fara stare, fara ALSO IN PROGRESS)" % cup.id)
@@ -750,11 +750,11 @@ func _check_panel() -> void:
 		and reset.get_index() == primary.get_index() - 1, "RESET sta langa CONTINUE, in stanga lui")
 	_check("h", reset.size.y >= 48.0 and primary.size.y >= 48.0,
 		"tinte >= 48 px (RESET %.0f, CONTINUE %.0f)" % [reset.size.y, primary.size.y])
-	_check("h", reset.size.x < primary.size.x and primary.custom_minimum_size == Vector2(200, 56),
+	_check("h", reset.size.x < primary.size.x and primary.custom_minimum_size == WorldCupPanel.PRIMARY_MIN_SIZE,
 		"RESET mai ingust (%.0f) decat CONTINUE (%.0f), CONTINUE pe marimea lui START"
 			% [reset.size.x, primary.size.x])
 	var font := status.get_theme_font("font")
-	var width := font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var width := font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, WorldCupPanel.STATUS_FONT_SIZE).x
 	_check("h", width <= status.size.x, "randul incape (%.0f / %.0f px)" % [width, status.size.x])
 	# Cel mai lung rand posibil: cea mai lunga masina, 2 cifre.
 	var longest := ""
@@ -763,7 +763,7 @@ func _check_panel() -> void:
 		if n.length() > longest.length():
 			longest = n
 	var worst := "RACE 4 / 4  ·  6TH  ·  99 PTS  ·  %s" % longest
-	var worst_w := font.get_string_size(worst, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var worst_w := font.get_string_size(worst, HORIZONTAL_ALIGNMENT_LEFT, -1, WorldCupPanel.STATUS_FONT_SIZE).x
 	_check("h", worst_w <= status.size.x, "si cel mai lung rand incape (%.0f / %.0f px): %s"
 		% [worst_w, status.size.x, worst])
 	var focus := get_viewport().gui_get_focus_owner()
@@ -773,7 +773,7 @@ func _check_panel() -> void:
 	var others_ok := true
 	for id: StringName in boxes:
 		if id != _cup_a.id:
-			others_ok = others_ok and (boxes[id].primary as Button).text == "START"
+			others_ok = others_ok and (boxes[id].primary as Button).text == WorldCupPanel.START_TEXT
 	_check("h", others_ok, "celelalte cupe raman pe START")
 	# START pe o cupa fara save: cupa noua, nimic scris.
 	_starts = 0
@@ -869,11 +869,11 @@ func _check_per_level() -> void:
 	var box_b: Dictionary = panel.get("_boxes")[_cup_b.id]
 	await _pick_level(panel, BRONZE)
 	await _pick_level(panel, SILVER)
-	_check("j", GameState.ai_level == SILVER and primary.text == "START" and not reset.visible
+	_check("j", GameState.ai_level == SILVER and primary.text == WorldCupPanel.START_TEXT and not reset.visible
 		and not status.visible, "selector SILVER: %s pe START ('%s')" % [_cup_a.id, primary.text])
 	_check("j", others.visible and others.text == "ALSO IN PROGRESS: BRONZE, GOLD",
 		"SILVER: doua alte niveluri: '%s'" % others.text)
-	_check("j", not (box_b.others as Label).visible and (box_b.primary as Button).text == "START",
+	_check("j", not (box_b.others as Label).visible and (box_b.primary as Button).text == WorldCupPanel.START_TEXT,
 		"%s fara niciun save: START, fara ALSO IN PROGRESS" % _cup_b.id)
 	await _pick_level(panel, GOLD)
 	_check("j", primary.text == "CONTINUE" and reset.visible and status.visible
@@ -945,7 +945,7 @@ func _check_per_level() -> void:
 	_check("j", WorldCupSave.load_entry(_cup_a, GOLD) == null, "RESET pe GOLD sterge (asia, GOLD)")
 	_check("j", _snapshot(_cup_a, BRONZE) == bronze_after_race,
 		"RESET pe GOLD lasa (asia, BRONZE) intact (%s)" % _snapshot(_cup_a, BRONZE))
-	_check("j", primary.text == "START" and others.visible and others.text == "ALSO IN PROGRESS: BRONZE",
+	_check("j", primary.text == WorldCupPanel.START_TEXT and others.visible and others.text == "ALSO IN PROGRESS: BRONZE",
 		"dupa RESET pe GOLD: START + '%s'" % others.text)
 
 	# 6. START pe SILVER (fara save acolo; exista BRONZE): cupa noua pe SILVER.

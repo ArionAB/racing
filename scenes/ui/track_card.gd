@@ -18,7 +18,14 @@ const TITLE_SIZE := 22
 const TITLE_MIN_SIZE := 14
 
 var track_index: int = 0
+## Stilul „carte postala" (raftul carierei, dec 2026): timbru perforat crem,
+## numele cu tara si recordurile pe hartie, medaliile pe imagine. Se seteaza
+## inainte de intrarea in arbore. Cursa rapida ramane pe stilul vechi.
+var postcard := false
+## Cartonasul ales pe raft (postcard): timbru galben si pinul in colt.
+var selected := false
 var _outline_box: StyleBoxFlat
+var _pc: Dictionary = {}
 var _medals: _Medals
 ## Starea medaliilor cerute de raft; null cat timp nu s-a chemat `set_medals`
 ## (cursa rapida), iar cardul ramane exact ca inainte.
@@ -32,6 +39,9 @@ func setup(index: int) -> TrackCard:
 
 func _ready() -> void:
 	var info := TrackInfo.for_track(track_index)
+	if postcard:
+		_build_postcard(info)
+		return
 	custom_minimum_size = Vector2(300, 250)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Butonul in sine e invizibil: forma si conturul le deseneaza copiii.
@@ -90,12 +100,17 @@ func set_medals(race: int, tt: int, bonus: bool) -> void:
 func _apply_medals() -> void:
 	if _medals == null:
 		_medals = _Medals.new()
+		_medals.postcard = postcard
 		add_child(_medals)
+		if postcard:
+			_layout_postcard()
 	_medals.set_state(int(_medal_state[0]), int(_medal_state[1]),
 		bool(_medal_state[2]))
 
 
 func _refresh_outline() -> void:
+	if _outline_box == null:
+		return
 	if has_focus():
 		_outline_box.border_color = OUTLINE_FOCUS
 		_outline_box.set_border_width_all(3)
@@ -105,6 +120,167 @@ func _refresh_outline() -> void:
 	else:
 		_outline_box.border_color = OUTLINE_IDLE
 		_outline_box.set_border_width_all(2)
+
+
+# ------------------------------------------------------------ carte postala
+
+const PC_FRAME := 11.0
+
+
+func _build_postcard(info: TrackInfo) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	custom_minimum_size = Vector2(260, 190)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_apply_postcard_styles()
+
+	var clip := Panel.new()
+	clip.name = "Image"
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var clip_style := StyleBoxFlat.new()
+	clip_style.bg_color = Color.WHITE
+	clip_style.set_corner_radius_all(9)
+	clip_style.anti_aliasing = true
+	clip.add_theme_stylebox_override("panel", clip_style)
+	add_child(clip)
+	var thumb := TextureRect.new()
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	thumb.texture = PostcardStyle.track_texture(track_index)
+	clip.add_child(thumb)
+
+	# Hartia crema de sub nume: se vede doar pe timbrul galben (ales).
+	var footer_bg := Panel.new()
+	footer_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fb := PostcardStyle.paper(8.0)
+	fb.shadow_color = Color(0, 0, 0, 0)
+	footer_bg.add_theme_stylebox_override("panel", fb)
+	add_child(footer_bg)
+
+	var row := HBoxContainer.new()
+	row.name = "Footer"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	add_child(row)
+	var names := VBoxContainer.new()
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override("separation", -6)
+	row.add_child(names)
+	var title := PostcardStyle.fit_label(tr(info.display_name).to_upper(), 34, 16)
+	title.name = "TrackName"
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	names.add_child(title)
+	var region_row := HBoxContainer.new()
+	region_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	region_row.add_theme_constant_override("separation", 8)
+	names.add_child(region_row)
+	var dot := _Dot.new()
+	dot.color = info.accent
+	dot.radius = 7.0
+	dot.custom_minimum_size = Vector2(16, 16)
+	region_row.add_child(dot)
+	var region := PostcardStyle.fit_label(tr(info.region), 20, 12, PostcardStyle.INK,
+		PostcardStyle.FONT_DISPLAY)
+	region.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	region.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	region_row.add_child(region)
+
+	row.add_child(PostcardStyle.divider(PostcardStyle.INK, 30.0, 2.5))
+	var clock := PostcardStyle.icon("clock", 26.0)
+	clock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(clock)
+	_add_pc_record(row, "LAP", GameState.best_lap(track_index))
+	_add_pc_record(row, "RACE", GameState.best_race(track_index))
+
+	var waves := PostcardStyle.icon("waves", 0.0, Color(1, 1, 1, 0.85))
+	add_child(waves)
+	var pin := PostcardStyle.icon("pin", 0.0)
+	pin.name = "Pin"
+	add_child(pin)
+	_pc = {"clip": clip, "footer_bg": footer_bg, "row": row, "waves": waves, "pin": pin,
+		"title": title}
+	if not _medal_state.is_empty():
+		_apply_medals()
+	resized.connect(_layout_postcard)
+	set_selected(selected)
+
+
+func _add_pc_record(row: HBoxContainer, caption: String, ms: int) -> void:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", -6)
+	row.add_child(box)
+	box.add_child(PostcardStyle.label(caption, 17, PostcardStyle.INK))
+	var t := PostcardStyle.label(_format_ms(ms), 28, PostcardStyle.INK, PostcardStyle.clean_font(PostcardStyle.FONT_DISPLAY))
+	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	box.add_child(t)
+
+
+## Timbrul galben + pinul pentru pista aleasa pe raft.
+func set_selected(on: bool) -> void:
+	selected = on
+	if _pc.is_empty():
+		return
+	_apply_postcard_styles()
+	(_pc.pin as Control).visible = on
+	(_pc.footer_bg as Control).visible = on
+	_layout_postcard()
+
+
+func _apply_postcard_styles() -> void:
+	var base_color := PostcardStyle.YELLOW if selected else PostcardStyle.CREAM
+	var normal := PostcardStyle.stamp(base_color)
+	var hover := PostcardStyle.stamp(base_color.lightened(0.05))
+	var down := PostcardStyle.stamp(base_color.darkened(0.06))
+	down.shadow_offset = Vector2(1, 2)
+	var focus := PostcardStyle.stamp(Color(0, 0, 0, 0))
+	focus.shadow_color = Color(0, 0, 0, 0)
+	focus.border_color = Color(PostcardStyle.INK, 0.5)
+	focus.border_width = 2.5
+	add_theme_stylebox_override("normal", normal)
+	add_theme_stylebox_override("hover", hover)
+	add_theme_stylebox_override("pressed", down)
+	add_theme_stylebox_override("hover_pressed", down)
+	add_theme_stylebox_override("disabled", normal)
+	add_theme_stylebox_override("focus", focus)
+
+
+func _layout_postcard() -> void:
+	if _pc.is_empty():
+		return
+	var f := PC_FRAME + (3.0 if selected else 0.0)
+	var footer := clampf(size.y * 0.34, 72.0, 100.0)
+	var clip := _pc.clip as Control
+	clip.position = Vector2(f, f)
+	clip.size = Vector2(size.x - f * 2.0, size.y - f - footer)
+	var fb := _pc.footer_bg as Control
+	fb.position = Vector2(f, size.y - footer + 2.0)
+	fb.size = Vector2(size.x - f * 2.0, footer - f - 2.0)
+	var row := _pc.row as Control
+	row.position = Vector2(f + 14.0, size.y - footer + 4.0)
+	row.size = Vector2(size.x - f * 2.0 - 28.0, footer - f - 4.0)
+	var waves := _pc.waves as Control
+	var ww := clampf(size.x * 0.13, 44.0, 76.0)
+	waves.size = Vector2(ww, ww * 84.0 / 128.0)
+	waves.position = Vector2(clip.position.x + clip.size.x - ww - 4.0,
+		clip.position.y + clip.size.y - waves.size.y * 0.78)
+	var pin := _pc.pin as Control
+	var ps := clampf(size.y * 0.24, 40.0, 64.0)
+	pin.size = Vector2(ps, ps)
+	pin.position = clip.position + Vector2(4.0, -6.0)
+	if _medals != null:
+		var r := clampf(size.y * 0.055, 9.0, 15.0)
+		_medals.radius = r
+		_medals.position = Vector2(clip.position.x + clip.size.x - (r * 6.0 + _medals.GAP * 2.0) - 10.0,
+			clip.position.y + 10.0)
+		_medals.size = Vector2(r * 6.0 + _medals.GAP * 2.0, r * 2.0)
+		_medals.queue_redraw()
 
 
 func _build_thumb(info: TrackInfo) -> Control:
@@ -230,6 +406,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 ## Bulina de regiune (in locul iconitelor din macheta, pana avem un set).
 class _Dot extends Control:
 	var color := Color.WHITE
+	var radius := 4.5
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(10, 10)
@@ -237,7 +414,7 @@ class _Dot extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_circle(size * 0.5, 4.5, color)
+		draw_circle(size * 0.5, radius, color, true, -1.0, true)
 
 
 ## Ceasul de langa BEST, desenat — fara textura, fara font de iconite.
@@ -268,6 +445,9 @@ class _Medals extends Control:
 	var race: int = 0
 	var tt: int = 0
 	var bonus: bool = false
+	## Stilul „carte postala": discuri mai mari, cu inel crem, pe imagine.
+	var postcard := false
+	var radius := RADIUS
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -294,6 +474,9 @@ class _Medals extends Control:
 		return Color(0, 0, 0, 0)
 
 	func _draw() -> void:
+		if postcard:
+			_draw_postcard()
+			return
 		var values: Array = [race, tt, bonus]
 		for i in 3:
 			var c := Vector2(RADIUS + i * (RADIUS * 2.0 + GAP), RADIUS)
@@ -310,3 +493,26 @@ class _Medals extends Control:
 			else:
 				# Gol: contur, ca sa se vada ce mai ramane de castigat.
 				draw_arc(c, RADIUS - 1.0, 0.0, TAU, 24, TEXT_DIM, 2.0, true)
+
+	## Cursa / contratimpul: disc plin in culoarea medaliei, sau gol (inel
+	## crem pe fond inchis). Bonusul: rugina plina cand e luat.
+	func _draw_postcard() -> void:
+		var values: Array = [race, tt, bonus]
+		var r := radius
+		for i in 3:
+			var c := Vector2(r + i * (r * 2.0 + GAP), r)
+			var filled := false
+			var color := Color.WHITE
+			if i < 2:
+				filled = int(values[i]) > 0
+				color = medal_color(int(values[i]))
+			else:
+				filled = bool(values[i])
+				color = PostcardStyle.RUST
+			draw_circle(c, r + 1.5, Color(0, 0, 0, 0.35), true, -1.0, true)
+			if filled:
+				draw_circle(c, r, color, true, -1.0, true)
+				draw_circle(c, r * 0.62, color.lightened(0.25), true, -1.0, true)
+			else:
+				draw_circle(c, r, Color(0.05, 0.1, 0.1, 0.45), true, -1.0, true)
+			draw_arc(c, r, 0.0, TAU, 32, PostcardStyle.CREAM, 2.5, true)

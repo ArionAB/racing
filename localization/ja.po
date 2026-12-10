@@ -1184,3 +1184,34 @@ msgstr "進行中：%s"
 msgid "RACE %d / %d  ·  %s  ·  %d PTS  ·  %s"
 msgstr "レース %d / %d  ·  %s  ·  %d ポイント  ·  %s"
 
+
+#. Big yellow button that starts a world cup.
+#: scenes/ui/world_cup_panel.gd
+msgid "START CUP"
+msgstr "カップ開始"
+
+#. Ruled line under the cup pager: the cup after the one on screen. %s = cup name.
+#: scenes/ui/world_cup_panel.gd
+msgid "NEXT: %s"
+msgstr "次: %s"
+
+#. Career: title of the progress card (points, cars, medals).
+#: scenes/ui/career_panel.gd
+msgid "YOUR JOURNEY"
+msgstr "あなたの旅"
+
+#. Career: word next to the big "31 / 64" point count.
+#: scenes/ui/career_panel.gd
+msgid "POINTS"
+msgstr "ポイント"
+
+#. Career: title of the card showing the next car to earn.
+#: scenes/ui/career_panel.gd
+msgid "NEXT CAR"
+msgstr "次の車"
+
+#. Career: small pill under the next car, points still missing to earn it.
+#: scenes/ui/career_panel.gd
+msgid "%d MORE POINT"
+msgid_plural "%d MORE POINTS"
+msgstr[0] "あと%dポイント"

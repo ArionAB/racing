@@ -13,6 +13,9 @@ extends Resource
 @export var display_name: String = ""
 ## Culoarea benzii din cutia cupei, in meniu.
 @export var accent: Color = Color(0.35, 0.45, 0.6)
+## Simbolul cupei (alb; meniul il tinteaza): pe trofeu si pe stampila
+## placutei din WORLD CUP. Gol = doar discul in culoarea cupei.
+@export var emblem: Texture2D
 ## Id-uri de pista (`TrackInfo.id`), in ordinea curselor.
 @export var tracks: Array[StringName] = []
 

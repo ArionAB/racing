@@ -36,12 +36,19 @@ static func cached(id: StringName) -> Texture2D:
 
 
 ## Randeaza pozele care lipsesc din cache, pe rand, si anunta fiecare poza.
-func render_missing() -> void:
+## `first` (optional) trece in fata cozii: cariera vrea intai masina urmatoare.
+func render_missing(first: StringName = &"") -> void:
 	if _running or DisplayServer.get_name() == "headless":
 		return
 	_running = true
 	_build()
+	var order: Array[int] = []
 	for i in GameState.CAR_DATA.size():
+		if (GameState.CAR_DATA[i] as CarData).id == first:
+			order.push_front(i)
+		else:
+			order.append(i)
+	for i in order:
 		var data := GameState.CAR_DATA[i] as CarData
 		if _cache.has(data.id):
 			thumb_ready.emit(i, _cache[data.id])

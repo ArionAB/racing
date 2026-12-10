@@ -26,6 +26,13 @@ const LEVEL_HINTS: Array[String] = [
 	"Flat out: they use every bit of their car.",
 ]
 const BUTTON_SIZE := Vector2(150, 56)
+## Stilul „carte postala" (WORLD CUP): doar cele trei trepte de hartie, latite
+## pe tot randul; eticheta RIVALS o pune panoul deasupra, iar randul de
+## explicatie lipseste (macheta). Se seteaza inainte de intrarea in arbore.
+var postcard := false
+## Hartia treptei alese, in stilul „carte postala", si culoarea textului pe ea.
+const POSTCARD_FILL: Array[Color] = [Color("#8d4b19"), Color("#9aa7b0"), Color("#e0a91c")]
+const POSTCARD_TEXT: Array[Color] = [Color("#f6dcb4"), Color("#0b2b2d"), Color("#0b2b2d")]
 ## Doar pentru sonde: `false` = alegerea nu se scrie in user://settings.cfg
 ## (setarile reale ale dezvoltatorului, pe masina de lucru).
 static var persist: bool = true
@@ -37,6 +44,9 @@ var _hint: Label
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 12)
+	if postcard:
+		_ready_postcard()
+		return
 	var caption := Label.new()
 	caption.text = "RIVALS"
 	caption.add_theme_font_size_override("font_size", 20)
@@ -55,6 +65,34 @@ func _ready() -> void:
 	_hint.custom_minimum_size.x = 420
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
+	_select(GameState.ai_level, false)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			_select(GameState.ai_level, false))
+
+
+func _ready_postcard() -> void:
+	add_theme_constant_override("separation", 14)
+	var group := ButtonGroup.new()
+	for i in AiSkill.LEVEL_NAMES.size():
+		var b := PostcardButton.new()
+		b.name = "Level_%s" % AiSkill.LEVEL_NAMES[i]
+		b.text = AiSkill.LEVEL_NAMES[i]
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.show_arrow = false
+		b.pad = 10.0
+		b.font_max = 40
+		b.font_min = 16
+		b.pressed_color = POSTCARD_FILL[i]
+		b.pressed_font_color = POSTCARD_TEXT[i]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 70)
+		var level := i
+		b.pressed.connect(func() -> void: _select(level, true))
+		add_child(b)
+		buttons.append(b)
 	_select(GameState.ai_level, false)
 	visibility_changed.connect(func() -> void:
 		if visible:
@@ -97,7 +135,8 @@ func _select(level: int, save: bool) -> void:
 	level = clampi(level, 0, buttons.size() - 1)
 	for i in buttons.size():
 		buttons[i].set_pressed_no_signal(i == level)
-	_hint.text = LEVEL_HINTS[level]
+	if _hint != null:
+		_hint.text = LEVEL_HINTS[level]
 	if save and GameState.ai_level != level:
 		GameState.ai_level = level
 		if persist:

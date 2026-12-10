@@ -44,6 +44,7 @@ MODEL_SFX = "eleven_text_to_sound_v3"  # v2 se scoate la 1 mar 2027
 MODEL_MUZICA = "music_v2"  # v1 se scoate la 31 ian 2027
 CREDITE_PE_SECUNDA_SFX = 40
 IESIRE_IMPLICITA = "D:/GameDev/audio_candidati"
+PLANURI_192 = ("creator", "pro", "scale", "business", "enterprise")
 
 
 def _citeste_lista(cale: Path) -> dict:
@@ -116,7 +117,8 @@ def main() -> None:
     ap.add_argument("--variante", type=int, default=0, help="cate variante per sunet (peste cea din lista)")
     ap.add_argument("--iesire", default=os.environ.get("AUDIO_CANDIDATI", IESIRE_IMPLICITA),
                     help="folderul candidatilor, in afara repo-ului")
-    ap.add_argument("--format", default="mp3_44100_128", help="output_format al API-ului")
+    ap.add_argument("--format", default="", help="output_format al API-ului (implicit dupa plan: "
+                    "mp3_44100_192 de la Creator in sus, altfel mp3_44100_128)")
     ap.add_argument("--trimite", action="store_true", help="chiar cheama API-ul (costa credite)")
     ap.add_argument("--plan", default="", help="planul ElevenLabs activ (Starter, Creator, Pro), trecut in fisa")
     args = ap.parse_args()
@@ -137,6 +139,9 @@ def main() -> None:
         if args.plan.strip().lower() in ("", "free", "gratuit"):
             sys.exit("--trimite cere --plan cu numele planului PLATIT: pe planul gratuit "
                      "nu exista drept de folosire comerciala.")
+    if not args.format:
+        # MP3 la 192 kbps cere planul Creator; WAV/PCM la 44,1 kHz cer Pro.
+        args.format = "mp3_44100_192" if args.plan.strip().lower() in PLANURI_192 else "mp3_44100_128"
     ext = "wav" if args.format.startswith("wav") else "pcm" if args.format.startswith("pcm") \
         else "opus" if args.format.startswith("opus") else "mp3"
 

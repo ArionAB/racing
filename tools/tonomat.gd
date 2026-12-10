@@ -566,6 +566,16 @@ func _sweepable(target: Dictionary) -> bool:
 		or not is_equal_approx(float(pitch[0]), float(pitch[1])))
 
 
+## Cat se ridica un candidat ca varful lui sa ajunga la -1 dBFS, ca dupa ingest.py. Candidatii
+## vin la niveluri foarte diferite (un vant la -24 dBFS, un impact la -1); fara asta, cel incet
+## pierde pe nedrept. `varf_db` e scris in fisa de tools/audio/genereaza.py.
+func _candidate_gain(d: Dictionary) -> float:
+	var sheet: Dictionary = d["fisa"]
+	if not sheet.has("varf_db"):
+		return 0.0
+	return clampf(-1.0 - float(sheet["varf_db"]), 0.0, 30.0)
+
+
 ## Streamul unui candidat, pus sau nu in bucla.
 func _candidate_looped(d: Dictionary, loop: bool) -> AudioStream:
 	var snd := _candidate_stream(String(d["cale"]))
@@ -704,7 +714,8 @@ func _play_level(level: int) -> void:
 		var request: Dictionary = (d["fisa"] as Dictionary).get("cerere", {})
 		var target := _target_of(d)
 		if target.is_empty():
-			_start(_player, _candidate_looped(d, bool(request.get("loop", false))), -6.0, 1.0,
+			_start(_player, _candidate_looped(d, bool(request.get("loop", false))),
+				-6.0 + _candidate_gain(d), 1.0,
 				&"Music" if String((d["fisa"] as Dictionary).get("tip", "")) == "muzica" else &"SFX")
 			_status.text = "%s: candidat, -6 dB (neprelucrat: ingest.py il taie si il egalizeaza)" % row["nume"]
 			return
@@ -712,7 +723,7 @@ func _play_level(level: int) -> void:
 		var lt := float((LEVELS[level] as Array)[1])
 		var cdb := lerpf(float((target["db"] as Array)[0]), float((target["db"] as Array)[1]), lt)
 		var cpitch := lerpf(float((target["pitch"] as Array)[0]), float((target["pitch"] as Array)[1]), lt)
-		_start(_player, _candidate_looped(d, bool(target["bucla"])), cdb, cpitch,
+		_start(_player, _candidate_looped(d, bool(target["bucla"])), cdb + _candidate_gain(d), cpitch,
 			StringName(String(target["bus"])))
 		_status.text = "%s: candidat ca in joc, %s — %.1f dB, inaltime %.2f (nivelul e al sunetului vechi; se regleaza la aducerea in joc)" % [
 			row["nume"], String((LEVELS[level] as Array)[0]).to_lower(), cdb, cpitch]
@@ -763,12 +774,13 @@ func _play_sweep(current: bool = false) -> void:
 	var db: Array = target["db"]
 	var pitch: Array = target["pitch"]
 	var snd := _stream_of(String(target["fisier"])) if current else _candidate_looped(d, true)
-	_start(_player, snd, float(db[0]), float(pitch[0]), StringName(String(target["bus"])))
+	var gain := 0.0 if current else _candidate_gain(d)
+	_start(_player, snd, float(db[0]) + gain, float(pitch[0]), StringName(String(target["bus"])))
 	_sweep = create_tween().set_loops()
 	_sweep.tween_property(_player, ^"pitch_scale", float(pitch[1]), SWEEP_S)
-	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[1]), SWEEP_S)
+	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[1]) + gain, SWEEP_S)
 	_sweep.tween_property(_player, ^"pitch_scale", float(pitch[0]), SWEEP_S)
-	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[0]), SWEEP_S)
+	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[0]) + gain, SWEEP_S)
 	_status.text = "%s: baleiaj, inaltime %s, %s dB, %.0f s pe sens" % [
 		target["fisier"] if current else _rows[_current]["nume"], _range_text(pitch),
 		_range_text(db), SWEEP_S]

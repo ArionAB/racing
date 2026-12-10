@@ -33,6 +33,9 @@ import datetime
 import hashlib
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -110,6 +113,35 @@ def _trimite(url: str, corp: dict, cheie: str) -> bytes:
         sys.exit(f"Nu ajung la API: {e.reason}")
 
 
+def _varf_db(fisier: Path) -> float | None:
+    """Varful fisierului, in dBFS (ffmpeg volumedetect); None fara ffmpeg."""
+    if shutil.which("ffmpeg") is None:
+        return None
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(fisier), "-af", "volumedetect",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    m = re.search(r"max_volume: (-?[0-9.]+) dB", r.stderr)
+    return float(m.group(1)) if m else None
+
+
+def _completeaza_varf(iesire: Path) -> int:
+    """Scrie `varf_db` in fisele care nu-l au. Candidatii vin la niveluri foarte diferite (un
+    vant la -29 dBFS, un impact la -1): tonomatul ii aduce pe toti la acelasi varf dupa campul
+    asta, altfel un candidat bun dar incet pierde pe nedrept."""
+    scrise = 0
+    for fisa_cale in sorted(iesire.glob("*/*.json")):
+        fisa = json.loads(fisa_cale.read_text(encoding="utf-8"))
+        if "varf_db" in fisa:
+            continue
+        audio = [c for c in fisa_cale.parent.glob(fisa_cale.stem + ".*") if c.suffix != ".json"]
+        varf = _varf_db(audio[0]) if audio else None
+        if varf is None:
+            continue
+        fisa["varf_db"] = varf
+        fisa_cale.write_text(json.dumps(fisa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+        scrise += 1
+    return scrise
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("lista", type=Path, help="fisierul cu prompturi (JSON)")
@@ -170,6 +202,8 @@ def main() -> None:
           f"{minute_muzica:.1f} minute de muzica (costul muzicii e pe pagina de preturi).")
     if not args.trimite:
         print("Nimic trimis. Adauga --trimite --plan <plan> ca sa generezi.")
+        if iesire.is_dir():
+            print(f"Varf masurat la {_completeaza_varf(iesire)} fise care nu-l aveau.")
         return
 
     for s, v, fisier in de_facut:
@@ -198,6 +232,7 @@ def main() -> None:
         fisier.with_suffix(".json").write_text(
             json.dumps(fisa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
         print(f"{len(audio) / 1024:.0f} KB")
+    print(f"Varf masurat la {_completeaza_varf(iesire)} fise.")
     print("Gata. Asculta-i in tools/Tonomat.tscn, apoi adu-l pe cel ales cu tools/audio/ingest.py.")
 
 

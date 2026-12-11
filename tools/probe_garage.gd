@@ -14,6 +14,7 @@ extends Node
 ##   Godot --headless --path . res://tools/ProbeGarage.tscn -- --check
 ##   Godot --path . res://tools/ProbeGarage.tscn -- --car=3 --out=snapshots/garage.png
 ##   Godot --path . res://tools/ProbeGarage.tscn -- --car=3 --driver=4 --out=...
+##   Godot --path . res://tools/ProbeGarage.tscn -- --picker --out=...  (foaia CHOOSE DRIVER)
 ##
 ## --- Ce masoara `--check` si DE CE fiecare prag ---
 ##
@@ -46,6 +47,10 @@ extends Node
 ## 6. SOFERUL. Bara DRIVER plimbata prin toate skinurile pune in vitrina
 ##    figurina din GLB-ul skinului curent (`scene_file_path` al nodului
 ##    instantiat), cu eticheta potrivita.
+##
+## 7. FOAIA CHOOSE DRIVER. Numele din pastila o deschide pe soferul din vitrina;
+##    cate un cartonas per skin, atingerea lui pune pe soclu GLB-ul skinului,
+##    o singura bifa, pe soferul salvat; X o inchide.
 
 ## Cat din bara trebuie sa acopere garajul, de la cea mai slaba la cea mai
 ## buna masina. 0.6 = diferentele reale ocupa macar 60% din latime.
@@ -62,6 +67,7 @@ func _ready() -> void:
 	var out := "snapshots/garage.png"
 	var car := -1
 	var driver := -1
+	var picker := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--check":
 			check = true
@@ -71,6 +77,8 @@ func _ready() -> void:
 			car = int(arg.substr(6))
 		elif arg.begins_with("--driver="):
 			driver = int(arg.substr(9))
+		elif arg == "--picker":
+			picker = true
 
 	var panel := GaragePanel.new()
 	add_child(panel)
@@ -91,6 +99,11 @@ func _ready() -> void:
 	# Pozele cartonaselor se randeaza la deschiderea garajului (`reopen`); aici
 	# panoul e pus direct, deci le cerem explicit si asteptam sa iasa toate.
 	await panel._thumbs.render_missing()
+	# `--picker`: foaia CHOOSE DRIVER deschisa peste garaj, cu portretele gata.
+	if picker:
+		panel._open_picker()
+		await panel._picker._thumbs.render_missing()
+		await get_tree().process_frame
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -263,6 +276,7 @@ func _run_checks(panel: GaragePanel) -> void:
 	# `garda-circulara-propria-functie`). Doua intrari din lista care ar duce la
 	# acelasi GLB pica si ele: ar fi doua nume pentru un singur sofer.
 	_check_driver_skins(panel)
+	_check_driver_picker(panel)
 
 	# --- 9: PODIUMUL iese din podea ---
 	# Garajul v2 a gasit cutia atelierului ridicata 0.30 m de export (placa
@@ -345,6 +359,54 @@ func _check_driver_skins(panel: GaragePanel) -> void:
 			_fails.append("sofer %s: bara DRIVER arata „%s”" % [
 				skin.display_name, panel._driver_name.text])
 	panel._show_driver(keep_shown)
+
+
+## Foaia CHOOSE DRIVER: numele din pastila o deschide pe soferul din vitrina,
+## are cate un cartonas per skin cu numele lui, atingerea unui cartonas pune pe
+## soclu GLB-ul acelui skin, iar bifa sta doar pe soferul salvat. Calea de
+## SELECT DRIVER nu se apasa aici: salveaza in settings.cfg.
+func _check_driver_picker(panel: GaragePanel) -> void:
+	var n := GameState.DRIVER_DATA.size()
+	panel._show_driver(n - 1)
+	panel._driver_name.pressed.emit()
+	var picker := panel._picker
+	if picker == null or not picker.visible:
+		_fails.append("foaia sofer: numele din pastila n-a deschis-o")
+		return
+	if picker._shown != n - 1:
+		_fails.append("foaia sofer: s-a deschis pe %d, vitrina avea %d" % [
+			picker._shown, n - 1])
+	if picker._cards.size() != n:
+		_fails.append("foaia sofer: %d cartonase pentru %d skinuri" % [
+			picker._cards.size(), n])
+	var marks := 0
+	for k in mini(n, picker._cards.size()):
+		var skin := GameState.DRIVER_DATA[k] as DriverData
+		var want := tr(skin.display_name).to_upper()
+		if picker._card_names[k].text != want:
+			_fails.append("foaia sofer: cartonasul %d spune „%s”, nu „%s”" % [
+				k, picker._card_names[k].text, want])
+		picker._cards[k].pressed.emit()
+		var fig := picker._stage._figure
+		var path := fig.scene_file_path if fig != null else ""
+		if skin.model == null or path != skin.model.resource_path:
+			_fails.append("foaia sofer: pe soclu e „%s”, nu %s" % [
+				path.get_file(), skin.display_name])
+		if picker._name.text != want:
+			_fails.append("foaia sofer: sub soclu scrie „%s”, nu „%s”" % [
+				picker._name.text, want])
+		if picker._card_marks[k].visible:
+			marks += 1
+			if k != GameState.selected_driver:
+				_fails.append("foaia sofer: bifa pe %d, salvat e %d" % [
+					k, GameState.selected_driver])
+	if marks != 1:
+		_fails.append("foaia sofer: %d bife (trebuie exact una)" % marks)
+	_notes.append("foaia sofer: %d cartonase, %d coloane" % [
+		picker._cards.size(), picker._grid.columns])
+	picker._close()
+	if picker.visible:
+		_fails.append("foaia sofer: X n-a inchis-o")
 
 
 ## Figurina din vitrina: copilul lui `_model_root` care are piesa `Torso`.

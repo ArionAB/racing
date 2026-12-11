@@ -118,7 +118,9 @@ const LOCKED_CARD_ALPHA := 0.45
 
 var _preview: CarPreview
 var _thumbs: CarThumbs
-var _driver_name: Label
+## Numele soferului din pastila: buton, deschide foaia CHOOSE DRIVER.
+var _driver_name: Button
+var _picker: DriverPicker
 var _arrows: Array[Button] = []
 var _car_arrows: Array[Button] = []
 ## Soferul din vitrina — ca `_shown`, poate diferi de `GameState.selected_driver`
@@ -466,14 +468,22 @@ func _build_driver_bar() -> void:
 	row.add_child(gap)
 	var prev := _arrow_button(-1)
 	row.add_child(prev)
-	_driver_name = Label.new()
+	# Numele e buton: atins, deschide foaia CHOOSE DRIVER cu toti soferii
+	# (macheta dezvoltatorului, 11 dec 2026). Sagetile raman pentru rasfoit.
+	_driver_name = Button.new()
+	_driver_name.flat = true
 	_driver_name.add_theme_font_override("font", heavy_italic())
 	_driver_name.add_theme_font_size_override("font_size", 28)
 	_driver_name.add_theme_color_override("font_color", YELLOW)
-	_driver_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_driver_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_driver_name.add_theme_color_override("font_hover_color", YELLOW.lightened(0.35))
+	_driver_name.add_theme_color_override("font_pressed_color", YELLOW_DARK)
+	_driver_name.add_theme_color_override("font_focus_color", YELLOW)
+	_driver_name.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	_driver_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_driver_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Latime fixa, ca sagetile sa nu sara cand un nume e mai lung decat altul.
-	_driver_name.custom_minimum_size = Vector2(176, 0)
+	_driver_name.custom_minimum_size = Vector2(176, ARROW_SIZE)
+	_driver_name.pressed.connect(_open_picker)
 	row.add_child(_driver_name)
 	var next := _arrow_button(1)
 	row.add_child(next)
@@ -507,6 +517,25 @@ func _show_driver(index: int) -> void:
 	_refresh_driver_row()
 
 
+## Foaia CHOOSE DRIVER, construita la prima atingere (cine nu o deschide nu
+## plateste nici grila, nici portretele) si pusa DEASUPRA garajului.
+func _open_picker() -> void:
+	if _picker == null:
+		_picker = DriverPicker.new()
+		add_child(_picker)
+		_picker.driver_chosen.connect(_on_driver_chosen)
+	move_child(_picker, -1)
+	_picker.open(_shown_driver)
+
+
+## SELECT DRIVER din foaie: soferul se salveaza pe loc si urca in vitrina.
+## Masina ramane cea din vitrina — alegerea ei e tot a butonului SELECT.
+func _on_driver_chosen(index: int) -> void:
+	GameState.selected_driver = wrapi(index, 0, GameState.DRIVER_DATA.size())
+	GameState.save_settings()
+	_show_driver(GameState.selected_driver)
+
+
 func _driver_scene(index: int) -> PackedScene:
 	return (GameState.DRIVER_DATA[index] as DriverData).model
 
@@ -517,12 +546,13 @@ func _refresh_driver_row() -> void:
 	# Numele din .tres e in engleza; se traduce la afisare (Localization).
 	_driver_name.text = tr(skin.display_name).to_upper() + (" ✓" if chosen else "")
 	# Pe o caroserie inchisa figurina nu se vede, deci n-ai ce compara aici;
-	# alegerea ramane valabila pentru masinile deschise, doar bara se stinge.
+	# alegerea ramane valabila pentru masinile deschise, doar sagetile se sting.
+	# Numele ramane viu: foaia CHOOSE DRIVER isi are soclul ei, deci acolo
+	# soferul se vede pe orice masina.
 	var open := (GameState.CAR_DATA[_shown] as CarData).open_cockpit
 	for arrow in _arrows:
 		arrow.disabled = not open
 		arrow.modulate.a = 1.0 if open else 0.4
-	_driver_name.modulate.a = 1.0 if open else 0.45
 
 
 # ------------------------------------------------------------ banda de jos
@@ -711,6 +741,20 @@ func _fit_name() -> void:
 		_name_label.add_theme_font_size_override("font_size", fs)
 
 
+## Scade fontul lui `label` de la `max_size` pana la `min_size`, pana cand textul
+## incape intreg pe latimea lui (eticheta are `clip_text`).
+static func fit_label(label: Label, max_size: int, min_size: int) -> void:
+	if label == null or label.size.x <= 0.0:
+		return
+	var font := label.get_theme_font("font")
+	var fs := max_size
+	while fs > min_size and font.get_string_size(label.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > label.size.x:
+		fs -= 1
+	if label.get_theme_font_size("font_size") != fs:
+		label.add_theme_font_size_override("font_size", fs)
+
+
 ## Textul lui SELECT pe o masina incuiata, pe un singur rand.
 static func locked_select_text(missing: int) -> String:
 	if missing <= 0:
@@ -746,6 +790,8 @@ func _on_select_pressed() -> void:
 ## Pozele cartonaselor se randeaza la PRIMA deschidere, nu la pornirea
 ## meniului: cine nu intra in garaj nu plateste cele opt randari.
 func reopen() -> void:
+	if _picker != null:
+		_picker.hide()
 	_shown_driver = GameState.selected_driver
 	_title.text = _title_text()
 	_show(GameState.selected_car)

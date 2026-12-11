@@ -1235,3 +1235,24 @@ msgstr "次の車"
 msgid "%d MORE POINT"
 msgid_plural "%d MORE POINTS"
 msgstr[0] "あと%dポイント"
+
+#. Garage: title of the driver sheet, opened by tapping the driver's name.
+#: scenes/ui/driver_picker.gd
+msgid "CHOOSE DRIVER"
+msgstr "ドライバーを選ぶ"
+
+#. Driver sheet: button that makes the driver on the pedestal yours. One line.
+#: scenes/ui/driver_picker.gd
+msgid "SELECT DRIVER"
+msgstr "このドライバーにする"
+
+#. Driver sheet: line under the driver's name on the pedestal.
+#: scenes/ui/driver_picker.gd
+msgid "Ready to race!"
+msgstr "レースの準備完了！"
+
+#. Driver sheet: how many drivers there are to pick from.
+#: scenes/ui/driver_picker.gd
+msgid "%d DRIVER"
+msgid_plural "%d DRIVERS"
+msgstr[0] "%d人のドライバー"

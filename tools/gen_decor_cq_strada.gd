@@ -90,7 +90,13 @@ func _emit_all() -> void:
 		_street_row(side)
 	for side: float in [-1.0, 1.0]:
 		_street_lamps(side)
+	_open_section(SECTION_LIFE)
+	_street_life()
+	_alley_life()
+	_container_yard()
+	_core_towers()
 	_lower_town()
+	_moving_ship()
 	print("; strada: %s" % str(_stats))
 	var keys := _blockers.keys()
 	keys.sort_custom(func(a, b): return _blockers[a] > _blockers[b])
@@ -104,6 +110,16 @@ func _emit_all() -> void:
 		nums.append("%.3f" % v)
 	print("; FILL %d case" % (_fill.size() / 13))
 	print("FILL_XFORMS = PackedFloat32Array(%s)" % ", ".join(nums))
+	var tn := PackedStringArray()
+	for v in _towers:
+		tn.append("%.3f" % v)
+	print("; TURNURI %d" % (_towers.size() / 13))
+	print("TOWER_XFORMS = PackedFloat32Array(%s)" % ", ".join(tn))
+	var sp := PackedStringArray()
+	for q: Vector3 in _ship_path:
+		sp.append("%.2f, %.2f, %.2f" % [q.x, q.y, q.z])
+	print("; NAVA %d puncte" % _ship_path.size())
+	print("SHIP_POINTS = PackedVector3Array(%s)" % ", ".join(sp))
 
 
 # ------------------------------------------------------------------ orasul de jos
@@ -128,7 +144,7 @@ const BELOW_CLEAR := 4.0
 const BELOW_DROP := 6.0
 const UP_MAX := 3.0
 const FILL_REACH := 170.0
-const FILL_MAX := 420
+const FILL_MAX := 650
 const FILL_SPREAD := 2.2
 
 var _fill: PackedFloat32Array = PackedFloat32Array()
@@ -279,6 +295,7 @@ func _street_row(side: float) -> void:
 		d += w + JOINT
 		since_alley += 1
 		if since_alley >= next_alley:
+			run.append({"alley": true, "d": d + ALLEY * 0.5, "side": side})
 			d += ALLEY
 			since_alley = 0
 			next_alley = _rng.randi_range(4, 7)
@@ -298,22 +315,30 @@ func _in_plaza(f: float) -> bool:
 
 
 func _flush(run: Array) -> void:
+	# O ulita la coada sirului nu e intre doua case: se arunca.
+	while not run.is_empty() and run[run.size() - 1].has("alley"):
+		run.pop_back()
 	var fronts := 0
 	for pl: Dictionary in run:
-		if not pl["ghost"]:
+		if not pl.has("alley") and not pl["ghost"]:
 			fronts += 1
 	if fronts < MIN_RUN:
 		for pl: Dictionary in run:
-			_placed.erase(pl["poly"])
+			if not pl.has("alley"):
+				_placed.erase(pl["poly"])
 		_stats["rej_short"] = int(_stats.get("rej_short", 0)) + fronts
 		return
 	for pl: Dictionary in run:
+		if pl.has("alley"):
+			_alleys.append(pl)
+			continue
 		var node := _place(pl["model"], pl["base"], pl["origin"], pl["yaw"], 1.0)
 		if pl["ghost"]:
 			_meta(node, "coliziune", "none")
 			_stats["back"] += 1
 		else:
 			_stats["front"] += 1
+			_fronts.append(pl)
 
 
 ## Incearca o casa la statia `st`, pe partea `side`, cu fatada la
@@ -358,7 +383,8 @@ func _try_house(model: String, st: Dictionary, side: float, extra: float,
 	_placed.append(poly)
 	origin.y = lo - SINK
 	return {"model": model, "base": base, "origin": origin,
-		"yaw": _face_road(st, side), "ghost": ghost, "poly": poly}
+		"yaw": _face_road(st, side), "ghost": ghost, "poly": poly,
+		"st": st, "side": side, "ground": lo}
 
 
 ## Yaw-ul care pune VITRINA pravaliei spre drum. `_yaw_to_road` (din _ad) duce
@@ -394,6 +420,7 @@ func _street_lamps(side: float) -> void:
 			var node := _place(model, "felinar_strada", Vector3(p.x, g, p.z),
 				_yaw_to_road(st, side), 1.0)
 			_light(node, 1.6)
+			_small.append(Vector3(p.x, 0.7, p.z))
 			_stats["lamp"] += 1
 			k += 1
 			d += LAMP_STEP
@@ -558,14 +585,15 @@ func _footprint(model: String) -> Array:
 	return res
 
 
-func _world_poly(model: String, origin: Vector3, b: Basis) -> PackedVector2Array:
+func _world_poly(model: String, origin: Vector3, b: Basis,
+		scl: float = 1.0) -> PackedVector2Array:
 	var aabb: AABB = _footprint(model)[3]
 	var poly := PackedVector2Array()
 	for c: Vector2 in [Vector2(aabb.position.x, aabb.position.z),
 			Vector2(aabb.end.x, aabb.position.z),
 			Vector2(aabb.end.x, aabb.end.z),
 			Vector2(aabb.position.x, aabb.end.z)]:
-		var w := origin + b * Vector3(c.x, 0.0, c.y)
+		var w := origin + b * Vector3(c.x * scl, 0.0, c.y * scl)
 		poly.append(Vector2(w.x, w.z))
 	return poly
 
@@ -634,3 +662,424 @@ func _collect_rails() -> void:
 			_rails.append(p.global_transform * c.sample_baked(s))
 			s += 3.0
 	print("; puncte pe caile hazardelor: %d" % _rails.size())
+
+
+# ================================================================== VIATA STRAZII
+#
+# Dec 2026, a doua cerere: „adauga si altele, nu doar case si felinare —
+# ce se potriveste hartii". Tot din kitul Chongqing, care avea piese nefolosite
+# pe strada: mesele cu taburete si scuterele (deja LOVIBILE — `PROP_COLLISION`
+# le da "bump"), bicicletele, firmele de neon (doar a si c erau in scena), rufele,
+# hamalii, masinutele parcate. Plus turnurile din miezul peninsulei si o nava
+# care chiar merge pe Jialing.
+
+const SECTION_LIFE := "10) Viata strazii"
+
+## Id-urile ext_resource EXACT ca in Track12.tscn. Tabelul din _ad a divergat de
+## scena (acolo `35_carc`, in scena `35` e cutia postala), deci generatorul asta
+## isi tine tabelul lui. Ultimele trei sunt noi si le adauga lipirea.
+const RES_SCENE := {
+	"chongqing/buildings/shophouse_a": "37_shopa",
+	"chongqing/buildings/shophouse_b": "38_shopb",
+	"chongqing/buildings/shophouse_c": "39_shopc",
+	"chongqing/buildings/restaurant_front": "42_restaurant",
+	"chongqing/props/lamp_lantern_b": "46_lampb",
+	"chongqing/props/lamp_lantern_c": "47_lampc",
+	"chongqing/props/table_stools": "43_tables",
+	"chongqing/props/steam_vent": "44_steam",
+	"chongqing/props/scooter": "45_scooter",
+	"chongqing/props/bicycle": "36_bike",
+	"chongqing/props/porter": "41_porter",
+	"chongqing/props/laundry_line": "40_laundry",
+	"chongqing/props/neon_sign_a": "48_neona",
+	"chongqing/props/neon_sign_c": "41_neonc",
+	"chongqing/vehicles/mini_car_a": "33_cara",
+	"chongqing/vehicles/mini_car_b": "34_carb",
+	"chongqing/props/neon_sign_b": "62_neonb",
+	"chongqing/props/neon_sign_d": "63_neond",
+	"chongqing/vehicles/mini_car_c": "61_carc",
+	"chongqing/props/container": "22_box",
+}
+
+const NEONS := ["chongqing/props/neon_sign_a", "chongqing/props/neon_sign_b",
+	"chongqing/props/neon_sign_c", "chongqing/props/neon_sign_d"]
+const CARS := ["chongqing/vehicles/mini_car_a", "chongqing/vehicles/mini_car_b",
+	"chongqing/vehicles/mini_car_c"]
+const TOWERS := ["chongqing/buildings/tower_silhouette_a",
+	"chongqing/buildings/tower_silhouette_b", "chongqing/buildings/tower_silhouette_c"]
+
+var _fronts: Array = []
+var _alleys: Array = []
+## Piesele mici deja puse (x, raza, z) — felinare, mese, scutere.
+var _small: PackedVector3Array = PackedVector3Array()
+var _towers: PackedFloat32Array = PackedFloat32Array()
+var _ship_path: PackedVector3Array = PackedVector3Array()
+
+
+func _place_basis(model: String, base: String, pos: Vector3, basis: Basis,
+		scl: float) -> String:
+	_n += 1
+	var node_name := "%s%d" % [base, _n]
+	var b := basis.scaled(Vector3(scl, scl, scl))
+	_out.append('[node name="%s" parent="DecorManual/%s" instance=ExtResource("%s")]'
+		% [node_name, _section, RES_SCENE[model]])
+	# Literalul Transform3D e pe LINII (vezi nota lunga din _ad).
+	_out.append("transform = Transform3D(%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f)"
+		% [b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z,
+			pos.x, pos.y, pos.z])
+	_out.append("")
+	return node_name
+
+
+## Un loc liber pentru o piesa mica de raza `r`, la `lat` m de axa pe partea
+## `side`, deplasat cu `along` m in lungul drumului. Intoarce cota terenului sau
+## NAN daca locul e ocupat, ud sau nu e la cota strazii.
+func _spot(st: Dictionary, side: float, lat: float, along: float, r: float) -> Vector3:
+	var road: Vector3 = st["pos"]
+	var rr: Vector3 = st["right"]
+	var al: Vector3 = st["along"]
+	var p: Vector3 = road + rr * side * lat + al * along
+	var g := _ground(p.x, p.z, road.y)
+	if absf(g - road.y) > 0.9 or g < _sea_y() + 1.0:
+		return _no("spot_ground")
+	for q: Vector3 in _small:
+		if Vector2(q.x - p.x, q.z - p.z).length() < q.y + r + 0.3:
+			return _no("spot_small")
+	var sq := PackedVector2Array([Vector2(p.x - r, p.z - r), Vector2(p.x + r, p.z - r),
+		Vector2(p.x + r, p.z + r), Vector2(p.x - r, p.z + r)])
+	if not _clear_of_lanes(sq, road.y, 0.4):
+		return _no("spot_lane")
+	if not _clear_of_rails(sq):
+		return _no("spot_rail")
+	if _hits_boxes(sq, g, g + 2.0):
+		return _no("spot_box")
+	if _hits_placed(sq):
+		return _no("spot_house")
+	return Vector3(p.x, g, p.z)
+
+
+func _no(why: String) -> Vector3:
+	_stats[why] = int(_stats.get(why, 0)) + 1
+	return Vector3(NAN, NAN, NAN)
+
+
+func _ok(v: Vector3) -> bool:
+	return not is_nan(v.x)
+
+
+func _street_life() -> void:
+	for f: Dictionary in _fronts:
+		var st: Dictionary = f["st"]
+		var side: float = f["side"]
+		var hw := _sampler.half_width_at(_baked_index(st))
+		var al: Vector3 = st["along"]
+		var yaw_along := atan2(al.x, al.z)
+		var a := _rng.randf()
+		if a < 0.30:
+			# Masa cu taburete pe trotuar, uneori cu aburul bucatariei langa usa.
+			var shift := _rng.randf_range(-1.8, 1.8)
+			var p := _spot(st, side, hw + 2.1, shift, 1.0)
+			if _ok(p):
+				_place("chongqing/props/table_stools", "masa", p,
+					_rng.randf_range(-PI, PI), 1.0)
+				_small.append(Vector3(p.x, 1.0, p.z))
+				_stats["masa"] = int(_stats.get("masa", 0)) + 1
+				if _rng.randf() < 0.55:
+					var q := _spot(st, side, hw + SIDEWALK - 0.4, shift + 2.4, 0.4)
+					if _ok(q):
+						_place("chongqing/props/steam_vent", "abur", q, 0.0, 1.0)
+						_small.append(Vector3(q.x, 0.4, q.z))
+		elif a < 0.52:
+			# Scuter parcat perpendicular pe bordura.
+			var p := _spot(st, side, hw + 2.0, _rng.randf_range(-2.0, 2.0), 0.9)
+			if _ok(p):
+				_place("chongqing/props/scooter", "scuter", p,
+					yaw_along + PI * 0.5 + _rng.randf_range(-0.25, 0.25), 1.0)
+				_small.append(Vector3(p.x, 0.9, p.z))
+				_stats["scuter"] = int(_stats.get("scuter", 0)) + 1
+		elif a < 0.66:
+			# Doua biciclete rezemate una langa alta.
+			var shift := _rng.randf_range(-1.5, 1.0)
+			for k in 2:
+				var p := _spot(st, side, hw + 2.2, shift + float(k) * 0.75, 0.5)
+				if _ok(p):
+					_place("chongqing/props/bicycle", "bicicleta", p,
+						yaw_along + PI * 0.5 + _rng.randf_range(-0.15, 0.15), 1.0)
+					_small.append(Vector3(p.x, 0.45, p.z))
+					_stats["bicicleta"] = int(_stats.get("bicicleta", 0)) + 1
+		# FIRMA DE NEON PE ACOPERIS, independent de trotuar. In banda de cer
+		# orasul are neon pe acoperisuri; de pe drum, peste sirul de pravalii,
+		# firma e singurul accent de culoare rece (brief §0.1: neonul e 5%,
+		# accent). Fara corp: sta la 7 m.
+		if _rng.randf() < 0.28:
+			var poly: PackedVector2Array = f["poly"]
+			var c := Vector2.ZERO
+			for v in poly:
+				c += v
+			c /= float(poly.size())
+			var y: float = float(f["ground"]) - SINK + 7.35
+			var node := _place(NEONS[_rng.randi() % NEONS.size()], "neon_acoperis",
+				Vector3(c.x, y, c.y), _face_road(st, side) + PI, 1.6)
+			_meta(node, "coliziune", "none")
+			_stats["neon"] = int(_stats.get("neon", 0)) + 1
+
+
+## Ce sta in ulitele dintre case (golurile de 4,5 m din sir): rufe intinse peste
+## ulita, o masinuta parcata cu botul spre drum, un hamal la gura ulitei.
+func _alley_life() -> void:
+	for al_e: Dictionary in _alleys:
+		var st := _at_dist(float(al_e["d"]))
+		var side: float = al_e["side"]
+		var hw := _sampler.half_width_at(_baked_index(st))
+		var al: Vector3 = st["along"]
+		var yaw_along := atan2(al.x, al.z)
+		var a := _rng.randf()
+		if a < 0.40:
+			var p := _spot(st, side, hw + SIDEWALK + 3.0, 0.0, 1.2)
+			if _ok(p):
+				# Sarma pe X local, deci X in lungul drumului = peste ulita.
+				_place("chongqing/props/laundry_line", "rufe", p, yaw_along + PI * 0.5, 1.0)
+				_small.append(Vector3(p.x, 1.2, p.z))
+				_stats["rufe"] = int(_stats.get("rufe", 0)) + 1
+		elif a < 0.75:
+			var p := _spot(st, side, hw + SIDEWALK + 3.4, 0.0, 1.0)
+			if _ok(p):
+				_place(CARS[_rng.randi() % CARS.size()], "masinuta", p,
+					yaw_along + PI * 0.5 + _rng.randf_range(-0.1, 0.1), 1.0)
+				_small.append(Vector3(p.x, 1.6, p.z))
+				_stats["masinuta"] = int(_stats.get("masinuta", 0)) + 1
+		if _rng.randf() < 0.30:
+			var q := _spot(st, side, hw + SIDEWALK + 0.8, _rng.randf_range(-0.8, 0.8), 0.5)
+			if _ok(q):
+				_place("chongqing/props/porter", "hamal", q,
+					_rng.randf_range(-PI, PI), 1.0)
+				_small.append(Vector3(q.x, 0.5, q.z))
+				_stats["hamal"] = int(_stats.get("hamal", 0)) + 1
+
+
+# ------------------------------------------------------------------ miezul
+
+## MIEZUL PENINSULEI. Interiorul buclei e Yuzhong — in realitate cel mai dens
+## loc din oras — iar la noi era un platou gol pana la ceata. Regula frustumului
+## (brief §2.0) spune ca un turn LANGA drum e invizibil (vezi 12-15 m din el);
+## la 80-150 m de drum se vad 17-24 m de turn, adica exact peretele de ferestre
+## aprinse care lipsea in spatele sirurilor de pravalii. Fara corp: departe de
+## orice banda. Desenate prin CityFill, ca orasul de jos.
+const TOWER_CLEAR := 70.0
+const TOWER_STEP := 24.0
+const TOWER_MAX := 90
+
+
+func _core_towers() -> void:
+	var loop := PackedVector2Array()
+	for q: Vector3 in _track.routes[0].baked:
+		loop.append(Vector2(q.x, q.z))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for v in loop:
+		lo = Vector2(minf(lo.x, v.x), minf(lo.y, v.y))
+		hi = Vector2(maxf(hi.x, v.x), maxf(hi.y, v.y))
+	var x := lo.x
+	while x <= hi.x:
+		var z := lo.y
+		while z <= hi.y:
+			if _towers.size() / 13 >= TOWER_MAX:
+				return
+			var c := Vector2(x + _rng.randf_range(-4.0, 4.0), z + _rng.randf_range(-4.0, 4.0))
+			z += TOWER_STEP
+			if not Geometry2D.is_point_in_polygon(c, loop):
+				continue
+			if float(_nearest_lane(c)[0]) < TOWER_CLEAR:
+				continue
+			var mi := _rng.randi() % TOWERS.size()
+			var model: String = TOWERS[mi]
+			var scl := _rng.randf_range(0.85, 1.35)
+			var yaw := float(_rng.randi() % 4) * PI * 0.5 + _rng.randf_range(-0.12, 0.12)
+			var b := Basis(Vector3.UP, yaw)
+			var foot: Array = _footprint(model)
+			var cl: Vector2 = foot[0]
+			var cw := b * Vector3(cl.x, 0.0, cl.y) * scl
+			var origin := Vector3(c.x - cw.x, 0.0, c.y - cw.z)
+			var poly := _world_poly(model, origin, b, scl)
+			var g_lo := INF
+			var g_hi := -INF
+			for sp: Vector2 in _samples(poly):
+				var g := _ground(sp.x, sp.y, _sampler.ground_y(sp.x, sp.y) + 20.0)
+				g_lo = minf(g_lo, g)
+				g_hi = maxf(g_hi, g)
+			if g_hi - g_lo > 5.0 or g_lo < _sea_y() + 1.0:
+				continue
+			if _hits_boxes(poly, g_lo, g_lo + 40.0) or _hits_placed(poly):
+				continue
+			_placed.append(poly)
+			origin.y = g_lo - 0.5
+			var bs := b.scaled(Vector3(scl, scl, scl))
+			_towers.append(float(mi))
+			for col: Vector3 in [bs.x, bs.y, bs.z]:
+				_towers.append(col.x)
+				_towers.append(col.y)
+				_towers.append(col.z)
+			_towers.append(origin.x)
+			_towers.append(origin.y)
+			_towers.append(origin.z)
+		x += TOWER_STEP
+
+
+# ------------------------------------------------------------------ nava
+
+## O NAVA CARE MERGE pe Jialing. Slepurile de pana acum sunt toate ancorate;
+## raul arata ca un lac. Traseul e axa culoarului de apa, cautata (nu tastata):
+## pornind de la slepul static de pe Jialing (-341, 118), pe fiecare rand de z se
+## gaseste intervalul de apa care contine centrul de pe randul precedent, iar
+## nava merge pe sfertul dinspre malul OPUS pistei, ca sa nu treaca prin slepul
+## static. Se opreste unde culoarul se ingusteaza sub SHIP_MIN_W.
+const SHIP_MIN_W := 55.0
+const SHIP_STEP := 12.0
+const SHIP_BANK := 90.0
+const SHIP_Z_MARGIN := 60.0
+
+
+func _moving_ship() -> void:
+	var sea := _sea_y()
+	var rows: Dictionary = {}
+	for dir: float in [1.0, -1.0]:
+		var cx := -341.0
+		var z := 118.0
+		while absf(z - 118.0) < 700.0:
+			var span := _water_span(cx, z, sea)
+			if span.y - span.x < SHIP_MIN_W:
+				break
+			cx = (span.x + span.y) * 0.5
+			rows[z] = span
+			z += SHIP_STEP * dir
+	var zs := rows.keys()
+	zs.sort()
+	if zs.size() < 8:
+		print("; nava: culoar prea scurt (%d randuri)" % zs.size())
+		return
+	# Raul e LAT (~400 m pana la malul opus, dincolo de ceata), deci nava nu
+	# merge pe axa lui — acolo n-ar vedea-o nimeni. Merge la SHIP_BANK m de
+	# malul dinspre pista (x mare), adica ~50 m dincolo de slepul static, si
+	# doar in dreptul pistei (z-ul buclei ± SHIP_Z_MARGIN).
+	var zmin := INF
+	var zmax := -INF
+	for q: Vector3 in _track.routes[0].baked:
+		zmin = minf(zmin, q.z)
+		zmax = maxf(zmax, q.z)
+	for k in range(3, zs.size() - 3):
+		var z := float(zs[k])
+		if z < zmin - SHIP_Z_MARGIN or z > zmax + SHIP_Z_MARGIN:
+			continue
+		var span: Vector2 = rows[zs[k]]
+		var x := maxf(span.y - SHIP_BANK, span.x + 30.0)
+		_ship_path.append(Vector3(x, sea - 1.7, z))
+	if not _ship_path.is_empty():
+		print("; nava: %d puncte, de la %s la %s" % [_ship_path.size(), _ship_path[0],
+			_ship_path[_ship_path.size() - 1]])
+
+
+## Intervalul [x0, x1] de apa pe randul `z` care contine `cx` (sau cel mai
+## apropiat de el). Apa = teren sub linia apei cu 1,5 m.
+func _water_span(cx: float, z: float, sea: float) -> Vector2:
+	var wet := func(x: float) -> bool: return _sampler.ground_y(x, z) < sea - 1.5
+	var x := cx
+	if not wet.call(x):
+		var found := false
+		for dx in range(2, 60, 2):
+			for sgn: float in [-1.0, 1.0]:
+				if wet.call(cx + sgn * dx):
+					x = cx + sgn * dx
+					found = true
+					break
+			if found:
+				break
+		if not found:
+			return Vector2(0.0, 0.0)
+	var a := x
+	while wet.call(a - 2.0) and a > x - 300.0:
+		a -= 2.0
+	var b := x
+	while wet.call(b + 2.0) and b < x + 300.0:
+		b += 2.0
+	return Vector2(a, b)
+
+
+# ------------------------------------------------------------------ portul
+
+## CURTEA DE CONTAINERE a portului Chaotianmen. Pe cheiul E (si la piciorul
+## spiralei F, langa macara) uscatul de langa drum e o fasie plata, la cota
+## strazii, unde casele nu intra (rej_box: containerele vechi, felinarele de
+## chei). Brief §2 E cere „dana, containere" — erau trei stive. Aici: blocuri
+## de cate YARD_BLOCK containere in lungul drumului, cu culoar intre blocuri,
+## randuri paralele cu soseaua, stive de 1-3. Doar containerul de JOS al unei
+## stive de langa drum are corp; restul e decor.
+const YARD_ZONES := [[0.425, 0.585], [0.585, 0.70]]
+const YARD_LAT0 := 7.0
+const YARD_ROWS := 7
+const YARD_BLOCK := 4
+const YARD_SOLID := 12.0
+const CONTAINER := "chongqing/props/container"
+
+
+func _container_yard() -> void:
+	var foot: Array = _footprint(CONTAINER)
+	var aabb: AABB = foot[3]
+	var long_x := aabb.size.x >= aabb.size.z
+	var c_len := maxf(aabb.size.x, aabb.size.z)
+	var c_wid := minf(aabb.size.x, aabb.size.z)
+	var c_h := aabb.size.y
+	var total: float = _path.total
+	for zone: Array in YARD_ZONES:
+		for side: float in [-1.0, 1.0]:
+			var d := float(zone[0]) * total
+			var k_along := 0
+			while d < float(zone[1]) * total:
+				var st := _at_dist(d + c_len * 0.5)
+				var hw := _sampler.half_width_at(_baked_index(st))
+				var al: Vector3 = st["along"]
+				var yaw := atan2(-al.z, al.x) if long_x else atan2(al.x, al.z)
+				var b := Basis(Vector3.UP, yaw)
+				var lat := hw + YARD_LAT0
+				for row in YARD_ROWS:
+					if row > 0 and row % 3 == 0:
+						lat += 4.0
+					var here := lat
+					lat += c_wid + 0.5
+					if _rng.randf() > 0.72:
+						continue
+					var road: Vector3 = st["pos"]
+					var rr: Vector3 = st["right"]
+					var c := road + rr * side * (here + c_wid * 0.5)
+					var cl: Vector2 = foot[0]
+					var cw := b * Vector3(cl.x, 0.0, cl.y)
+					var origin := Vector3(c.x - cw.x, road.y, c.z - cw.z)
+					var poly := _world_poly(CONTAINER, origin, b)
+					var g_lo := INF
+					var g_hi := -INF
+					for sp: Vector2 in _samples(poly):
+						var g := _ground(sp.x, sp.y, road.y)
+						g_lo = minf(g_lo, g)
+						g_hi = maxf(g_hi, g)
+					if g_hi - g_lo > 0.8 or g_lo < _sea_y() + 1.0 \
+							or absf(g_lo - road.y) > 6.0:
+						continue
+					if not _clear_of_lanes(poly, g_lo, 3.0) or not _clear_of_rails(poly):
+						continue
+					if _hits_boxes(poly, g_lo, g_lo + c_h * 3.0) or _hits_placed(poly):
+						continue
+					_placed.append(poly)
+					var r := _rng.randf()
+					var n := 1 if r < 0.45 else (2 if r < 0.8 else 3)
+					for lvl in n:
+						var y := g_lo - 0.05 + float(lvl) * c_h
+						# Stiva usor dezaxata, ca in porturile reale.
+						var jit := _rng.randf_range(-0.04, 0.04)
+						var node := _place(CONTAINER, "container_curte",
+							Vector3(origin.x, y, origin.z), yaw + jit, 1.0)
+						if lvl > 0 or here > YARD_SOLID + hw:
+							_meta(node, "coliziune", "none")
+						_stats["container"] = int(_stats.get("container", 0)) + 1
+				k_along += 1
+				d += c_len + 0.6
+				if k_along % YARD_BLOCK == 0:
+					d += 6.0

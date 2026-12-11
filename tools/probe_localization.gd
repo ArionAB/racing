@@ -621,6 +621,12 @@ func _check_hud() -> void:
 	hud.set("_pause_locked", false)
 	hud.call("_open_pause")
 	await _inspect("hud/pauza", hud, [], dev)
+	# Intrebarile de confirmare din pauza (RESTART / MENU), cu textul lor.
+	hud.call("_ask_confirm", "RESTART RACE?", "RESTART", Callable())
+	await _inspect("hud/pauza_restart", hud, [], dev)
+	hud.call("_ask_confirm", "QUIT TO MENU?", "MENU", Callable())
+	await _inspect("hud/pauza_meniu", hud, [], dev)
+	hud.call("_cancel_confirm")
 	var pause_settings := hud.get("_settings") as SettingsPanel
 	(hud.get("_pause_panel") as Control).visible = false
 	pause_settings.visible = true

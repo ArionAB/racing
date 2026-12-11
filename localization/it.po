@@ -1242,3 +1242,25 @@ msgid "%d MORE POINT"
 msgid_plural "%d MORE POINTS"
 msgstr[0] "MANCA %d PUNTO"
 msgstr[1] "MANCANO %d PUNTI"
+
+#. Garage: title of the driver sheet, opened by tapping the driver's name.
+#: scenes/ui/driver_picker.gd
+msgid "CHOOSE DRIVER"
+msgstr "SCEGLI IL PILOTA"
+
+#. Driver sheet: button that makes the driver on the pedestal yours. One line.
+#: scenes/ui/driver_picker.gd
+msgid "SELECT DRIVER"
+msgstr "SCEGLI PILOTA"
+
+#. Driver sheet: line under the driver's name on the pedestal.
+#: scenes/ui/driver_picker.gd
+msgid "Ready to race!"
+msgstr "Pronto a correre!"
+
+#. Driver sheet: how many drivers there are to pick from.
+#: scenes/ui/driver_picker.gd
+msgid "%d DRIVER"
+msgid_plural "%d DRIVERS"
+msgstr[0] "%d PILOTA"
+msgstr[1] "%d PILOTI"

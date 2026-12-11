@@ -503,6 +503,13 @@ func _check_screens() -> void:
 	for d in GameState.DRIVER_DATA.size():
 		garage.call("_show_driver", d)
 		await _inspect("garaj/sofer%d" % d, garage, [["vitrina", preview]])
+	# Foaia CHOOSE DRIVER, deschisa din numele soferului: grila (toate numele,
+	# derulata) si numele de sub soclu, pe fiecare sofer.
+	garage.call("_open_picker")
+	var picker := garage.get("_picker") as Control
+	for d in GameState.DRIVER_DATA.size():
+		picker.call("_show", d)
+		await _inspect("garaj/foaie_sofer%d" % d, picker)
 	garage.free()
 
 	var settings := SettingsPanel.new()

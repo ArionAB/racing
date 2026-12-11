@@ -101,7 +101,7 @@ func _test_function() -> void:
 ## Seteaza masina sa alunece la `deg` grade fata de viteza si citeste
 ## parametrii efectelor dupa un pas de efecte.
 func _at_angle(deg: float, speed: float) -> Dictionary:
-	var marks := Node3D.new()
+	var marks := SkidMarkLayer.new()
 	add_child(marks)
 	var car := _spawn(Vector3(300, 0.7, 300), marks)
 	await _settle(car)
@@ -121,8 +121,8 @@ func _at_angle(deg: float, speed: float) -> Dictionary:
 	# Urma efectiva: transparenta instantei depuse.
 	car._skid_accum = 99.0
 	car._drop_skid_marks(STEP, out.mark)
-	out["mark_transp"] = (marks.get_child(0) as MeshInstance3D).transparency \
-		if marks.get_child_count() > 0 else 1.0
+	var ops := marks.opacities()
+	out["mark_transp"] = 1.0 - ops[0] if ops.size() > 0 else 1.0
 	car.queue_free()
 	marks.queue_free()
 	await get_tree().physics_frame
@@ -148,7 +148,7 @@ func _test_fixed_angles() -> void:
 func _test_real_drift() -> void:
 	print("")
 	print("-- 3. drift real cu handbrake: densitatea urmareste unghiul --")
-	var marks := Node3D.new()
+	var marks := SkidMarkLayer.new()
 	add_child(marks)
 	var car := _spawn(Vector3(-300, 0.7, -300), marks)
 	var drv := ScriptDriver.new()
@@ -196,12 +196,13 @@ func _test_real_drift() -> void:
 	# Opacitatea urmelor depuse variaza cu alunecarea (nu toate la fel).
 	var tmin := 1.0
 	var tmax := 0.0
-	for m in marks.get_children():
-		var t := (m as MeshInstance3D).transparency
+	var ops := marks.opacities()
+	for a in ops:
+		var t := 1.0 - a
 		tmin = minf(tmin, t)
 		tmax = maxf(tmax, t)
-	print("  %d urme depuse, transparenta %.2f .. %.2f" % [marks.get_child_count(), tmin, tmax])
-	_check(marks.get_child_count() >= 4 and tmax - tmin > 0.15, "urmele au opacitati diferite pe parcursul driftului")
+	print("  %d urme depuse, transparenta %.2f .. %.2f" % [ops.size(), tmin, tmax])
+	_check(ops.size() >= 4 and tmax - tmin > 0.15, "urmele au opacitati diferite pe parcursul driftului")
 	car.queue_free()
 	marks.queue_free()
 	await get_tree().physics_frame
@@ -232,7 +233,7 @@ func _test_no_handbrake() -> void:
 	print("")
 	print("-- 4. fara handbrake: alunecare mare si franare tare --")
 	# Alunecare mare, fara handbrake: fum + urma.
-	var marks := Node3D.new()
+	var marks := SkidMarkLayer.new()
 	add_child(marks)
 	var car := _spawn(Vector3(300, 0.7, -300), marks)
 	await _settle(car)
@@ -258,7 +259,7 @@ func _test_no_handbrake() -> void:
 	var brake_marks := 0
 	var coast_marks := 0
 	for mode in ["brake", "coast"]:
-		var mk := Node3D.new()
+		var mk := SkidMarkLayer.new()
 		add_child(mk)
 		var c := _spawn(Vector3(-300, 0.7, 300), mk)
 		var drv := ScriptDriver.new()
@@ -269,7 +270,7 @@ func _test_no_handbrake() -> void:
 		drv.throttle = -1.0 if mode == "brake" else 0.0
 		for _f in int(1.2 / STEP):
 			await get_tree().physics_frame
-		var n := mk.get_child_count()
+		var n := mk.mark_count()
 		print("  %s de la 26 m/s: viteza finala %.1f m/s, %d urme" % [mode, c.horizontal_speed(), n])
 		if mode == "brake":
 			brake_marks = n
@@ -281,7 +282,7 @@ func _test_no_handbrake() -> void:
 	_check(brake_marks >= 2, "franarea tare in viteza lasa urme")
 	_check(coast_marks == 0, "rularea libera nu lasa urme")
 	# Mers drept cu acceleratie: nimic.
-	var mk2 := Node3D.new()
+	var mk2 := SkidMarkLayer.new()
 	add_child(mk2)
 	var c2 := _spawn(Vector3(0, 0.7, 500), mk2)
 	var drv2 := ScriptDriver.new()
@@ -290,9 +291,9 @@ func _test_no_handbrake() -> void:
 	drv2.throttle = 1.0
 	for _f in int(3.0 / STEP):
 		await get_tree().physics_frame
-	print("  acceleratie dreapta 3 s: %d urme, fum emite=%s" % [mk2.get_child_count(),
+	print("  acceleratie dreapta 3 s: %d urme, fum emite=%s" % [mk2.mark_count(),
 		(c2._drift_particles as CPUParticles3D).emitting])
-	_check(mk2.get_child_count() == 0 and not (c2._drift_particles as CPUParticles3D).emitting,
+	_check(mk2.mark_count() == 0 and not (c2._drift_particles as CPUParticles3D).emitting,
 		"mersul drept nu lasa urme si nu face fum")
 	c2.queue_free()
 	mk2.queue_free()
@@ -302,7 +303,7 @@ func _test_no_handbrake() -> void:
 func _test_cap() -> void:
 	print("")
 	print("-- 5. plafonul de 160 de urme --")
-	var marks := Node3D.new()
+	var marks := SkidMarkLayer.new()
 	add_child(marks)
 	var car := _spawn(Vector3(600, 0.7, 0), marks)
 	await _settle(car)
@@ -310,8 +311,8 @@ func _test_cap() -> void:
 	for _i in 200:
 		car._skid_accum = 99.0
 		car._drop_skid_marks(STEP, 0.7)
-	print("  dupa 200 de depuneri: %d urme" % marks.get_child_count())
-	_check(marks.get_child_count() <= 160, "plafon 160 pastrat")
+	print("  dupa 200 de depuneri: %d urme" % marks.mark_count())
+	_check(marks.mark_count() <= 160, "plafon 160 pastrat")
 	car.queue_free()
 	marks.queue_free()
 	await get_tree().physics_frame

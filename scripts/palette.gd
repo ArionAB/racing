@@ -2262,7 +2262,7 @@ static func is_core_material(mat: Material) -> bool:
 ## nivelul Low, fara umbre, nu costa nimic. Comutator pentru A/B: `false` aduce
 ## infatisarea de dinainte bit cu bit. Variabila, nu constanta, ca garda
 ## (`ProbeCoreShadow`) sa-si poata face sabotajul inainte de constructie.
-static var core_shadow_only: bool = true
+static var core_shadow_only: bool = not OS.get_cmdline_user_args().has("--core-drawn")
 
 ## Aplica regula de mai sus unui miez pus ca nod sau ca MultiMesh.
 static func shade_core(gi: GeometryInstance3D) -> void:

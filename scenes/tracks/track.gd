@@ -6331,6 +6331,17 @@ func _bake_manual_decor() -> void:
 	print("DecorManual coacere: %d noduri de mesh -> %d buffere (%d instante), %d noduri triplanare unificate, %d ms"
 		% [r["hidden"], r["batches"], r["instances"], unified,
 			Time.get_ticks_msec() - t0])
+	# Loturile vecine cu aceeasi cheie de randare, intr-unul singur pe celula
+	# (`TrackDecorBatch.merge_multimeshes`): decorul manual si covorul.
+	var roots: Array[Node3D] = [dm]
+	var carpet := get_node_or_null(^"Decor") as Node3D
+	if carpet != null:
+		roots.append(carpet)
+	var t1 := Time.get_ticks_msec()
+	var mg := TrackDecorBatch.merge_multimeshes(roots, dm)
+	if int(mg["groups"]) > 0:
+		print("Contopire loturi: %d MultiMesh -> %d, %d ms" % [mg["sources"], mg["groups"],
+			Time.get_ticks_msec() - t1])
 
 ## Reconstruieste toata pista (folosit si de editor, la Regenerate).
 ##

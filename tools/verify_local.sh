@@ -369,6 +369,16 @@ run_step "Coroana punctata: miezul doar umbra" core_shadow.log 'VERDICT' -- \
 	--headless --path . res://tools/ProbeCoreShadow.tscn
 run_step "Coroana punctata: sabotajul miezului e prins" core_shadow_sab.log 'VERDICT OK' -- \
 	--headless --path . res://tools/ProbeCoreShadow.tscn -- --sabotage
+# Contopirea loturilor (dec 2026): MultiMesh-urile vecine cu aceeasi cheie de
+# randare se strang pe celula; numaratoarea pe cheie (mesh, material, umbra)
+# ramane identica cu si fara contopire pe Okinawa, Jodhpur, Fiordland. Doua
+# sabotaje (un lot pierdut, o sursa dublata) trebuie sa pice.
+run_step "Contopirea loturilor: aceleasi instante" mmi_merge.log 'VERDICT' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn
+run_step "Contopirea loturilor: lot pierdut e prins" mmi_merge_sab1.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn -- --sabotaj=pierdut
+run_step "Contopirea loturilor: sursa dublata e prinsa" mmi_merge_sab2.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn -- --sabotaj=dublu
 # CREDITS (#691): assets/CREDITS.md ajunge in export (include_filter), fiecare
 # addon / LICENSE_*.txt / font are intrare, fiecare intrare apare pe ecran cu
 # autor si licenta, motorul din API, layout la 1280x720 si pe telefon.

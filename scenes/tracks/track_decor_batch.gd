@@ -671,3 +671,181 @@ static func _bakeable(mi: MeshInstance3D, lights: Array) -> bool:
 		if box.intersects(world):
 			return false
 	return true
+
+
+## ############################################################################
+## CONTOPIREA LOTURILOR (dec 2026, desenele Okinawei).
+##
+## Dupa coacere, acelasi mesh cu acelasi material ajungea in multe MultiMesh-uri
+## vecine: stolurile copte in .tscn (`tools/bake_okinawa_decor.py`) sunt pe
+## (zona, GLB, celula de 80 m), deci un hibiscus din zona D si unul din zona E,
+## la cativa metri, erau doua desene. Pe Okinawa: 832 de hibiscusi in 41 de
+## MultiMesh-uri, 657 de cycasi in 39 (x2 materiale). Desenul e pe MultiMesh,
+## nu pe instanta, deci aici se strang toate loturile cu aceeasi cheie de
+## randare (mesh, material, umbra, straturi, distanta de taiere) din aceeasi
+## celula de `cell_default()` m intr-unul singur. Nimic nu se schimba pe ecran:
+## aceleasi instante, aceleasi transformari, acelasi material.
+##
+## NU se ating: instantele care se leagana (SwayDriver le misca pe index),
+## padurea MeshForest (felii cu praguri si `visibility_parent`), loturile cu
+## `custom_aabb`, culori sau date pe instanta, nodurile scalate neuniform
+## (vezi `NU_SCALE`) si orice lot cu un copil vizibil care nu se poate contopi
+## (halourile lampilor) — acela ar disparea odata cu parintele ascuns.
+##
+## Pe randarea headless NU ruleaza: serverul fals nu pastreaza bufferul
+## MultiMesh-ului, deci transformarile citite ar fi toate zero (vezi nota din
+## `FlockProp._build`). Sondele headless vad loturile originale.
+## `--no-mmi-merge` o opreste (A/B in ProbePerf).
+## ############################################################################
+static var merge_enabled: bool = true
+## Doar pentru garda headless (`ProbeMmiMerge`): acolo transformarile citite
+## sunt zero, dar numaratoarea pe cheie de randare ramane adevarata.
+static var merge_allow_headless: bool = false
+
+static func merge_multimeshes(roots: Array[Node3D], holder_parent: Node3D) -> Dictionary:
+	var out := {"sources": 0, "merged": 0, "groups": 0}
+	if not merge_enabled or (DisplayServer.get_name() == "headless" and not merge_allow_headless) \
+			or OS.get_cmdline_user_args().has("--no-mmi-merge"):
+		return out
+	var swaying := {}
+	for root in roots:
+		for d in root.find_children("*", "SwayDriver", true, false):
+			for e: Dictionary in (d as SwayDriver).tracked_instances():
+				swaying[(e["multimesh"] as MultiMesh).get_instance_id()] = true
+	var cand := {}
+	var all_geo: Array[GeometryInstance3D] = []
+	for root in roots:
+		for n in root.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			if not gi.is_visible_in_tree():
+				continue
+			all_geo.append(gi)
+			if gi is MultiMeshInstance3D and _mergeable(gi as MultiMeshInstance3D, root, swaying):
+				cand[gi.get_instance_id()] = gi
+	# Un lot cu un copil vizibil care ramane pe loc nu se poate ascunde.
+	var changed := true
+	while changed:
+		changed = false
+		for gi in all_geo:
+			if cand.has(gi.get_instance_id()):
+				continue
+			var p := gi.get_parent()
+			while p != null and not (p in roots):
+				if cand.has(p.get_instance_id()):
+					cand.erase(p.get_instance_id())
+					changed = true
+				p = p.get_parent()
+	var cell := cell_default()
+	var groups := {}
+	for id in cand:
+		var mmi := cand[id] as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		var gx := mmi.global_transform
+		var base_key := "%d|%d|%d|%d|%.2f|%.2f|%.3f|%.3f" % [mm.mesh.get_instance_id(),
+			mmi.material_override.get_instance_id() if mmi.material_override != null else 0,
+			mmi.cast_shadow, mmi.layers, mmi.visibility_range_end,
+			mmi.visibility_range_end_margin, mmi.lod_bias, mmi.transparency]
+		for i in mm.instance_count:
+			var xf := gx * mm.get_instance_transform(i)
+			var key := "%s|%d|%d" % [base_key, floori(xf.origin.x / cell), floori(xf.origin.z / cell)]
+			if not groups.has(key):
+				groups[key] = {"proto": mmi, "xforms": [] as Array[Transform3D], "src": {}}
+			var g: Dictionary = groups[key]
+			(g["xforms"] as Array[Transform3D]).append(xf)
+			(g["src"] as Dictionary)[id] = true
+	# Un lot se ascunde doar daca TOATE grupurile in care a intrat se contopesc
+	# (au cel putin doua surse); altfel ramane cum era, cu instantele lui.
+	var keep_src := {}
+	for key in groups:
+		if (groups[key]["src"] as Dictionary).size() < 2:
+			for id in groups[key]["src"]:
+				keep_src[id] = true
+	# Un lot pastrat isi tine TOATE instantele, deci orice grup in care intra
+	# nu se mai contopeste, iar ceilalti membri ai lui raman si ei pe loc.
+	var spread := true
+	while spread:
+		spread = false
+		for key in groups:
+			var srcs: Dictionary = groups[key]["src"]
+			var hit := false
+			for id in srcs:
+				if keep_src.has(id):
+					hit = true
+					break
+			if hit:
+				for id in srcs:
+					if not keep_src.has(id):
+						keep_src[id] = true
+						spread = true
+	var holder := Node3D.new()
+	holder.name = "Contopit"
+	holder_parent.add_child(holder)
+	var to_local := holder.global_transform.affine_inverse()
+	for key: String in groups:
+		var g: Dictionary = groups[key]
+		var srcs: Dictionary = g["src"]
+		var any_kept := false
+		for id in srcs:
+			if keep_src.has(id):
+				any_kept = true
+				break
+		if any_kept:
+			continue
+		var proto := g["proto"] as MultiMeshInstance3D
+		var xforms: Array[Transform3D] = g["xforms"]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = proto.multimesh.mesh
+		mm.instance_count = xforms.size()
+		for i in xforms.size():
+			mm.set_instance_transform(i, to_local * xforms[i])
+		var mmi := MultiMeshInstance3D.new()
+		# Prefixul numelui ramane al sursei: `probe_decor._source_of` atribuie
+		# vizualul unui GLB dupa el (vezi `_emit`).
+		mmi.name = "%s_mg%d" % [proto.name, out["groups"]]
+		mmi.multimesh = mm
+		mmi.material_override = proto.material_override
+		mmi.cast_shadow = proto.cast_shadow
+		mmi.layers = proto.layers
+		mmi.visibility_range_end = proto.visibility_range_end
+		mmi.visibility_range_end_margin = proto.visibility_range_end_margin
+		mmi.lod_bias = proto.lod_bias
+		mmi.transparency = proto.transparency
+		holder.add_child(mmi)
+		out["groups"] += 1
+		out["merged"] += srcs.size()
+	# Ascunderea la sfarsit: un lot poate intra in mai multe celule.
+	var hidden := {}
+	for key: String in groups:
+		for id in groups[key]["src"]:
+			if not keep_src.has(id) and not hidden.has(id):
+				hidden[id] = true
+				(cand[id] as Node3D).visible = false
+	out["sources"] = hidden.size()
+	return out
+
+
+static func _mergeable(mmi: MultiMeshInstance3D, root: Node, swaying: Dictionary) -> bool:
+	var mm := mmi.multimesh
+	if mm == null or mm.mesh == null or mm.instance_count <= 0:
+		return false
+	if mm.transform_format != MultiMesh.TRANSFORM_3D or mm.use_colors or mm.use_custom_data \
+			or mm.visible_instance_count >= 0:
+		return false
+	if swaying.has(mm.get_instance_id()):
+		return false
+	if mmi.visibility_range_begin > 0.0 or mmi.visibility_parent != NodePath() \
+			or mmi.custom_aabb.size != Vector3.ZERO:
+		return false
+	var s := mmi.global_transform.basis.get_scale()
+	if absf(s.x - 1.0) > 0.001 or absf(s.y - 1.0) > 0.001 or absf(s.z - 1.0) > 0.001:
+		return false
+	if mmi.get_script() != null and not (mmi is FlockProp):
+		return false
+	var p := mmi.get_parent()
+	while p != null and p != root:
+		if p is MeshForest or p is PhysicsBody3D or p is AnimationPlayer \
+				or (p.get_script() != null and not (p is FlockProp)):
+			return false
+		p = p.get_parent()
+	return true

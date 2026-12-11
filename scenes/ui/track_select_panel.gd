@@ -1,99 +1,248 @@
 class_name TrackSelectPanel
 extends Control
-## "CURSA RAPIDA": grila de cartonase, cate unul per pista din
-## `QuickRaceTracks.indices()` — NU tot GameState.TRACK_SCENES, care tine si
-## bancurile de test ale uneltelor (#680). Un tap pe cartonas porneste cursa.
-## Pe ecran intreg, cu antet fix (INAPOI + titlu); doar grila deruleaza.
+## QUICK RACE in stilul „carte postala" (dec 2026, macheta din
+## docs/ui_redesign/macheta_quick_race.jpg). Antetul de hartie: INAPOI, titlul
+## si, in dreapta, DIFFICULTY cu treptele BRONZE / SILVER / GOLD. Dedesubt
+## „—— CHOOSE A TRACK ——" si grila de timbre, patru pe rand, cate unul per pista
+## din `QuickRaceTracks.indices()` — NU tot GameState.TRACK_SCENES, care tine
+## si bancurile de test ale uneltelor (#680). Jos, banda de hartie cu pista
+## aleasa (pin, nume, tara, stampila) si butonul galben RACE.
+##
+## Doar grila deruleaza (cu degetul oriunde pe ea, sau cu rotita); antetul si
+## banda de jos stau pe loc. Fara paginator: lista e una singura, verticala.
+##
+## Ca in cariera: tap pe un timbru il ALEGE (timbru galben + pin, banda arata
+## pista); tap pe cel ales sau pe RACE porneste cursa.
 
 signal back_pressed
 
-const COLUMNS := 3
-## Pe telefoanele late (20:9) trei coloane dau cartonase uriase si abia un rand
-## si jumatate pe ecran; peste raportul asta trecem la patru.
-const WIDE_ASPECT := 1.95
-const WIDE_COLUMNS := 4
-## Inaltimea cartonasului ca fractie din latime — imaginea iese ~2.4:1, ca in macheta; se vede o bucata din randul 3, semn ca lista deruleaza.
-const CARD_ASPECT := 0.62
+const COLUMNS := 4
+## Inaltimea timbrului ca fractie din latime (macheta: 285 / 420).
+const CARD_ASPECT := 0.68
+## Latimea butonului RACE ca fractie din banda de jos (macheta: 620 / 1725).
+const RACE_SHARE := 0.36
+## Pastrate pentru ecranele care inca folosesc antetul vechi (CREDITS) si
+## selectorul de nivel in stilul vechi.
 const TITLE_COLOR := Color(0.93, 0.95, 0.99)
 const SUBTITLE_COLOR := Color(0.55, 0.62, 0.74)
+## Textul „CHOOSE A TRACK" si liniile lui, pe teal.
+const CHOOSE_COLOR := Color("#fbf0d2")
 
 var _grid: GridContainer
+var _scroll: TouchScrollContainer
 var _cards: Array[TrackCard] = []
+## Pista aleasa (index in TRACK_SCENES).
+var _selected := -1
+var _race: PostcardButton
+var _bar_name: FitLabel
+var _bar_region: Label
+var _bar_dot: TrackCard._Dot
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	PostcardStyle.prepare_root(self)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 40)
-	margin.add_theme_constant_override("margin_right", 40)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 14)
 	add_child(margin)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 18)
+	root.add_theme_constant_override("separation", 8)
 	margin.add_child(root)
 
-	root.add_child(_build_header())
-	root.add_child(AiSkillSelector.new())
+	var selector := AiSkillSelector.new()
+	selector.postcard = true
+	selector.in_header = true
+	var header := PostcardStyle.header("QUICK RACE", back_pressed.emit, selector, false)
+	# Titlul la marimea din macheta: la 56 eticheta umfla banda la ~70 px.
+	var title := header.find_child("Title", true, false) as FitLabel
+	title.max_font_size = 48
+	title.add_theme_font_size_override("font_size", 48)
+	# Treptele au 56 px de atingere; banda ramane cat cea din macheta.
+	(header.get_theme_stylebox("panel") as StyleBox).content_margin_top = 1
+	(header.get_theme_stylebox("panel") as StyleBox).content_margin_bottom = 1
+	root.add_child(header)
+	root.add_child(_build_choose())
 
-	# Se trage cu degetul oriunde pe grila, inclusiv peste cartonase; o tragere
-	# nu apasa cartonasul de sub deget.
-	var scroll := TouchScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(scroll)
-	# Marginea interioara lasa loc conturului de focus (3 px) sa nu fie taiat.
+	# Se trage cu degetul oriunde pe grila, inclusiv peste timbre; o tragere
+	# nu apasa timbrul de sub deget. Bara de derulare nu se vede (macheta).
+	_scroll = TouchScrollContainer.new()
+	_scroll.name = "TrackScroll"
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.follow_focus = true
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	root.add_child(_scroll)
+	# Marginea interioara: umbra timbrelor si conturul de focus nu se taie.
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		pad.add_theme_constant_override(side, 4)
-	scroll.add_child(pad)
+	pad.add_theme_constant_override("margin_left", 10)
+	pad.add_theme_constant_override("margin_right", 10)
+	pad.add_theme_constant_override("margin_top", 4)
+	pad.add_theme_constant_override("margin_bottom", 8)
+	_scroll.add_child(pad)
 	_grid = GridContainer.new()
+	_grid.name = "TrackGrid"
 	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", 20)
-	_grid.add_theme_constant_override("v_separation", 20)
+	_grid.add_theme_constant_override("h_separation", 10)
+	_grid.add_theme_constant_override("v_separation", 12)
 	pad.add_child(_grid)
 
+	_selected = focus_card_index()
 	for i in QuickRaceTracks.indices():
 		var card := TrackCard.new().setup(i)
-		var track_index := i
-		card.pressed.connect(func() -> void:
-			GameState.start_quick_race(track_index))
+		card.postcard = true
+		card.compact = true
+		card.selected = i == _selected
+		card.size_flags_vertical = Control.SIZE_FILL
+		card.pressed.connect(_on_card_pressed.bind(i))
 		_grid.add_child(card)
 		_cards.append(card)
 	_grid.resized.connect(_fit_cards)
+
+	root.add_child(_build_bar())
+	_refresh_bar()
 	visibility_changed.connect(_on_visibility_changed)
+
+
+## „—— CHOOSE A TRACK ——" pe teal, intre doua linii.
+func _build_choose() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "ChooseTrack"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 22)
+	row.add_child(PostcardStyle.rule(CHOOSE_COLOR, 104.0, 2.0))
+	var label := PostcardStyle.label("CHOOSE A TRACK", 28, CHOOSE_COLOR)
+	label.name = "Subtitle"
+	row.add_child(label)
+	row.add_child(PostcardStyle.rule(CHOOSE_COLOR, 104.0, 2.0))
+	return row
+
+
+## Banda de jos: pin, pista aleasa, stampila, bara, apoi RACE galben.
+func _build_bar() -> Control:
+	var bar := PostcardStyle.paper_panel(PostcardStyle.paper(14.0), Vector4(30, 5, 5, 5))
+	bar.name = "RaceBar"
+	bar.custom_minimum_size = Vector2(0, 96)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	bar.add_child(row)
+
+	var pin := PostcardStyle.icon("pin_rust", 0.0)
+	pin.custom_minimum_size = Vector2(52, 70)
+	pin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(pin)
+	var names := VBoxContainer.new()
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_theme_constant_override("separation", -6)
+	row.add_child(names)
+	_bar_name = PostcardStyle.fit_label("", 44, 18)
+	_bar_name.name = "TrackName"
+	_bar_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	names.add_child(_bar_name)
+	var region_row := HBoxContainer.new()
+	region_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	region_row.add_theme_constant_override("separation", 10)
+	names.add_child(region_row)
+	_bar_dot = TrackCard._Dot.new()
+	_bar_dot.radius = 8.0
+	_bar_dot.custom_minimum_size = Vector2(18, 18)
+	region_row.add_child(_bar_dot)
+	_bar_region = PostcardStyle.label("", 26)
+	_bar_region.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	region_row.add_child(_bar_region)
+
+	# Stampila: valurile trec pe sub inelul cu pagoda, ca in macheta.
+	var stamp := Control.new()
+	stamp.name = "Stamp"
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.custom_minimum_size = Vector2(150, 82)
+	row.add_child(stamp)
+	var waves := PostcardStyle.icon("waves", 0.0)
+	waves.size = Vector2(82, 54)
+	waves.position = Vector2(0, 26)
+	stamp.add_child(waves)
+	var ring := PostcardStyle.icon("stamp_pagoda", 0.0)
+	ring.size = Vector2(82, 82)
+	ring.position = Vector2(54, 0)
+	stamp.add_child(ring)
+	row.add_child(PostcardStyle.divider(PostcardStyle.INK, 58.0, 3.0))
+
+	_race = PostcardButton.new()
+	_race.name = "RaceButton"
+	_race.text = "RACE"
+	_race.look = PostcardButton.Look.YELLOW
+	_race.icon_name = "flag"
+	_race.icon_side = 84.0
+	_race.font_max = 74
+	_race.height_ratio = 0.8
+	_race.gap = 34.0
+	_race.arrow_side = 56.0
+	_race.show_divider = false
+	_race.center_content = true
+	_race.custom_minimum_size = Vector2(0, 86)
+	_race.pressed.connect(func() -> void: GameState.start_quick_race(_selected))
+	row.add_child(_race)
+	bar.resized.connect(func() -> void:
+		_race.custom_minimum_size.x = roundf(bar.size.x * RACE_SHARE))
+	return bar
 
 
 ## Inaltimea urmeaza latimea coloanei, ca imaginea sa-si pastreze formatul pe
 ## orice ecran (stretch "expand" lasa latimea sa varieze cu telefonul).
 func _fit_cards() -> void:
-	fit_cards(_grid, _cards, size)
-
-
-## Aceeasi logica o foloseste si raftul carierei (CareerPanel), pe mai multe
-## grile: `area` e dimensiunea ecranului-parinte (decide 3 sau 4 coloane).
-static func fit_cards(grid: GridContainer, cards: Array[TrackCard], area: Vector2) -> void:
-	if cards.is_empty() or area.y <= 0.0:
+	if _cards.is_empty():
 		return
-	var columns := WIDE_COLUMNS if area.x / area.y >= WIDE_ASPECT else COLUMNS
-	if grid.columns != columns:
-		grid.columns = columns # re-aseaza grila, care cheama iar functia asta
-		return
-	var sep := float(grid.get_theme_constant("h_separation"))
-	var width := (grid.size.x - sep * (columns - 1)) / columns
+	var sep := float(_grid.get_theme_constant("h_separation"))
+	var width := (_grid.size.x - sep * (COLUMNS - 1)) / COLUMNS
 	var height := roundf(width * CARD_ASPECT)
-	for card in cards:
+	for card in _cards:
 		if not is_equal_approx(card.custom_minimum_size.y, height):
 			card.custom_minimum_size.y = height
 
 
-## La deschidere, focus pe pista jucata ultima — conturul auriu din macheta,
-## si punctul de plecare pentru navigarea cu sageti/gamepad.
+## Primul tap alege pista; al doilea (pe cea aleasa) porneste cursa.
+func _on_card_pressed(index: int) -> void:
+	if index == _selected:
+		GameState.start_quick_race(index)
+		return
+	select_track(index)
+
+
+## Alege pista: timbrul galben cu pin, iar banda de jos o arata.
+func select_track(index: int) -> void:
+	_selected = index
+	for card in _cards:
+		card.set_selected(card.track_index == index)
+	_refresh_bar()
+
+
+## Pista aleasa acum (index in TRACK_SCENES).
+func selected_track() -> int:
+	return _selected
+
+
+func _refresh_bar() -> void:
+	if _bar_name == null or _selected < 0:
+		return
+	var info := TrackInfo.for_track(_selected)
+	_bar_name.set_fit_text(tr(info.display_name).to_upper())
+	_bar_region.text = tr(info.region)
+	_bar_dot.color = info.accent
+	_bar_dot.queue_redraw()
+
+
+## La deschidere: alesa e pista jucata ultima (conturul de focus si punctul de
+## plecare pentru navigarea cu sageti/gamepad), derulata in vedere.
 func _on_visibility_changed() -> void:
 	if visible and not _cards.is_empty():
-		focus_card().grab_focus.call_deferred()
+		var card := focus_card()
+		select_track(card.track_index)
+		card.grab_focus.call_deferred()
 
 
 ## Cartonasul pistei jucate ultima; primul cartonas daca ea nu e in grila (la
@@ -107,6 +256,14 @@ func focus_card() -> TrackCard:
 	return _cards[0]
 
 
+## Indexul pistei de pe care porneste alegerea (vezi `focus_card`).
+func focus_card_index() -> int:
+	var list := QuickRaceTracks.indices()
+	if GameState.selected_track in list:
+		return GameState.selected_track
+	return list[0] if not list.is_empty() else -1
+
+
 ## Cartonasele, in ordinea din grila (pentru sonde).
 func cards() -> Array[TrackCard]:
 	return _cards
@@ -118,12 +275,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		back_pressed.emit()
 
 
-func _build_header() -> Control:
-	return build_header("QUICK RACE", "CHOOSE A TRACK", back_pressed.emit)
-
-
-## Antetul comun al ecranelor pe tot ecranul: `<  BACK`, titlu si subtitlu
-## intre doua linii. Il refolosesc si panourile carierei.
+## Antetul vechi (inainte de „carte postala"): `<  BACK`, titlu si subtitlu
+## intre doua linii. Il mai foloseste CREDITS.
 static func build_header(title_text: String, subtitle_text: String,
 		on_back: Callable) -> Control:
 	var header := Control.new()

@@ -24,6 +24,12 @@ var font_min := 18
 ## Culoarea hartiei cand butonul e apasat (toggle): treptele BRONZE/SILVER/GOLD.
 var pressed_color := Color(0, 0, 0, 0)
 var pressed_font_color := PostcardStyle.CREAM
+## Contur subtire pe hartia neapasata (treptele din antetul QUICK RACE);
+## alpha 0 = fara.
+var outline_color := Color(0, 0, 0, 0)
+var outline_width := 2.0
+## Hartia desenata mai mica decat butonul (vezi `PaperStyleBox.inset`).
+var paper_inset := Vector2.ZERO
 ## Spatiul de la margine pana la iconita / sageata.
 var pad := 26.0
 var gap := 20.0
@@ -90,6 +96,10 @@ func _build_styles() -> void:
 	var down := _paper(base_color().darkened(0.07))
 	down.shadow_offset = Vector2(1, 2)
 	var disabled := _paper(base_color().darkened(0.12))
+	if outline_color.a > 0.0:
+		for sb: PaperStyleBox in [base, hover, down, disabled]:
+			sb.border_color = outline_color
+			sb.border_width = outline_width
 	add_theme_stylebox_override("normal", base)
 	add_theme_stylebox_override("hover", hover)
 	add_theme_stylebox_override("pressed", down)
@@ -97,7 +107,7 @@ func _build_styles() -> void:
 	if pressed_color.a > 0.0:
 		var on := _paper(pressed_color)
 		on.border_color = pressed_color.darkened(0.35)
-		on.border_width = 3.0
+		on.border_width = 3.0 if outline_color.a == 0.0 else outline_width
 		add_theme_stylebox_override("pressed", on)
 		add_theme_stylebox_override("hover_pressed", on)
 	# Focusul (tastatura / gamepad): contur discret — pe telefon nu apare.
@@ -109,7 +119,8 @@ func _build_styles() -> void:
 
 
 func _paper(c: Color) -> PaperStyleBox:
-	var sb := PostcardStyle.paper(14.0, c)
+	var sb := PostcardStyle.paper(14.0 if paper_inset == Vector2.ZERO else 10.0, c)
+	sb.inset = paper_inset
 	sb.stripes_width = 22.0 if stripes else 0.0
 	var left := pad + (stripes_width_px())
 	if lead_width > 0.0:

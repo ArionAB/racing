@@ -561,6 +561,10 @@ msgstr "コースを選ぼう"
 msgid "LAP"
 msgstr "ラップ"
 
+#: scenes/ui/ai_skill_selector.gd
+msgid "DIFFICULTY"
+msgstr "難易度"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "ライバル"

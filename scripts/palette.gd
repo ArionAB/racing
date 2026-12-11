@@ -2251,6 +2251,24 @@ static func is_leaf_material(mat: Material) -> bool:
 static func is_crown_material(mat: Material) -> bool:
 	return _crown_mat != null and mat == _crown_mat
 
+static func is_core_material(mat: Material) -> bool:
+	return _core_mat != null and mat == _core_mat
+
+## MIEZUL NU SE MAI DESENEAZA (dec 2026, alegerea dezvoltatorului pe captura
+## variantelor A-F: „cardurile fara miez" arata aproape la fel ca miez + carduri).
+## Ramane doar ca arunca-umbra: cardurile au `shadows_disabled`, deci umbra
+## coroanei de aproape a fost mereu a miezului. Pe SHADOWS_ONLY nu intra in pasa
+## de culoare — un desen mai putin pe fiecare specie punctata (3 -> 2) — iar pe
+## nivelul Low, fara umbre, nu costa nimic. Comutator pentru A/B: `false` aduce
+## infatisarea de dinainte bit cu bit. Variabila, nu constanta, ca garda
+## (`ProbeCoreShadow`) sa-si poata face sabotajul inainte de constructie.
+static var core_shadow_only: bool = true
+
+## Aplica regula de mai sus unui miez pus ca nod sau ca MultiMesh.
+static func shade_core(gi: GeometryInstance3D) -> void:
+	if core_shadow_only:
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
 ## Materialul unui prefix de coroana punctata, sau null daca `cls` nu e unul.
 static func stipple_material(cls: String) -> Material:
 	if cls == CROWN_PREFIX:

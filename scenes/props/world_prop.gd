@@ -4120,6 +4120,8 @@ func _apply_classes_mapping(by_stem: Dictionary) -> void:
 				mi.visible = false
 				continue
 			mi.material_override = _model_class_material(cls)
+			if cls == Palette.CORE_PREFIX:
+				Palette.shade_core(mi)
 			if Palette.is_smooth_foliage(cls):
 				mi.mesh = Palette.smoothed_mesh(mi.mesh)
 

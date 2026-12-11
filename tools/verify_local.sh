@@ -361,6 +361,14 @@ run_step "Niveluri AI: profil implicit, fir, ordine, selector" ai_skill_wiring.l
 # cu zarul; nivelurile sunt mereu un pariu (1-5 fete), o data per trecere, iar
 # pe Kyoto zarul chiar se da in cursa reala (hazarde pe ceas + furca).
 run_step "Niveluri AI: zarul de hazard si de scurtatura" ai_dice.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeAiDice.tscn
+# Coroana punctata fara miez (dec 2026, alegerea dezvoltatorului): miezul
+# `*_Core` nu se mai deseneaza in culoare, ramane doar arunca-umbra; pe Low nici
+# padurea nu-l mai pastreaza. Pe Okinawa, Kyoto, Carrara, Angkor + Kyoto pe Low;
+# sabotajul (miezul desenat ca inainte) trebuie sa pice.
+run_step "Coroana punctata: miezul doar umbra" core_shadow.log 'VERDICT' -- \
+	--headless --path . res://tools/ProbeCoreShadow.tscn
+run_step "Coroana punctata: sabotajul miezului e prins" core_shadow_sab.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeCoreShadow.tscn -- --sabotage
 # CREDITS (#691): assets/CREDITS.md ajunge in export (include_filter), fiecare
 # addon / LICENSE_*.txt / font are intrare, fiecare intrare apare pe ecran cu
 # autor si licenta, motorul din API, layout la 1280x720 si pe telefon.

@@ -17736,6 +17736,9 @@ func _stipple_band_pines(decor: Node3D, glb_fmt: String) -> void:
 		for c in crowns:
 			c.get_parent().remove_child(c)
 			c.free()
+		for part in Palette._walk(tree):
+			if part is MeshInstance3D and Palette.is_core_material((part as MeshInstance3D).material_override):
+				Palette.shade_core(part as MeshInstance3D)
 		holder.remove_child(box)
 		box.free()
 

@@ -42,6 +42,24 @@ var _perf_clock: float = 0.0
 ## de vsync (Kyoto pe desktop: ~16 ms si cu toata pista oprita).
 var _perf_frames: int = 0
 var _perf_phys_max_s: float = 0.0
+var _perf_phys_sum_s: float = 0.0
+## Partea de SCRIPT a pasului de fizica (masini, AI, hazarde): de la semnalul
+## `physics_frame`, emis inaintea `_physics_process` al nodurilor, pana la
+## `_PhysScriptsEnd`, care ruleaza ultimul. Restul pasului e motorul fizic
+## (Jolt) si ce ruleaza in jurul lui. Nascut pe Okinawa (dec 2026): pe telefon
+## pasul urca la 10-17 ms doar in sat si in gradini, iar desktopul incarcat nu
+## reproducea varful — deci impartirea trebuie citita pe telefon.
+var _perf_script_t0: int = 0
+var _perf_script_sum_s: float = 0.0
+var _perf_script_steps: int = 0
+
+
+## Marcheaza sfarsitul scripturilor din pasul de fizica: prioritate maxima,
+## deci `_physics_process`-ul lui ruleaza dupa al tuturor celorlalte noduri.
+class _PhysScriptsEnd extends Node:
+	var hud: RaceHUD
+	func _physics_process(_delta: float) -> void:
+		hud._on_phys_scripts_end()
 var _perf_phys_ticks0: int = 0
 ## Bara de turbo: jgheabul, umplutura si fulgerul din capatul stang.
 ## `Panel` in loc de `ColorRect` ca sa aiba colturi rotunjite — bara dreptunghiulara
@@ -611,13 +629,24 @@ func _process(delta: float) -> void:
 		_perf_clock = 0.0
 		_perf_frames = 0
 		_perf_phys_max_s = 0.0
+		_perf_phys_sum_s = 0.0
+		_perf_script_sum_s = 0.0
+		_perf_script_steps = 0
+		if not get_tree().physics_frame.is_connected(_on_phys_frame_start):
+			get_tree().physics_frame.connect(_on_phys_frame_start)
+			var end := _PhysScriptsEnd.new()
+			end.hud = self
+			end.process_mode = Node.PROCESS_MODE_ALWAYS
+			end.process_physics_priority = 1 << 30
+			add_child(end)
 		_perf_phys_ticks0 = Engine.get_physics_frames()
 		RenderingServer.viewport_set_measure_render_time(
 			get_viewport().get_viewport_rid(), true)
 	_perf_clock += delta
 	_perf_frames += 1
-	_perf_phys_max_s = maxf(_perf_phys_max_s,
-		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
+	var phys_now := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+	_perf_phys_max_s = maxf(_perf_phys_max_s, phys_now)
+	_perf_phys_sum_s += phys_now
 	if _perf_clock < 0.25:
 		return
 	var win_s := _perf_clock
@@ -628,9 +657,20 @@ func _process(delta: float) -> void:
 	_perf_phys_ticks0 = Engine.get_physics_frames()
 	var frame_ms := win_s * 1000.0 / float(_perf_frames)
 	var phys_ms := _perf_phys_max_s * 1000.0
+	var phys_avg_ms := _perf_phys_sum_s * 1000.0 / float(_perf_frames)
 	var steps := float(ticks) / float(_perf_frames)
+	# FPS din ACEEASI fereastra de 0,25 s ca `frame` si `phys`, nu
+	# `Engine.get_frames_per_second()`: acela e media ultimei secunde si se
+	# actualizeaza o data pe secunda, deci pe capturile din Okinawa (dec 2026)
+	# arata „23 fps" langa `frame 26.7 ms` (adica 37). Desenele raman ale
+	# cadrului precedent — un singur cadru, nu o medie.
+	var fps := float(_perf_frames) / win_s
+	var script_ms := _perf_script_sum_s * 1000.0 / float(maxi(_perf_script_steps, 1))
+	_perf_script_sum_s = 0.0
+	_perf_script_steps = 0
 	_perf_frames = 0
 	_perf_phys_max_s = 0.0
+	_perf_phys_sum_s = 0.0
 	var vp := get_viewport().get_viewport_rid()
 	var t := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE
 	var draws := RenderingServer.viewport_get_render_info(vp, t,
@@ -648,12 +688,12 @@ func _process(delta: float) -> void:
 	# A treia linie: optiunile grafice active, inclusiv inaltimea 3D efectiva.
 	# Randul 2: cat din cadru e fizica. Ce ramane din `frame` dupa
 	# fizica x pasi e logica, randarea si asteptarea GPU-ului.
-	_perf.text = "%d fps  |  %d+%d draws  |  %dk+%dk tri  |  cpu %.1f ms  gpu %.1f ms\nframe %.1f ms  |  phys max %.1f ms x %.1f steps\n%s" % [
-		Engine.get_frames_per_second(), draws, sh_draws, prims / 1000,
+	_perf.text = "%d fps  |  %d+%d draws  |  %dk+%dk tri  |  cpu %.1f ms  gpu %.1f ms\nframe %.1f ms  |  phys %.1f avg %.1f max ms x %.1f steps  |  scripts %.1f\n%s" % [
+		roundi(fps), draws, sh_draws, prims / 1000,
 		sh_prims / 1000,
 		RenderingServer.viewport_get_measured_render_time_cpu(vp),
 		RenderingServer.viewport_get_measured_render_time_gpu(vp),
-		frame_ms, phys_ms, steps,
+		frame_ms, phys_avg_ms, phys_ms, steps, script_ms,
 		_gfx_line()]
 
 
@@ -956,3 +996,14 @@ func turbo_bar_rect() -> Rect2:
 ## semnalul Car.drift_ended), ca sa lege rasplata de gestul care a adus-o.
 func flash_turbo() -> void:
 	_charge_flash = 0.9
+
+
+func _on_phys_frame_start() -> void:
+	_perf_script_t0 = Time.get_ticks_usec()
+
+
+func _on_phys_scripts_end() -> void:
+	if _perf_script_t0 == 0 or not _perf.visible:
+		return
+	_perf_script_sum_s += float(Time.get_ticks_usec() - _perf_script_t0) / 1_000_000.0
+	_perf_script_steps += 1

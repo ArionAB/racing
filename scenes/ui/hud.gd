@@ -62,6 +62,15 @@ var _touch: TouchControls
 var _pause_button: Button
 var _respawn_button: Button
 var _pause_panel: PanelContainer
+## Lista din pauza (RESUME … MENU) si, in locul ei, intrebarea de confirmare
+## pentru RESTART / MENU: o atingere scapata pe ele arunca toata cursa.
+var _pause_box: VBoxContainer
+var _confirm_box: VBoxContainer
+var _confirm_title: Label
+var _confirm_yes: Button
+var _confirm_cancel: Button
+## Ce face „da" din confirmare: `restart_requested` sau `menu_requested`.
+var _confirm_action: Callable = Callable()
 var _settings: SettingsPanel
 ## Ecranul de dupa cursa. Public: `Race` ii cere dreptunghiul podiumului, iar
 ## sondele ii citesc textele.
@@ -456,9 +465,13 @@ func _build_pause_panel(root: Control) -> void:
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		margin.add_theme_constant_override(side, 28)
 	_pause_panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	margin.add_child(stack)
 	var box := VBoxContainer.new()
+	box.name = "PauseList"
 	box.add_theme_constant_override("separation", 12)
-	margin.add_child(box)
+	stack.add_child(box)
+	_pause_box = box
 
 	var title := _make_label(38)
 	title.text = "PAUSED"
@@ -474,15 +487,76 @@ func _build_pause_panel(root: Control) -> void:
 		_settings.visible = true)
 	box.add_child(settings)
 	var restart := _make_button("RESTART")
+	restart.name = "RestartButton"
 	restart.pressed.connect(func() -> void:
-		get_tree().paused = false
-		restart_requested.emit())
+		_ask_confirm("RESTART RACE?", "RESTART", restart_requested.emit))
 	box.add_child(restart)
 	var menu := _make_button("MENU")
+	menu.name = "MenuButton"
 	menu.pressed.connect(func() -> void:
-		get_tree().paused = false
-		menu_requested.emit())
+		_ask_confirm("QUIT TO MENU?", "MENU", menu_requested.emit))
 	box.add_child(menu)
+	_build_confirm(stack)
+
+
+## Intrebarea „sigur?" din pauza, in acelasi panou: titlul, ce se pierde, apoi
+## butonul care chiar iese si CANCEL (cu focus, ca Enter sa nu confirme).
+func _build_confirm(stack: VBoxContainer) -> void:
+	_confirm_box = VBoxContainer.new()
+	_confirm_box.name = "ConfirmExit"
+	_confirm_box.add_theme_constant_override("separation", 12)
+	_confirm_box.visible = false
+	stack.add_child(_confirm_box)
+	_confirm_title = _make_label(34)
+	_confirm_title.name = "ConfirmTitle"
+	_confirm_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_confirm_box.add_child(_confirm_title)
+	var note := _make_label(20, false)
+	note.text = "Progress in this race will be lost."
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.x = 300
+	_confirm_box.add_child(note)
+	_confirm_yes = _make_button("RESTART")
+	_confirm_yes.name = "ConfirmYes"
+	_confirm_yes.add_theme_color_override("font_color", Color(1.0, 0.62, 0.52))
+	_confirm_yes.add_theme_color_override("font_hover_color", Color(1.0, 0.72, 0.64))
+	_confirm_yes.pressed.connect(_confirm_exit)
+	_confirm_box.add_child(_confirm_yes)
+	_confirm_cancel = _make_button("CANCEL")
+	_confirm_cancel.name = "ConfirmCancel"
+	_confirm_cancel.pressed.connect(_cancel_confirm)
+	_confirm_box.add_child(_confirm_cancel)
+
+
+## RESTART / MENU din pauza nu ies direct: intai intrebarea.
+func _ask_confirm(question: String, yes_text: String, action: Callable) -> void:
+	_confirm_action = action
+	_confirm_title.text = question
+	_confirm_yes.text = yes_text
+	_pause_box.visible = false
+	_confirm_box.visible = true
+	_confirm_cancel.grab_focus.call_deferred()
+
+
+func _confirm_exit() -> void:
+	var action := _confirm_action
+	_cancel_confirm()
+	get_tree().paused = false
+	if action.is_valid():
+		action.call()
+
+
+## Inapoi la lista din pauza (cursa ramane oprita).
+func _cancel_confirm() -> void:
+	_confirm_action = Callable()
+	_confirm_box.visible = false
+	_pause_box.visible = true
+
+
+## True cat timp pauza arata intrebarea de confirmare (pentru sonde).
+func is_confirming_exit() -> bool:
+	return _confirm_box != null and _confirm_box.visible
 
 func _make_button(text: String) -> Button:
 	var button := Button.new()
@@ -566,6 +640,7 @@ func _open_pause() -> void:
 	_pause_button.visible = false
 	_respawn_button.visible = false
 	_set_bottom_row(false)
+	_cancel_confirm()
 	_pause_panel.visible = true
 
 func _close_pause() -> void:
@@ -590,7 +665,11 @@ func _set_bottom_row(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# ESC comuta pauza — util pe desktop in timpul dezvoltarii.
 	if event.is_action_pressed("ui_cancel"):
-		if _pause_panel.visible or _settings.visible:
+		if _pause_panel.visible and is_confirming_exit():
+			# ESC pe intrebare = CANCEL: inapoi la lista, nu in cursa.
+			get_viewport().set_input_as_handled()
+			_cancel_confirm()
+		elif _pause_panel.visible or _settings.visible:
 			_close_pause()
 		elif not results.visible:
 			_open_pause()

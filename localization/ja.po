@@ -181,6 +181,22 @@ msgstr "リスタート"
 msgid "MENU"
 msgstr "メニュー"
 
+#: scenes/ui/hud.gd
+msgid "RESTART RACE?"
+msgstr "レースをやり直しますか？"
+
+#: scenes/ui/hud.gd
+msgid "QUIT TO MENU?"
+msgstr "メニューに戻りますか？"
+
+#: scenes/ui/hud.gd
+msgid "Progress in this race will be lost."
+msgstr "このレースの進行状況は失われます。"
+
+#: scenes/ui/hud.gd
+msgid "CANCEL"
+msgstr "キャンセル"
+
 #: scenes/ui/hud.gd:761
 msgid "LAP %d/%d"
 msgstr "ラップ %d/%d"

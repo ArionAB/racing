@@ -374,6 +374,10 @@ run_step "Localizare: catalog, scurgeri, glife, incadrare, limba" localization.l
 # cupele nu trimit pe un banc de test; registrul TRACK_SCENES nu s-a tasat.
 run_step "Quick Race: piste de lansare, fara bancuri de test" quick_race.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeQuickRace.tscn
+# Pauza (dec 2026): RESTART si MENU cer confirmare; CANCEL/ESC intorc la lista,
+# „da" emite o singura data, pauza redeschisa nu ramane pe intrebare.
+run_step "Pauza: confirmare la RESTART / MENU" pause_confirm.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbePauseConfirm.tscn
 
 # Recordurile, cariera si fantomele jucatorilor sunt cheiate pe TrackInfo.id,
 # fara tabela de alias-uri: o pista fara .tres primeste id-ul dedus (`track25`)

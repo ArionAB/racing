@@ -181,6 +181,22 @@ msgstr "NEUSTART"
 msgid "MENU"
 msgstr "MENÜ"
 
+#: scenes/ui/hud.gd
+msgid "RESTART RACE?"
+msgstr "RENNEN NEU STARTEN?"
+
+#: scenes/ui/hud.gd
+msgid "QUIT TO MENU?"
+msgstr "ZURÜCK ZUM MENÜ?"
+
+#: scenes/ui/hud.gd
+msgid "Progress in this race will be lost."
+msgstr "Der Fortschritt in diesem Rennen geht verloren."
+
+#: scenes/ui/hud.gd
+msgid "CANCEL"
+msgstr "ABBRECHEN"
+
 #: scenes/ui/hud.gd:761
 msgid "LAP %d/%d"
 msgstr "RUNDE %d/%d"

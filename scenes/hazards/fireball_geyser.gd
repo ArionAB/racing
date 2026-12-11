@@ -410,8 +410,19 @@ func _road_half() -> float:
 		n = n.get_parent()
 	if t == null:
 		return 0.0
-	var idx: int = t.closest_index_global(global_position)
-	return t.width_at(t.frac_at(idx))
+	# Indexul TINUT MINTE, ca la `FireStatueHazard._road_idx`: pilotii intreaba
+	# `ai_line_offset` in fiecare cadru cat sunt in raza perechii, iar
+	# `closest_index_global` scaneaza toata curba. AI-ul isi tinea deja indexul
+	# perechii (`AIController._fb_index_of`), dar intrebarea de aici il recalcula.
+	var pos := global_position
+	if _half_idx < 0 or not pos.is_equal_approx(_half_idx_pos):
+		_half_idx = t.closest_index_global(pos)
+		_half_idx_pos = pos
+	return t.width_at(t.frac_at(_half_idx))
+
+
+var _half_idx: int = -1
+var _half_idx_pos: Vector3 = Vector3.ZERO
 
 
 ## Cat timp (fractie de ciclu) mai sta gura jos, incepand de la faza `t`.

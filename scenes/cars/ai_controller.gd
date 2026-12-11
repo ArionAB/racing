@@ -1002,9 +1002,18 @@ func _roll_shortcut() -> void:
 ## grup stau pe loc. Cheia tine si ruta (indicii sunt per ruta) si pozitia (o sonda care muta
 ## hazardul primeste un index nou).
 func _fb_index_of(g: Node3D) -> int:
+	return _static_index_of(g, g.global_position)
+
+
+## Acelasi cache, pentru orice punct FIX al unui hazard (nu neaparat originea
+## lui): poarta pasajului rotativ (`RotatingSpanHazard.ai_decision_point`).
+##
+## Pasajul a scapat de cache-ul de mai sus si costa, masurat pe Chongqing (11 dec
+## 2026, `tools/ProbeHitch.tscn`): pasul de fizica 11,8 ms cu el, 4,8 ms fara —
+## ~7 ms pe pas, adica 6 piloti x o scanare a curbei intregi, in fiecare cadru.
+func _static_index_of(g: Node3D, pos: Vector3) -> int:
 	var per_route: Dictionary = _fb_idx.get_or_add(car.route, {})
 	var key := g.get_instance_id()
-	var pos := g.global_position
 	var hit: Variant = per_route.get(key)
 	if hit != null and (hit[0] as Vector3).distance_squared_to(pos) < 0.01:
 		return int(hit[1])
@@ -1154,7 +1163,7 @@ func _span_line(speed: float, line: float) -> float:
 		# Fata de POARTA, nu fata de originea nodului: aia sta la mijlocul
 		# golului, cu ~42 m mai in aval decat linia de bariere. Vezi
 		# `RotatingSpanHazard.AI_REACH_M`.
-		var s_idx: int = track.closest_index_global(sp.ai_decision_point(), car.route)
+		var s_idx: int = _static_index_of(sp, sp.ai_decision_point())
 		var d_idx := s_idx - my_idx
 		if d_idx < -n_pts / 2:
 			d_idx += n_pts

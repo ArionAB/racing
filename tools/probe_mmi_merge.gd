@@ -21,6 +21,8 @@ extends Node
 const TRACKS := ["res://scenes/tracks/Track20.tscn", "res://scenes/tracks/Track17.tscn",
 	"res://scenes/tracks/Track16.tscn"]
 
+const LIT_TRACK := "res://scenes/tracks/Track13.tscn"
+
 var _fails := 0
 var _sabotage := ""
 
@@ -45,6 +47,14 @@ func _ready() -> void:
 		var b := await _census(path, true)
 		_compare(path.get_file().get_basename(), a, b)
 	TrackDecorBatch.merge_allow_headless = false
+	# Loturile luminate (caverna Cappadocia): piesele din raza tortelor trec din
+	# noduri in MultiMesh; numarate pe mesh (noduri + instante) trebuie sa fie
+	# aceleasi, iar nodurile ramase in sali trebuie sa scada.
+	TrackDecorBatch.lit_batching = false
+	var la := await _census_pieces(LIT_TRACK)
+	TrackDecorBatch.lit_batching = true
+	var lb := await _census_pieces(LIT_TRACK)
+	_compare_pieces(LIT_TRACK.get_file().get_basename(), la, lb)
 	if _sabotage != "":
 		print("VERDICT %s" % ("OK (sabotajul a fost prins)" if _fails > 0 else "PICA (sabotajul a trecut nevazut)"))
 		get_tree().quit(0 if _fails > 0 else 1)
@@ -108,6 +118,74 @@ func _mat_key(mat: Material) -> String:
 	if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null:
 		return "sh:" + (mat as ShaderMaterial).shader.resource_path
 	return "%s#%d" % [mat.get_class(), mat.get_instance_id()]
+
+
+## Piesele din DecorManual pe mesh (cutie + suprafete: mesh-ul oglindit al
+## coacerii e un obiect nou, fara nume), noduri si instante la un loc.
+func _census_pieces(path: String) -> Dictionary:
+	var track := (load(path) as PackedScene).instantiate() as Node3D
+	add_child(track)
+	for _i in 8:
+		await get_tree().process_frame
+		await get_tree().physics_frame
+	var dm := track.get_node("DecorManual")
+	if _sabotage != "" and TrackDecorBatch.lit_batching:
+		_apply_lit_sabotage(dm)
+	var counts := {}
+	var nodes := 0
+	for n in dm.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var mesh: Mesh = null
+		var c := 1
+		if g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+			nodes += 1
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+			mesh = (g as MultiMeshInstance3D).multimesh.mesh
+			c = (g as MultiMeshInstance3D).multimesh.instance_count
+		if mesh == null:
+			continue
+		var key := "%s|%d" % [str(mesh.get_aabb()), mesh.get_surface_count()]
+		counts[key] = int(counts.get(key, 0)) + c
+	track.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return {"counts": counts, "nodes": nodes}
+
+
+func _apply_lit_sabotage(dm: Node) -> void:
+	var holder := dm.get_node_or_null(^"Batched")
+	if holder == null:
+		return
+	for c in holder.get_children():
+		if c is MultiMeshInstance3D and c.has_meta(TrackDecorBatch.LIT_META):
+			if _sabotage == "pierdut":
+				(c as Node3D).visible = false
+				return
+
+
+func _compare_pieces(name: String, a: Dictionary, b: Dictionary) -> void:
+	var ca: Dictionary = a["counts"]
+	var cb: Dictionary = b["counts"]
+	var diff := 0
+	var first := ""
+	var keys := {}
+	for k in ca:
+		keys[k] = true
+	for k in cb:
+		keys[k] = true
+	for k in keys:
+		if int(ca.get(k, 0)) != int(cb.get(k, 0)):
+			diff += 1
+			if first == "":
+				first = "%s: %d -> %d" % [k, int(ca.get(k, 0)), int(cb.get(k, 0))]
+	print("%s (loturi luminate): %d noduri de mesh -> %d" % [name, a["nodes"], b["nodes"]])
+	_check("%s: aceleasi piese pe mesh cu loturi luminate" % name, diff == 0,
+		"%d mesh-uri diferite%s" % [diff, "" if first == "" else ", primul " + first])
+	_check("%s: piesele din raza tortelor au intrat in loturi" % name,
+		int(b["nodes"]) < int(a["nodes"]), "%d -> %d" % [a["nodes"], b["nodes"]])
 
 
 func _apply_sabotage(roots: Array[Node]) -> void:

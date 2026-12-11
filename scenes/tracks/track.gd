@@ -6328,8 +6328,8 @@ func _bake_manual_decor() -> void:
 	var t0 := Time.get_ticks_msec()
 	var r := TrackDecorBatch.bake_manual(dm, cell)
 	var unified := TrackDecorBatch.unify_triplanar(self, r.get("tri_converted", {}))
-	print("DecorManual coacere: %d noduri de mesh -> %d buffere (%d instante), %d noduri triplanare unificate, %d ms"
-		% [r["hidden"], r["batches"], r["instances"], unified,
+	print("DecorManual coacere: %d noduri de mesh -> %d buffere (%d instante, %d luminate), %d noduri triplanare unificate, %d ms"
+		% [r["hidden"], r["batches"], r["instances"], int(r.get("lit_batches", 0)), unified,
 			Time.get_ticks_msec() - t0])
 	# Loturile vecine cu aceeasi cheie de randare, intr-unul singur pe celula
 	# (`TrackDecorBatch.merge_multimeshes`): decorul manual si covorul.
@@ -6342,6 +6342,10 @@ func _bake_manual_decor() -> void:
 	if int(mg["groups"]) > 0:
 		print("Contopire loturi: %d MultiMesh -> %d, %d ms" % [mg["sources"], mg["groups"],
 			Time.get_ticks_msec() - t1])
+	# Piesele mici nu mai arunca umbra (`TrackDecorBatch.drop_small_shadows`).
+	var no_sh := TrackDecorBatch.drop_small_shadows(roots)
+	if no_sh > 0:
+		print("Umbra stinsa pe %d piese mici de decor" % no_sh)
 
 ## Reconstruieste toata pista (folosit si de editor, la Regenerate).
 ##

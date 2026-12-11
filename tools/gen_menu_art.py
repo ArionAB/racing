@@ -242,6 +242,10 @@ def small_icons():
     svg("pin", f'<path d="M64,124 C40,92 22,74 22,50 a42,42 0 1 1 84,0 c0,24 -18,42 -42,74 z" '
                f'fill="{GOLD}" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>'
                f'<circle cx="64" cy="50" r="15" fill="{INK}"/>')
+    # pinul pistei alese din bara de jos a QUICK RACE: portocaliu, gaura crem
+    svg("pin_rust", f'<path d="M64,124 C40,92 22,74 22,50 a42,42 0 1 1 84,0 c0,24 -18,42 -42,74 z" '
+                    f'fill="#e5541a" stroke="{RUST_DARK}" stroke-width="4" stroke-linejoin="round"/>'
+                    f'<circle cx="64" cy="50" r="16" fill="{CREAM}"/>')
     svg("pin_outline", f'<path d="M64,122 C44,94 28,76 28,52 a36,36 0 1 1 72,0 c0,24 -16,42 -36,70 z" '
                        f'fill="none" stroke="#f6dcb4" stroke-width="8" stroke-linejoin="round"/>'
                        f'<circle cx="64" cy="52" r="12" fill="none" stroke="#f6dcb4" stroke-width="8"/>')

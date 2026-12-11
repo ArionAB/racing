@@ -14,6 +14,21 @@ Un fisier per pista, cu numele SCENEI (nu al pistei):
 | Serengeti    | `Track14.png`  |
 | Machu Picchu | `Track15.png`  |
 | Fiordland    | `Track16.png`  |
+| Jodhpur      | `Track17.jpg`  |
+| Kyoto        | `Track18.jpg`  |
+| Monument V.  | `Track19.jpg`  |
+| Okinawa      | `Track20.jpg`  |
+| Transfagarasan | `Track21.jpg` |
+| Ha Long      | `Track22.jpg`  |
+| Carrara      | `Track23.jpg`  |
+| Angkor       | `Track24.jpg`  |
+| San Francisco | `Track25.jpg` |
+
+**De unde vin:** pozele sunt dioramele generate de dezvoltator pentru fiecare
+pista, copiate neschimbate din brief (ex. `docs/track_briefs/img/halong_diorama_v1.jpg`
+= `Track22.jpg`; Angkor = `angkor_diorama_v03.jpg`, San Francisco =
+`docs/asset_briefs/img/sf_route/sf_diorama_v1.jpg`). O pista noua primeste
+diorama ei, nu o randare din joc.
 
 Se accepta si `.jpg` / `.webp`. Format recomandat: 16:9, ~960x540 (imaginea
 e decupata "cover", deci marginile pot fi taiate usor). Cat timp fisierul

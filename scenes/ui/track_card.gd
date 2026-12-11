@@ -24,6 +24,11 @@ var track_index: int = 0
 var postcard := false
 ## Cartonasul ales pe raft (postcard): timbru galben si pinul in colt.
 var selected := false
+## Timbrul ingust din grila QUICK RACE (patru pe rand, macheta_quick_race.jpg):
+## numele ramane mare, recordurile se strang (etichete si timpi mai mici,
+## randul mai dens), iar valurile coboara pe hartia de sub imagine. Cariera,
+## cu timbre de doua ori mai late, ramane pe marimile ei.
+var compact := false
 var _outline_box: StyleBoxFlat
 var _pc: Dictionary = {}
 var _medals: _Medals
@@ -163,7 +168,7 @@ func _build_postcard(info: TrackInfo) -> void:
 	var row := HBoxContainer.new()
 	row.name = "Footer"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 7 if compact else 12)
 	add_child(row)
 	var names := VBoxContainer.new()
 	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,7 +176,8 @@ func _build_postcard(info: TrackInfo) -> void:
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.add_theme_constant_override("separation", -6)
 	row.add_child(names)
-	var title := PostcardStyle.fit_label(tr(info.display_name).to_upper(), 34, 16)
+	var title := PostcardStyle.fit_label(tr(info.display_name).to_upper(), 34,
+		12 if compact else 16)
 	title.name = "TrackName"
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	names.add_child(title)
@@ -191,7 +197,7 @@ func _build_postcard(info: TrackInfo) -> void:
 	region_row.add_child(region)
 
 	row.add_child(PostcardStyle.divider(PostcardStyle.INK, 30.0, 2.5))
-	var clock := PostcardStyle.icon("clock", 26.0)
+	var clock := PostcardStyle.icon("clock", 20.0 if compact else 26.0)
 	clock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(clock)
 	_add_pc_record(row, "LAP", GameState.best_lap(track_index))
@@ -203,11 +209,31 @@ func _build_postcard(info: TrackInfo) -> void:
 	pin.name = "Pin"
 	add_child(pin)
 	_pc = {"clip": clip, "footer_bg": footer_bg, "row": row, "waves": waves, "pin": pin,
-		"title": title}
+		"title": title, "clock": clock}
+	if compact:
+		title.resized.connect(_make_room_for_title)
 	if not _medal_state.is_empty():
 		_apply_medals()
 	resized.connect(_layout_postcard)
 	set_selected(selected)
+
+
+## Timbrul ingust: daca numele n-ar incapea nici la corpul minim (japoneza,
+## „トランスファガラシャン" langa ラップ / レース la 1280 px), ceasul face loc.
+func _make_room_for_title() -> void:
+	var title := _pc.title as FitLabel
+	var clock := _pc.clock as Control
+	if title.size.x <= 0.0:
+		return
+	var font := title.get_theme_font("font")
+	var need := font.get_string_size(atr(title.text), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		title.min_font_size).x
+	var spare := clock.custom_minimum_size.x + float((_pc.row as HBoxContainer)
+		.get_theme_constant("separation"))
+	var room := title.size.x if clock.visible else title.size.x - spare
+	var show := need <= room
+	if clock.visible != show:
+		clock.visible = show
 
 
 func _add_pc_record(row: HBoxContainer, caption: String, ms: int) -> void:
@@ -216,8 +242,9 @@ func _add_pc_record(row: HBoxContainer, caption: String, ms: int) -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", -6)
 	row.add_child(box)
-	box.add_child(PostcardStyle.label(caption, 17, PostcardStyle.INK))
-	var t := PostcardStyle.label(_format_ms(ms), 28, PostcardStyle.INK, PostcardStyle.clean_font(PostcardStyle.FONT_DISPLAY))
+	box.add_child(PostcardStyle.label(caption, 14 if compact else 17, PostcardStyle.INK))
+	var t := PostcardStyle.label(_format_ms(ms), 21 if compact else 28, PostcardStyle.INK,
+		PostcardStyle.clean_font(PostcardStyle.FONT_DISPLAY))
 	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	box.add_child(t)
 
@@ -263,13 +290,14 @@ func _layout_postcard() -> void:
 	fb.position = Vector2(f, size.y - footer + 2.0)
 	fb.size = Vector2(size.x - f * 2.0, footer - f - 2.0)
 	var row := _pc.row as Control
-	row.position = Vector2(f + 14.0, size.y - footer + 4.0)
-	row.size = Vector2(size.x - f * 2.0 - 28.0, footer - f - 4.0)
+	var inner := 8.0 if compact else 14.0
+	row.position = Vector2(f + inner, size.y - footer + 4.0)
+	row.size = Vector2(size.x - f * 2.0 - inner * 2.0, footer - f - 4.0)
 	var waves := _pc.waves as Control
-	var ww := clampf(size.x * 0.13, 44.0, 76.0)
+	var ww := clampf(size.x * (0.15 if compact else 0.13), 44.0, 76.0)
 	waves.size = Vector2(ww, ww * 84.0 / 128.0)
 	waves.position = Vector2(clip.position.x + clip.size.x - ww - 4.0,
-		clip.position.y + clip.size.y - waves.size.y * 0.78)
+		clip.position.y + clip.size.y - waves.size.y * (0.62 if compact else 0.78))
 	var pin := _pc.pin as Control
 	var ps := clampf(size.y * 0.24, 40.0, 64.0)
 	pin.size = Vector2(ps, ps)

@@ -7,8 +7,11 @@ extends Node
 ##   1. cota corpului = oglinda apei (+-0.05 m) in toate cadrele;
 ##   2. capetele cursei (parcarea) cad pe apa: sub ele terenul e mai jos decat
 ##      oglinda, deci coca are apa, nu aer, dedesubt;
-##   3. cand e pe sosea, baza cocii e SUB asfalt (vela matura, coca nu pluteste
-##      peste carosabil): baza < cota asfaltului - 0.5 m.
+##   3. cand e pe sosea, soseaua e SUB APA (VADUL, 11 dec 2026): asfaltul de
+##      sub coca sta la cel putin 0.15 m sub oglinda. Inainte contractul era
+##      „baza cocii sub asfalt" (podetul la +1.4, coca trecea prin el), iar
+##      verdictul de la volan a fost „barca pluteste peste drum" — soseaua a
+##      coborat in canal, iar jonca trece prin apa in care trec si masinile.
 ## `--sabotaj` pune `on_water = false` pe marker (starea veche): trebuie sa pice.
 ##
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeHalongBoat.tscn [-- --sabotaj]
@@ -55,7 +58,7 @@ func _go() -> void:
 			terrain_rid = (c as StaticBody3D).get_rid()
 	var y_min := INF
 	var y_max := -INF
-	var worst_over_road := -INF  # cel mai mare (baza - asfalt) cat e pe sosea
+	var worst_over_road := -INF  # cel mai mare (asfalt - oglinda) cat e pe sosea
 	var worst_end_air := -INF    # cel mai mare aer sub coca la capete
 	var frames := int((h.period + 2.0 * (SlidingHazard.CROSS_WAIT + SlidingHazard.CROSS_TELEGRAPH)) * 2.0 * 60.0)
 	var on_road := 0
@@ -81,14 +84,14 @@ func _go() -> void:
 		var sup_y: float = float(hit["position"].y)
 		if is_road:
 			on_road += 1
-			worst_over_road = maxf(worst_over_road, p.y - sup_y)
+			worst_over_road = maxf(worst_over_road, sup_y - sea_y)
 		else:
 			worst_end_air = maxf(worst_end_air, p.y - maxf(sup_y, sea_y))
-	print("cota corp: [%.2f, %.2f] | cadre pe sosea %d/%d | baza fata de asfalt (max) %.2f m | aer sub coca pe apa (max) %.2f m" % [
+	print("cota corp: [%.2f, %.2f] | cadre pe sosea %d/%d | asfaltul fata de oglinda (max) %.2f m | aer sub coca pe apa (max) %.2f m" % [
 		y_min, y_max, on_road, frames, worst_over_road, worst_end_air])
 	_check(absf(y_min - sea_y) < 0.05 and absf(y_max - sea_y) < 0.05, "cota corpului = oglinda apei (+-0.05) pe tot ciclul")
 	_check(on_road > 0, "jonca chiar traverseaza soseaua in ciclul masurat")
-	_check(worst_over_road < -0.5, "pe sosea baza cocii e sub asfalt (< -0.5 m), nu deasupra lui")
+	_check(worst_over_road < -0.15, "unde jonca taie soseaua, asfaltul e sub apa (vad, < -0.15 m)")
 	_check(worst_end_air < 0.1, "la capete coca sta pe apa (aer sub ea < 0.1 m)")
 	print("REZULTAT: ", "PICAT" if _failed else "TRECUT")
 	get_tree().quit(1 if _failed else 0)

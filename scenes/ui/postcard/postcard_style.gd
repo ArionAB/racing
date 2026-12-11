@@ -181,8 +181,10 @@ static func spacer(expand_h := true, expand_v := false) -> Control:
 
 ## Antetul ecranelor: bara de hartie pe toata latimea, cu sageata INAPOI,
 ## bara verticala, titlul si semnul in carouri in dreapta. `extra` (optional)
-## sta intre titlu si carouri — paginatorul de lumi al carierei.
-static func header(title: String, on_back: Callable, extra: Control = null) -> PanelContainer:
+## sta intre titlu si carouri — paginatorul de lumi al carierei, treptele de
+## nivel din QUICK RACE (acolo fara carouri: `mark` = false, ca in macheta).
+static func header(title: String, on_back: Callable, extra: Control = null,
+		mark_visible := true) -> PanelContainer:
 	var bar := paper_panel(paper(12.0), Vector4(10, 4, 22, 4))
 	bar.name = "PostcardHeader"
 	bar.custom_minimum_size = Vector2(0, 58)
@@ -209,6 +211,8 @@ static func header(title: String, on_back: Callable, extra: Control = null) -> P
 	row.add_child(t)
 	if extra != null:
 		row.add_child(extra)
+	if not mark_visible:
+		return bar
 	var mark := icon("checker_mark", 0.0)
 	mark.custom_minimum_size = Vector2(86, 38)
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -817,10 +817,6 @@ var _respawn_cooldown: float = 0.0
 const REACQUIRE_PERIOD_S: float = 0.25
 var _reacquire_left: float = 0.0
 
-# Resurse partajate intre toate urmele de cauciuc (ieftin la instantiere).
-static var _skid_mesh: PlaneMesh
-static var _skid_mat: StandardMaterial3D
-
 var _collision_shape: CollisionShape3D
 ## Soferul asezat (doar masinile deschise) si starea aruncarii lui.
 var _driver: Driver
@@ -2415,7 +2411,7 @@ func _branch_flank_trap() -> Vector2i:
 		return Vector2i.ZERO
 	for bi in range(1, track.routes.size()):
 		var br := track.route_at(bi)
-		if br == null or br.baked.is_empty() or not track.branch_is_open(bi):
+		if br == null or br.baked.is_empty() or not track.branch_is_passable(bi):
 			continue
 		if track.branch_gate(bi) != null:
 			continue
@@ -2526,7 +2522,9 @@ func respawn(backoff_m: float = 14.0) -> void:
 	# Nu inapoi pe o banda INCHISA: blocata in vaca culcata, masina ar fi
 	# repusa tot pe ulicioara, in spatele vacii, si s-ar bloca iar — bucla
 	# masurata pe Track17. Se repune pe bucla, inaintea furcii.
-	if last_safe_route != 0 and not track.branch_is_open(last_safe_route):
+	# O banda inundata dar trecuta (mareea, `lane_passable`) nu e zid: repunerea
+	# ramane pe ea, in apa, ca si conducerea.
+	if last_safe_route != 0 and not track.branch_is_passable(last_safe_route):
 		var br := track.route_at(last_safe_route)
 		if br != null and not br.baked.is_empty():
 			last_safe_index = track.closest_index_global(br.baked[0], 0)
@@ -3017,40 +3015,20 @@ func _drop_skid_marks(delta: float, strength: float = 1.0) -> void:
 	if _skid_accum < 1.1:
 		return
 	_skid_accum = 0.0
-	if _skid_mesh == null:
-		_skid_mesh = PlaneMesh.new()
-		# Scalat cu masinile (factor 0.84): urma trebuie sa aiba latimea anvelopei.
-		_skid_mesh.size = Vector2(0.34, 0.85)
-		_skid_mat = StandardMaterial3D.new()
-		# 0.4 alpha pe asfaltul nostru inchis abia se vedea (ProbeFx). 0.6 se
-		# citeste clar si de la camera de joc, si dupa ce iesi din viraj.
-		_skid_mat.albedo_color = Color(0.05, 0.05, 0.05, 0.6)
-		_skid_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_skid_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_skid_mesh.material = _skid_mat
+	# Toate urmele intr-un singur desen (vezi `SkidMarkLayer`): culoarea,
+	# marimea, stingerea si limita de 160 stau acolo.
+	var layer := skid_parent as SkidMarkLayer
+	if layer == null:
+		return
 	var half_track_w := data.body_width * 0.38 if data != null else 0.85
 	var rear_z := data.body_length * 0.34 if data != null else 1.3
+	var yaw := Basis(Vector3.UP, rotation.y)
 	for side in [-1.0, 1.0]:
-		var mark := MeshInstance3D.new()
-		mark.mesh = _skid_mesh
-		skid_parent.add_child(mark)
-		mark.global_position = global_position \
+		var pos: Vector3 = global_position \
 			+ global_transform.basis.x * half_track_w * side \
 			+ global_transform.basis.z * rear_z + Vector3.UP * 0.06
-		mark.rotation.y = rotation.y
-		# Intensitatea e opacitatea URMEI (transparenta de instanta peste cea a
-		# materialului comun): derapaj usor = dara palida, plin = neagra.
-		mark.transparency = 1.0 - clampf(strength, 0.15, 1.0)
-		var tw := mark.create_tween()
-		# Urma traieste destul cat sa o REVEZI: la un tur de ~55 s, 8 s inseamna
-		# ca inca vezi urmele virajului cand privesti in urma, dar turul urmator
-		# gaseste asfalt curat.
-		tw.tween_interval(6.5)
-		tw.tween_property(mark, "transparency", 1.0, 2.0)
-		tw.tween_callback(mark.queue_free)
-	# Limita de "juice": stergem urmele cele mai vechi.
-	while skid_parent.get_child_count() > 160:
-		skid_parent.get_child(0).free()
+		# Intensitatea e opacitatea URMEI: derapaj usor = dara palida, plin = neagra.
+		layer.add_mark(Transform3D(yaw, pos), strength)
 
 ## Praful se ridica doar cand chiar zgarii solul: roti pe teren afanat si cu
 ## viteza. Fara pragul de viteza, o masina oprita pe nisip ar fumega la

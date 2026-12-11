@@ -215,6 +215,10 @@ run_step "Reintrarea pe sosea dupa iesirea pe nisip" reentry.log 'VERDICT:' -- \
 run_step "Camera in caverna (tot intervalul de slidere)" cavecam.log 'TOATE OK|PICAT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeCavecam.tscn
 run_step "Mareea Ha Long: zona pe banda, prin apa ~80% din viteza" maree_vad.log 'REZULTAT FINAL:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeMareeVad.tscn
+run_step "Mareea Ha Long: banda inundata e banda, nu offroad" maree_offroad.log 'REZULTAT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeMareeOffroad.tscn
+run_step "Jonca Ha Long: pe apa, prin vadul de pe canal" halong_boat.log 'REZULTAT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeHalongBoat.tscn
 run_step "Strivit: turbo-ul nu scoate masina din strivire" crush_turbo.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeCrushTurbo.tscn
 run_step "Feed-ul de contact: perete, razuire, masina" contact_feed.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeContactFeed.tscn
 run_step "Motor cu trepte si sarcina (sunet): caderi la schimbare, zumzet sub gaz" engine_voice.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeEngineVoice.tscn
@@ -374,6 +378,10 @@ run_step "Localizare: catalog, scurgeri, glife, incadrare, limba" localization.l
 # cupele nu trimit pe un banc de test; registrul TRACK_SCENES nu s-a tasat.
 run_step "Quick Race: piste de lansare, fara bancuri de test" quick_race.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeQuickRace.tscn
+# Pauza (dec 2026): RESTART si MENU cer confirmare; CANCEL/ESC intorc la lista,
+# „da" emite o singura data, pauza redeschisa nu ramane pe intrebare.
+run_step "Pauza: confirmare la RESTART / MENU" pause_confirm.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbePauseConfirm.tscn
 
 # Recordurile, cariera si fantomele jucatorilor sunt cheiate pe TrackInfo.id,
 # fara tabela de alias-uri: o pista fara .tres primeste id-ul dedus (`track25`)

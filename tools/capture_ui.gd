@@ -3,12 +3,15 @@ extends Node
 ## (docs/ui_redesign/). Ruleaza CU FEREASTRA (randarea nu merge headless):
 ##
 ##   Godot --path . --resolution 1440x720 res://tools/CaptureUi.tscn -- \
-##       --screen=main|cup|career|career_sheet --out=C:/cale/poza.png \
+##       --screen=main|quick|cup|career|career_sheet --out=C:/cale/poza.png \
 ##       [--locale=de] [--mobile] [--demo] [--cup=1] [--world=1]
 ##
 ## --mobile  meniul ca pe telefon (fara QUIT), ca in macheta.
 ## --demo    cariera cu medalii (cam 30 de puncte), ca macheta; altfel save gol.
 ## --cup=N   pagina cupei N (0..3); --world=N pagina lumii N.
+## --track=ID  pista aleasa la deschiderea QUICK RACE (ex. kyoto, ca macheta).
+## --scroll=PX derularea grilei QUICK RACE (dupa deschidere).
+## --ai=N    nivelul adversarilor (0 BRONZE, 1 SILVER, 2 GOLD), ca in macheta.
 ## Setarile si cariera merg intr-un folder temporar (ProbeTmp), nu in save-ul real.
 
 const ProbeTmp := preload("res://tools/probe_tmp.gd")
@@ -57,7 +60,19 @@ func _ready() -> void:
 	add_child(menu)
 	await get_tree().process_frame
 	var screen := String(args.get("screen", "main"))
+	if args.has("ai"):
+		GameState.ai_level = int(args["ai"])
+	if args.has("track"):
+		GameState.selected_track = TrackInfo.index_of_id(StringName(args["track"]))
 	match screen:
+		"quick":
+			var quick := _find(menu, "TrackSelectPanel")
+			menu.call("_show_panel", quick)
+			if args.has("scroll"):
+				for i in 4:
+					await get_tree().process_frame
+				(quick.find_child("TrackScroll", true, false) as ScrollContainer).scroll_vertical \
+					= int(args["scroll"])
 		"cup":
 			menu.call("_show_panel", _find(menu, "WorldCupPanel"))
 		"career", "career_sheet":

@@ -261,6 +261,14 @@ extends Track
 ## de elan la repunere). Pe o tema fara mare rapa ramane altfel uscata. Vezi
 ## Track._build_ravine_water.
 @export var custom_ravine_water: Array[Vector3] = []
+## GARDURI pe marginile soselei principale, pe intervale de fractii (x, y).
+## Acelasi model ca `TrackBranch.edge_fence` (stalpi + rigle + panouri), cu
+## perete nevazut daca `custom_road_fence_solid`. Primul consumator: vadul de
+## pe Ha Long. Vezi Track._build_road_fences.
+@export var custom_road_fence_ranges: Array[Vector2] = []
+@export var custom_road_fence: PackedScene
+@export var custom_road_fence_solid: bool = true
+@export var custom_road_fence_board_every: int = 2
 ## STILURI de apa (optional). Fiecare Dictionary: "ravines": Array[int] (indicii
 ## din `custom_ravines`) si/sau "channels": true, plus chei de tema `water_*`
 ## care se suprascriu pentru acele ape (ex. `water_shallow_rgb`, `water_foam`,
@@ -484,6 +492,17 @@ func _ravine_floor_slopes() -> Array[Vector2]:
 
 func _ravine_water() -> Array[Vector3]:
 	return custom_ravine_water
+
+
+func _road_fences() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if custom_road_fence == null:
+		return out
+	for r in custom_road_fence_ranges:
+		out.append({"from": r.x, "to": r.y, "scene": custom_road_fence,
+			"solid": custom_road_fence_solid, "solid_lead": 0.0,
+			"board_every": custom_road_fence_board_every})
+	return out
 
 
 func _water_styles() -> Array[Dictionary]:

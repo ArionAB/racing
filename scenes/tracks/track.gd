@@ -5846,6 +5846,13 @@ func _ravine_capes() -> Array[Vector4]:
 func _ravine_floor_slopes() -> Array[Vector2]:
 	return []
 
+## GARDURI pe bucla principala: fiecare Dictionary are "from"/"to" (fractii),
+## "scene" (GLB cu Fence_Post/Fence_Rails, ca `TrackBranch.edge_fence`) si
+## optional "spacing", "inset", "sink", "board_every", "solid",
+## "solid_lead". Vezi [method _build_road_fences].
+func _road_fences() -> Array[Dictionary]:
+	return []
+
 ## APA intr-o rapa: (indice in [method _ravines], cota ABSOLUTA a apei, metri
 ## de elan la repunere). Vezi [method _build_ravine_water]. Fara ea o rapa e
 ## uscata pe orice tema fara mare (`water: false`), oricat de adanc ar fi sapata.
@@ -6429,6 +6436,7 @@ func rebuild() -> void:
 	_build_environment()
 	_build_road()
 	_build_branch_surfaces()
+	_build_road_fences()
 	_build_walls()
 	_build_parapets()
 	_build_viaduct_nets()
@@ -9374,6 +9382,7 @@ func _build_ravine_water() -> void:
 				filled[nb] = true
 				queue.append(nb)
 		var wet := 0
+		var zone_cells := {} # celula uda -> fundul cutiei ei de repunere
 		for cell: Vector2i in filled:
 			var gx := cell.x
 			var gz := cell.y
@@ -9398,14 +9407,8 @@ func _build_ravine_water() -> void:
 				st.set_color(_sea_color(t * SEA_NEAR_DEPTH))
 				st.set_uv2(Vector2.ZERO)
 				st.add_vertex(corners[k] - global_position)
-			var shape := CollisionShape3D.new()
-			var box := BoxShape3D.new()
-			var top := water_y - 0.6
-			var bottom := lowest - 6.0
-			box.size = Vector3(step, top - bottom, step)
-			shape.shape = box
-			shape.position = Vector3(cx, (top + bottom) * 0.5, cz) - global_position
-			zone.add_child(shape)
+			zone_cells[cell] = lowest - 6.0
+		_add_merged_zone_boxes(zone, zone_cells, water_y - 0.6)
 		if wet == 0:
 			zone.free()
 			push_warning("custom_ravine_water: rapa %d n-are nicio celula sub %.1f" % [ri, water_y])
@@ -9418,6 +9421,79 @@ func _build_ravine_water() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		add_child(zone)
+
+
+## Cutiile [RespawnZone] de sub apa rapelor, UNITE in dreptunghiuri.
+##
+## Inainte era o cutie pe celula de teren: pe Ha Long golful are 8.037 de
+## celule ude, deci o singura Area3D cu 8.037 de forme — 85% din toate formele
+## de coliziune ale pistei (9.463, fata de ~700 pe Carrara si San Francisco).
+## Pe telefon (11 dec 2026) pasul de fizica ajunsese la 12 ms, deci doi pasi pe
+## cadru si 31-39 fps cu 142-255 desene. Pe desktop pasul pe Ha Long era 11 ms
+## fata de 6,4-7 ms pe Carrara/SF (`tools/ProbeHitch.tscn --census`).
+##
+## Amprenta e EXACT aceeasi (unirea celulelor ude), plafonul acelasi (0,6 m sub
+## apa); doar fundul e cel mai de jos din dreptunghi — sub teren, unde oricum nu
+## ajunge nimic. Unirea e lacoma: fasii pe randuri, apoi fasiile identice de pe
+## randuri consecutive se lipesc pe verticala.
+func _add_merged_zone_boxes(zone: Node3D, cells: Dictionary, top: float) -> void:
+	if cells.is_empty():
+		return
+	var step := _terr_step
+	var rows := {} # gz -> [gx sortate]
+	for c: Vector2i in cells:
+		if not rows.has(c.y):
+			rows[c.y] = []
+		(rows[c.y] as Array).append(c.x)
+	# Fasiile fiecarui rand: (gx0, gx1) -> fundul minim.
+	var open := {} # Vector2i(gx0, gx1) -> [gz0, gz1, bottom]
+	var done: Array = []
+	var gzs := rows.keys()
+	gzs.sort()
+	for gz: int in gzs:
+		var xs: Array = rows[gz]
+		xs.sort()
+		var runs := {}
+		var a: int = xs[0]
+		var prev: int = xs[0]
+		for k in range(1, xs.size() + 1):
+			var x: int = xs[k] if k < xs.size() else -999999
+			if x == prev + 1:
+				prev = x
+				continue
+			var lo := INF
+			for gx in range(a, prev + 1):
+				lo = minf(lo, float(cells[Vector2i(gx, gz)]))
+			runs[Vector2i(a, prev)] = lo
+			a = x
+			prev = x
+		var next_open := {}
+		for key: Vector2i in runs:
+			if open.has(key) and int(open[key][1]) == gz - 1:
+				var r: Array = open[key]
+				next_open[key] = [r[0], gz, minf(float(r[2]), float(runs[key]))]
+				open.erase(key)
+			else:
+				next_open[key] = [gz, gz, runs[key]]
+		for key: Vector2i in open:
+			done.append([key, open[key]])
+		open = next_open
+	for key: Vector2i in open:
+		done.append([key, open[key]])
+	for d: Array in done:
+		var xr: Vector2i = d[0]
+		var zr: Array = d[1]
+		var bottom := float(zr[2])
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		var w := float(xr.y - xr.x + 1) * step
+		var l := float(int(zr[1]) - int(zr[0]) + 1) * step
+		box.size = Vector3(w, top - bottom, l)
+		shape.shape = box
+		var cx := _terr_origin.x + float(xr.x) * step + w * 0.5
+		var cz := _terr_origin.z + float(int(zr[0])) * step + l * 0.5
+		shape.position = Vector3(cx, (top + bottom) * 0.5, cz) - global_position
+		zone.add_child(shape)
 
 
 ## Cati metri de sosea mai sunt, pe ruta principala, de la indexul dat pana la
@@ -11506,7 +11582,46 @@ const BRANCH_FENCE_WALL_SINK: float = 0.5
 ## Coliziunea (optionala, `solid`): un perete CONTINUU pe linia stalpilor, nu
 ## un corp pe stalp — vezi `TrackBranch.edge_fence_solid`.
 func _build_branch_fence(r: TrackRoute) -> void:
-	var spec := r.fence
+	var n := r.count()
+	if n < 3:
+		return
+	var trim := float(r.fence.get("trim", 8.0))
+	var total: float = r.dists[n - 1]
+	_build_fence_run(r, r.fence, trim, total - trim, true,
+		"BranchFence_%s" % r.label, "BranchFence")
+
+
+## Gardurile declarate pe BUCLA PRINCIPALA ([method _road_fences]): acelasi
+## gard ca pe banda, pe un interval de fractii, pe ambele margini.
+##
+## Primul consumator: vadul de pe Ha Long (11 dec 2026). Soseaua coboara sub
+## apa pe canalul joncii, iar apa e opaca (jad): fara stalpi nu se vede pe unde
+## merge drumul, iar langa el canalul are 6 m. Stalpii cu panouri sunt limbajul
+## digului de maree de pe aceeasi pista — „aici e drumul, sub apa”.
+func _build_road_fences() -> void:
+	var decl := _road_fences()
+	if decl.is_empty() or routes.is_empty():
+		return
+	var main := routes[0]
+	var total: float = _dists[baked.size()]
+	var k := 0
+	for d in decl:
+		var spec: Dictionary = d
+		var a := float(spec.get("from", 0.0)) * total
+		var b := float(spec.get("to", 0.0)) * total
+		if b <= a:
+			push_warning("Track: gard pe sosea cu interval gol (%s)" % str(spec))
+			continue
+		_build_fence_run(main, spec, a, b, false, "RoadFence_%d" % k, "RoadFence")
+		k += 1
+
+
+## Un gard pe [d_from, d_to] metri din ruta `r`, pe ambele margini.
+## `check_main`: sare stalpii care ar cadea pe bucla (gardul unei benzi langa
+## racord); pe bucla insasi e fals. Vezi antetul lui `_build_branch_fence`.
+func _build_fence_run(r: TrackRoute, spec: Dictionary, d_from: float,
+		d_to: float, check_main: bool, holder_name: String,
+		body_name: String) -> void:
 	var scene := spec.get("scene") as PackedScene
 	var n := r.count()
 	if scene == null or n < 3:
@@ -11519,14 +11634,12 @@ func _build_branch_fence(r: TrackRoute) -> void:
 	# Lungimea modelului = cat acopera riglele lui pe X (de la stalp la stalp).
 	var rails_mesh := (parts["Fence_Rails"] as Array)[0] as Mesh
 	var model_span := maxf(rails_mesh.get_aabb().end.x, 0.5)
-	var total: float = r.dists[n - 1]
-	var trim := float(spec.get("trim", 8.0))
-	var run := total - 2.0 * trim
+	var run := d_to - d_from
 	if run < 2.0:
 		return
 	var bays := maxi(1, int(round(run / maxf(float(spec.get("spacing", 2.4)), 0.5))))
 	var step := run / float(bays)
-	var lat := r.half_width - float(spec.get("inset", 0.4))
+	var inset := float(spec.get("inset", 0.4))
 	var board_every := int(spec.get("board_every", 2))
 	# Modulul coboara cu `sink` sub suprafata: stalpul e ingropat, deci pe
 	# marginea coborata a benzii nu ramane aer sub el (vezi TrackBranch).
@@ -11553,12 +11666,14 @@ func _build_branch_fence(r: TrackRoute) -> void:
 		var d_first := INF
 		var d_last := -INF
 		for k in bays + 1:
-			var d := trim + step * float(k)
+			var d := d_from + step * float(k)
+			var hw := _fence_half_width(r, d)
+			var lat := hw - inset
 			var p := _fence_point(r, d, lat * side_sign)
-			var ok := _branch_rail_clear(p)
+			var ok := _branch_rail_clear(p) if check_main else true
 			posts.append(p if ok else null)
 			feet.append(_fence_wall_foot(r, d, lat * side_sign, p))
-			edges.append(_fence_point(r, d, (r.half_width + 0.02) * side_sign))
+			edges.append(_fence_point(r, d, (hw + 0.02) * side_sign))
 			if ok:
 				d_first = minf(d_first, d)
 				d_last = maxf(d_last, d)
@@ -11584,7 +11699,7 @@ func _build_branch_fence(r: TrackRoute) -> void:
 			if board_every > 0 and k % board_every == 0:
 				xf_board.append(xf)
 			# Peretele: doar intre `lead` de la primul si ultimul stalp.
-			var d0 := trim + step * float(k)
+			var d0 := d_from + step * float(k)
 			if solid and d0 >= d_first + lead - 0.01 					and d0 + step <= d_last - lead + 0.01:
 				var up := Vector3.UP * BRANCH_FENCE_WALL_H
 				var pb: Vector3 = feet[k]
@@ -11604,7 +11719,7 @@ func _build_branch_fence(r: TrackRoute) -> void:
 				walls.add_vertex(pe); walls.add_vertex(qe); walls.add_vertex(qef)
 				any_wall = true
 	var holder := Node3D.new()
-	holder.name = "BranchFence_%s" % r.label
+	holder.name = holder_name
 	add_child(holder)
 	var lists := {"Fence_Post": xf_post, "Fence_Rails": xf_rail,
 		"Fence_Board": xf_board}
@@ -11630,7 +11745,16 @@ func _build_branch_fence(r: TrackRoute) -> void:
 	if any_wall:
 		walls.generate_normals()
 		_add_mesh_with_collision(walls.commit(), Color.WHITE, null, 1.0, 0.5,
-			BaseMaterial3D.CULL_DISABLED, null, null, false, null, "BranchFence")
+			BaseMaterial3D.CULL_DISABLED, null, null, false, null, body_name)
+
+
+## Semi-latimea rutei la `d` metri: pe bucla variaza (`width_at_index`, ex.
+## podetul de 6 m pe Ha Long), pe o banda e constanta.
+func _fence_half_width(r: TrackRoute, d: float) -> float:
+	if not routes.is_empty() and r == routes[0]:
+		var i := clampi(r.dists.bsearch(d), 0, r.count() - 1)
+		return width_at_index(i)
+	return r.half_width
 
 
 ## Piciorul peretelui gardului: sub suprafata benzii cu BRANCH_FENCE_WALL_SINK,
@@ -19399,6 +19523,32 @@ func branch_is_open(index: int) -> bool:
 	return true
 
 
+## Se poate CONDUCE pe banda acum? Pentru ruta, ceasul de offroad si repunere.
+##
+## Diferit de `branch_is_open` doar la portile care declara `lane_passable()`:
+## mareea de pe Ha Long (cererea dezvoltatorului, 11 dec 2026: „vreau doar sa
+## trec prin apa si sa ma incetineasca"). Cu apa sus, banda ramane INCHISA ca
+## decizie pentru AI (`branch_is_open`), dar jucatorul care intra e pe banda:
+## `resolve_route` il comuta, deci nu porneste ceasul de offroad si nu primeste
+## plafonul de iarba — doar apa (`TideHazard.wade_speed_factor`). Inainte, banda
+## inchisa nu era ruta, iar terasa inundata se socotea iarba: 45% din plafon si
+## repunere dupa 3 s. Vaca si lava raman ziduri: n-au metoda, deci raspunsul e
+## `branch_is_open`, bit-identic.
+func branch_is_passable(index: int) -> bool:
+	if not is_inside_tree():
+		return true
+	for node in get_tree().get_nodes_in_group(BRANCH_GATE_GROUP):
+		if not (node is Node3D):
+			continue
+		if not ("branch_index" in node) or not node.has_method("shortcut_open"):
+			continue
+		if int(node.branch_index) == index:
+			if node.has_method("lane_passable") and bool(node.lane_passable()):
+				return true
+			return bool(node.shortcut_open())
+	return true
+
+
 ## Fractia cade intr-unul din intervale? Intervalele au voie sa treaca peste
 ## linia de start (seg.x > seg.y), de-asta nu e o simpla comparatie.
 ##
@@ -19862,7 +20012,11 @@ func resolve_route(route: int, index: int, pos: Vector3) -> Vector2i:
 			# si sta pe asfaltul buclei ~25 m, iar plutonul era comutat pe ea
 			# cu vaca deja culcata — se oprea in vaca, iar vaca (regula de
 			# siguranta) nu se mai putea ridica: 23-45 repuneri/cursa.
-			if not branch_is_open(bi):
+			#
+			# Exceptia: o poarta care declara `lane_passable()` (mareea de pe
+			# Ha Long) inchide banda doar pentru DECIZIA AI-ului; cine intra
+			# totusi trece prin apa, incetinit — e pe banda, nu pe iarba.
+			if not branch_is_passable(bi):
 				continue
 			if b.lateral_distance(bidx, pos) + BRANCH_HYSTERESIS \
 					< routes[0].lateral_distance(index, pos):

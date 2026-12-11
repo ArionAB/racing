@@ -2415,7 +2415,7 @@ func _branch_flank_trap() -> Vector2i:
 		return Vector2i.ZERO
 	for bi in range(1, track.routes.size()):
 		var br := track.route_at(bi)
-		if br == null or br.baked.is_empty() or not track.branch_is_open(bi):
+		if br == null or br.baked.is_empty() or not track.branch_is_passable(bi):
 			continue
 		if track.branch_gate(bi) != null:
 			continue
@@ -2526,7 +2526,9 @@ func respawn(backoff_m: float = 14.0) -> void:
 	# Nu inapoi pe o banda INCHISA: blocata in vaca culcata, masina ar fi
 	# repusa tot pe ulicioara, in spatele vacii, si s-ar bloca iar — bucla
 	# masurata pe Track17. Se repune pe bucla, inaintea furcii.
-	if last_safe_route != 0 and not track.branch_is_open(last_safe_route):
+	# O banda inundata dar trecuta (mareea, `lane_passable`) nu e zid: repunerea
+	# ramane pe ea, in apa, ca si conducerea.
+	if last_safe_route != 0 and not track.branch_is_passable(last_safe_route):
 		var br := track.route_at(last_safe_route)
 		if br != null and not br.baked.is_empty():
 			last_safe_index = track.closest_index_global(br.baked[0], 0)

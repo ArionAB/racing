@@ -1295,7 +1295,7 @@ func _profile(u: float) -> float:
 ## Fereastra (|z| minim, |z| maxim) pe care pana dintre pasaj si ocol e destul
 ## de ingusta cat sa fie pavata (vezi `GORE_MAX`). Contine intotdeauna
 ## fereastra de desprindere, si se intinde mai jos decat ea.
-func _gore_window() -> Array[float]:
+func _gore_window_calc() -> Array[float]:
 	if service_offset <= 0.01:
 		return []
 	var z_in := _lip_near() + service_lead
@@ -1313,7 +1313,7 @@ func _gore_window() -> Array[float]:
 	return [lo, z_in]
 
 
-func _merge_window() -> Array[float]:
+func _merge_window_calc() -> Array[float]:
 	if service_offset <= 0.01:
 		return []
 	var z_in := _lip_near() + service_lead
@@ -1333,6 +1333,44 @@ func _merge_window() -> Array[float]:
 		if inner > lim:
 			return [z_in * (1.0 - 2.0 * u), z_in]
 	return [] # ocolul ramane lipit de pasaj pe toata lungimea
+
+
+## Ferestrele se tin minte, nu se reesantioneaza la fiecare intrebare.
+##
+## [b]Au fost cea mai mare cheltuiala de fizica de pe Chongqing.[/b] Fiecare
+## fereastra e o cautare pe 400 de esantioane din `_profile` (cu trigonometria
+## razelor la fiecare pas), iar `_gate_z` o cere la fiecare apel. Pilotul
+## intreaba `ai_decision_point` in fiecare pas de fizica, pentru fiecare masina,
+## iar poarta inchisa mai intreaba o data in `_push_cars`. Masurat cu ProbeHitch
+## (dec 2026): pasul de fizica pe Chongqing era ~12 ms cu pasajul si ~5 fara el,
+## desi colizorii lui stinsi pe rand nu schimbau nimic.
+##
+## Geometria ocolului e fixa dupa constructie, dar cheia contine toate
+## exporturile din care se calculeaza: o sonda sau editorul care schimba unul
+## primeste fereastra noua, nu una veche.
+var _win_key := PackedFloat64Array()
+var _merge_cache: Array[float] = []
+var _gore_cache: Array[float] = []
+
+
+func _refresh_windows() -> void:
+	var key := PackedFloat64Array([span_length, service_lead, road_half_width,
+			service_offset, service_width, service_entry_ratio])
+	if key == _win_key:
+		return
+	_win_key = key
+	_merge_cache = _merge_window_calc()
+	_gore_cache = _gore_window_calc()
+
+
+func _gore_window() -> Array[float]:
+	_refresh_windows()
+	return _gore_cache.duplicate()
+
+
+func _merge_window() -> Array[float]:
+	_refresh_windows()
+	return _merge_cache.duplicate()
 
 
 ## Cat de departe de axa e AXA ocolului la un z dat (m), si cat de departe e

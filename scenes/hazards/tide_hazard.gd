@@ -466,6 +466,16 @@ func shortcut_open() -> bool:
 	return _phase != Phase.SUS
 
 
+## Banda inundata ramane CONDUCIBILA (cererea dezvoltatorului, 11 dec 2026: pe
+## scurtatura, la turul 2, jocul zicea „offroad" — „eu vreau doar sa trec prin
+## apa si sa ma incetineasca"). `shortcut_open` ramane decizia AI-ului (cu apa
+## sus nu alege scurtatura); `Track.branch_is_passable` citeste asta, deci cine
+## intra totusi e pe banda: fara ceas de offroad, fara plafonul de iarba, doar
+## `wade_speed_factor` din `_touch_car`.
+func lane_passable() -> bool:
+	return true
+
+
 # ---------------------------------------------------------- pentru sonde
 
 func tide_phase() -> Phase:

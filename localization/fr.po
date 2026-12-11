@@ -567,6 +567,10 @@ msgstr "CHOISIS UN CIRCUIT"
 msgid "LAP"
 msgstr "TOUR"
 
+#: scenes/ui/ai_skill_selector.gd
+msgid "DIFFICULTY"
+msgstr "DIFFICULTÉ"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "RIVAUX"

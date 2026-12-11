@@ -164,7 +164,7 @@ func _show_panel(panel: Control) -> void:
 	_main_box.visible = false
 	for p in _panels:
 		p.visible = p == panel
-	var postcard := panel is WorldCupPanel or panel is CareerPanel
+	var postcard := panel is WorldCupPanel or panel is CareerPanel or panel is TrackSelectPanel
 	_bg_postcard.visible = postcard
 	_bg_plain.visible = not postcard
 	# Garajul se redeschide pe masina SALVATA, nu pe cea la care te uitai

@@ -33,6 +33,15 @@ var postcard := false
 ## Hartia treptei alese, in stilul „carte postala", si culoarea textului pe ea.
 const POSTCARD_FILL: Array[Color] = [Color("#8d4b19"), Color("#9aa7b0"), Color("#e0a91c")]
 const POSTCARD_TEXT: Array[Color] = [Color("#f6dcb4"), Color("#0b2b2d"), Color("#0b2b2d")]
+## Varianta din antetul QUICK RACE (macheta_quick_race.jpg, dec 2026): valuri
+## ruginii, DIFFICULTY, bara, apoi trei trepte mici de hartie deschisa cu contur
+## subtire; treapta aleasa se umple. Bronzul din macheta e mai portocaliu decat
+## cel din WORLD CUP. Se seteaza inainte de intrarea in arbore (cu `postcard`).
+var in_header := false
+const HEADER_FILL: Array[Color] = [Color("#b9550a"), Color("#9aa7b0"), Color("#e0a91c")]
+## Tinta de atingere ramane 56 px (ProbeAiSkillWiring); hartia se vede ~44 px.
+const HEADER_BUTTON := Vector2(124, 56)
+const HEADER_INSET := Vector2(0, 6)
 ## Doar pentru sonde: `false` = alegerea nu se scrie in user://settings.cfg
 ## (setarile reale ale dezvoltatorului, pe masina de lucru).
 static var persist: bool = true
@@ -73,6 +82,8 @@ func _ready() -> void:
 
 func _ready_postcard() -> void:
 	add_theme_constant_override("separation", 14)
+	if in_header:
+		_header_caption()
 	var group := ButtonGroup.new()
 	for i in AiSkill.LEVEL_NAMES.size():
 		var b := PostcardButton.new()
@@ -89,6 +100,17 @@ func _ready_postcard() -> void:
 		b.pressed_font_color = POSTCARD_TEXT[i]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 70)
+		if in_header:
+			b.look = PostcardButton.Look.PAPER_LIGHT
+			b.pressed_color = HEADER_FILL[i]
+			b.outline_color = Color(PostcardStyle.INK, 0.35)
+			b.outline_width = 1.5
+			b.paper_inset = HEADER_INSET
+			b.font_max = 30
+			b.font_min = 14
+			b.height_ratio = 0.56
+			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			b.custom_minimum_size = HEADER_BUTTON
 		var level := i
 		b.pressed.connect(func() -> void: _select(level, true))
 		add_child(b)
@@ -97,6 +119,24 @@ func _ready_postcard() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			_select(GameState.ai_level, false))
+
+
+## Valurile, DIFFICULTY si bara verticala, inaintea treptelor (antetul).
+func _header_caption() -> void:
+	add_theme_constant_override("separation", 12)
+	var waves := PostcardStyle.icon("waves", 0.0)
+	waves.custom_minimum_size = Vector2(58, 38)
+	waves.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(waves)
+	var caption := PostcardStyle.fit_label("DIFFICULTY", 38, 18)
+	caption.name = "Caption"
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.size_flags_vertical = Control.SIZE_FILL
+	# Latimea textului englezesc la corpul maxim; in germana se strange.
+	caption.custom_minimum_size.x = 176
+	add_child(caption)
+	var bar := PostcardStyle.divider(PostcardStyle.INK, 34.0, 3.0)
+	add_child(bar)
 
 
 func _make_button(level: int, group: ButtonGroup) -> Button:

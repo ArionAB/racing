@@ -12,7 +12,8 @@ extends Node
 ##   2. `TrackSelectPanel` real: cartonasele din grila sunt exact lista de mai
 ##      sus, in aceeasi ordine; focusul la prima pornire (`selected_track` = 0,
 ##      adica Dunele) cade pe un cartonas jucabil, iar dupa o cursa pe pista
-##      jucata;
+##      jucata; primul tap pe un timbru il alege (unul singur galben, banda de
+##      jos il arata) fara sa porneasca cursa;
 ##   3. cariera (lumile) si cupele numesc doar piste jucabile;
 ##   4. registrul e neatins: primele 17 intrari din TRACK_SCENES/TRACK_NAMES
 ##      sunt cele de dinainte (indicii uneltelor si cheile recordurilor stau
@@ -130,6 +131,27 @@ func _check_panel(list: Array[int]) -> void:
 	GameState.selected_track = fiord
 	_check(panel.focus_card().track_index == fiord,
 		"dupa o cursa pe Fiordland, focusul e pe Fiordland")
+	# Stilul „carte postala" (dec 2026): primul tap ALEGE pista — un singur
+	# timbru galben, banda de jos o arata — si nu porneste cursa.
+	var target: TrackCard = null
+	for card in panel.cards():
+		if target == null and card.track_index != panel.selected_track():
+			target = card
+	var picked := target.track_index
+	var before := GameState.selected_track
+	target.pressed.emit()
+	var yellow := 0
+	for card in panel.cards():
+		if card.selected:
+			yellow += 1
+	var bar_name := (panel.find_child("RaceBar", true, false) as Node) \
+		.find_child("TrackName", true, false) as Label
+	_check(panel.selected_track() == picked and target.selected and yellow == 1,
+		"primul tap pe %s o alege (un singur timbru ales: %d)" % [GameState.track_label(picked), yellow])
+	_check(bar_name != null and bar_name.text == tr(TrackInfo.for_track(picked).display_name).to_upper(),
+		"banda de jos arata pista aleasa: '%s'" % (bar_name.text if bar_name else "-"))
+	_check(GameState.selected_track == before and get_tree().current_scene == self,
+		"primul tap nu porneste cursa")
 	panel.queue_free()
 	GameState.selected_track = saved
 	await get_tree().process_frame

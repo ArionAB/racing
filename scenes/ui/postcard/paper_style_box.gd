@@ -26,6 +26,10 @@ var stripe_color := PostcardStyle.RUST
 ## Colturile din stanga taiate pe diagonala (eticheta de bagaj).
 var tag_cut := 0.0
 var grain := true
+## Hartia se deseneaza cu atat mai mica decat dreptunghiul controlului (stanga/
+## dreapta, sus/jos). Tinta de atingere ramane intreaga: treptele de nivel din
+## antetul QUICK RACE arata ca in macheta (~44 px), dar se apasa pe 56 px.
+var inset := Vector2.ZERO
 
 const GRAIN_SIZE := 128.0
 const ARC_STEPS := 6
@@ -34,6 +38,8 @@ static var _grain_tex: Texture2D
 
 
 func _draw(ci: RID, rect: Rect2) -> void:
+	if inset != Vector2.ZERO:
+		rect = rect.grow_individual(-inset.x, -inset.y, -inset.x, -inset.y)
 	var poly := outline(rect)
 	if poly.size() < 3:
 		return

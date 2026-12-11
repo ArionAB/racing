@@ -30,6 +30,10 @@ var outline_color := Color(0, 0, 0, 0)
 var outline_width := 2.0
 ## Hartia desenata mai mica decat butonul (vezi `PaperStyleBox.inset`).
 var paper_inset := Vector2.ZERO
+## Marginea de continut sus/jos. Negativa lasa un font mai mare decat
+## inaltimea lui de rand (RACE din banda QUICK RACE): literele mari nu au
+## coborasuri, iar butonul nu mai creste dupa `Font.get_height`.
+var v_margin := 6.0
 ## Spatiul de la margine pana la iconita / sageata.
 var pad := 26.0
 var gap := 20.0
@@ -131,8 +135,8 @@ func _paper(c: Color) -> PaperStyleBox:
 			left += 3.0 + gap
 	sb.content_margin_left = left
 	sb.content_margin_right = pad + (arrow_side + gap if show_arrow else 0.0)
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
+	sb.content_margin_top = v_margin
+	sb.content_margin_bottom = v_margin
 	return sb
 
 

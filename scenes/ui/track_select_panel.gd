@@ -57,10 +57,17 @@ func _ready() -> void:
 	selector.postcard = true
 	selector.in_header = true
 	var header := PostcardStyle.header("QUICK RACE", back_pressed.emit, selector, false)
-	# Titlul la marimea din macheta: la 56 eticheta umfla banda la ~70 px.
+	# Titlul la marimea din macheta (litera de ~36 px), dar fara sa umfle banda:
+	# eticheta sta intr-un suport fara inaltime minima si iese egal sus/jos.
+	# Pusa direct in rand, inaltimea ei de rand (~66 px) ar duce banda la 70+.
 	var title := header.find_child("Title", true, false) as FitLabel
-	title.max_font_size = 48
-	title.add_theme_font_size_override("font_size", 48)
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.replace_by(holder)
+	holder.add_child(title)
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title.grow_vertical = Control.GROW_DIRECTION_BOTH
 	# Treptele au 56 px de atingere; banda ramane cat cea din macheta.
 	(header.get_theme_stylebox("panel") as StyleBox).content_margin_top = 1
 	(header.get_theme_stylebox("panel") as StyleBox).content_margin_bottom = 1
@@ -178,12 +185,15 @@ func _build_bar() -> Control:
 	_race.look = PostcardButton.Look.YELLOW
 	_race.icon_name = "flag"
 	_race.icon_side = 84.0
-	_race.font_max = 74
-	_race.height_ratio = 0.8
+	_race.font_max = 80
+	_race.height_ratio = 0.92
 	_race.gap = 34.0
 	_race.arrow_side = 56.0
 	_race.show_divider = false
 	_race.center_content = true
+	# Marginile negative: altfel fontul s-ar opri la inaltimea de rand (~1.2 em)
+	# si RACE ar iesi cu o treime mai mic decat in macheta, sau banda ar creste.
+	_race.v_margin = -8.0
 	_race.custom_minimum_size = Vector2(0, 86)
 	_race.pressed.connect(func() -> void: GameState.start_quick_race(_selected))
 	row.add_child(_race)

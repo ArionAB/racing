@@ -190,7 +190,7 @@ func _build_postcard(info: TrackInfo) -> void:
 	dot.radius = 7.0
 	dot.custom_minimum_size = Vector2(16, 16)
 	region_row.add_child(dot)
-	var region := PostcardStyle.fit_label(tr(info.region), 18 if compact else 20, 12, PostcardStyle.INK,
+	var region := PostcardStyle.fit_label(tr(info.region), 20, 12, PostcardStyle.INK,
 		PostcardStyle.FONT_DISPLAY)
 	region.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	region.size_flags_horizontal = Control.SIZE_EXPAND_FILL

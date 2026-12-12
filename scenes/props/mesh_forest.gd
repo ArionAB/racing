@@ -249,6 +249,10 @@ var _occ: Dictionary = {}
 var _species_mesh: Dictionary = {}   # stem -> ArrayMesh
 var _species_mid: Dictionary = {}    # stem -> ArrayMesh la nivelul MEDIU (sau acelasi)
 var _species_far: Dictionary = {}    # stem -> ArrayMesh la cel mai grosier (sau acelasi)
+## stem -> {mesh-ul treptei: acelasi mesh FARA miezul coroanei punctate}
+## (`Palette.core_shadow_only`), pentru feliile a caror umbra o arunca treapta
+## urmatoare (sau care nu arunca umbra); lipseste cand specia n-are miez.
+var _species_near: Dictionary = {}
 var _species_xfar: Dictionary = {}   # stem -> ArrayMesh cu bulgari (sau acelasi cu far)
 var _species_tris: Dictionary = {}   # stem -> int
 var _check_edge: float = 0.0         # distanta la margine a ultimului candidat din `_check`
@@ -509,6 +513,7 @@ func _build_species(theme: String) -> void:
 	_species_mesh.clear()
 	_species_mid.clear()
 	_species_far.clear()
+	_species_near.clear()
 	_species_xfar.clear()
 	_species_tris.clear()
 	for ps in scenes:
@@ -553,6 +558,17 @@ func _build_species(theme: String) -> void:
 		_species_mesh[stem] = mesh
 		_species_mid[stem] = mid
 		_species_far[stem] = far
+		var near: ArrayMesh = levels.get("near", null)
+		if near != null and near.get_surface_count() < mesh.get_surface_count():
+			var swap := {mesh: _smoothed(near)}
+			var mid_near: ArrayMesh = levels.get("mid_near", null)
+			# Treapta medie copiata din cea grosiera (`mid_from_far_species` fara
+			# carduri) nu mai e cea din care s-a scos miezul.
+			var mid_copied := mid_from_far_species.has(stem) and not levels.has("leaves")
+			if mid != mesh and mid_near != null and not mid_copied \
+					and mid_near.get_surface_count() < mid.get_surface_count():
+				swap[mid] = _smoothed(mid_near)
+			_species_near[stem] = swap
 		_species_xfar[stem] = xfar
 		var tris := _mesh_tris(mesh)
 		_species_tris[stem] = tris
@@ -1105,8 +1121,10 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 	var by_theme: Variant = WorldProp.SLOT_REMAP_BY_THEME.get(theme, null)
 	if by_theme is Dictionary and (by_theme as Dictionary).has(stem):
 		remap = (by_theme as Dictionary)[stem]
-	var outs := {"full": null, "mid": null, "far": null}
-	var mats := {"full": [] as Array[Material], "mid": [] as Array[Material], "far": [] as Array[Material]}
+	var outs := {"full": null, "mid": null, "far": null, "near": null, "mid_near": null}
+	var mats := {"full": [] as Array[Material], "mid": [] as Array[Material],
+		"far": [] as Array[Material], "near": [] as Array[Material],
+		"mid_near": [] as Array[Material]}
 	var any_lod := false
 	var has_leaves := false
 	for mi in nodes:
@@ -1149,6 +1167,11 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 		elif role == Palette.CROWN_PREFIX:
 			# Fara LOD exista o singura infatisare, cea de aproape.
 			levels = {"full": null, "mid": null, "far": null}
+		# "near" = treapta intreaga fara miez (miezul ramane doar in umbra, prin
+		# treapta urmatoare; vezi `Palette.core_shadow_only`).
+		var drop_core := role == Palette.CORE_PREFIX and Palette.core_shadow_only
+		levels["near"] = null if drop_core else levels["full"]
+		levels["mid_near"] = null if drop_core else levels["mid"]
 		for level: String in levels:
 			var pm_src: Mesh = levels[level]
 			if pm_src == null:      # nodul lipseste de pe treapta asta
@@ -1169,6 +1192,8 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 		return {}
 	for level: String in outs:
 		var out: ArrayMesh = outs[level]
+		if out == null:
+			continue
 		var ml: Array[Material] = mats[level]
 		for i in ml.size():
 			out.surface_set_material(i, ml[i])
@@ -1705,7 +1730,13 @@ func _emit(groups: Dictionary) -> void:
 				if shadow and shadow_lod \
 					and (shadow_lod_mid or String(steps[k][3]) == "") else null
 			var nm := String(key).replace("|", "_") + String(steps[k][3])
-			var mmi := _slice_mmi(nm, steps[k][0], xfs, union, begin, end,
+			# Miezul coroanei punctate e doar umbra (`Palette.core_shadow_only`):
+			# iese din culoare cand umbra felie o aduce copia de umbra, cand felia
+			# nu arunca umbra, sau pe nivelul Low (pista se construieste fara umbre).
+			var main_mesh: ArrayMesh = steps[k][0]
+			if cheap != null or not shadow or Track.gfx_tier < 1:
+				main_mesh = (_species_near.get(stem, {}) as Dictionary).get(main_mesh, main_mesh)
+			var mmi := _slice_mmi(nm, main_mesh, xfs, union, begin, end,
 				shadow and cheap == null)
 			add_child(mmi)
 			if cheap != null:
@@ -1734,6 +1765,13 @@ func _emit(groups: Dictionary) -> void:
 	cks.sort()
 	for ck in cks:
 		_emit_cell(String(ck), cells[ck])
+
+
+## Coroana netezita (`Palette.SMOOTH_FOLIAGE`) pe un mesh fara miez, ca treapta
+## din care vine.
+static func _smoothed(m: ArrayMesh) -> ArrayMesh:
+	var fol := Palette.foliage_surfaces(m)
+	return m if fol.is_empty() else Palette.smoothed_mesh(m, fol)
 
 
 ## Un MultiMesh de felie (sau de celula) cu pragurile lui de vizibilitate.

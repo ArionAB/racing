@@ -6328,9 +6328,24 @@ func _bake_manual_decor() -> void:
 	var t0 := Time.get_ticks_msec()
 	var r := TrackDecorBatch.bake_manual(dm, cell)
 	var unified := TrackDecorBatch.unify_triplanar(self, r.get("tri_converted", {}))
-	print("DecorManual coacere: %d noduri de mesh -> %d buffere (%d instante), %d noduri triplanare unificate, %d ms"
-		% [r["hidden"], r["batches"], r["instances"], unified,
+	print("DecorManual coacere: %d noduri de mesh -> %d buffere (%d instante, %d luminate), %d noduri triplanare unificate, %d ms"
+		% [r["hidden"], r["batches"], r["instances"], int(r.get("lit_batches", 0)), unified,
 			Time.get_ticks_msec() - t0])
+	# Loturile vecine cu aceeasi cheie de randare, intr-unul singur pe celula
+	# (`TrackDecorBatch.merge_multimeshes`): decorul manual si covorul.
+	var roots: Array[Node3D] = [dm]
+	var carpet := get_node_or_null(^"Decor") as Node3D
+	if carpet != null:
+		roots.append(carpet)
+	var t1 := Time.get_ticks_msec()
+	var mg := TrackDecorBatch.merge_multimeshes(roots, dm)
+	if int(mg["groups"]) > 0:
+		print("Contopire loturi: %d MultiMesh -> %d, %d ms" % [mg["sources"], mg["groups"],
+			Time.get_ticks_msec() - t1])
+	# Piesele mici nu mai arunca umbra (`TrackDecorBatch.drop_small_shadows`).
+	var no_sh := TrackDecorBatch.drop_small_shadows(roots)
+	if no_sh > 0:
+		print("Umbra stinsa pe %d piese mici de decor" % no_sh)
 
 ## Reconstruieste toata pista (folosit si de editor, la Regenerate).
 ##
@@ -17736,6 +17751,9 @@ func _stipple_band_pines(decor: Node3D, glb_fmt: String) -> void:
 		for c in crowns:
 			c.get_parent().remove_child(c)
 			c.free()
+		for part in Palette._walk(tree):
+			if part is MeshInstance3D and Palette.is_core_material((part as MeshInstance3D).material_override):
+				Palette.shade_core(part as MeshInstance3D)
 		holder.remove_child(box)
 		box.free()
 

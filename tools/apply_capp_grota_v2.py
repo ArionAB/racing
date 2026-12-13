@@ -42,6 +42,8 @@ def main() -> int:
     for b in bl:
         head = b.split("\n", 1)[0]
         m = re.match(r'\[node name="([^"]+)"', head)
+        if m and 'parent="DecorManual/F3_Gat/g2' in head:
+            continue  # copiii corpurilor de coliziune generate (g2zid_*/g2forma)
         if m and GROUP in head and m.group(1).startswith(DROP):
             dropped += 1
             continue
@@ -63,6 +65,16 @@ def main() -> int:
     # ext_resource-urile stau lipite unul de altul; ultimul are o linie goala dupa.
     tail = out[last_ext]
     out[last_ext] = tail.rstrip("\n") + "\n" + ext + "\n"
+    # Cutia peretelui de coliziune (ZID_SIZE din generator), ca sub_resource
+    # inaintea primului sub_resource existent (sau dupa ext_resource-uri).
+    out = [b for b in out if not b.startswith('[sub_resource type="BoxShape3D" id="g2_zid"]')]
+    box = '[sub_resource type="BoxShape3D" id="g2_zid"]\nsize = Vector3(4.3, 7.0, 1.2)\n\n'
+    first_sub = next((i for i, b in enumerate(out) if b.startswith("[sub_resource")), None)
+    if first_sub is None:
+        first_sub = max(i for i, b in enumerate(out) if b.startswith("[ext_resource")) + 1
+    out.insert(first_sub, box)
+    last_group = max(i for i, b in enumerate(out)
+                     if b.startswith("[node") and GROUP in b.split("\n", 1)[0])
     if last_ext < last_group:
         pass
     new_nodes = NODES.read_text(encoding="utf-8").strip("\n") + "\n\n"

@@ -34,12 +34,17 @@ const GROUP := "F3_Gat"
 ## Tubul: de la nasul ocolului pana la intrarea in sala 2 (masurat pe nodurile
 ## vechi `peretegat`, 0.7143..0.7383).
 const T0: float = 0.7143
+## Pe partea ocolului (sgn = -1: ocolul pleaca spre -side) tubul porneste DUPA
+## nasul vechi (`nasOcol_*`, 0.7133-0.7162). ProbeRace, 5 seed-uri x 4 variante:
+## toate ejectarile noi erau pe partea asta, la 4 m de ax, unde peretele nou
+## intra in gura nasului; pe main nasul sta la 6.2 m si nu ejecta pe nimeni.
+const T0_OCOL_SIDE: float = 0.7172
 const T1: float = 0.7383
 
 ## Acostamentul dintre marginea drumului si piciorul peretelui: loc pentru
 ## bolovani si torte. Fata peretelui se umfla pana la +0.45 m spre drum, deci
 ## fata ramane la >= SHOULDER - 0.45 de margine.
-const SHOULDER: float = 2.2
+const SHOULDER: float = 2.0
 ## Lungimea modulului pe linia peretelui (brief §3: 4.0 m + suprapunere).
 const BAY_LEN: float = 4.0
 ## Bolta e modelata pe semideschiderea de 6 m (creasta la Z +6).
@@ -48,13 +53,30 @@ const VAULT_REF_SPAN: float = 6.0
 const NICHE_EVERY: int = 3
 ## Pragul nisei, in spatiul piesei (de remasurat pe GLB-ul livrat).
 const NICHE_SILL_Y: float = 0.55
-const NICHE_SILL_Z: float = -0.35
+const NICHE_SILL_Z: float = -0.75
 
 ## Fara perete si fara bolta in dreptul lacasurilor pietrei de moara: acolo
 ## peretele e chiar lacasul (`millstone_slot`), iar piatra iese din el.
 const SLOT_CLEAR: float = 3.2
+const BOX_SKIP_NEAR_SLOT := false
+const SLOT_BOX_BACK: float = 1.5
 ## O torta care ar ramane la mai putin de atat in fata fetei peretelui se muta
 ## spre drum (fata se umfla pana la +0.45 m).
+## Fereastra (in esantioane de ax, ~2 m) pe care peretele ia semilatimea maxima.
+const HW_WINDOW: int = 0
+## Cutia peretelui de coliziune (X de-a lungul, Y sus, Z grosime); se suprapune
+## 0.3 m cu vecinii, ca rostul sa fie neted.
+const ZID_SIZE := Vector3(4.3, 7.0, 1.2)
+## Unghiul deflectorului de la gura tubului, spre exterior.
+const DEFLECT_ANGLE: float = 0.384  # 22 de grade
+## Pornirea tubului mai devreme in loc de deflector a dat MAI MULTE ejectari
+## (9 la 0.710 in 5 curse, fata de 3): peretele cadea in calea celor care intra
+## pe ocol. Deflectorul ramane, testat si el fata de coridorul ocolului.
+const DEFLECTOR: bool = true
+## Marja fata de marginea ocolului (`half_width` al rutei + atat).
+const ROUTE_CLEAR: float = 2.0
+## Cat iese fata peretelui spre drum (stalpul din runda 2 a kitului).
+const FACE_BULGE: float = 0.90
 const TORCH_MIN_GAP: float = 0.85
 
 const RES := {
@@ -116,9 +138,41 @@ func _ready() -> void:
 			lines.append('metadata/coliziune = "%s"' % col)
 		lines.append("")
 
+	# PERETELE DE COLIZIUNE: o cutie invizibila per modul, pe linia varfurilor
+	# stalpilor, orientata pe tangenta liniei peretelui FARA jitter. Modulele
+	# vizuale n-au corp: hull-urile lor convexe, rotite fiecare altfel, faceau
+	# trepte la rosturi in care AI-ul se agata (ProbeRace: blocaje lipite de
+	# `g2perete_*`), iar capatul primului modul statea frontal in palnie.
+	var emit_body := func(nm: String, pos: Vector3, basis: Basis) -> void:
+		lines.append('[node name="%s" type="StaticBody3D" parent="DecorManual/%s"]' % [nm, GROUP])
+		lines.append("transform = Transform3D(%.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.4f, %.4f, %.4f)" % [
+			basis.x.x, basis.y.x, basis.z.x, basis.x.y, basis.y.y, basis.z.y,
+			basis.x.z, basis.y.z, basis.z.z, pos.x, pos.y, pos.z])
+		lines.append("")
+		lines.append('[node name="g2forma" type="CollisionShape3D" parent="DecorManual/%s/%s"]' % [GROUP, nm])
+		lines.append('shape = SubResource("g2_zid")')
+		lines.append("")
+
+	# Coridorul celorlalte rute (ocolul): un modul nu are voie sa intre in el.
+	# Prima rulare a pus primul perete din stanga in gura ocolului: masinile
+	# care il luau treceau la ~8 m de ax si intrau in el cu 26-31 m/s
+	# (ProbeRace, 3 seed-uri: ejectari la frac 0.714 care pe main nu exista).
+	var other_routes: Array = []
+	for ri in range(1, track.routes.size()):
+		other_routes.append(track.routes[ri])
+	var in_other_route := func(pts_test: Array) -> bool:
+		for orr in other_routes:
+			var lim: float = float(orr.half_width) + ROUTE_CLEAR
+			for q: Vector3 in orr.baked:
+				for pt: Vector3 in pts_test:
+					if Vector2(q.x - pt.x, q.z - pt.z).length() < lim:
+						return true
+		return false
+
 	var i0 := int(round(T0 * float(n)))
 	var i1 := int(round(T1 * float(n)))
 	var counter := 0
+	var filler := 0
 	var wall_lines := {}   # sgn -> Array of {pos, basis, w}
 	for sgn: float in [-1.0, 1.0]:
 		# Linia piciorului peretelui, esantionata pe fiecare punct al axei;
@@ -131,7 +185,15 @@ func _ready() -> void:
 		var cum: Array[float] = []
 		for i in range(i0, i1 + 1):
 			var d0: Dictionary = frame.call(i)
-			var w0: float = float(d0["hw"]) + SHOULDER
+			# In palnia de la gura tubului (semilatimea scade de la 4.8 la 2 m pe
+			# ~20 m) peretele urmeaza cea mai LATA semilatime din +-HW_WINDOW
+			# esantioane: se deschide treptat in loc sa taie in unghi peste
+			# masinile care intra largi (ProbeRace: ejectari la 0.714).
+			var hw_max: float = float(d0["hw"])
+			for k in range(-HW_WINDOW, HW_WINDOW + 1):
+				hw_max = maxf(hw_max, track.width_at(float(i + k) / float(n)))
+			d0["hw"] = hw_max
+			var w0: float = hw_max + SHOULDER
 			var p0: Vector3 = (d0["c"] as Vector3) + (d0["side"] as Vector3) * w0 * sgn
 			if not pts.is_empty():
 				var q: Vector3 = pts[pts.size() - 1]
@@ -144,6 +206,7 @@ func _ready() -> void:
 		var bay_idx := 0
 		var last_niche := -10
 		var placed: Array = []
+		var first_bay := true
 		var seg := 0
 		var nbays := int(floor(total / BAY_LEN))
 		var pad := (total - float(nbays) * BAY_LEN) * 0.5
@@ -155,7 +218,11 @@ func _ready() -> void:
 			var p: Vector3 = pts[seg].lerp(pts[seg + 1], t)
 			var fa0: Dictionary = frs[seg]
 			var fa1: Dictionary = frs[seg + 1]
-			var fwv: Vector3 = (fa0["fw"] as Vector3).lerp(fa1["fw"] as Vector3, t).normalized()
+			# Modulul sta pe tangenta LINIEI PERETELUI, nu a axei: in palnie
+			# cele doua difera, iar capetele modulului ieseau spre drum.
+			var tang: Vector3 = pts[seg + 1] - pts[seg]
+			tang.y = 0.0
+			var fwv: Vector3 = tang.normalized()
 			var d := {"fw": fwv, "side": Vector3(fwv.z, 0.0, -fwv.x),
 				"hw": lerpf(float(fa0["hw"]), float(fa1["hw"]), t)}
 			var w: float = float(d["hw"]) + SHOULDER
@@ -165,6 +232,28 @@ func _ready() -> void:
 					near_slot = true
 			bay_idx += 1
 			if near_slot:
+				# Langa lacas nu punem modul (vechiul lacas e piesa lui), dar
+				# golul din spatele lui trebuie inchis: pe main il umpleau
+				# peretii/poalele/grohotisul vechi, iar fara ei masinile intrau
+				# dupa lacas (ProbeRace: blocaje la 0.721, lat 10). Doar cutie,
+				# trasa inapoi SLOT_BOX_BACK ca sa nu intre in nisa rotii.
+				var zs: Vector3 = -(d["side"] as Vector3) * sgn
+				filler += 1
+				emit_body.call("g2zid_lacas_%d" % filler,
+					p + zs * (FACE_BULGE - ZID_SIZE.z * 0.5 - SLOT_BOX_BACK)
+					+ Vector3.UP * (ZID_SIZE.y * 0.5 - 1.0),
+					Basis((d["fw"] as Vector3) * sgn, Vector3.UP, zs))
+				continue
+			# Grila de 4 m ramane ancorata la T0 pe ambele parti (pornita mai
+			# tarziu, se muta o cutie in gura lacasului: 35 de blocaje la 0.720);
+			# pe partea ocolului doar sarim modulele dinaintea nasului.
+			if sgn < 0.0 and float(i0 + seg) + t < T0_OCOL_SIDE * float(n):
+				continue
+			# Capetele modulului si varful stalpului (spre ax), plus spatele.
+			var fwn: Vector3 = d["fw"]
+			var tow: Vector3 = -(d["side"] as Vector3) * sgn
+			if in_other_route.call([p, p + fwn * 2.15, p - fwn * 2.15,
+					p + tow * FACE_BULGE, p - tow * 2.0]):
 				continue
 			# +Z al piesei priveste axul: Z = -side*sgn; X = fw*sgn (baza dreapta).
 			var zf: Vector3 = -(d["side"] as Vector3) * sgn
@@ -177,7 +266,39 @@ func _ready() -> void:
 				last_niche = bay_idx
 			counter += 1
 			var tag := "%d" % counter
-			emit.call("g2perete_" + tag, "niche" if niche else "bay", p, b, "hull")
+			emit.call("g2perete_" + tag, "niche" if niche else "bay", p, b, "none")
+			var cb := Basis(xf, Vector3.UP, zf)
+			# Langa un lacas cutia ar intra cu capatul (ZID_SIZE.x/2) in trecerea
+			# rotii de moara (ProbeRace: blocaje la 0.720 pe doua cutii); acolo
+			# lacasul vechi isi are coliziunea lui, deci peretele ramane doar vizual.
+			var box_clear := true
+			for sl: Vector3 in slots:
+				if BOX_SKIP_NEAR_SLOT and Vector2(sl.x - p.x, sl.z - p.z).length() < SLOT_CLEAR + ZID_SIZE.x * 0.5:
+					box_clear = false
+			# Cutia (ZID_SIZE) are fata dinspre drum pe varful stalpilor.
+			if box_clear:
+				emit_body.call("g2zid_" + tag,
+					p + zf * (FACE_BULGE - ZID_SIZE.z * 0.5) + Vector3.UP * (ZID_SIZE.y * 0.5 - 1.0), cb)
+			if first_bay and DEFLECTOR and sgn > 0.0:
+				# Deflectorul de la gura tubului: aceeasi cutie, in amonte,
+				# rotita spre exterior, ca masina venita larg din palnie sa
+				# alunece pe ea in loc sa loveasca frontal capatul peretelui.
+				first_bay = false
+				var fwd: Vector3 = d["fw"]
+				var up_end: Vector3 = p - fwd * (BAY_LEN * 0.5)
+				# Spre amonte si putin spre exterior (departe de ax).
+				var dir: Vector3 = (-fwd * cos(DEFLECT_ANGLE) - zf * sin(DEFLECT_ANGLE)).normalized()
+				var nrm: Vector3 = dir.cross(Vector3.UP)
+				var xax := dir
+				if nrm.dot(zf) < 0.0:
+					xax = -dir
+					nrm = xax.cross(Vector3.UP)
+				var db := Basis(xax, Vector3.UP, nrm)
+				var dc: Vector3 = up_end + dir * (ZID_SIZE.x * 0.5 - 0.3)
+				if not in_other_route.call([dc, dc + dir * 2.15, dc - dir * 2.15]):
+					emit_body.call("g2zid_gura_" + tag,
+						up_end + dir * (ZID_SIZE.x * 0.5 - 0.3) + nrm * (FACE_BULGE - ZID_SIZE.z * 0.5)
+							+ Vector3.UP * (ZID_SIZE.y * 0.5 - 1.0), db)
 			var vb := Basis(b.x, b.y, b.z * (w / VAULT_REF_SPAN))
 			emit.call("g2bolta_" + tag, "vault", p, vb, "none")
 			placed.append({"p": p, "b": b, "w": w})
@@ -201,7 +322,7 @@ func _ready() -> void:
 				var bb := Basis(Vector3.UP, _hash(bay_idx, k, 7) * TAU) \
 					.scaled(Vector3.ONE * (0.85 + 0.3 * _hash(bay_idx, k, 8)))
 				emit.call("g2bolovan_%s_%d" % [tag, k], key, bp, bb,
-					"hull" if key == "boulder_c" else "none")
+					"none")
 		wall_lines[sgn] = placed
 
 	# Grinda peste poarta cu roata, in locul lespezii `buiandrugRoata`.
@@ -237,7 +358,7 @@ func _ready() -> void:
 		if best < i0 or best > i1:
 			continue
 		var d: Dictionary = frame.call(best)
-		var face: float = float(d["hw"]) + SHOULDER - 0.45
+		var face: float = float(d["hw"]) + SHOULDER - FACE_BULGE
 		if bd > face - TORCH_MIN_GAP:
 			var c: Vector3 = d["c"]
 			var dir := Vector3(tp.x - c.x, 0.0, tp.z - c.z).normalized()

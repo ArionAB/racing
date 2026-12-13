@@ -44,6 +44,13 @@ const MARKS: Dictionary = {"": "[   ]", "pastrez": "[ok ]", "inlocuiesc": "[ X ]
 const VERDICT_NAMES: Dictionary = {"pastrez": "PASTREZ", "inlocuiesc": "INLOCUIESC",
 	"reglat": "DE REGLAT", "vreau": "VREAU SUNET", "las_mut": "LAS MUT", "ales": "IL ALEG",
 	"respins": "RESPINS"}
+## Sursa sunetelor VECHI (sintetizate din cod). Dezvoltatorul le inlocuieste pe toate cu sunete
+## generate (13 dec 2026), deci tonomatul arata la fiecare cat de departe e inlocuirea.
+const OLD_SOURCE := "tools/generate_sfx"
+const STATE_TAGS: Dictionary = {"ai": "ELEVENLABS", "ales": "VECHI -> AI ales",
+	"neales": "VECHI -> AI de ales", "fara": "VECHI -> fara candidat"}
+const STATE_COLORS: Dictionary = {"ai": Color(0.55, 0.95, 0.6), "ales": Color(0.6, 0.85, 1.0),
+	"neales": Color(1.0, 0.85, 0.45), "fara": Color(0.62, 0.62, 0.66)}
 const VOICES: int = 8
 
 var _categories: Array = []
@@ -62,6 +69,8 @@ var _sweep: Tween
 var _last_level: int = 1
 ## Streamurile candidatilor, incarcate de pe disc la prima ascultare (cale -> AudioStream).
 var _candidate_streams: Dictionary = {}
+## Candidatii fiecarui sunet sau loc mut: cheia randului -> indici in `_rows`.
+var _cands_for: Dictionary = {}
 
 var _list: ItemList
 var _cat_filter: OptionButton
@@ -184,9 +193,10 @@ func _load_candidates() -> void:
 	var ids := DirAccess.get_directories_at(root)
 	ids.sort()
 	for id_dir in ids:
-		var files := DirAccess.get_files_at(root.path_join(id_dir))
-		files.sort()
-		for f in files:
+		var files: Array = Array(DirAccess.get_files_at(root.path_join(id_dir)))
+		# ordine naturala: v2 inaintea lui v10
+		files.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+		for f: String in files:
 			if not (f.get_extension().to_lower() in ["mp3", "wav", "ogg"]):
 				continue
 			var path := root.path_join(id_dir).path_join(f)
@@ -199,6 +209,44 @@ func _load_candidates() -> void:
 			_rows.append({"key": "candidat:%s/%s" % [id_dir, f], "tip": "candidat",
 				"cat": "candidati", "nume": f.get_basename(), "piste": [],
 				"data": {"cale": path, "id": String(id_dir), "fisa": sheet}})
+			# ce inlocuieste: fisierele din `pentru` (sau un loc mut), altfel sunetul cu numele id-ului
+			var targets: PackedStringArray = []
+			for part in String(sheet.get("pentru", "")).split(",", false):
+				targets.append(part.strip_edges())
+			if targets.is_empty():
+				targets.append(String(id_dir) + ".wav")
+			for t in targets:
+				if not _cands_for.has(t):
+					_cands_for[t] = []
+				(_cands_for[t] as Array).append(_rows.size() - 1)
+
+
+## Unde a ajuns inlocuirea unui sunet sau umplerea unui loc mut: "ai" = fisierul din joc vine deja
+## din ElevenLabs, "ales" = are un candidat ales, "neales" = are candidati dar niciunul ales,
+## "fara" = n-are niciun candidat.
+func _replacement_state(row: Dictionary) -> String:
+	var d: Dictionary = row["data"]
+	if String(row["tip"]) == "sunet" and not String(d["sursa"]).begins_with(OLD_SOURCE):
+		return "ai"
+	var cands: Array = _cands_for.get(String(row["key"]), [])
+	if cands.is_empty():
+		return "fara"
+	for i: int in cands:
+		if _verdict_of(_rows[i]) == "ales":
+			return "ales"
+	return "neales"
+
+
+## Candidatii unui sunet, pe scurt: cei alesi pe nume, altfel cati sunt.
+func _replacement_text(row: Dictionary) -> String:
+	var cands: Array = _cands_for.get(String(row["key"]), [])
+	var chosen: PackedStringArray = []
+	for i: int in cands:
+		if _verdict_of(_rows[i]) == "ales":
+			chosen.append(String(_rows[i]["nume"]))
+	if not chosen.is_empty():
+		return "AI ales: " + ", ".join(chosen)
+	return "niciun candidat AI" if cands.is_empty() else "%d candidati AI, niciunul ales" % cands.size()
 
 
 func _candidate_stream(path: String) -> AudioStream:
@@ -309,7 +357,9 @@ func _build_ui() -> void:
 	_verdict_filter = OptionButton.new()
 	for pair: Array in [["", "Orice verdict"], ["-", "Netriate"], ["pastrez", "PASTREZ"],
 			["inlocuiesc", "INLOCUIESC"], ["reglat", "DE REGLAT"], ["vreau", "VREAU SUNET"],
-			["las_mut", "LAS MUT"], ["ales", "IL ALEG"], ["respins", "RESPINS"]]:
+			["las_mut", "LAS MUT"], ["ales", "IL ALEG"], ["respins", "RESPINS"],
+			["~fara", "VECHI: fara candidat AI"], ["~neales", "VECHI: AI de ales"],
+			["~ales", "VECHI: AI ales"], ["~ai", "Deja din ElevenLabs"]]:
 		_verdict_filter.add_item(String(pair[1]))
 		_verdict_filter.set_item_metadata(_verdict_filter.item_count - 1, String(pair[0]))
 	_verdict_filter.item_selected.connect(_on_filter)
@@ -399,6 +449,10 @@ func _row_label(row: Dictionary) -> String:
 		if snd != null:
 			text += "   %.2f s%s" % [snd.get_length(),
 				"  (bucla)" if bool((row["data"] as Dictionary)["bucla"]) else ""]
+		text += "    %s" % STATE_TAGS[_replacement_state(row)]
+	elif String(row["tip"]) == "mut":
+		if _cands_for.has(String(row["key"])):
+			text += "    -> %s" % _replacement_text(row)
 	elif String(row["tip"]) == "candidat":
 		text = "%s  AI: %s" % [MARKS.get(_verdict_of(row), "[   ]"), row["nume"]]
 	return text
@@ -417,28 +471,30 @@ func _refill() -> void:
 		if track != "" and not (row["piste"] as Array).has(track):
 			continue
 		var v := _verdict_of(row)
-		if (verdict == "-" and v != "") or (verdict != "" and verdict != "-" and v != verdict):
+		if verdict.begins_with("~"):
+			# filtrele de stare: cat de departe e inlocuirea sunetelor vechi
+			if String(row["tip"]) != "sunet" or _replacement_state(row) != verdict.trim_prefix("~"):
+				continue
+		elif (verdict == "-" and v != "") or (verdict != "" and verdict != "-" and v != verdict):
 			continue
 		_shown.append(i)
 		_list.add_item(_row_label(row))
+		if String(row["tip"]) == "sunet":
+			_list.set_item_custom_fg_color(_list.item_count - 1, STATE_COLORS[_replacement_state(row)])
 	_update_progress()
 
 
+## Numaratoarea de sus: cate din sunetele jocului vin deja din ElevenLabs si unde stau celelalte.
 func _update_progress() -> void:
-	var done := 0
-	var replace := 0
+	var counts := {"ai": 0, "ales": 0, "neales": 0, "fara": 0}
 	var total := 0
 	for row in _rows:
 		if String(row["tip"]) != "sunet":
 			continue
 		total += 1
-		var v := _verdict_of(row)
-		if v != "":
-			done += 1
-		if v == "inlocuiesc":
-			replace += 1
-	_progress.text = "Triate %d din %d sunete · de inlocuit %d · in lista %d" % [
-		done, total, replace, _shown.size()]
+		counts[_replacement_state(row)] += 1
+	_progress.text = "%d sunete: din ElevenLabs %d · vechi cu AI ales %d · cu AI de ales %d · fara candidat %d · in lista %d" % [
+		total, counts["ai"], counts["ales"], counts["neales"], counts["fara"], _shown.size()]
 
 
 func _on_filter(_i: int) -> void:
@@ -481,7 +537,9 @@ func _show(row_index: int) -> void:
 			"BUCLA (se opreste cu Stop)" if bool(d["bucla"]) else "o data",
 			d["bus"], _range_text(db), _range_text(pitch),
 			"nicio pista" if tracks.is_empty() else ", ".join(PackedStringArray(tracks))]
-		_code.text = "Cod: %s      Generat de: %s · %s" % [d["cod"], d["sursa"], d["licenta"]]
+		_code.text = "%s  ·  %s\nCod: %s      Generat de: %s · %s" % [
+			"DIN ELEVENLABS" if _replacement_state(row) == "ai" else "SUNET VECHI, sintetizat din cod",
+			_replacement_text(row), d["cod"], d["sursa"], d["licenta"]]
 		_button("B  Brut (fisierul)", _play_raw, _play_box)
 		for i in LEVELS.size():
 			_button("%s  Ca in joc: %s" % ["ZXC"[i], String((LEVELS[i] as Array)[0]).to_lower()],

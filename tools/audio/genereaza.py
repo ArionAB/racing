@@ -184,7 +184,10 @@ def main() -> None:
         if doar and s["id"] not in doar:
             continue
         n = args.variante or int(s.get("variante", 3))
-        for v in range(1, n + 1):
+        # `prima_varianta`: o runda noua de variante (prompt rescris) continua numerotarea, ca
+        # verdictele date pe runda veche sa nu se lipeasca de fisiere noi cu acelasi nume
+        prima = int(s.get("prima_varianta", 1))
+        for v in range(prima, prima + n):
             fisier = iesire / s["id"] / f"{s['id']}_v{v}.{ext}"
             if fisier.exists():
                 continue

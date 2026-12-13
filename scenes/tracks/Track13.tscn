@@ -62,6 +62,14 @@
 [ext_resource type="PackedScene" uid="uid://i4hg6bfwqtkc" path="res://assets/models/cappadocia/structures/millstone_door.glb" id="millstone_door"]
 [ext_resource type="PackedScene" uid="uid://njat5wghuxbj" path="res://assets/models/cappadocia/structures/millstone_slot.glb" id="millstone_slot"]
 [ext_resource type="PackedScene" uid="uid://dha7jsoirc1vl" path="res://assets/models/cappadocia/structures/vent_shaft.glb" id="vent_shaft"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_wall_bay.glb" id="g2_bay"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_wall_niche.glb" id="g2_niche"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_vault_haunch.glb" id="g2_vault"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_boulder_a.glb" id="g2_boulder_a"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_boulder_b.glb" id="g2_boulder_b"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_boulder_c.glb" id="g2_boulder_c"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_pot.glb" id="g2_pot"]
+[ext_resource type="PackedScene" path="res://assets/models/cappadocia/grota/cave_timber_lintel.glb" id="g2_lintel"]
 
 [sub_resource type="Curve3D" id="Curve3D_cappadocia"]
 closed = true
@@ -12064,12 +12072,12 @@ omni_range = 13.0
 omni_attenuation = 1.6
 
 [node name="tortaGat_373" parent="DecorManual/F3_Gat" unique_id=874873517 instance=ExtResource("40_torch")]
-transform = Transform3D(0.474328, 0, 0.880348, 0, 1, 0, -0.880348, 0, 0.474328, -331.4261, 12.696321, -95.96719)
+transform = Transform3D(0.474328, 0, 0.880348, 0, 1, 0, -0.880348, 0, 0.474328, -328.3068, 12.6963, -94.2866)
 metadata/coliziune = "none"
 metadata/lumina = "30|4.5|#FFB061"
 
 [node name="focTorta_374" type="OmniLight3D" parent="DecorManual/F3_Gat" unique_id=1731453253]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -331.4261, 14.796321, -95.96719)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -328.3068, 14.7963, -94.2866)
 light_color = Color(1, 0.706, 0.42, 1)
 light_energy = 4.2
 light_specular = 0.2
@@ -12087,10 +12095,6 @@ metadata/coliziune = "hull"
 transform = Transform3D(0.497, 0, 0.868, 0, 1, 0, -0.868, 0, 0.497, -314.0294, 12.78, -101.0579)
 metadata/coliziune = "hull"
 
-[node name="buiandrugRoata_3020" parent="DecorManual/F3_Gat" unique_id=258890559 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-3.2984, 0, 1.2922, 0, 1.2, 0, -1.8886, 0, -2.2568, -319.22, 17.78, -104.03)
-metadata/coliziune = "none"
-
 [node name="nasOcol_3021" parent="DecorManual/F3_Gat" unique_id=272213949 instance=ExtResource("hall_alcove")]
 transform = Transform3D(-1.769183, 0, -0.932315, 0, 2, 0, 0.932315, 0, -1.769183, -313.9563, 12.91, -124.6964)
 metadata/coliziune = "none"
@@ -12100,12 +12104,12 @@ transform = Transform3D(-1.950201, 0, -0.442649, 0, 2, 0, 0.442649, 0, -1.950201
 metadata/coliziune = "none"
 
 [node name="tortaFata_3002" parent="DecorManual/F3_Gat" unique_id=1170618389 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -313.4506, 12.84, -107.2874)
+transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -313.8728, 12.8400, -107.5695)
 metadata/coliziune = "none"
 metadata/lumina = "30|4.5|#FFB061"
 
 [node name="focFata_3003" type="OmniLight3D" parent="DecorManual/F3_Gat" unique_id=687181464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.4506, 14.94, -107.2874)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.8728, 14.9400, -107.5695)
 light_color = Color(1, 0.706, 0.42, 1)
 light_energy = 4.0
 light_specular = 0.2
@@ -12116,12 +12120,12 @@ omni_range = 12.0
 omni_attenuation = 1.6
 
 [node name="tortaFata_3004" parent="DecorManual/F3_Gat" unique_id=1452566353 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -319.3054, 12.84, -110.7486)
+transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -318.8581, 12.8400, -110.5165)
 metadata/coliziune = "none"
 metadata/lumina = "30|4.5|#FFB061"
 
 [node name="focFata_3005" type="OmniLight3D" parent="DecorManual/F3_Gat" unique_id=550772439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -319.3054, 14.94, -110.7486)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -318.8581, 14.9400, -110.5165)
 light_color = Color(1, 0.706, 0.42, 1)
 light_energy = 4.0
 light_specular = 0.2
@@ -12132,12 +12136,12 @@ omni_range = 12.0
 omni_attenuation = 1.6
 
 [node name="tortaZid_3006" parent="DecorManual/F3_Gat" unique_id=1776911447 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.533, 0, -0.846, 0, 1, 0, 0.846, 0, -0.533, -318.1856, 12.91, -118.7338)
+transform = Transform3D(-0.533, 0, -0.846, 0, 1, 0, 0.846, 0, -0.533, -315.4409, 12.9100, -116.2617)
 metadata/coliziune = "none"
 metadata/lumina = "30|4.5|#FFB061"
 
 [node name="focZid_3007" type="OmniLight3D" parent="DecorManual/F3_Gat" unique_id=220581532]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -318.1856, 15.01, -118.7338)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -315.4409, 15.0100, -116.2617)
 light_color = Color(1, 0.706, 0.42, 1)
 light_energy = 4.0
 light_specular = 0.2
@@ -12185,69 +12189,6 @@ metadata/lumina = "30|4.5|#FFB061"
 
 [node name="lumanare_3014" parent="DecorManual/F3_Gat" unique_id=1495996818 instance=ExtResource("40_torch")]
 transform = Transform3D(-0.625, 0, -0.781, 0, 1, 0, 0.781, 0, -0.625, -296.619, 13.05, -127.939)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3030" parent="DecorManual/F3_Gat" unique_id=402531290 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.870367, 0, 1.575854, 0, 1.8, 0, -1.574061, 0, 0.870524, -302.2098, 12.97, -118.6541)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3031" parent="DecorManual/F3_Gat" unique_id=1945095833 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.558, 0, -0.83, 0, 1, 0, 0.829, 0, -0.558, -302.7908, 12.99, -119.0447)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3032" parent="DecorManual/F3_Gat" unique_id=635272679 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.063288, 0, 1.452166, 0, 1.8, 0, -1.452166, 0, 1.063288, -305.0543, 12.91, -114.0653)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3033" parent="DecorManual/F3_Gat" unique_id=1083887296 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.533, 0, -0.846, 0, 1, 0, 0.846, 0, -0.533, -305.6466, 12.93, -114.4384)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3034" parent="DecorManual/F3_Gat" unique_id=1404067961 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.749183, 0, 1.637079, 0, 1.8, 0, -1.637079, 0, 0.749183, -308.3405, 12.84, -108.8559)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3035" parent="DecorManual/F3_Gat" unique_id=1372185558 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -308.9432, 12.86, -109.2122)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3036" parent="DecorManual/F3_Gat" unique_id=1832543292 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.027368, 0, 1.478485, 0, 1.8, 0, -1.478485, 0, 1.027368, -311.6778, 12.78, -103.1116)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3037" parent="DecorManual/F3_Gat" unique_id=1609043664 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.497, 0, -0.868, 0, 1, 0, 0.868, 0, -0.497, -312.2855, 12.8, -103.4595)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3038" parent="DecorManual/F3_Gat" unique_id=369229029 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.073179, 0, -1.445541, 0, 1.8, 0, 1.445541, 0, -1.073179, -320.2163, 12.84, -116.2833)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3039" parent="DecorManual/F3_Gat" unique_id=109049547 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.509, 0, -0.861, 0, 1, 0, 0.861, 0, -0.509, -319.6136, 12.86, -115.927)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3040" parent="DecorManual/F3_Gat" unique_id=586079848 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.783433, 0, -1.620998, 0, 1.8, 0, 1.620998, 0, -0.783433, -323.805, 12.78, -110.113)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3041" parent="DecorManual/F3_Gat" unique_id=1284690755 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.497, 0, -0.868, 0, 1, 0, 0.868, 0, -0.497, -323.1974, 12.8, -109.7651)
-metadata/coliziune = "none"
-metadata/lumina = "30|4.5|#FFB061"
-
-[node name="nisaAdanca_3042" parent="DecorManual/F3_Gat" unique_id=1710289456 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.027368, 0, -1.478485, 0, 1.8, 0, 1.478485, 0, -1.027368, -327.5822, 12.78, -103.5162)
-metadata/coliziune = "none"
-
-[node name="lumanareNisa_3043" parent="DecorManual/F3_Gat" unique_id=2068935652 instance=ExtResource("40_torch")]
-transform = Transform3D(-0.497, 0, -0.868, 0, 1, 0, 0.868, 0, -0.497, -326.9746, 12.8, -103.1683)
 metadata/coliziune = "none"
 metadata/lumina = "30|4.5|#FFB061"
 
@@ -12353,1006 +12294,6 @@ metadata/coliziune = "mesh"
 [node name="tavangat_520" parent="DecorManual/F3_Gat" unique_id=911477290 instance=ExtResource("hall_alcove")]
 transform = Transform3D(3.581944, 1.184036, 0, 0, 0, 2, 1.110034, -3.82074, 0, -324.3359, 23.0466, -64.2519)
 metadata/coliziune = "mesh"
-
-[node name="peretegat_522" parent="DecorManual/F3_Gat" unique_id=1515527726 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.777413, 0, -1.758296, 0, 2.50016, 0, 1.758296, 0, -1.777413, -317.19296, 20.72491, -125.39384)
-metadata/coliziune = "hull"
-
-[node name="peretegat_524" parent="DecorManual/F3_Gat" unique_id=1423167063 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.288598, 0, 2.277947, 0, 2.61716, 0, -2.277947, 0, 1.288598, -297.86108, 12.924911, -113.30589)
-metadata/coliziune = "hull"
-
-[node name="peretegat_525" parent="DecorManual/F3_Gat" unique_id=638226835 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.839852, 0, 2.171956, 0, 2.84648, 0, -2.171956, 0, 1.839852, -298.70898, 20.72491, -113.83606)
-metadata/coliziune = "hull"
-
-[node name="poalagat_526" parent="DecorManual/F3_Gat" unique_id=1038615232 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.37845, 0, 2.204512, 0, 2.6, 0, -2.204512, 0, 1.37845, -302.90604, 12.924911, -116.46042)
-metadata/coliziune = "hull"
-
-[node name="peretegat_528" parent="DecorManual/F3_Gat" unique_id=1235122105 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.114368, 0, -2.614194, 0, 2.8418, 0, 2.614194, 0, -1.114368, -323.80737, 20.6684, -120.88096)
-metadata/coliziune = "hull"
-
-[node name="poalagat_529" parent="DecorManual/F3_Gat" unique_id=622484719 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.378773, 0, -2.204311, 0, 2.6, 0, 2.204311, 0, -1.378773, -319.6107, 12.8684, -118.25599)
-metadata/coliziune = "none"
-
-[node name="peretegat_530" parent="DecorManual/F3_Gat" unique_id=1202215814 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.252624, 0, 2.152909, 0, 2.4908, 0, -2.152909, 0, 1.252624, -303.12076, 12.8684, -107.94171)
-metadata/coliziune = "hull"
-
-[node name="peretegat_531" parent="DecorManual/F3_Gat" unique_id=1716156109 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.783257, 0, 2.054032, 0, 2.72012, 0, -2.054032, 0, 1.783257, -303.96857, 20.6684, -108.47201)
-metadata/coliziune = "hull"
-
-[node name="poalagat_532" parent="DecorManual/F3_Gat" unique_id=56402394 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.378772, 0, 2.204311, 0, 2.6, 0, -2.204311, 0, 1.378772, -306.80875, 12.8684, -110.2485)
-metadata/coliziune = "hull"
-
-[node name="peretegat_533" parent="DecorManual/F3_Gat" unique_id=231287757 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.397081, 0, -2.056443, 0, 2.48612, 0, 2.056443, 0, -1.397081, -326.55914, 12.82552, -115.18346)
-metadata/coliziune = "hull"
-
-[node name="peretegat_534" parent="DecorManual/F3_Gat" unique_id=1939052140 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.019164, 0, -2.516927, 0, 2.71544, 0, 2.516927, 0, -1.019164, -325.69568, 20.625519, -114.67901)
-metadata/coliziune = "hull"
-
-[node name="poalagat_535" parent="DecorManual/F3_Gat" unique_id=414330483 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.311568, 0, -2.244948, 0, 2.6, 0, 2.244948, 0, -1.311568, -322.80316, 12.82552, -112.989105)
-metadata/coliziune = "hull"
-
-[node name="peretegat_536" parent="DecorManual/F3_Gat" unique_id=116703397 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.379627, 0, 2.473731, 0, 2.83244, 0, -2.473731, 0, 1.379627, -307.39075, 12.82552, -103.98469)
-metadata/coliziune = "hull"
-
-[node name="peretegat_537" parent="DecorManual/F3_Gat" unique_id=1870643368 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.664478, 0, 1.989247, 0, 2.59376, 0, -1.989247, 0, 1.664478, -308.25418, 20.625519, -104.489136)
-metadata/coliziune = "hull"
-
-[node name="poalagat_538" parent="DecorManual/F3_Gat" unique_id=1749885323 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.311568, 0, 2.244947, 0, 2.6, 0, -2.244947, 0, 1.311568, -309.7652, 12.82552, -105.37192)
-metadata/coliziune = "hull"
-
-[node name="peretegat_539" parent="DecorManual/F3_Gat" unique_id=1793454593 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.583796, 0, -2.342609, 0, 2.82776, 0, 2.342609, 0, -1.583796, -328.18945, 12.784868, -109.0952)
-metadata/coliziune = "hull"
-
-[node name="peretegat_540" parent="DecorManual/F3_Gat" unique_id=1320369168 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.966333, 0, -2.401986, 0, 2.58908, 0, 2.401986, 0, -0.966333, -327.3189, 20.58487, -108.60311)
-metadata/coliziune = "hull"
-
-[node name="poalagat_541" parent="DecorManual/F3_Gat" unique_id=1963148685 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.279442, 0, -2.263411, 0, 2.6, 0, 2.263411, 0, -1.279442, -325.79547, 12.784868, -107.74194)
-metadata/coliziune = "hull"
-
-[node name="peretegat_542" parent="DecorManual/F3_Gat" unique_id=58063510 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.312755, 0, 2.366336, 0, 2.70608, 0, -2.366336, 0, 1.312755, -307.47055, 12.784868, -97.383385)
-metadata/coliziune = "hull"
-
-[node name="peretegat_543" parent="DecorManual/F3_Gat" unique_id=786979690 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.579125, 0, 1.895897, 0, 2.4674, 0, -1.895897, 0, 1.579125, -308.3411, 20.58487, -97.87548)
-metadata/coliziune = "hull"
-
-[node name="poalagat_544" parent="DecorManual/F3_Gat" unique_id=712495619 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.279442, 0, 2.263411, 0, 2.6, 0, -2.263411, 0, 1.279442, -312.65027, 12.784868, -100.31134)
-metadata/coliziune = "hull"
-
-[node name="peretegat_545" parent="DecorManual/F3_Gat" unique_id=329752278 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.56112, 0, -2.204646, 0, 2.7014, 0, 2.204646, 0, -1.56112, -335.52936, 12.720834, -102.744156)
-metadata/coliziune = "hull"
-
-[node name="peretegat_546" parent="DecorManual/F3_Gat" unique_id=107460720 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.968422, 0, -2.264321, 0, 2.46272, 0, 2.264321, 0, -0.968422, -334.6636, 20.520834, -102.24368)
-metadata/coliziune = "hull"
-
-[node name="poalagat_547" parent="DecorManual/F3_Gat" unique_id=1282766737 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.301229, 0, -2.250956, 0, 2.6, 0, 2.250956, 0, -1.301229, -330.37814, 12.720834, -99.76635)
-metadata/coliziune = "hull"
-
-[node name="peretegat_548" parent="DecorManual/F3_Gat" unique_id=410382124 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.300003, 0, 2.228216, 0, 2.57972, 0, -2.228216, 0, 1.300003, -313.53925, 12.720834, -90.03215)
-metadata/coliziune = "hull"
-
-[node name="peretegat_549" parent="DecorManual/F3_Gat" unique_id=21685180 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.844082, 0, 2.118978, 0, 2.80904, 0, -2.118978, 0, 1.844082, -314.405, 20.520834, -90.53262)
-metadata/coliziune = "hull"
-
-[node name="poalagat_550" parent="DecorManual/F3_Gat" unique_id=173376663 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.301229, 0, 2.250956, 0, 2.6, 0, -2.250956, 0, 1.301229, -317.30527, 12.720834, -92.209206)
-metadata/coliziune = "hull"
-
-[node name="peretegat_551" parent="DecorManual/F3_Gat" unique_id=1828070155 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.403645, 0, -2.158845, 0, 2.57504, 0, 2.158845, 0, -1.403645, -337.1107, 12.6831, -96.5432)
-metadata/coliziune = "hull"
-
-[node name="peretegat_552" parent="DecorManual/F3_Gat" unique_id=99740339 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.999714, 0, -2.620116, 0, 2.80436, 0, 2.620116, 0, -0.999714, -336.22028, 20.4831, -96.08808)
-metadata/coliziune = "hull"
-
-[node name="poalagat_553" parent="DecorManual/F3_Gat" unique_id=1793131526 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.183305, 0, -2.315122, 0, 2.6, 0, 2.315122, 0, -1.183305, -333.2373, 12.6831, -94.56344)
-metadata/coliziune = "hull"
-
-[node name="peretegat_554" parent="DecorManual/F3_Gat" unique_id=504256192 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.151375, 0, 2.166405, 0, 2.45336, 0, -2.166405, 0, 1.151375, -317.3431, 12.6831, -86.4396)
-metadata/coliziune = "hull"
-
-[node name="peretegat_555" parent="DecorManual/F3_Gat" unique_id=998368170 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.732355, 0, 2.58078, 0, 2.68268, 0, -2.58078, 0, 0.732355, -318.23355, 20.4831, -86.894714)
-metadata/coliziune = "hull"
-
-[node name="poalagat_556" parent="DecorManual/F3_Gat" unique_id=1968227107 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.183305, 0, 2.315122, 0, 2.6, 0, -2.315122, 0, 1.183305, -319.7918, 12.6831, -87.69117)
-metadata/coliziune = "hull"
-
-[node name="peretegat_557" parent="DecorManual/F3_Gat" unique_id=670173616 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.278791, 0, -2.088235, 0, 2.44868, 0, 2.088235, 0, -1.278791, -339.01434, 12.631871, -88.86167)
-metadata/coliziune = "hull"
-
-[node name="peretegat_558" parent="DecorManual/F3_Gat" unique_id=412227942 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.886692, 0, -2.526947, 0, 2.678, 0, 2.526947, 0, -0.886692, -338.10684, 20.431871, -88.44164)
-metadata/coliziune = "hull"
-
-[node name="poalagat_559" parent="DecorManual/F3_Gat" unique_id=1421513418 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.092062, 0, -2.359534, 0, 2.6, 0, 2.359534, 0, -1.092062, -336.51868, 12.631871, -87.706604)
-metadata/coliziune = "hull"
-
-[node name="peretegat_560" parent="DecorManual/F3_Gat" unique_id=1971824335 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.24452, 0, 2.502638, 0, 2.795, 0, -2.502638, 0, 1.24452, -317.41553, 12.631871, -78.8651)
-metadata/coliziune = "hull"
-
-[node name="peretegat_561" parent="DecorManual/F3_Gat" unique_id=1599140990 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.631135, 0, 2.477184, 0, 2.55632, 0, -2.477184, 0, 0.631135, -318.32306, 20.431871, -79.285126)
-metadata/coliziune = "hull"
-
-[node name="poalagat_562" parent="DecorManual/F3_Gat" unique_id=697404454 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.092062, 0, 2.359534, 0, 2.6, 0, -2.359534, 0, 1.092062, -322.81525, 12.631871, -81.36424)
-metadata/coliziune = "hull"
-
-[node name="peretegat_563" parent="DecorManual/F3_Gat" unique_id=1075856078 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.363142, 0, -2.434693, 0, 2.79032, 0, 2.434693, 0, -1.363142, -344.59253, 12.589495, -84.150925)
-metadata/coliziune = "hull"
-
-[node name="peretegat_564" parent="DecorManual/F3_Gat" unique_id=975457916 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.750158, 0, -2.438879, 0, 2.55164, 0, 2.438879, 0, -0.750158, -343.66473, 20.389496, -83.77778)
-metadata/coliziune = "hull"
-
-[node name="poalagat_565" parent="DecorManual/F3_Gat" unique_id=1588632052 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.970183, 0, -2.412207, 0, 2.6, 0, 2.412207, 0, -0.970183, -339.07227, 12.589495, -81.930695)
-metadata/coliziune = "hull"
-
-[node name="peretegat_566" parent="DecorManual/F3_Gat" unique_id=28137212 instance=ExtResource("hall_alcove")]
-transform = Transform3D(1.094009, 0, 2.434088, 0, 2.66864, 0, -2.434088, 0, 1.094009, -321.0271, 12.589495, -74.67298)
-metadata/coliziune = "hull"
-
-[node name="peretegat_567" parent="DecorManual/F3_Gat" unique_id=532326262 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.60524, 0, 2.834053, 0, 2.89796, 0, -2.834053, 0, 0.60524, -321.9549, 20.389496, -75.04613)
-metadata/coliziune = "hull"
-
-[node name="poalagat_568" parent="DecorManual/F3_Gat" unique_id=1220524729 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.970183, 0, 2.412207, 0, 2.6, 0, -2.412207, 0, 0.970183, -325.06293, 12.589495, -76.29617)
-metadata/coliziune = "hull"
-
-[node name="peretegat_569" parent="DecorManual/F3_Gat" unique_id=1286102199 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.135918, 0, -2.409642, 0, 2.66396, 0, 2.409642, 0, -1.135918, -346.91702, 12.54656, -77.53126)
-metadata/coliziune = "hull"
-
-[node name="peretegat_570" parent="DecorManual/F3_Gat" unique_id=1961145904 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.655408, 0, -2.818069, 0, 2.89328, 0, 2.818069, 0, -0.655408, -344.43356, 20.346561, -76.761635)
-metadata/coliziune = "hull"
-
-[node name="poalagat_571" parent="DecorManual/F3_Gat" unique_id=1978229033 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.769622, 0, -2.483482, 0, 2.6, 0, 2.483482, 0, -0.769622, -341.23367, 12.54656, -75.770004)
-metadata/coliziune = "hull"
-
-[node name="peretegat_572" parent="DecorManual/F3_Gat" unique_id=1741908984 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.877736, 0, 2.385952, 0, 2.54228, 0, -2.385952, 0, 0.877736, -322.65533, 12.54656, -70.01264)
-metadata/coliziune = "hull"
-
-[node name="peretegat_573" parent="DecorManual/F3_Gat" unique_id=143877358 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.38816, 0, 2.744285, 0, 2.7716, 0, -2.744285, 0, 0.38816, -325.13882, 20.346561, -70.782265)
-metadata/coliziune = "hull"
-
-[node name="poalagat_574" parent="DecorManual/F3_Gat" unique_id=1768633769 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.769622, 0, 2.483482, 0, 2.6, 0, -2.483482, 0, 0.769622, -326.8104, 12.54656, -71.30028)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_578" parent="DecorManual/F3_Gat" unique_id=1270130632 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.118097, 0.009587, 0.937906, -0.07649, 0.94226, 0, -0.93483, -0.075887, 0.118485, -300.4078, 12.395872, -117.94896)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_579" parent="DecorManual/F3_Gat" unique_id=1154618559 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.484289, 0.026177, -0.35237, -0.032357, 0.598614, 0, 0.351857, 0.019019, 0.484996, -301.8259, 12.131922, -116.79541)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_580" parent="DecorManual/F3_Gat" unique_id=2002100962 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.312696, -0.008445, -0.147197, -0.009333, 0.345586, 0, 0.147143, 0.003974, -0.31281, -303.49112, 11.938793, -118.851685)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_582" parent="DecorManual/F3_Gat" unique_id=868189586 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.342811, 0.003085, -0.471858, -0.005249, 0.583224, 0, 0.471839, 0.004247, 0.342824, -316.86646, 12.117779, -124.11422)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_583" parent="DecorManual/F3_Gat" unique_id=2037952905 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.333487, 0.006003, -0.042136, 0.006051, 0.336138, 0, 0.042129, -0.000758, -0.333541, -314.0155, 11.924504, -123.34569)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_584" parent="DecorManual/F3_Gat" unique_id=1154224871 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.631769, -0.126751, -0.778897, -0.198849, 0.991129, 0, 0.763678, 0.153216, -0.644359, -302.425, 12.372059, -115.731384)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_585" parent="DecorManual/F3_Gat" unique_id=1925838756 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.232785, -0.040199, 0.596649, -0.109199, 0.632353, 0, -0.587947, -0.10153, -0.23623, -301.6975, 12.128783, -116.290436)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_586" parent="DecorManual/F3_Gat" unique_id=903960901 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.363739, 0.052743, -0.046431, -0.053163, 0.36663, 0, 0.045951, 0.006663, 0.367543, -305.1108, 11.915131, -116.367195)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_587" parent="DecorManual/F3_Gat" unique_id=26406718 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.298405, 0.276326, -0.258097, 0.327273, 0.353423, 0, 0.189374, -0.175362, -0.406696, -316.46735, 12.373077, -124.66284)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_589" parent="DecorManual/F3_Gat" unique_id=1000334886 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.324993, 0.03228, -0.153682, -0.035675, 0.359177, 0, 0.15293, 0.01519, 0.326592, -314.95795, 11.916149, -122.677795)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_590" parent="DecorManual/F3_Gat" unique_id=1917604187 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.973347, 0.317165, 0.332626, -0.333486, 1.023437, 0, -0.31626, -0.103053, 1.023717, -300.91104, 12.384081, -116.590324)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_591" parent="DecorManual/F3_Gat" unique_id=1219634398 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.122879, -0.036401, -0.671822, -0.194262, 0.655767, 0, 0.644152, 0.190821, -0.128157, -302.6915, 12.120428, -115.65347)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_592" parent="DecorManual/F3_Gat" unique_id=220428227 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.294206, -0.07858, 0.25192, -0.101984, 0.381831, 0, -0.243388, -0.065007, -0.304519, -302.15936, 11.927153, -116.33435)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_593" parent="DecorManual/F3_Gat" unique_id=1835572943 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.442153, -0.32238, 0, 0.32238, 0.442153, 0, 0, 0, 0.5472, -316.6599, 12.367925, -124.0178)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_594" parent="DecorManual/F3_Gat" unique_id=1889083618 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.312215, -0.077398, -0.585106, -0.160658, 0.648079, 0, 0.567916, 0.140786, -0.321665, -317.2155, 12.104431, -122.31371)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_595" parent="DecorManual/F3_Gat" unique_id=692309106 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.201864, -0.044294, 0.325654, -0.082664, 0.376733, 0, -0.318087, -0.069796, -0.206666, -315.25446, 11.911077, -122.09415)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_596" parent="DecorManual/F3_Gat" unique_id=527380334 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.004432, -0.463087, 0.283984, -0.478108, 1.037012, 0, -0.257894, -0.118901, -1.106044, -301.6858, 12.358661, -113.211334)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_597" parent="DecorManual/F3_Gat" unique_id=1821490934 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.456877, 0.195863, 0.529348, -0.286121, 0.667415, 0, -0.486525, -0.208573, 0.497091, -303.31836, 12.115307, -115.25197)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_598" parent="DecorManual/F3_Gat" unique_id=1262512743 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.120616, 0.047896, -0.399413, -0.154994, 0.39032, 0, 0.371217, 0.147408, 0.129777, -304.2961, 11.901814, -113.80629)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_599" parent="DecorManual/F3_Gat" unique_id=1227985368 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.450743, 0.253905, 0.328312, 0.300719, 0.533848, 0, -0.28605, 0.161133, -0.517337, -319.03348, 12.339795, -121.23699)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_600" parent="DecorManual/F3_Gat" unique_id=2068066898 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.582229, 0.219152, 0.342007, -0.250087, 0.664412, 0, -0.320083, -0.12048, 0.622108, -318.22577, 12.096378, -121.74237)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_601" parent="DecorManual/F3_Gat" unique_id=1215764053 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0, 0, -0.410448, -0.134167, 0.3879, 0, 0.3879, 0.134167, 0, -318.69986, 11.883012, -119.98215)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_602" parent="DecorManual/F3_Gat" unique_id=1562233593 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.452178, -0.165571, -0.512786, 0.241869, 0.660551, 0, 0.481521, -0.176315, 0.481538, -304.94806, 12.330618, -110.94567)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_603" parent="DecorManual/F3_Gat" unique_id=979949372 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.399317, 0.158567, -0.110315, 0.16371, 0.412269, 0, 0.102527, -0.040713, -0.429648, -305.47433, 12.087201, -112.29166)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_604" parent="DecorManual/F3_Gat" unique_id=1097152822 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.05813, -0.02492, 0.24633, 0.100207, 0.233746, 0, -0.226403, 0.097059, 0.063247, -306.72897, 11.893785, -114.09676)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_605" parent="DecorManual/F3_Gat" unique_id=1702465329 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.266432, -0.111392, -0.61369, 0.261618, 0.625752, 0, 0.566197, -0.236719, 0.288781, -320.15363, 12.31213, -117.61426)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_606" parent="DecorManual/F3_Gat" unique_id=1904176162 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.38891, 0.175078, 0.026833, 0.175424, 0.389679, 0, -0.024468, 0.011015, -0.426501, -319.8678, 12.068595, -118.4405)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_607" parent="DecorManual/F3_Gat" unique_id=618953241 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.118112, -0.057055, 0.206691, 0.10648, 0.220429, 0, -0.186115, 0.089904, 0.13117, -317.65823, 11.875061, -118.07741)
-metadata/coliziune = "none"
-
-[node name="grohotisgat_608" parent="DecorManual/F3_Gat" unique_id=778488579 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.140162, 0.03341, 0.75534, 0.178299, 0.748003, 0, -0.734754, 0.175141, -0.144089, -306.17957, 12.32271, -110.53241)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_609" parent="DecorManual/F3_Gat" unique_id=1522013616 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.446383, -0.119226, -0.150123, 0.125361, 0.469355, 0, 0.145039, -0.038739, 0.462031, -307.2937, 12.059583, -109.18888)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_610" parent="DecorManual/F3_Gat" unique_id=101159421 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.195056, 0.057783, -0.191038, 0.079266, 0.267578, 0, 0.18317, -0.054261, -0.203435, -308.7037, 11.866049, -111.065796)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_611" parent="DecorManual/F3_Gat" unique_id=1399080207 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.089613, -0.025672, 0.737895, 0.204827, 0.715, 0, -0.709362, 0.203212, 0.093218, -320.48773, 12.307282, -116.97004)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_612" parent="DecorManual/F3_Gat" unique_id=614928329 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.362241, -0.11444, -0.276005, 0.141456, 0.447755, 0, 0.263184, -0.083146, 0.379888, -320.98697, 12.04452, -115.21955)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_613" parent="DecorManual/F3_Gat" unique_id=985072952 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.2305, 0.079725, -0.11477, 0.088111, 0.254744, 0, 0.108465, -0.037516, -0.243898, -319.35547, 11.850806, -115.23908)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_614" parent="DecorManual/F3_Gat" unique_id=584810290 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.305092, 0.03586, -0.77588, 0.097412, 0.828775, 0, 0.770575, -0.090571, -0.307193, -308.37558, 12.29852, -108.142265)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_615" parent="DecorManual/F3_Gat" unique_id=842539089 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.333097, 0.0483, 0.406856, 0.075774, 0.522567, 0, -0.402645, 0.058385, -0.33658, -307.82437, 12.054806, -108.81577)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_616" parent="DecorManual/F3_Gat" unique_id=1513715269 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.29409, -0.050785, 0.056931, 0.051701, 0.299393, 0, -0.056101, 0.009688, 0.298442, -308.6468, 11.861093, -110.32122)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_617" parent="DecorManual/F3_Gat" unique_id=811276698 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.5091, 0.083203, -0.623561, 0.130531, 0.798684, 0, 0.615396, -0.100576, -0.515854, -322.0386, 12.285602, -114.30688)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_618" parent="DecorManual/F3_Gat" unique_id=929436525 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.185048, 0.035397, 0.475852, 0.096154, 0.502678, 0, -0.467378, 0.089402, -0.188403, -321.5274, 12.041705, -114.99685)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_619" parent="DecorManual/F3_Gat" unique_id=879271692 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.285198, -0.062579, -0.036886, 0.063077, 0.287465, 0, 0.036029, -0.007906, 0.291983, -320.88797, 11.829314, -112.588066)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_620" parent="DecorManual/F3_Gat" unique_id=1209875376 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.728115, 0, 0.529007, 0, 0.9, 0, -0.529007, 0, 0.728115, -308.16336, 12.295588, -107.63923)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_621" parent="DecorManual/F3_Gat" unique_id=2125040039 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.071446, -0.00193, -0.565759, 0.015395, 0.570048, 0, 0.565553, -0.015274, 0.071472, -309.45624, 12.033197, -106.387634)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_622" parent="DecorManual/F3_Gat" unique_id=1020936079 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.305057, 0.016489, 0.120957, 0.017734, 0.328097, 0, -0.120781, 0.006528, -0.305502, -310.22192, 11.839301, -107.84101)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_623" parent="DecorManual/F3_Gat" unique_id=1317457187 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.831142, -0.037427, 0.270328, 0.039353, 0.873914, 0, -0.270054, 0.012161, 0.831984, -322.4158, 12.283639, -114.119385)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_624" parent="DecorManual/F3_Gat" unique_id=684864620 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.103543, 0.007468, -0.544203, 0.039855, 0.552581, 0, 0.542793, -0.039149, -0.103812, -322.4614, 12.021549, -112.12698)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_625" parent="DecorManual/F3_Gat" unique_id=1136834362 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.244633, 0.024298, 0.203374, 0.031535, 0.317494, 0, -0.202378, 0.020101, -0.245837, -321.0054, 11.827504, -112.27002)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_626" parent="DecorManual/F3_Gat" unique_id=1245311509 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.957027, -0.112486, -0.060626, -0.112708, 0.958919, 0, 0.060211, 0.007077, -0.963615, -309.2014, 12.275339, -105.015236)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_627" parent="DecorManual/F3_Gat" unique_id=947367838 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.259726, 0.023439, 0.554188, -0.055049, 0.610001, 0, -0.551946, -0.04981, 0.260781, -309.9873, 12.031294, -106.466805)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_628" parent="DecorManual/F3_Gat" unique_id=1122030917 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.207269, 0.013075, -0.285848, -0.022245, 0.352627, 0, 0.285281, 0.017997, 0.207681, -311.6964, 11.819204, -105.44629)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_629" parent="DecorManual/F3_Gat" unique_id=179112895 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.908418, -0.065519, 0.233848, -0.067645, 0.937884, 0, -0.233242, -0.016823, -0.910778, -323.0471, 12.276241, -113.249565)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_630" parent="DecorManual/F3_Gat" unique_id=503675429 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.407741, 0.018361, 0.43464, -0.026822, 0.595636, 0, -0.4342, -0.019552, 0.408154, -321.86987, 12.032196, -113.55947)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_631" parent="DecorManual/F3_Gat" unique_id=1769257490 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.106225, 0.001912, -0.326981, -0.006188, 0.343752, 0, 0.326928, 0.005885, 0.106243, -321.49564, 11.820107, -111.32187)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_632" parent="DecorManual/F3_Gat" unique_id=1147628034 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.878884, 0.209497, -0.496707, -0.239068, 1.002941, 0, 0.48317, 0.115172, 0.903507, -310.22107, 12.267941, -104.37357)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_633" parent="DecorManual/F3_Gat" unique_id=414726617 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.540984, -0.113611, -0.350808, -0.134558, 0.640727, 0, 0.343319, 0.0721, -0.552785, -310.04996, 12.023895, -105.27225)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_634" parent="DecorManual/F3_Gat" unique_id=631874503 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.023356, -0.00425, 0.377334, -0.067688, 0.371972, 0, -0.371238, -0.067554, -0.02374, -310.9701, 11.82985, -106.79852)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_635" parent="DecorManual/F3_Gat" unique_id=486457463 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.676283, 0.129362, -0.733226, -0.188974, 0.987929, 0, 0.720169, 0.137756, 0.688545, -325.00037, 12.256511, -110.97964)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_636" parent="DecorManual/F3_Gat" unique_id=1836956882 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.610308, -0.099744, -0.15878, -0.102979, 0.630104, 0, 0.156701, 0.02561, -0.618405, -323.51944, 12.012384, -111.1217)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_637" parent="DecorManual/F3_Gat" unique_id=363833683 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.090823, 0.012336, 0.356981, -0.049605, 0.365207, 0, -0.353733, -0.048046, 0.091657, -321.60715, 11.818259, -111.01652)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_638" parent="DecorManual/F3_Gat" unique_id=1345690858 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.496063, -0.181639, 0.960923, -0.377038, 1.029702, 0, -0.902335, -0.330401, -0.528272, -309.17938, 12.266123, -103.53886)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_639" parent="DecorManual/F3_Gat" unique_id=735803883 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.660667, 0.221875, 0, -0.221875, 0.660667, 0, 0, 0, 0.696928, -310.0911, 12.021997, -105.04127)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_640" parent="DecorManual/F3_Gat" unique_id=98069749 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.185569, -0.056794, -0.353004, -0.11789, 0.385196, 0, 0.337549, 0.103308, -0.194066, -311.77515, 11.810071, -104.0055)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_641" parent="DecorManual/F3_Gat" unique_id=824418044 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.191427, -0.060476, 1.052383, -0.322744, 1.021591, 0, -1.003496, -0.317027, -0.200753, -324.66718, 12.253805, -110.28669)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_642" parent="DecorManual/F3_Gat" unique_id=1344807298 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.62234, 0.178283, -0.210344, -0.187458, 0.654367, 0, 0.20221, 0.057928, 0.647373, -326.40277, 11.991883, -109.26607)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_643" parent="DecorManual/F3_Gat" unique_id=576776365 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.277657, -0.071489, -0.269241, -0.098069, 0.38089, 0, 0.260737, 0.067133, -0.286712, -323.49298, 11.797755, -108.60563)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_644" parent="DecorManual/F3_Gat" unique_id=368481738 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.037525, 0.017301, -0.656781, 0.27553, 0.597622, 0, 0.596443, -0.274986, -0.041321, -311.88538, 12.24562, -101.666534)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_645" parent="DecorManual/F3_Gat" unique_id=1143023703 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.564377, -0.266388, 0.396057, -0.315503, 0.668434, 0, -0.358165, -0.169055, -0.624087, -310.90338, 12.001492, -102.09813)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_646" parent="DecorManual/F3_Gat" unique_id=219184148 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.34304, 0.15073, 0.20599, -0.172006, 0.391461, 0, -0.188588, -0.082865, 0.374695, -311.7082, 11.807364, -103.5367)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_647" parent="DecorManual/F3_Gat" unique_id=540583970 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.381626, -0.171799, -1.057044, -0.466687, 1.036677, 0, 0.963878, 0.433914, -0.418514, -326.79083, 12.231455, -107.737206)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_648" parent="DecorManual/F3_Gat" unique_id=297569136 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.425141, -0.177745, 0.557013, -0.27885, 0.666967, 0, -0.513907, -0.214857, -0.460801, -326.30432, 11.987383, -108.44788)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_649" parent="DecorManual/F3_Gat" unique_id=18658518 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.383017, 0.148118, 0.078337, -0.150789, 0.389923, 0, -0.073064, -0.028255, 0.410659, -324.8669, 11.793312, -108.62058)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_650" parent="DecorManual/F3_Gat" unique_id=813748397 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.404394, -0.131772, 0.585405, 0.224183, 0.687996, 0, -0.556601, 0.181368, 0.425321, -311.90604, 12.241156, -100.9359)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_651" parent="DecorManual/F3_Gat" unique_id=408963302 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.183142, -0.065197, -0.413122, 0.153123, 0.430134, 0, 0.389197, -0.13855, 0.194401, -312.42053, 11.979119, -99.22562)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_652" parent="DecorManual/F3_Gat" unique_id=1039045816 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.243823, 0.094289, 0.016447, 0.094476, 0.244305, 0, -0.01534, 0.005932, -0.261419, -314.3133, 11.785048, -101.28126)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_653" parent="DecorManual/F3_Gat" unique_id=41358150 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.528798, -0.199041, 0.410509, 0.246028, 0.65363, 0, -0.384194, 0.144612, 0.565017, -326.9744, 12.224235, -106.67564)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_654" parent="DecorManual/F3_Gat" unique_id=672364369 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.051107, -0.020829, -0.436864, 0.166188, 0.407771, 0, 0.404556, -0.164878, 0.055189, -327.62054, 11.962116, -105.0419)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_655" parent="DecorManual/F3_Gat" unique_id=1808720702 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.214864, 0.09441, 0.092921, 0.101541, 0.231092, 0, -0.085071, 0.03738, -0.23469, -325.5046, 11.768085, -104.821754)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_656" parent="DecorManual/F3_Gat" unique_id=559732512 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.71937, 0.144326, -0.290494, 0.155227, 0.773702, 0, 0.284819, -0.057143, -0.733705, -313.278, 12.215915, -97.50594)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_657" parent="DecorManual/F3_Gat" unique_id=935425127 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.06094, -0.013948, 0.494867, 0.111285, 0.486227, 0, -0.482393, 0.110408, 0.062516, -313.36575, 11.971884, -98.5426)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_658" parent="DecorManual/F3_Gat" unique_id=1832792264 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.22461, -0.057831, -0.168511, 0.071483, 0.277633, 0, 0.163189, -0.042017, 0.231935, -316.16052, 11.759766, -98.13123)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_659" parent="DecorManual/F3_Gat" unique_id=422715986 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.740013, 0.183448, -0.047967, 0.183811, 0.741476, 0, 0.046558, -0.011542, -0.762413, -329.49854, 12.198916, -103.98876)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_660" parent="DecorManual/F3_Gat" unique_id=531359565 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.19802, -0.054804, 0.436633, 0.128714, 0.465077, 0, -0.420814, 0.116464, 0.205464, -327.9371, 11.954857, -104.078705)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_661" parent="DecorManual/F3_Gat" unique_id=1635126166 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.155783, -0.047678, -0.224234, 0.081114, 0.265033, 0, 0.214416, -0.065623, 0.162915, -327.24902, 11.742797, -101.667015)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_662" parent="DecorManual/F3_Gat" unique_id=702687055 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.836749, -0.067925, -0.160143, 0.06915, 0.851838, 0, 0.159618, -0.012957, 0.839502, -314.7186, 12.190637, -94.07804)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_663" parent="DecorManual/F3_Gat" unique_id=16036903 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.342852, 0.037173, -0.416866, 0.058317, 0.537872, 0, 0.414437, -0.044934, -0.344862, -315.2856, 11.946577, -95.3989)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_664" parent="DecorManual/F3_Gat" unique_id=772097020 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.113606, 0.015431, 0.28957, 0.041917, 0.308606, 0, -0.286935, 0.038973, -0.114649, -316.74002, 11.752517, -97.23143)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_665" parent="DecorManual/F3_Gat" unique_id=2108987301 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.721082, -0.09134, -0.399586, 0.104233, 0.822865, 0, 0.396418, -0.050215, 0.726844, -329.6594, 12.191537, -102.85072)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_666" parent="DecorManual/F3_Gat" unique_id=880394597 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.437914, 0.067529, -0.281193, 0.079979, 0.518654, 0, 0.277909, -0.042855, -0.44309, -328.80457, 11.947476, -103.35013)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_667" parent="DecorManual/F3_Gat" unique_id=1451468838 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.018651, 0.003394, 0.301324, 0.054053, 0.297042, 0, -0.296456, 0.053946, -0.018958, -326.4355, 11.753417, -102.96863)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_668" parent="DecorManual/F3_Gat" unique_id=40691679 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.670333, -0.024142, 0.629893, -0.033119, 0.919564, 0, -0.629485, -0.022671, -0.670768, -313.95532, 12.201257, -95.41033)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_669" parent="DecorManual/F3_Gat" unique_id=1396855223 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.554679, 0.004992, 0.180234, -0.005249, 0.583224, 0, -0.180226, -0.001622, 0.554702, -314.16315, 11.957196, -96.52055)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_670" parent="DecorManual/F3_Gat" unique_id=196511716 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.062986, 0.001134, -0.330237, 0.006051, 0.336138, 0, 0.330184, -0.005944, -0.062996, -316.8867, 11.745137, -96.08565)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_671" parent="DecorManual/F3_Gat" unique_id=1706165284 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.431133, 0.00388, 0.784259, 0.008055, 0.894924, 0, -0.784228, 0.007058, -0.43115, -330.2011, 12.187049, -102.44177)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_672" parent="DecorManual/F3_Gat" unique_id=549654464 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.566641, -0.020408, 0, 0.020408, 0.566641, 0, 0, 0, 0.567008, -329.25574, 11.942922, -102.88277)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_673" parent="DecorManual/F3_Gat" unique_id=1509524848 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.157063, 0.009908, -0.286265, 0.020567, 0.326024, 0, 0.285697, -0.018023, -0.157375, -328.01096, 11.730999, -100.143974)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_674" parent="DecorManual/F3_Gat" unique_id=1080395344 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.242265, 0.037359, -0.954713, -0.150221, 0.974166, 0, 0.94356, 0.145502, 0.245129, -315.66486, 12.178864, -92.59912)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_675" parent="DecorManual/F3_Gat" unique_id=1744673054 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.601019, -0.076132, 0.155549, -0.078601, 0.620514, 0, -0.154315, -0.019547, -0.605822, -315.50208, 11.934735, -93.496445)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_676" parent="DecorManual/F3_Gat" unique_id=1730704390 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.245873, 0.024421, 0.263117, -0.035675, 0.359177, 0, -0.261828, -0.026006, 0.247083, -317.2785, 11.740608, -95.523926)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_677" parent="DecorManual/F3_Gat" unique_id=1293303608 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.059958, -0.006501, -0.958585, -0.10353, 0.954884, 0, 0.953, 0.103326, -0.060309, -331.60693, 12.166597, -99.751335)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_678" parent="DecorManual/F3_Gat" unique_id=1480210647 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.512705, -0.04162, 0.326443, -0.049294, 0.607234, 0, -0.325372, -0.026413, -0.514392, -330.77597, 11.922422, -100.26106)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_679" parent="DecorManual/F3_Gat" unique_id=1963478857 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.307506, 0.016622, 0.1693, -0.018968, 0.350912, 0, -0.169053, -0.009138, 0.307955, -328.17804, 11.728248, -99.75582)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_680" parent="DecorManual/F3_Gat" unique_id=783343693 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.31307, 0.086645, 0.999751, -0.280388, 1.013116, 0, -0.963531, -0.266665, 0.324839, -316.15756, 12.176129, -92.449615)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_681" parent="DecorManual/F3_Gat" unique_id=253791604 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.443641, 0.109978, -0.48673, -0.160658, 0.648079, 0, 0.47243, 0.117115, 0.457069, -317.13644, 11.914302, -91.039055)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_682" parent="DecorManual/F3_Gat" unique_id=1598243531 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.364898, -0.080067, -0.095919, -0.082664, 0.376733, 0, 0.09369, 0.020558, -0.373579, -318.82913, 11.720128, -92.96998)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_683" parent="DecorManual/F3_Gat" unique_id=2080252704 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.587867, 0.134548, 0.830051, -0.228907, 1.000139, 0, -0.809129, -0.18519, 0.603068, -331.44522, 12.164751, -99.22985)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_684" parent="DecorManual/F3_Gat" unique_id=914494527 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.271957, 0.054562, -0.589455, -0.128147, 0.638728, 0, 0.577938, 0.115951, 0.277377, -332.62408, 11.902943, -97.88512)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_685" parent="DecorManual/F3_Gat" unique_id=2073400129 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.369958, -0.063887, 0.02362, -0.064013, 0.37069, 0, -0.023276, -0.004019, -0.375434, -329.5955, 11.708759, -97.18065)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_686" parent="DecorManual/F3_Gat" unique_id=410573771 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.796814, -0.324743, -0.711824, -0.421463, 1.034133, 0, 0.659181, 0.268651, -0.860448, -317.03424, 12.156644, -89.76255)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_687" parent="DecorManual/F3_Gat" unique_id=1369623329 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.124498, -0.046862, 0.697345, -0.250087, 0.664412, 0, -0.652643, -0.245657, -0.133026, -316.85886, 11.91246, -90.65642)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_688" parent="DecorManual/F3_Gat" unique_id=337478554 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.368915, 0.127601, -0.126835, -0.134167, 0.3879, 0, 0.119868, 0.04146, 0.390359, -318.48062, 11.700652, -89.61695)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_689" parent="DecorManual/F3_Gat" unique_id=353455521 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.956094, -0.340359, -0.401815, -0.366065, 1.028305, 0, 0.378544, 0.134758, -1.01487, -333.4806, 12.145257, -96.88036)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_690" parent="DecorManual/F3_Gat" unique_id=711808358 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.082663, 0.026936, 0.68821, -0.214913, 0.659548, 0, -0.654348, -0.213219, 0.086941, -332.34485, 11.901106, -97.244675)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_691" parent="DecorManual/F3_Gat" unique_id=1746389031 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.310998, 0.092129, -0.23566, -0.113878, 0.384415, 0, 0.225954, 0.066936, 0.324358, -333.32687, 11.689231, -95.7148)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_692" parent="DecorManual/F3_Gat" unique_id=1549799420 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.620818, -0.259555, 0.085006, 0.261618, 0.625752, 0, -0.078428, 0.032789, 0.672892, -317.18985, 12.154828, -89.69843)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_693" parent="DecorManual/F3_Gat" unique_id=728312970 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.14345, 0.064578, -0.397334, 0.175424, 0.389679, 0, 0.362314, -0.163105, -0.157316, -319.15662, 11.892953, -88.80881)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_694" parent="DecorManual/F3_Gat" unique_id=1052445137 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.140507, 0.067873, 0.188622, 0.10648, 0.220429, 0, -0.169844, 0.082044, -0.156041, -320.38995, 11.698802, -90.43443)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_695" parent="DecorManual/F3_Gat" unique_id=1873430227 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.5801, -0.273809, -0.122367, 0.278746, 0.590561, 0, 0.11066, -0.052232, 0.641473, -334.38052, 12.12468, -93.747284)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_696" parent="DecorManual/F3_Gat" unique_id=1187886263 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.425988, -0.196399, -0.567024, -0.308114, 0.668297, 0, 0.514931, 0.237406, -0.469083, -333.7443, 11.880591, -94.39922)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_697" parent="DecorManual/F3_Gat" unique_id=1844742709 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.144026, -0.061744, 0.395787, -0.167726, 0.391244, 0, -0.363769, -0.155948, -0.156703, -333.27438, 11.686503, -95.11576)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_698" parent="DecorManual/F3_Gat" unique_id=65585103 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.646951, 0.185333, 0.316678, 0.204827, 0.715, 0, -0.304432, 0.087211, -0.672974, -319.03345, 12.134354, -87.51658)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_699" parent="DecorManual/F3_Gat" unique_id=1767306482 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.362241, -0.11444, 0.276005, 0.141456, 0.447755, 0, -0.263184, 0.083146, 0.379889, -318.93875, 11.890265, -88.40863)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_700" parent="DecorManual/F3_Gat" unique_id=577745643 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.031928, -0.011043, -0.267426, 0.088111, 0.254744, 0, 0.252736, -0.087416, 0.033784, -321.77194, 11.678263, -87.914894)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_701" parent="DecorManual/F3_Gat" unique_id=796593423 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.496554, 0.16676, 0.491888, 0.228761, 0.681173, 0, -0.466295, 0.156598, -0.523808, -334.40073, 12.135249, -95.494446)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_702" parent="DecorManual/F3_Gat" unique_id=2078531273 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.404854, -0.148242, 0.140086, 0.155871, 0.425688, 0, -0.131545, 0.048167, 0.431141, -332.97046, 11.891162, -95.75724)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_703" parent="DecorManual/F3_Gat" unique_id=62234941 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.045285, 0.017983, -0.255426, 0.095968, 0.241675, 0, 0.237394, -0.094268, -0.048725, -332.04623, 11.679158, -93.31228)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_704" parent="DecorManual/F3_Gat" unique_id=19369551 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.427956, -0.069942, -0.683298, 0.130531, 0.798684, 0, 0.674351, -0.110211, 0.433634, -318.9834, 12.127008, -86.30136)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_705" parent="DecorManual/F3_Gat" unique_id=466316709 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.501686, 0.095964, -0.032136, 0.096154, 0.502678, 0, 0.031563, -0.006038, -0.510782, -319.36258, 11.88292, -87.456665)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_706" parent="DecorManual/F3_Gat" unique_id=53077146 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.122397, -0.026857, 0.266294, 0.063077, 0.287465, 0, -0.260106, 0.057073, 0.125309, -321.12277, 11.688832, -89.30582)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_707" parent="DecorManual/F3_Gat" unique_id=465852880 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.19083, -0.040076, -0.759447, 0.161148, 0.767341, 0, 0.743234, -0.156085, 0.194993, -335.35947, 12.112714, -92.150406)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_708" parent="DecorManual/F3_Gat" unique_id=234920886 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.466902, 0.111294, 0.123239, 0.114904, 0.482047, 0, -0.11988, 0.028575, -0.479983, -334.9318, 11.868701, -92.88553)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_709" parent="DecorManual/F3_Gat" unique_id=1517037312 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.188346, -0.050306, 0.207599, 0.073488, 0.275139, 0, -0.200568, 0.05357, 0.194948, -332.34406, 11.674688, -92.600426)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_710" parent="DecorManual/F3_Gat" unique_id=1714918081 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0, 0, 0.8748, 0.039353, 0.873914, 0, -0.873914, 0.039353, 0, -319.7008, 12.122511, -86.125046)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_711" parent="DecorManual/F3_Gat" unique_id=354779650 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.48423, -0.034925, -0.266899, 0.039855, 0.552581, 0, 0.266208, -0.0192, 0.485488, -320.59464, 11.860355, -84.627815)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_712" parent="DecorManual/F3_Gat" unique_id=569767990 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.268069, 0.026626, -0.170959, 0.031535, 0.317494, 0, 0.170122, -0.016897, -0.269388, -322.57477, 11.666343, -86.52877)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_713" parent="DecorManual/F3_Gat" unique_id=111463530 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.261478, -0.023597, 0.808018, 0.076361, 0.846161, 0, -0.804747, 0.072623, 0.262541, -335.4747, 12.105494, -90.95667)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_714" parent="DecorManual/F3_Gat" unique_id=1410603628 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.365616, -0.042973, -0.392022, 0.062776, 0.534099, 0, 0.389342, -0.045762, 0.368133, -336.31955, 11.843223, -89.423355)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_715" parent="DecorManual/F3_Gat" unique_id=1946394583 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.296708, 0.043024, -0.076978, 0.044419, 0.306332, 0, 0.076182, -0.011047, -0.299811, -333.88885, 11.649267, -89.23628)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_716" parent="DecorManual/F3_Gat" unique_id=2077981828 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.502543, -0.036246, -0.793938, -0.067645, 0.937884, 0, 0.791881, 0.057114, -0.503849, -321.45563, 12.097069, -83.05362)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_717" parent="DecorManual/F3_Gat" unique_id=584817295 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.28695, -0.012921, 0.522489, -0.026822, 0.595636, 0, -0.52196, -0.023504, -0.287241, -320.93195, 11.853113, -83.759254)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_718" parent="DecorManual/F3_Gat" unique_id=865776301 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.343752, 0.006188, 0, -0.006188, 0.343752, 0, 0, 0, 0.343808, -323.0371, 11.659158, -85.68949)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_719" parent="DecorManual/F3_Gat" unique_id=410949643 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.704855, -0.019036, -0.583319, -0.024705, 0.914786, 0, 0.583107, 0.015748, -0.705112, -337.41296, 12.079844, -87.80356)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_720" parent="DecorManual/F3_Gat" unique_id=2133631531 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.108681, 0, 0.569727, 0, 0.58, 0, -0.569727, 0, -0.108681, -336.72855, 11.835924, -88.43027)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_721" parent="DecorManual/F3_Gat" unique_id=495994655 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.317811, -0.008583, -0.103301, 0.009025, 0.334166, 0, 0.103263, -0.002789, 0.317927, -335.38113, 11.623581, -85.8909)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_722" parent="DecorManual/F3_Gat" unique_id=214480357 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.893904, 0.170989, 0.428266, -0.188974, 0.987929, 0, -0.420639, -0.080461, 0.910111, -321.2621, 12.089793, -81.88056)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_723" parent="DecorManual/F3_Gat" unique_id=1922320815 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.039565, -0.006466, -0.637204, -0.102979, 0.630104, 0, 0.628861, 0.102776, -0.040089, -322.70297, 11.82745, -80.627754)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_724" parent="DecorManual/F3_Gat" unique_id=1284288905 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.308354, -0.041883, 0.197484, -0.049605, 0.365207, 0, -0.195687, -0.026579, -0.311186, -324.15533, 11.63353, -82.24233)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_725" parent="DecorManual/F3_Gat" unique_id=1662333577 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.962838, 0.139615, 0.122907, -0.140725, 0.97049, 0, -0.121635, -0.017637, 0.972907, -338.44934, 12.075224, -87.49485)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_726" parent="DecorManual/F3_Gat" unique_id=586779580 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.22749, -0.026738, -0.578529, -0.072634, 0.61797, 0, 0.574574, 0.067534, -0.229056, -337.76788, 11.812815, -85.257355)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_727" parent="DecorManual/F3_Gat" unique_id=653100456 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.227934, -0.02057, 0.276645, -0.03227, 0.357587, 0, -0.275525, -0.024864, -0.228861, -335.62296, 11.618927, -85.23285)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_728" parent="DecorManual/F3_Gat" unique_id=549850481 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-1.013536, -0.320199, 0.134277, -0.322744, 1.021591, 0, -0.128039, -0.040451, -1.062912, -321.56128, 12.066704, -78.53229)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_729" parent="DecorManual/F3_Gat" unique_id=2009498907 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.384627, 0.110185, 0.550688, -0.187458, 0.654367, 0, -0.529394, -0.151656, 0.400098, -323.04245, 11.822816, -80.13961)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_730" parent="DecorManual/F3_Gat" unique_id=1940128116 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.162175, 0.041756, -0.355879, -0.098069, 0.38089, 0, 0.344639, 0.088735, 0.167464, -325.54208, 11.610407, -79.35084)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_731" parent="DecorManual/F3_Gat" unique_id=1547129133 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.914535, -0.244265, 0.445433, -0.269958, 1.010729, 0, -0.430348, -0.114943, -0.946594, -339.3806, 12.053808, -84.428856)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_732" parent="DecorManual/F3_Gat" unique_id=898846243 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.5229, 0.124642, 0.390553, -0.154066, 0.64634, 0, -0.379909, -0.090558, 0.53755, -338.63983, 11.80996, -85.04012)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_733" parent="DecorManual/F3_Gat" unique_id=1300241989 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.047075, 0.009886, -0.380766, -0.078879, 0.375599, 0, 0.372637, 0.078257, 0.048102, -336.8285, 11.597468, -82.377556)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_734" parent="DecorManual/F3_Gat" unique_id=193825380 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.798773, 0.359588, -0.724675, -0.466687, 1.036677, 0, 0.660803, 0.297477, 0.875981, -323.5026, 12.045231, -76.328156)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_735" parent="DecorManual/F3_Gat" unique_id=2031425838 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.62013, -0.259268, -0.266122, -0.27885, 0.666967, 0, 0.245527, 0.102651, -0.672147, -323.2587, 11.801384, -77.13096)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_736" parent="DecorManual/F3_Gat" unique_id=85660125 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.04887, 0.018899, 0.414767, -0.150789, 0.389923, 0, -0.386849, -0.1496, 0.052397, -323.9846, 11.607537, -78.37395)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_737" parent="DecorManual/F3_Gat" unique_id=990393885 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.553616, 0.219839, -0.938623, -0.410279, 1.033201, 0, 0.87236, 0.34641, 0.595668, -340.89383, 12.046164, -83.90672)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_738" parent="DecorManual/F3_Gat" unique_id=970033150 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.662276, -0.242501, -0.044372, -0.24298, 0.663586, 0, 0.041667, 0.015257, -0.705278, -339.0376, 11.802316, -84.05042)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_739" parent="DecorManual/F3_Gat" unique_id=962527359 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.164899, 0.055379, 0.369662, -0.130064, 0.387287, 0, -0.350428, -0.117686, 0.17395, -337.939, 11.608469, -84.50553)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_740" parent="DecorManual/F3_Gat" unique_id=872723902 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.201983, 0.076027, 0.664218, 0.246028, 0.65363, 0, -0.621639, 0.233987, -0.215817, -323.61197, 12.056231, -77.99803)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_741" parent="DecorManual/F3_Gat" unique_id=255823052 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.400548, -0.163244, -0.082511, 0.166188, 0.407771, 0, 0.076409, -0.031141, 0.432536, -324.16785, 11.793739, -76.41557)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_742" parent="DecorManual/F3_Gat" unique_id=11208236 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.147303, 0.064724, -0.19449, 0.101541, 0.231092, 0, 0.178059, -0.078238, -0.160896, -326.1902, 11.599893, -78.143394)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_743" parent="DecorManual/F3_Gat" unique_id=1281524443 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0, 0, 0.6732, 0.265253, 0.61874, 0, -0.61874, 0.265253, 0, -339.50565, 12.044188, -82.79197)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_744" parent="DecorManual/F3_Gat" unique_id=1396326185 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.337496, -0.1556, -0.20431, 0.177564, 0.385134, 0, 0.18554, -0.085542, 0.371638, -339.75027, 11.78161, -80.97296)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_745" parent="DecorManual/F3_Gat" unique_id=792857858 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.330842, -0.156158, -0.232172, -0.18495, 0.391841, 0, 0.209959, 0.099101, -0.365844, -339.38632, 11.587806, -81.76956)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_746" parent="DecorManual/F3_Gat" unique_id=1443812520 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.184398, 0.045712, -0.73992, 0.183811, 0.741476, 0, 0.718182, -0.178036, -0.189979, -324.91257, 12.035553, -75.65214)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_747" parent="DecorManual/F3_Gat" unique_id=860929436 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.339027, 0.093828, 0.330335, 0.128714, 0.465077, 0, -0.318367, 0.088111, -0.351771, -324.54697, 11.791747, -76.44912)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_748" parent="DecorManual/F3_Gat" unique_id=550871210 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.252062, -0.077144, 0.08565, 0.081114, 0.265033, 0, -0.0819, 0.025066, 0.263602, -326.30096, 11.597941, -78.05517)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_749" parent="DecorManual/F3_Gat" unique_id=2080829254 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.379524, 0.112429, -0.623722, 0.209822, 0.708295, 0, 0.598033, -0.177159, -0.395826, -340.4508, 12.023405, -79.81625)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_750" parent="DecorManual/F3_Gat" unique_id=1138147667 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.213598, 0.069601, 0.408639, 0.144474, 0.443375, 0, -0.388533, 0.126603, -0.224651, -340.3081, 11.779631, -80.66466)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_751" parent="DecorManual/F3_Gat" unique_id=226873067 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.252147, -0.089762, 0, 0.089762, 0.252147, 0, 0, 0, 0.267648, -337.88144, 11.585855, -80.71177)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_752" parent="DecorManual/F3_Gat" unique_id=741225511 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.599842, -0.075983, 0.567791, 0.104233, 0.822865, 0, -0.56329, 0.071352, 0.604636, -324.4643, 12.033591, -75.434685)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_753" parent="DecorManual/F3_Gat" unique_id=1750462666 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.128984, -0.01989, -0.508297, 0.079979, 0.518654, 0, 0.502359, -0.077466, 0.130509, -325.3835, 11.770953, -73.950195)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_754" parent="DecorManual/F3_Gat" unique_id=124062147 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.28771, 0.052354, 0.075084, 0.054053, 0.297042, 0, -0.073871, 0.013442, -0.292435, -327.34003, 11.577178, -75.564224)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_755" parent="DecorManual/F3_Gat" unique_id=1962145871 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.717085, -0.123831, 0.342429, 0.136856, 0.79251, 0, -0.337434, 0.05827, 0.727698, -341.02017, 12.020536, -79.36739)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_756" parent="DecorManual/F3_Gat" unique_id=1287398975 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.031308, 0.006281, -0.507541, 0.100035, 0.498608, 0, 0.497624, -0.099838, -0.031932, -340.8666, 11.75787, -77.454544)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_757" parent="DecorManual/F3_Gat" unique_id=779379143 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.240659, 0.055081, 0.156676, 0.065236, 0.28503, 0, -0.152727, 0.034955, -0.246881, -338.89865, 11.564109, -77.71409)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_758" parent="DecorManual/F3_Gat" unique_id=2088585609 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.879072, 0.007912, -0.167699, 0.008055, 0.894924, 0, 0.167692, -0.001509, -0.879108, -325.09802, 12.01184, -72.77487)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_759" parent="DecorManual/F3_Gat" unique_id=1377841061 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.175102, -0.006306, 0.539257, 0.020408, 0.566641, 0, -0.538907, 0.019409, 0.175215, -325.92783, 11.768079, -73.95171)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_760" parent="DecorManual/F3_Gat" unique_id=1708913624 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.223179, -0.014079, -0.238134, 0.020567, 0.326024, 0, 0.237661, -0.014992, 0.223622, -328.3182, 11.555412, -72.906006)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_761" parent="DecorManual/F3_Gat" unique_id=2142854619 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.861644, 0.046574, 0.10901, 0.046944, 0.868492, 0, -0.108851, 0.005884, -0.862902, -342.3843, 11.996938, -76.171326)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_762" parent="DecorManual/F3_Gat" unique_id=1752387248 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.322672, -0.026194, 0.445581, 0.044563, 0.548962, 0, -0.44412, 0.036053, 0.323733, -341.24335, 11.753177, -76.71358)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_763" parent="DecorManual/F3_Gat" unique_id=577706773 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.13425, -0.014556, -0.286968, 0.034186, 0.315304, 0, 0.285296, -0.030932, 0.135037, -339.87524, 11.540511, -74.47802)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_764" parent="DecorManual/F3_Gat" unique_id=597270563 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.887829, 0.09626, -0.353576, -0.10353, 0.954884, 0, 0.351516, 0.038112, 0.893032, -326.0048, 11.988242, -69.86519)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_765" parent="DecorManual/F3_Gat" unique_id=366566349 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.467882, -0.037982, -0.388339, -0.049294, 0.607234, 0, 0.387066, 0.031421, -0.469421, -326.3144, 11.744481, -70.860245)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_766" parent="DecorManual/F3_Gat" unique_id=392224152 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.065754, -0.003554, 0.345199, -0.018968, 0.350912, 0, -0.344696, -0.018632, -0.06585, -328.5228, 11.550719, -72.42976)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_767" parent="DecorManual/F3_Gat" unique_id=346272476 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.719216, 0.045371, -0.59617, -0.058884, 0.933425, 0, 0.594987, 0.037534, 0.720646, -343.6363, 11.970627, -72.633766)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_768" parent="DecorManual/F3_Gat" unique_id=17461831 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.550993, -0.019844, -0.218295, -0.021343, 0.592608, 0, 0.218153, 0.007857, -0.55135, -342.64288, 11.726866, -73.23373)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_769" parent="DecorManual/F3_Gat" unique_id=248404780 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.04285, 0.000386, 0.339208, -0.003077, 0.34189, 0, -0.339194, -0.003053, 0.042852, -340.1373, 11.533104, -73.40177)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_770" parent="DecorManual/F3_Gat" unique_id=146136373 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.587867, -0.134548, 0.830051, -0.228907, 1.000139, 0, -0.809129, -0.18519, -0.603068, -325.60065, 11.980835, -68.81757)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_771" parent="DecorManual/F3_Gat" unique_id=56909346 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.633691, 0.127137, 0.081649, -0.128147, 0.638728, 0, -0.080054, -0.016061, 0.646319, -326.45343, 11.737074, -69.94084)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_772" parent="DecorManual/F3_Gat" unique_id=941865024 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.13646, -0.023565, -0.34976, -0.064013, 0.37069, 0, 0.344658, 0.059518, -0.13848, -329.59433, 11.524408, -69.05754)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_773" parent="DecorManual/F3_Gat" unique_id=254567601 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.304268, -0.055367, 0.951817, -0.179173, 0.984631, 0, -0.93644, -0.170403, -0.309264, -342.917, 11.981781, -74.022675)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_774" parent="DecorManual/F3_Gat" unique_id=1882052456 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.616676, 0.095095, -0.119028, -0.096809, 0.627796, 0, 0.117637, 0.01814, 0.623965, -343.2361, 11.719114, -72.29485)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_775" parent="DecorManual/F3_Gat" unique_id=1845102491 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.231863, -0.02937, -0.282513, -0.046077, 0.363749, 0, 0.280274, 0.035503, -0.233715, -340.385, 11.525353, -72.363525)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_776" parent="DecorManual/F3_Gat" unique_id=1389621954 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.064568, 0.022985, -1.089366, -0.366065, 1.028305, 0, 1.026276, 0.365343, 0.068537, -326.8105, 11.973084, -68.0567)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_777" parent="DecorManual/F3_Gat" unique_id=831700093 instance=ExtResource("hall_alcove")]
-transform = Transform3D(-0.596777, -0.19446, 0.295355, -0.214913, 0.659548, 0, -0.280822, -0.091506, -0.62766, -326.15228, 11.729323, -68.76421)
-metadata/coliziune = "hull"
-
-[node name="grohotisgat_778" parent="DecorManual/F3_Gat" unique_id=3671967 instance=ExtResource("hall_alcove")]
-transform = Transform3D(0.310999, 0.092129, 0.23566, -0.113878, 0.384415, 0, -0.225954, -0.066936, 0.324358, -327.01514, 11.535562, -69.90921)
-metadata/coliziune = "hull"
 
 [node name="frontongat1_1049" parent="DecorManual/F3_Gat" unique_id=1908079713 instance=ExtResource("hall_alcove")]
 transform = Transform3D(2.204512, 0, -1.37845, 0, 2.6, 0, 1.37845, 0, 2.204512, -337.52533, 21.924911, -138.10739)
@@ -13461,6 +12402,406 @@ metadata/coliziune = "hull"
 [node name="frontongat2_1075" parent="DecorManual/F3_Gat" unique_id=1156242190 instance=ExtResource("hall_alcove")]
 transform = Transform3D(2.483482, 0, -0.769622, 0, 2.6, 0, 0.769622, 0, 2.483482, -302.23346, 29.34656, -63.68398)
 metadata/coliziune = "hull"
+
+[node name="g2perete_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.56225, 0.00000, 0.82697, 0.00000, 1.00000, 0.00000, -0.82697, 0.00000, 0.56225, -315.0590, 12.8980, -119.9811)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.56225, 0.00000, 0.63667, 0.00000, 1.00000, 0.00000, -0.82697, 0.00000, 0.43287, -315.0590, 12.8980, -119.9811)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_1_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.35049, 0.00000, -0.99306, 0.00000, 1.05310, 0.00000, 0.99306, 0.00000, 0.35049, -314.3551, 12.8980, -119.6380)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_1_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.72013, 0.00000, -0.58816, 0.00000, 0.92980, 0.00000, 0.58816, 0.00000, 0.72013, -314.8255, 12.8980, -118.2823)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_1_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(1.04676, 0.00000, 0.46080, 0.00000, 1.14370, 0.00000, -0.46080, 0.00000, 1.04676, -314.5878, 12.8980, -118.2252)
+metadata/coliziune = "none"
+
+[node name="g2perete_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.53771, 0.00000, 0.84313, 0.00000, 1.00000, 0.00000, -0.84313, 0.00000, 0.53771, -316.9122, 12.8676, -116.4368)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.53771, 0.00000, 0.60396, 0.00000, 1.00000, 0.00000, -0.84313, 0.00000, 0.38518, -316.9122, 12.8676, -116.4368)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_2_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.03237, 0.00000, -1.03009, 0.00000, 1.03060, 0.00000, 1.03009, 0.00000, 0.03237, -316.9058, 12.8676, -115.0057)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_2_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.82167, 0.00000, 0.66253, 0.00000, 1.05550, 0.00000, -0.66253, 0.00000, 0.82167, -316.2923, 12.8676, -115.5975)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_2_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_b")]
+transform = Transform3D(-0.95924, 0.00000, -0.15193, 0.00000, 0.97120, 0.00000, 0.15193, 0.00000, -0.95924, -315.9438, 12.8676, -116.1304)
+metadata/coliziune = "none"
+
+[node name="g2perete_3" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.53156, 0.00000, 0.84702, 0.00000, 1.00000, 0.00000, -0.84702, 0.00000, 0.53156, -318.9187, 12.8389, -112.9769)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_3" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.53156, 0.00000, 0.59297, 0.00000, 1.00000, 0.00000, -0.84702, 0.00000, 0.37213, -318.9187, 12.8389, -112.9769)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_3_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.11466, 0.00000, -1.13673, 0.00000, 1.14250, 0.00000, 1.13673, 0.00000, -0.11466, -317.5938, 12.8389, -113.6302)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_3_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-1.05594, 0.00000, -0.30678, 0.00000, 1.09960, 0.00000, 0.30678, 0.00000, -1.05594, -318.5415, 12.8389, -111.2291)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_3_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.83787, 0.00000, 0.17077, 0.00000, 0.85510, 0.00000, -0.17077, 0.00000, 0.83787, -318.2507, 12.8389, -111.7228)
+metadata/coliziune = "none"
+
+[node name="g2perete_4" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(0.49155, 0.00000, 0.87085, 0.00000, 1.00000, 0.00000, -0.87085, 0.00000, 0.49155, -320.9354, 12.8117, -109.5226)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_4" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.49155, 0.00000, 0.60959, 0.00000, 1.00000, 0.00000, -0.87085, 0.00000, 0.34409, -320.9354, 12.8117, -109.5226)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_4" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(-0.08785, 0.00000, 0.99613, 0.00000, 1.00000, 0.00000, -0.99613, 0.00000, -0.08785, -321.2402, 13.3617, -109.6947)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_4_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.88393, 0.00000, -0.15141, 0.00000, 0.89680, 0.00000, 0.15141, 0.00000, 0.88393, -319.5086, 12.8117, -110.4737)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_4_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_b")]
+transform = Transform3D(-0.11597, 0.00000, -0.91800, 0.00000, 0.92530, 0.00000, 0.91800, 0.00000, -0.11597, -319.8423, 12.8117, -109.8500)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_4_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.30832, 0.00000, 1.01354, 0.00000, 1.05940, 0.00000, -1.01354, 0.00000, 0.30832, -320.7631, 12.8117, -107.6615)
+metadata/coliziune = "none"
+
+[node name="g2perete_5" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.53565, 0.00000, 0.84444, 0.00000, 1.00000, 0.00000, -0.84444, 0.00000, 0.53565, -324.8831, 12.7565, -102.5645)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_5" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.53565, 0.00000, 0.59111, 0.00000, 1.00000, 0.00000, -0.84444, 0.00000, 0.37496, -324.8831, 12.7565, -102.5645)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_5_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.41731, 0.00000, 0.90149, 0.00000, 0.99340, 0.00000, -0.90149, 0.00000, -0.41731, -324.4961, 12.7565, -101.7278)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_5_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-0.93929, 0.00000, -0.61278, 0.00000, 1.12150, 0.00000, 0.61278, 0.00000, -0.93929, -324.2075, 12.7565, -102.0715)
+metadata/coliziune = "none"
+
+[node name="g2perete_6" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.46981, 0.00000, 0.88277, 0.00000, 1.00000, 0.00000, -0.88277, 0.00000, 0.46981, -326.8875, 12.7288, -99.1030)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_6" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.46981, 0.00000, 0.61794, 0.00000, 1.00000, 0.00000, -0.88277, 0.00000, 0.32886, -326.8875, 12.7288, -99.1030)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_6_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.04613, 0.00000, 0.91694, 0.00000, 0.91810, 0.00000, -0.91694, 0.00000, -0.04613, -326.5327, 12.7288, -98.1202)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_6_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-0.88930, 0.00000, -0.09535, 0.00000, 0.89440, 0.00000, 0.09535, 0.00000, -0.88930, -326.5759, 12.7288, -97.3856)
+metadata/coliziune = "none"
+
+[node name="g2perete_7" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.46252, 0.00000, 0.88661, 0.00000, 1.00000, 0.00000, -0.88661, 0.00000, 0.46252, -328.9524, 12.7023, -95.6778)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_7" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.46252, 0.00000, 0.63465, 0.00000, 1.00000, 0.00000, -0.88661, 0.00000, 0.33108, -328.9524, 12.7023, -95.6778)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_7_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.59160, 0.00000, 0.68829, 0.00000, 0.90760, 0.00000, -0.68829, 0.00000, 0.59160, -328.5109, 12.7023, -94.8484)
+metadata/coliziune = "hull"
+
+[node name="g2perete_8" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(0.39966, 0.00000, 0.91666, 0.00000, 1.00000, 0.00000, -0.91666, 0.00000, 0.39966, -331.1582, 12.6763, -92.3411)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_8" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.39966, 0.00000, 0.71772, 0.00000, 1.00000, 0.00000, -0.91666, 0.00000, 0.31292, -331.1582, 12.6763, -92.3411)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_8" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(0.54112, 0.00000, 0.84094, 0.00000, 1.00000, 0.00000, -0.84094, 0.00000, 0.54112, -331.4790, 13.2263, -92.4810)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_8_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.15040, 0.00000, 1.08109, 0.00000, 1.09150, 0.00000, -1.08109, 0.00000, 0.15040, -330.7713, 12.6763, -91.2892)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_8_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_b")]
+transform = Transform3D(-0.92398, 0.00000, 0.19438, 0.00000, 0.94420, 0.00000, -0.19438, 0.00000, -0.92398, -330.1082, 12.6763, -92.1137)
+metadata/coliziune = "none"
+
+[node name="g2perete_9" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.40673, 0.00000, 0.91355, 0.00000, 1.00000, 0.00000, -0.91355, 0.00000, 0.40673, -333.3372, 12.6493, -88.9868)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_9" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.40673, 0.00000, 0.79250, 0.00000, 1.00000, 0.00000, -0.91355, 0.00000, 0.35283, -333.3372, 12.6493, -88.9868)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_9_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.77818, 0.00000, -0.79798, 0.00000, 1.11460, 0.00000, 0.79798, 0.00000, -0.77818, -332.5042, 12.6493, -88.9522)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_9_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-0.05618, 0.00000, 0.89293, 0.00000, 0.89470, 0.00000, -0.89293, 0.00000, -0.05618, -332.9108, 12.6493, -88.1349)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_9_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.92582, 0.00000, -0.66380, 0.00000, 1.13920, 0.00000, 0.66380, 0.00000, 0.92582, -332.6443, 12.6493, -87.4523)
+metadata/coliziune = "none"
+
+[node name="g2perete_10" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.44155, 0.00000, 0.89724, 0.00000, 1.00000, 0.00000, -0.89724, 0.00000, 0.44155, -335.5647, 12.6218, -85.6649)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_10" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.44155, 0.00000, 0.87179, 0.00000, 1.00000, 0.00000, -0.89724, 0.00000, 0.42902, -335.5647, 12.6218, -85.6649)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_10_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.48536, 0.00000, 0.93796, 0.00000, 1.05610, 0.00000, -0.93796, 0.00000, -0.48536, -334.9922, 12.6218, -85.0729)
+metadata/coliziune = "hull"
+
+[node name="g2perete_11" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(0.37042, 0.00000, 0.92886, 0.00000, 1.00000, 0.00000, -0.92886, 0.00000, 0.37042, -337.8567, 12.5953, -82.3869)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_11" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.37042, 0.00000, 1.02253, 0.00000, 1.00000, 0.00000, -0.92886, 0.00000, 0.40778, -337.8567, 12.5953, -82.3869)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_11_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.74626, 0.00000, 0.62530, 0.00000, 0.97360, 0.00000, -0.62530, 0.00000, -0.74626, -337.4142, 12.5953, -81.4043)
+metadata/coliziune = "hull"
+
+[node name="g2perete_12" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(0.34629, 0.00000, 0.93813, 0.00000, 1.00000, 0.00000, -0.93813, 0.00000, 0.34629, -339.9433, 12.5696, -78.9772)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_12" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(0.34629, 0.00000, 1.14645, 0.00000, 1.00000, 0.00000, -0.93813, 0.00000, 0.42319, -339.9433, 12.5696, -78.9772)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_12" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(-0.57243, 0.00000, 0.81995, 0.00000, 1.00000, 0.00000, -0.81995, 0.00000, -0.57243, -340.2717, 13.1196, -79.0984)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_12_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-1.12456, 0.00000, -0.14207, 0.00000, 1.13350, 0.00000, 0.14207, 0.00000, -1.12456, -339.0844, 12.5696, -79.0661)
+metadata/coliziune = "hull"
+
+[node name="g2perete_13" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.56122, 0.00000, -0.82767, 0.00000, 1.00000, -0.00000, 0.82767, 0.00000, -0.56122, -306.3176, 12.9094, -116.2301)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_13" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.56122, 0.00000, -0.65898, 0.00000, 1.00000, -0.00000, 0.82767, 0.00000, -0.44684, -306.3176, 12.9094, -116.2301)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_13_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.35049, 0.00000, -0.99306, 0.00000, 1.05310, 0.00000, 0.99306, 0.00000, 0.35049, -307.0219, 12.9094, -116.5723)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_13_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.72013, 0.00000, -0.58816, 0.00000, 0.92980, 0.00000, 0.58816, 0.00000, 0.72013, -306.5497, 12.9094, -117.9339)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_13_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(1.04676, 0.00000, 0.46080, 0.00000, 1.14370, 0.00000, -0.46080, 0.00000, 1.04676, -306.7896, 12.9094, -117.9845)
+metadata/coliziune = "none"
+
+[node name="g2perete_14" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.53978, 0.00000, -0.84181, 0.00000, 1.00000, -0.00000, 0.84181, 0.00000, -0.53978, -308.7581, 12.8788, -113.0615)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_14" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.53978, 0.00000, -0.61741, 0.00000, 1.00000, -0.00000, 0.84181, 0.00000, -0.39589, -308.7581, 12.8788, -113.0615)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_14_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.03237, 0.00000, -1.03009, 0.00000, 1.03060, 0.00000, 1.03009, 0.00000, 0.03237, -308.7576, 12.8788, -114.4981)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_14_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.82167, 0.00000, 0.66253, 0.00000, 1.05550, 0.00000, -0.66253, 0.00000, 0.82167, -309.3745, 12.8788, -113.9015)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_14_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_b")]
+transform = Transform3D(-0.95924, 0.00000, -0.15193, 0.00000, 0.97120, 0.00000, 0.15193, 0.00000, -0.95924, -309.7223, 12.8788, -113.3757)
+metadata/coliziune = "none"
+
+[node name="g2perete_15" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.53777, 0.00000, -0.84309, 0.00000, 1.00000, -0.00000, 0.84309, 0.00000, -0.53777, -311.0314, 12.8485, -109.7720)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_15" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.53777, 0.00000, -0.59106, 0.00000, 1.00000, -0.00000, 0.84309, 0.00000, -0.37701, -311.0314, 12.8485, -109.7720)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_15_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.11466, 0.00000, -1.13673, 0.00000, 1.14250, 0.00000, 1.13673, 0.00000, -0.11466, -312.3611, 12.8485, -109.1285)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_15_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-1.05594, 0.00000, -0.30678, 0.00000, 1.09960, 0.00000, 0.30678, 0.00000, -1.05594, -311.3922, 12.8485, -111.5280)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_15_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.83787, 0.00000, 0.17077, 0.00000, 0.85510, 0.00000, -0.17077, 0.00000, 0.83787, -311.6887, 12.8485, -111.0301)
+metadata/coliziune = "none"
+
+[node name="g2perete_16" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(-0.49597, 0.00000, -0.86834, 0.00000, 1.00000, -0.00000, 0.86834, 0.00000, -0.49597, -313.0775, 12.8196, -106.3352)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_16" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.49597, 0.00000, -0.60784, 0.00000, 1.00000, -0.00000, 0.86834, 0.00000, -0.34718, -313.0775, 12.8196, -106.3352)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_16" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(-0.07533, 0.00000, 0.99716, 0.00000, 1.00000, 0.00000, -0.99716, 0.00000, -0.07533, -312.7736, 13.3696, -106.1616)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_16_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.88393, 0.00000, -0.15141, 0.00000, 0.89680, 0.00000, 0.15141, 0.00000, 0.88393, -314.5059, 12.8196, -105.3969)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_16_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_b")]
+transform = Transform3D(-0.11597, 0.00000, -0.91800, 0.00000, 0.92530, 0.00000, 0.91800, 0.00000, -0.11597, -314.1713, 12.8196, -106.0129)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_16_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.30832, 0.00000, 1.01354, 0.00000, 1.05940, 0.00000, -1.01354, 0.00000, 0.30832, -313.2372, 12.8196, -108.2027)
+metadata/coliziune = "none"
+
+[node name="g2perete_17" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.47009, 0.00000, -0.88262, 0.00000, 1.00000, -0.00000, 0.88262, 0.00000, -0.47009, -319.0251, 12.7369, -95.9129)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_17" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.47009, 0.00000, -0.61783, 0.00000, 1.00000, -0.00000, 0.88262, 0.00000, -0.32907, -319.0251, 12.7369, -95.9129)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_17_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.04613, 0.00000, 0.91694, 0.00000, 0.91810, 0.00000, -0.91694, 0.00000, -0.04613, -319.3796, 12.7369, -96.8958)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_17_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-0.88930, 0.00000, -0.09535, 0.00000, 0.89440, 0.00000, 0.09535, 0.00000, -0.88930, -319.3332, 12.7369, -97.6360)
+metadata/coliziune = "none"
+
+[node name="g2perete_18" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.47174, 0.00000, -0.88174, 0.00000, 1.00000, -0.00000, 0.88174, 0.00000, -0.47174, -321.0040, 12.7093, -92.4370)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_18" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.47174, 0.00000, -0.62132, 0.00000, 1.00000, -0.00000, 0.88174, 0.00000, -0.33241, -321.0040, 12.7093, -92.4370)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_18_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.59160, 0.00000, 0.68829, 0.00000, 0.90760, 0.00000, -0.68829, 0.00000, 0.59160, -321.4337, 12.7093, -93.2766)
+metadata/coliziune = "hull"
+
+[node name="g2perete_19" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(-0.40537, 0.00000, -0.91415, 0.00000, 1.00000, -0.00000, 0.91415, 0.00000, -0.40537, -322.5466, 12.6808, -88.7499)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_19" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.40537, 0.00000, -0.70267, 0.00000, 1.00000, -0.00000, 0.91415, 0.00000, -0.31159, -322.5466, 12.6808, -88.7499)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_19" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(0.54112, 0.00000, 0.84094, 0.00000, 1.00000, 0.00000, -0.84094, 0.00000, 0.54112, -322.2267, 13.2308, -88.6080)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_19_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(0.15040, 0.00000, 1.08109, 0.00000, 1.09150, 0.00000, -1.08109, 0.00000, 0.15040, -322.9269, 12.6808, -89.8042)
+metadata/coliziune = "hull"
+
+[node name="g2perete_20" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.40854, 0.00000, -0.91274, 0.00000, 1.00000, -0.00000, 0.91274, 0.00000, -0.40854, -323.7931, 12.6522, -84.9492)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_20" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.40854, 0.00000, -0.78333, 0.00000, 1.00000, -0.00000, 0.91274, 0.00000, -0.35062, -323.7931, 12.6522, -84.9492)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_20_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.77818, 0.00000, -0.79798, 0.00000, 1.11460, 0.00000, 0.79798, 0.00000, -0.77818, -324.6233, 12.6522, -84.9913)
+metadata/coliziune = "hull"
+
+[node name="g2bolovan_20_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(-0.05618, 0.00000, 0.89293, 0.00000, 0.89470, 0.00000, -0.89293, 0.00000, -0.05618, -324.2162, 12.6522, -85.8013)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_20_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_a")]
+transform = Transform3D(0.92582, 0.00000, -0.66380, 0.00000, 1.13920, 0.00000, 0.66380, 0.00000, 0.92582, -324.4803, 12.6522, -86.4909)
+metadata/coliziune = "none"
+
+[node name="g2perete_21" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.44249, 0.00000, -0.89677, 0.00000, 1.00000, -0.00000, 0.89677, 0.00000, -0.44249, -324.8877, 12.6238, -81.1028)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_21" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.44249, 0.00000, -0.86340, 0.00000, 1.00000, -0.00000, 0.89677, 0.00000, -0.42602, -324.8877, 12.6238, -81.1028)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_21_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.48536, 0.00000, 0.93796, 0.00000, 1.05610, 0.00000, -0.93796, 0.00000, -0.48536, -325.4595, 12.6238, -81.6954)
+metadata/coliziune = "hull"
+
+[node name="g2perete_22" parent="DecorManual/F3_Gat" instance=ExtResource("g2_bay")]
+transform = Transform3D(-0.36863, 0.00000, -0.92958, 0.00000, 1.00000, -0.00000, 0.92958, 0.00000, -0.36863, -325.6789, 12.5942, -77.1841)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_22" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.36863, 0.00000, -1.02850, 0.00000, 1.00000, -0.00000, 0.92958, 0.00000, -0.40785, -325.6789, 12.5942, -77.1841)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_22_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-0.74626, 0.00000, 0.62530, 0.00000, 0.97360, 0.00000, -0.62530, 0.00000, -0.74626, -326.1209, 12.5942, -78.1718)
+metadata/coliziune = "hull"
+
+[node name="g2perete_23" parent="DecorManual/F3_Gat" instance=ExtResource("g2_niche")]
+transform = Transform3D(-0.33240, 0.00000, -0.94314, 0.00000, 1.00000, -0.00000, 0.94314, 0.00000, -0.33240, -326.2351, 12.5624, -73.2230)
+metadata/coliziune = "hull"
+
+[node name="g2bolta_23" parent="DecorManual/F3_Gat" instance=ExtResource("g2_vault")]
+transform = Transform3D(-0.33240, 0.00000, -1.18039, 0.00000, 1.00000, -0.00000, 0.94314, 0.00000, -0.41602, -326.2351, 12.5624, -73.2230)
+metadata/coliziune = "none"
+
+[node name="g2ulcior_23" parent="DecorManual/F3_Gat" instance=ExtResource("g2_pot")]
+transform = Transform3D(-0.57243, 0.00000, 0.81995, 0.00000, 1.00000, 0.00000, -0.81995, 0.00000, -0.57243, -325.9050, 13.1124, -73.1067)
+metadata/coliziune = "none"
+
+[node name="g2bolovan_23_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_boulder_c")]
+transform = Transform3D(-1.12456, 0.00000, -0.14207, 0.00000, 1.13350, 0.00000, 0.14207, 0.00000, -1.12456, -327.0926, 12.5624, -73.1215)
+metadata/coliziune = "hull"
+
+[node name="g2grinda_1" parent="DecorManual/F3_Gat" instance=ExtResource("g2_lintel")]
+transform = Transform3D(0.87054, 0.00000, -0.49209, 0.00000, 1.00000, 0.00000, 0.49209, 0.00000, 0.87054, -319.2200, 17.7800, -104.0300)
+metadata/coliziune = "none"
 
 [node name="F4_Sala2" type="Node3D" parent="DecorManual" unique_id=36791267]
 metadata/racire = "2,4,10|0.26|#3E3A40"

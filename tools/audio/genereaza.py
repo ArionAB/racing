@@ -96,7 +96,8 @@ def _cerere(s: dict, prompt: str, format_iesire: str) -> tuple[str, dict]:
     return f"{API}/v1/music?{q}", corp
 
 
-def _trimite(url: str, corp: dict, cheie: str) -> bytes:
+def _trimite(url: str, corp: dict, cheie: str) -> tuple[bytes, str]:
+    """(audio, creditele arse dupa antetul `character-cost`, "" daca API-ul nu-l trimite)."""
     cerere = urllib.request.Request(
         url,
         data=json.dumps(corp).encode("utf-8"),
@@ -105,7 +106,7 @@ def _trimite(url: str, corp: dict, cheie: str) -> bytes:
     )
     try:
         with urllib.request.urlopen(cerere, timeout=600) as raspuns:
-            return raspuns.read()
+            return raspuns.read(), raspuns.headers.get("character-cost", "")
     except urllib.error.HTTPError as e:
         detaliu = e.read().decode("utf-8", "replace")[:600]
         sys.exit(f"API a raspuns {e.code}: {detaliu}")
@@ -213,7 +214,7 @@ def main() -> None:
         prompt = _prompt(lista, s)
         url, corp = _cerere(s, prompt, args.format)
         print(f"-> {fisier.name} ...", end=" ", flush=True)
-        audio = _trimite(url, corp, cheie)
+        audio, cost = _trimite(url, corp, cheie)
         fisier.parent.mkdir(parents=True, exist_ok=True)
         fisier.write_bytes(audio)
         fisa = {
@@ -227,6 +228,7 @@ def main() -> None:
             "endpoint": url.split("?")[0],
             "output_format": args.format,
             "cerere": corp,
+            "credite": cost,
             "pentru": s.get("pentru", ""),
             "lista": str(args.lista).replace("\\", "/"),
             "sha256": hashlib.sha256(audio).hexdigest(),
@@ -234,7 +236,7 @@ def main() -> None:
         }
         fisier.with_suffix(".json").write_text(
             json.dumps(fisa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
-        print(f"{len(audio) / 1024:.0f} KB")
+        print(f"{len(audio) / 1024:.0f} KB" + (f", {cost} credite" if cost else ""))
     print(f"Varf masurat la {_completeaza_varf(iesire)} fise.")
     print("Gata. Asculta-i in tools/Tonomat.tscn, apoi adu-l pe cel ales cu tools/audio/ingest.py.")
 

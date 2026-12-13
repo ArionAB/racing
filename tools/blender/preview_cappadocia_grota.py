@@ -34,6 +34,7 @@ _TEMPL = {}
 GROTA = os.path.join(MODELS, "cappadocia", "grota")
 IMG = os.path.join(PROJECT, "docs", "asset_briefs", "img", "capp_grota_v2")
 
+POT_Z = -0.75            # ulciorul in nisa, Z local al peretelui
 HALF_W = 4.25            # piciorul peretelui fata de axul drumului
 VAULT_SPAN = 6.0         # semideschiderea nominala a boltii din GLB
 
@@ -194,7 +195,7 @@ def _camera(loc, pitch_deg, vfov_deg, yaw_deg=-90.0):
 
 
 def corridor(path, res=(1280, 720), cam_h=6.0, pitch=7.0, back=9.0,
-             compare=True):
+             compare=True, game_img="joc_r1_0717.png"):
     _reset()
     scene = bpy.context.scene
     # 6 module vizibile pe fiecare parte (+2 in spatele camerei, ca marginea
@@ -205,10 +206,11 @@ def corridor(path, res=(1280, 720), cam_h=6.0, pitch=7.0, back=9.0,
     wall_side(-1, xs, niche_left, None)
     wall_side(+1, xs, niche_right | niche_right_2, None)
 
-    # ulcioarele, in doua nise (prag la Y 0.55, fundul nisei la Z ~ -0.75)
-    zn = 0.15 - 0.42
-    inst("cave_pot", xs[3] + 0.05, 0.55, -HALF_W - zn, 15.0)
-    inst("cave_pot", xs[4] - 0.05, 0.55, HALF_W + zn, 200.0)
+    # ulcioarele, in doua nise: prag la Y 0.55, gura nisei la Z -0.16, fundul
+    # la -1.26 (spatiul local al peretelui) -> ulciorul la mijlocul adancimii
+    zl = POT_Z
+    inst("cave_pot", xs[3] + 0.05, 0.55, -HALF_W + zl, 15.0)
+    inst("cave_pot", xs[4] - 0.05, 0.55, HALF_W - zl, 200.0)
 
     # bolovani la talpa peretelui
     rocks = [("cave_boulder_c", -9.3, -1, 0.55, 20), ("cave_boulder_a", -8.4, -1, 0.95, 70),
@@ -218,14 +220,17 @@ def corridor(path, res=(1280, 720), cam_h=6.0, pitch=7.0, back=9.0,
              ("cave_boulder_b", 6.4, 1, 0.65, 200), ("cave_boulder_a", 12.2, 1, 0.9, 120),
              ("cave_boulder_b", 12.9, -1, 0.7, 60)]
     for name, x, side, inset, rot in rocks:
-        inst(name, x, 0.0, side * (HALF_W - inset), rot)
+        # fata iese acum pana la +0.9 (stalpii): bolovanii stau in fata ei
+        inst(name, x, 0.0, side * (HALF_W - inset - 0.75), rot)
 
     # torte (piesa existenta din kit), cu becuri calde la flacara
     torch_dir = os.path.join(MODELS, "cappadocia", "props")
     warm = (1.0, 0.52, 0.22)
-    for (x, side) in ((-8.0, -1), (-8.0, 1), (0.0, -1), (0.0, 1), (8.0, -1),
-                      (8.0, 1)):
-        zf = side * (HALF_W - 0.30)
+    # in retragerile modulelor fara nisa (stalpii stau pe rosturi)
+    for (x, side) in ((-6.0, -1), (-6.0, 1), (2.0, -1), (6.0, 1), (14.0, -1),
+                      (10.0, 1)):
+        x = x + (0.15 if side < 0 else -0.15)
+        zf = side * (HALF_W + 0.30)
         # torta: flacara spre +y Blender (= -Z joc); stanga o intoarce spre ax
         inst("torch", x, 0.35, zf, 180.0 if side < 0 else 0.0, folder=torch_dir)
         flame = P(x, 0.35 + 1.85, zf - side * 0.44)
@@ -256,7 +261,7 @@ def corridor(path, res=(1280, 720), cam_h=6.0, pitch=7.0, back=9.0,
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     if compare:
-        compose(path)
+        compose(path, game_img)
     return path
 
 
@@ -296,12 +301,12 @@ def sheet(path, res=(1600, 900)):
     return path
 
 
-def compose(path):
-    """acum | kit nou | referinta, la aceeasi inaltime, intr-un singur PNG."""
+def compose(path, game_img="joc_r1_0717.png"):
+    """joc (runda precedenta) | kit nou | referinta, la aceeasi inaltime."""
     import numpy as np
     H = 540
     panels = []
-    for p in (os.path.join(IMG, "acum_gat_0717.png"), path,
+    for p in (os.path.join(IMG, game_img), path,
               os.path.join(IMG, "ref_chatgpt.png")):
         img = bpy.data.images.load(p, check_existing=False)
         w, h = img.size
@@ -331,7 +336,7 @@ if "--refcam" in args:
     # mar-la-mar cu ref_chatgpt.png; camera de joc ramane --corridor
     p = args[args.index("--refcam") + 1]
     corridor(p if os.path.isabs(p) else os.path.join(PROJECT, p), cam_h=2.6,
-             pitch=2.0, back=6.0)
+             pitch=2.0, back=6.0, game_img="joc_r1_0735.png")
 if "--sheet" in args:
     p = args[args.index("--sheet") + 1]
     sheet(p if os.path.isabs(p) else os.path.join(PROJECT, p))

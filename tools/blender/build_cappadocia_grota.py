@@ -45,7 +45,6 @@ PERIOD = 4.0          # modulul de perete; unda benzilor se repeta exact la 4 m
 HALF = 2.15           # 2.0 + 0.15 suprapunere pe fiecare parte
 WALL_Y0, WALL_Y1 = -1.0, 5.2
 WALL_BACK = -2.0
-FACE_MIN, FACE_MAX = -0.10, 0.45
 
 LIGHT = SAND_SHADOW   # 2  #955F28 banda deschisa, portocaliu cald
 DARK = ROCK_DARK      # 4  #774C23 banda inchisa, brun-roscat
@@ -104,6 +103,30 @@ def band_pos(x, y):
     return (y - lo) / max(hi - lo, 1e-6)
 
 
+# Cat iese fiecare MARGINE de banda pe stalp (* masa stalpului): straturile nu
+# mai sunt extrudate drept, ci stivuite, fiecare iesind putin altfel — ca in
+# referinta. O valoare per margine, deci aceeasi la orice coloana si la orice
+# modul: continuitatea intre vecini ramane.
+LEDGE = [0.00, 0.10, -0.06, 0.12, 0.12, -0.08, 0.09, -0.05, 0.06, 0.0, 0.0,
+         0.0, 0.0, 0.0]
+
+
+def ledge_at(x, y):
+    lo_k, hi_k, lo, hi = None, None, -10.0, 20.0
+    for k in range(len(BOUNDS)):
+        by = bound_y(k, x)
+        if by <= y:
+            lo_k, lo = k, by
+        else:
+            hi_k, hi = k, by
+            break
+    a = LEDGE[lo_k] if lo_k is not None else 0.0
+    b = LEDGE[hi_k] if hi_k is not None else 0.0
+    if lo_k is None or hi_k is None:
+        return a if lo_k is not None else b
+    return lerp(a, b, (y - lo) / max(hi - lo, 1e-6))
+
+
 def P(x, y, z):
     """Spatiul jocului (X drum, Y sus, +Z spre ax) -> Blender."""
     return Vector((x, -z, y))
@@ -120,7 +143,7 @@ def lerp(a, b, t):
 
 # --- Randurile: margini de banda + randuri intermediare -------------------
 
-def row_plan(y0, y1, step):
+def row_plan(y0, y1, step, min2=0.85):
     """Descriptorii de rand, COMUNI tuturor coloanelor unei piese.
 
     ('fix', y) | ('bnd', k) | ('mid', j_lo, j_hi, i, n). Randurile 'mid' se
@@ -140,18 +163,20 @@ def row_plan(y0, y1, step):
     anchors = [("fix", y0)] + [("bnd", k) for k in ks] + [("fix", y1)]
     nominal = [y0] + [BOUNDS[k] for k in ks] + [y1]
     return expand_plan(anchors, nominal, step,
-                       lambda j: slot_of_interval((nominal[j] + nominal[j + 1]) * 0.5))
+                       lambda j: slot_of_interval((nominal[j] + nominal[j + 1]) * 0.5),
+                       min2)
 
 
-def expand_plan(anchors, nominal, step, slot_fn):
+def expand_plan(anchors, nominal, step, slot_fn, min2=None):
     """Ancorele + randurile intermediare dintre ele. Un rand 'mid' poarta
     indicii ancorelor de jos si de sus si fractia i / n."""
     plan, slots = [], []
     for j in range(len(anchors) - 1):
         span = nominal[j + 1] - nominal[j]
-        # minim doua intervale pe orice banda lata: fara rand de mijloc banda
-        # nu are rulada si peretele iese plat
-        n = max(2 if span > 0.5 else 1, int(round(span / step)))
+        # doua intervale pe banda lata (rand de mijloc = rulada); benzile
+        # inguste raman un singur plan — fatete mari (runda 2)
+        n = max(2 if (min2 is not None and span > min2) else 1,
+                int(round(span / step)))
         lo = len(plan)
         plan.append(anchors[j])
         for i in range(1, n):
@@ -166,87 +191,101 @@ def anchor_y(d, x):
     return d[1] if d[0] == "fix" else bound_y(d[1], x)
 
 
-# --- Fata in relief: umflaturi verticale ("pilastri" de piatra) ------------
+# --- Fata in relief: stalpi si retrageri, din plane mari -------------------
+#
+# Runda 2 (capturile din joc, joc_r1_*.png): grila deasa cu jitter citea
+# "hartie mototolita". Acum fata e o lista scurta de COLOANE (x, z la mijlocul
+# inaltimii): fiecare coloana e o muchie verticala lunga, iar intre doua coloane
+# sta un plan mare (0.6-0.9 m lat). Relieful vine din profilul coloanelor, nu din
+# zgomot de varfuri. Ritmul referintei: mase rotunjite (stalpi) cu retrageri
+# adanci intre ele. Pe modulul de 4 m creasta stalpului cade pe ROST (+-2.0), deci
+# doi vecini fac impreuna un stalp intreg, iar retragerea (si nisa) sta la mijloc.
 
-def lumps_z(layout, amp_fn):
-    """Fata ca suma de umflaturi rotunjite intre creste fixe.
+Z_REST = -0.10                 # cota spre care se strange fata sus (sub bolta)
+WALL_ZMIN, WALL_ZMAX = -0.40, 0.90
 
-    layout: [(x0, x1, scala, faza)], intervale lipite. Centrul fiecarei
-    umflaturi serpuieste usor pe verticala, ca pilastrii sa nu iasa cilindri.
+BAY_COLS = [(-2.0, 0.90), (-1.2, 0.70), (-0.45, 0.05), (0.15, -0.40),
+            (0.75, 0.10), (1.35, 0.72), (2.0, 0.90)]
+NICHE_COLS = [(-2.0, 0.90), (-1.45, 0.64), (-1.10, -0.12), (-0.40, -0.25),
+              (0.40, -0.25), (1.10, -0.12), (1.45, 0.64), (2.0, 0.90)]
+BLOCK_COLS = [(-2.0, 0.02), (-1.0, 0.20), (0.1, 0.28), (1.05, 0.16), (2.0, 0.0)]
+
+
+def interp_cols(cols, x):
+    if x <= cols[0][0]:
+        return cols[0][1]
+    for (x0, z0), (x1, z1) in zip(cols, cols[1:]):
+        if x <= x1:
+            return lerp(z0, z1, (x - x0) / (x1 - x0))
+    return cols[-1][1]
+
+
+def wall_col_z(zmid, x, y):
+    """Z-ul fetei la o coloana, pe inaltime.
+
+    Stalpii (zmid peste Z_REST) se retrag lin de la 3.5 m spre Z_REST la 5.2,
+    unde bolta ii acopera; retragerile se umplu mai repede (pana la 4.3 m), ca
+    piciorul ascuns al boltii (Z -0.4 la 4.6, scalat de generator) sa ramana in
+    spatele peretelui oricat de ingusta e bolta. Plus talpa jos si rulada pe
+    banda, mai puternica pe stalp decat in retragere.
     """
-    def z(x, y):
-        for (x0, x1, s, ph) in layout:
-            if x0 - 1e-6 <= x <= x1 + 1e-6:
-                hw = (x1 - x0) * 0.5
-                xc = (x0 + x1) * 0.5 + 0.14 * hw * math.sin(1.25 * y + ph)
-                u = max(-1.0, min(1.0, (x - xc) / hw))
-                p = (1.0 - u * u) ** 0.55
-                # creasta intre pilastri NU coboara la FACE_MIN: o creasta adanca
-                # face "tuburi de orga" care bat straturile orizontale
-                base, roll = amp_fn(x, y)
-                return FACE_MIN + base * s * (0.40 + 0.60 * p) + roll
-        return FACE_MIN
-    return z
-
-
-def wall_amp(x, y):
-    """Cat iese fata peste FACE_MIN, pe inaltime: talpa jos, plin la mijloc,
-    retras sus (bolta o acopera de la ~4.8 m), plus o rulada pe fiecare banda —
-    umbrirea intareste straturile fara ca banda sa iasa din silueta."""
-    if y < 0.0:
-        base = 0.50
-    elif y < 0.30:
-        base = 0.56
-    elif y < 1.0:
-        base = lerp(0.56, 0.40, smooth((y - 0.30) / 0.70))
-    elif y < 3.6:
-        base = 0.40
+    d = zmid - Z_REST
+    if d >= 0.0:
+        a = 1.0 - smooth((y - 3.5) / (WALL_Y1 - 3.5))
     else:
-        base = lerp(0.40, 0.0, smooth((y - 3.6) / (WALL_Y1 - 3.6)))
-    roll = 0.12 * math.sin(math.pi * band_pos(x, y))
-    fade = smooth((WALL_Y1 - y) / 0.9)
-    return base, roll * fade
+        a = 1.0 - smooth((y - 3.3) / 1.0)
+    foot = 0.08 * (1.0 - smooth((y - 0.25) / 0.35))
+    mass = max(0.25, min(1.0, d))
+    roll = 0.15 * mass * math.sin(math.pi * band_pos(x, y)) \
+        * (1.0 - smooth((y - 4.3) / 0.8))
+    ledge = ledge_at(x, y) * max(0.0, min(1.0, d)) * a
+    return Z_REST + d * a + foot + roll + ledge
 
 
-def block_amp(x, y):
-    base = 0.22
-    return base, 0.10 * math.sin(math.pi * band_pos(x, y)) * smooth(y / 0.3) \
+def block_col_z(zmid, x, y):
+    roll = 0.10 * math.sin(math.pi * band_pos(x, y)) * smooth(y / 0.3) \
         * smooth((4.0 - y) / 0.3)
+    return zmid + roll
 
 
-def columns(layout, step):
-    xs = []
-    for (x0, x1, _, _) in layout:
-        n = max(2, int(round((x1 - x0) / step)))
-        for i in range(n):
-            xs.append(x0 + (x1 - x0) * i / n)
-    xs.append(layout[-1][1])
-    return xs
+def make_zfun(cols, col_z):
+    return lambda x, y: col_z(interp_cols(cols, x), x, y)
 
 
-def face_slab(b, xs, y0, y1, zfun, back, rand, step=0.46, jx=0.10, jz=0.05,
-              jy=0.30, top_fade=0.0, tuck=0.0):
+def face_slab(b, cols, y0, y1, col_z, back, rand, edge_x=None, tuck=0.0,
+              accent_cols=None, min2=0.85, step=0.9, zmin=WALL_ZMIN,
+              zmax=WALL_ZMAX, top_rest=False):
     """Placa cu fata in relief (spre +Z) si spate plan la `back`, inchisa.
 
-    Intoarce (grila de varfuri, fetele fetei). Coloanele de capat stau exact pe
-    xs[0]/xs[-1] (laturile raman plane); randurile 'fix' raman exact pe cota.
-
-    tuck > 0 (piesele care se insiruie): xs[1]/xs[-2] sunt rostul modulului
-    (+-2.0), fara jitter, deci doi vecini au aceeasi creasta acolo; fasia de
-    suprapunere (+-2.0..2.15) e trasa inapoi cu `tuck`, ca fiecare fasie sa stea
-    ASCUNSA in spatele fetei vecinului. Fara asta, latura de inchidere a unui
-    modul iesea in fata vecinului ca o aschie neagra.
+    cols: [(x, zmid)]. Coloanele de capat ale listei sunt rostul (fara jitter);
+    cu `edge_x` se adauga fasiile de suprapunere pana la +-edge_x, trase
+    inapoi cu `tuck` — fiecare fasie sta ASCUNSA in spatele vecinului (fara ea,
+    latura de inchidere iesea ca o aschie neagra). Coloanele interioare
+    serpuiesc putin pe verticala, ca stalpii sa nu iasa extrudati.
+    accent_cols: indicii de QUAD (coloana) pe care banda de accent ramane
+    RUST; in rest devine banda inchisa — accentul e intrerupt si rar.
     """
-    plan, slots = row_plan(y0, y1, step)
+    plan, slots = row_plan(y0, y1, step, min2)
+    xs = [c[0] for c in cols]
+    zm = [c[1] for c in cols]
+    if edge_x:
+        xs = [-edge_x] + xs + [edge_x]
+        zm = [None] + zm + [None]
     nc, nr = len(xs), len(plan)
+    first_seam, last_seam = (1, nc - 2) if edge_x else (0, nc - 1)
     grid = [[None] * nr for _ in range(nc)]
-    for c, x0 in enumerate(xs):
-        edge = c in (0, nc - 1)
-        seam = tuck > 0.0 and c in (1, nc - 2)
-        ys = [None] * nr
+    for c in range(nc):
+        edge = edge_x and c in (0, nc - 1)
+        fixed = edge or c in (first_seam, last_seam)
+        ph = 1.7 * c + 0.4
         xv = [None] * nr
+        ys = [None] * nr
         for r, d in enumerate(plan):
-            xv[r] = x0 if (edge or seam) else x0 + (rand() - 0.5) * 2.0 * jx
+            if fixed:
+                xv[r] = xs[c]
+            else:
+                # serpuirea depinde de randul NOMINAL, ca muchiile sa ramana lungi
+                xv[r] = xs[c] + 0.10 * math.sin(1.1 * r + ph) + (rand() - 0.5) * 0.06
         for r, d in enumerate(plan):
             if d[0] != "mid":
                 ys[r] = anchor_y(d, xv[r])
@@ -254,56 +293,53 @@ def face_slab(b, xs, y0, y1, zfun, back, rand, step=0.46, jx=0.10, jz=0.05,
             if d[0] == "mid":
                 lo = anchor_y(plan[d[1]], xv[r])
                 hi = anchor_y(plan[d[2]], xv[r])
-                t = (d[3] + (rand() - 0.5) * jy) / d[4]
-                ys[r] = lo + (hi - lo) * t
+                ys[r] = lo + (hi - lo) * (d[3] + (rand() - 0.5) * 0.25) / d[4]
         for r in range(nr):
             x, y = xv[r], ys[r]
-            k = 1.0
-            if top_fade > 0.0:
-                k = smooth((y1 - y) / top_fade)
-            if tuck > 0.0 and edge:
-                z = max(FACE_MIN, min(FACE_MAX, zfun(xs[1] if c == 0 else xs[-2], y)))
-                if top_fade > 0.0 and r == nr - 1:
-                    z = FACE_MIN
+            if edge:
+                sc = first_seam if c == 0 else last_seam
+                z = col_z(zm[sc], xs[sc], y)
+            else:
+                z = col_z(zm[c], x, y)
+                if not fixed:
+                    z += (rand() - 0.5) * 0.04
+            z = max(zmin, min(zmax, z))
+            if top_rest and r == nr - 1:
+                z = Z_REST
+            if edge:
                 z -= tuck
-                grid[c][r] = b.bm.verts.new(P(x, y, z))
-                continue
-            jit = 0.0 if seam else (rand() - 0.5) * 2.0 * jz * k
-            z = zfun(x, y) + jit
-            z = max(FACE_MIN, min(FACE_MAX, z))
-            if top_fade > 0.0 and r == nr - 1:
-                z = FACE_MIN
             grid[c][r] = b.bm.verts.new(P(x, y, z))
-    face_faces = []
     grp = b.bm.faces.layers.int.get("grp") or b.bm.faces.layers.int.new("grp")
     for c in range(nc - 1):
         for r in range(nr - 1):
             v00, v10 = grid[c][r], grid[c + 1][r]
             v01, v11 = grid[c][r + 1], grid[c + 1][r + 1]
-            if rand() < 0.5:
+            # diagonala mai scurta: quad-ul ramane cat mai aproape de un plan
+            if (v00.co - v11.co).length <= (v10.co - v01.co).length:
                 tris = ((v00, v10, v11), (v00, v11, v01))
             else:
                 tris = ((v00, v10, v01), (v10, v11, v01))
+            sl = slots[r]
+            if sl == ACCENT and (accent_cols is None or c not in accent_cols):
+                sl = DARK
             for t in tris:
                 f = b.bm.faces.new(t)
-                f[b.slot] = slots[r]
+                f[b.slot] = sl
                 f[grp] = 1 + c * 1000 + r
-                face_faces.append(f)
     # inchiderea: spate, laturi, capace — toate pe banda inchisa (nu se vad)
     xl, xr = xs[0], xs[-1]
     bl0 = b.bm.verts.new(P(xl, y0, back))
     br0 = b.bm.verts.new(P(xr, y0, back))
     bl1 = b.bm.verts.new(P(xl, y1, back))
     br1 = b.bm.verts.new(P(xr, y1, back))
-    closing = []
-    closing.append(b.bm.faces.new((bl0, br0, br1, bl1)))
-    closing.append(b.bm.faces.new([grid[0][r] for r in range(nr)] + [bl1, bl0]))
-    closing.append(b.bm.faces.new([grid[nc - 1][r] for r in range(nr)] + [br1, br0]))
-    closing.append(b.bm.faces.new([grid[c][nr - 1] for c in range(nc)] + [br1, bl1]))
-    closing.append(b.bm.faces.new([grid[c][0] for c in range(nc)] + [br0, bl0]))
+    closing = [b.bm.faces.new((bl0, br0, br1, bl1)),
+               b.bm.faces.new([grid[0][r] for r in range(nr)] + [bl1, bl0]),
+               b.bm.faces.new([grid[nc - 1][r] for r in range(nr)] + [br1, br0]),
+               b.bm.faces.new([grid[c][nr - 1] for c in range(nc)] + [br1, bl1]),
+               b.bm.faces.new([grid[c][0] for c in range(nc)] + [br0, bl0])]
     for f in closing:
         f[b.slot] = DARK
-    return grid, face_faces
+    return grid
 
 
 def triangulate(b):
@@ -315,31 +351,26 @@ def triangulate(b):
 
 # --- Piesele ---------------------------------------------------------------
 
-# Umflaturile acopera modulul propriu-zis (+-2.0); umflaturile de capat au
-# aceeasi scala (1.0), ca rostul de la +-2.0 sa iasa identic la doi vecini.
-BAY_LAYOUT = [(-2.0, -0.55, 1.00, 0.0), (-0.55, 0.85, 0.82, 1.9),
-              (0.85, 2.0, 1.00, 3.7)]
-NICHE_LAYOUT = [(-2.0, -1.05, 1.00, 0.6), (-1.05, 1.05, 0.70, 2.4),
-                (1.05, 2.0, 1.00, 4.4)]
 TUCK = 0.20
-BLOCK_LAYOUT = [(-2.0, -0.6, 0.95, 0.3), (-0.6, 0.7, 0.80, 2.2),
-                (0.7, 2.0, 1.00, 4.0)]
+# nisa runda 2 (cerinta coordonatorului): deschidere 1.9, arc rotund pana la
+# 2.7, adancime 1.1 de la fata, prag plat la 0.55
+NICHE_W, NICHE_SILL, NICHE_TOP, NICHE_DEPTH = 1.9, 0.55, 2.7, 1.1
+# accentul RUST: doar pe doua plane din stalpul stang al peretelui plin; nisa
+# si blocul nu-l au deloc. Generatorul amesteca modulele, deci pe culoar iese
+# o dunga rosie scurta, din loc in loc, nu o linie continua.
+BAY_ACCENT = {1, 2}
 
-NICHE_W, NICHE_SILL, NICHE_TOP, NICHE_DEPTH = 1.5, 0.55, 2.3, 0.9
 
-
-def build_wall(name, layout, seed):
+def build_wall(name, cols, seed, accent=None):
     b = Builder()
     rand = _lcg(seed)
-    zf = lumps_z(layout, wall_amp)
-    xs = [-HALF] + columns(layout, 0.68) + [HALF]
-    face_slab(b, xs, WALL_Y0, WALL_Y1, zf, WALL_BACK, rand,
-              step=0.55, jx=0.08, jz=0.035, top_fade=0.7, tuck=TUCK)
+    face_slab(b, cols, WALL_Y0, WALL_Y1, wall_col_z, WALL_BACK, rand,
+              edge_x=HALF, tuck=TUCK, accent_cols=accent, top_rest=True)
     triangulate(b)
-    return b.to_object(name), zf
+    return b.to_object(name), make_zfun(cols, wall_col_z)
 
 
-def niche_outline(scale_x=1.0, scale_y=1.0, seg=6):
+def niche_outline(scale_x=1.0, scale_y=1.0, seg=8):
     """Conturul nisei in (x, y): prag plat, ancadramente, arc semicircular."""
     r = NICHE_W * 0.5
     spring = NICHE_TOP - r
@@ -357,7 +388,7 @@ def build_niche_cutter(zf):
     z_ref = sum(zs) / len(zs)
     z_mouth = min(zs) - 0.06
     z_back = z_ref - NICHE_DEPTH
-    back = niche_outline(0.80, 0.86)
+    back = niche_outline(0.82, 0.88)
     rand = _lcg(4711)
     b = Builder()
     ring_a = [b.bm.verts.new(P(x, y, 1.2)) for x, y in out]
@@ -407,6 +438,8 @@ def boolean_cut(obj, cutter):
 VAULT_P = [(-0.40, 4.60), (0.55, 5.40), (2.40, 9.00), (6.00, 9.00)]
 VAULT_EXT = (6.40, 9.10)
 VAULT_T = 1.2
+VAULT_COLS = [(-2.0, -0.35), (-1.0, -0.15), (0.15, 0.10), (1.05, -0.15),
+              (2.0, -0.35)]
 
 
 def _bez(t):
@@ -486,31 +519,27 @@ def build_vault(seed=31):
     anchors = [("s", 0.0)] + [("bnd", k) for k in ks] + [("s", s_crest), ("s", s_end)]
     nominal = [0.0] + [vault_s_at_y(tab, BOUNDS[k]) for k in ks] + [s_crest, s_end]
     plan, slots = expand_plan(
-        anchors, nominal, 0.80,
+        anchors, nominal, 1.25,
         lambda j: slot_of_interval(vault_eval(tab, (nominal[j] + nominal[j + 1]) * 0.5)[1]))
 
     def anchor_s(d, x):
         return d[1] if d[0] == "s" else vault_s_at_y(tab, bound_y(d[1], x))
 
-    xs = [-HALF] + columns(BAY_LAYOUT, 0.75) + [HALF]
+    # Coloanele boltii continua ritmul peretelui plin: stalpul (spre drum) pe
+    # rost, retragerea la mijloc. Doar sapte coloane pe 4.3 m: plane de ~1 m.
+    xs = [-HALF] + [c[0] for c in VAULT_COLS] + [HALF]
+    relief = [None] + [c[1] for c in VAULT_COLS] + [None]
     rand = _lcg(seed)
     nc, nr = len(xs), len(plan)
     grid = [[None] * nr for _ in range(nc)]
     rows_s = [[None] * nr for _ in range(nc)]
 
-    def lump(x, sv):
-        for (x0, x1, sc, ph) in BAY_LAYOUT:
-            if x0 - 1e-6 <= x <= x1 + 1e-6:
-                hw = (x1 - x0) * 0.5
-                xc = (x0 + x1) * 0.5 + 0.14 * hw * math.sin(0.9 * sv + ph)
-                u = max(-1.0, min(1.0, (x - xc) / hw))
-                return sc * (1.0 - u * u) ** 0.55
-        return 0.0
-
     for c, x0 in enumerate(xs):
         edge = c in (0, nc - 1)
         seam = c in (1, nc - 2)      # rostul +-2.0: fara jitter, ca la perete
-        xv = [x0 if (edge or seam) else x0 + (rand() - 0.5) * 0.20 for _ in range(nr)]
+        xv = [x0 if (edge or seam) else
+              x0 + 0.12 * math.sin(0.9 * r + 1.3 * c) + (rand() - 0.5) * 0.08
+              for r in range(nr)]
         sv = [None] * nr
         for r, d in enumerate(plan):
             if d[0] != "mid":
@@ -519,33 +548,30 @@ def build_vault(seed=31):
             if d[0] == "mid":
                 lo = anchor_s(plan[d[1]], xv[r])
                 hi = anchor_s(plan[d[2]], xv[r])
-                sv[r] = lo + (hi - lo) * (d[3] + (rand() - 0.5) * 0.30) / d[4]
+                sv[r] = lo + (hi - lo) * (d[3] + (rand() - 0.5) * 0.25) / d[4]
         for r in range(nr):
             z, y, (nz, ny) = vault_eval(tab, sv[r])
-            # umflatura spre drum (-normala) + jitter, stinse la capete
+            # relieful pe coloana (negativ = spre drum), stins la piciorul
+            # ascuns si spre creasta, ca rosturile sa ramana curate. Se aplica
+            # si pe randurile de margine: coloanele sunt la ~1 m, deci marginea
+            # doar serpuieste lin (dintii din runda 1 veneau din coloane dese
+            # cu relief diferit si decalaj doar pe Z).
             fade = smooth(sv[r] / 1.2) * smooth((s_crest - 0.6 - sv[r]) / 1.6)
-            off = -(0.26 * lump(xv[r], sv[r])) * fade
-            jit = (rand() - 0.5) * 0.12 * fade
-            if not (edge or seam):
-                off += jit
             if edge:
                 off = TUCK + 0.05     # fasia de suprapunere: in spatele vecinului
-            if plan[r][0] == "bnd" and not edge:
-                # marginea de banda NU primeste relief: ramane exact pe cota
-                # absoluta (dunga continua cu peretele si cu bolta vecina).
-                # Un decalaj doar pe Z o facea dinti pe tavan, unde Z aluneca
-                # de-a lungul suprafetei. Mijlocul benzii coboara: rulada.
-                off = 0.0
+            else:
+                off = relief[c] * fade
+                if not seam and plan[r][0] == "mid":
+                    off += (rand() - 0.5) * 0.10 * fade
             grid[c][r] = b.bm.verts.new(P(xv[r], y + ny * off, z + nz * off))
             rows_s[c][r] = sv[r]
 
-    under = []
     grp = b.bm.faces.layers.int.new("grp")
     for c in range(nc - 1):
         for r in range(nr - 1):
             v00, v10 = grid[c][r], grid[c + 1][r]
             v01, v11 = grid[c][r + 1], grid[c + 1][r + 1]
-            if rand() < 0.5:
+            if (v00.co - v11.co).length <= (v10.co - v01.co).length:
                 tris = ((v00, v10, v11), (v00, v11, v01))
             else:
                 tris = ((v00, v10, v01), (v10, v11, v01))
@@ -553,7 +579,6 @@ def build_vault(seed=31):
                 f = b.bm.faces.new(t)
                 f[b.slot] = slots[r]
                 f[grp] = 1 + c * 1000 + r
-                under.append(f)
     # fata de sus: fasia de la capete, decalata pe normala nominala
     tops = {}
     for c in (0, nc - 1):
@@ -583,9 +608,8 @@ def build_vault(seed=31):
 def build_block(seed=77):
     b = Builder()
     rand = _lcg(seed)
-    zf = lumps_z(BLOCK_LAYOUT, block_amp)
-    face_slab(b, columns(BLOCK_LAYOUT, 0.68), 0.0, 4.0, zf, -2.0, rand,
-              step=0.55, jx=0.08, jz=0.035)
+    face_slab(b, BLOCK_COLS, 0.0, 4.0, block_col_z, -2.0, rand,
+              zmin=-0.10, zmax=0.35)
     triangulate(b)
     return b.to_object("Cave_Wall_Block")
 
@@ -820,12 +844,12 @@ def emit(obj, fname, stats):
 
 
 # perete plin
-wall, _ = build_wall("Cave_Wall_Bay", BAY_LAYOUT, 1201)
+wall, _ = build_wall("Cave_Wall_Bay", BAY_COLS, 1201, BAY_ACCENT)
 emit(wall, "cave_wall_bay.glb", finish_facets(wall, AO_WALL, cave_grad, seed=11,
                                                      band_value=BAND_VALUE))
 
 # perete cu nisa
-wall_n, zf_n = build_wall("Cave_Wall_Niche", NICHE_LAYOUT, 1307)
+wall_n, zf_n = build_wall("Cave_Wall_Niche", NICHE_COLS, 1307)
 cutter, z_ref, z_back = build_niche_cutter(zf_n)
 boolean_cut(wall_n, cutter)
 _r = NICHE_W * 0.5 + 0.02

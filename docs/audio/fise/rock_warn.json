@@ -1,0 +1,23 @@
+{
+	"id": "rock_warn",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:34+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Rock cracking loose on a cliff above, a short sharp crack followed by small stones starting to tumble, a warning of a rockfall. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "rock_warn.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "f849f80fb6d1d845bc1085eb88ca81bdc23ccbf73699fb4ac30d4c81a9bfc12a",
+	"octeti": 25747,
+	"varf_db": -1.7
+}

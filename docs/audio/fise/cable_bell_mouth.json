@@ -1,0 +1,23 @@
+{
+	"id": "cable_bell_mouth",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:49+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A San Francisco cable car brass bell rung by hand, exactly three quick strikes in a row, ding ding ding, bright and clear, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "cable_bell_mouth.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "6776b4a850219d6ec9cf70b70da2718f1b9fe48860e9f2489b6db55cb9d9a30c",
+	"octeti": 49571,
+	"varf_db": -5.0
+}

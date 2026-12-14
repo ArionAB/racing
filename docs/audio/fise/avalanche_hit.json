@@ -1,0 +1,23 @@
+{
+	"id": "avalanche_hit",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:13+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A heavy mass of snow slamming down and burying everything, a single deep whump followed by a short rush of powder snow. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.2,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "avalanche_hit.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "3ef656fb6ef9cc6133b96f6edd05af763cc0012685e92e42b5f980cafb687468",
+	"octeti": 30136,
+	"varf_db": -0.0
+}

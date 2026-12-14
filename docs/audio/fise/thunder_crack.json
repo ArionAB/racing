@@ -1,0 +1,23 @@
+{
+	"id": "thunder_crack",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:47+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A lightning strike very close by, one sharp loud crack of thunder followed by a short rumble, no rain. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "thunder_crack.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "abf38708546b1f7de75c0698fcae3359301c2573bdc140553525d9fec8a8a752",
+	"octeti": 73394,
+	"varf_db": -1.2
+}

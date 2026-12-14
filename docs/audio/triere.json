@@ -1,0 +1,505 @@
+{
+	"_despre": "Verdictele dezvoltatorului, scrise de tools/Tonomat.tscn. Cheia e fisierul din assets/audio/, `scenariu:<id>` sau `mut:<id>` din tools/audio/catalog.json. Verdicte: pastrez, inlocuiesc, reglat (sunete); vreau, las_mut (locuri mute).",
+	"verdicte": {
+		"backfire.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"candidat:amb_monument_valley/amb_monument_valley_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:avalanche_hit/avalanche_hit_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:backfire/backfire_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:bar_full/bar_full_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:boost/boost_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:bump/bump_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:cable_bell_climb/cable_bell_climb_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:cable_bell_mouth/cable_bell_mouth_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:cable_hum/cable_hum_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:car_unlocked/car_unlocked_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:count_beep/count_beep_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:crossing_bell/crossing_bell_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:drift_end/drift_end_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:drift_start/drift_start_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:elephant_trumpet/elephant_trumpet_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_car_high/engine_car_high_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_car_low/engine_car_low_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_car_mid/engine_car_mid_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_kart_high/engine_kart_high_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_kart_low/engine_kart_low_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_kart_mid/engine_kart_mid_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:engine_whirr/engine_whirr_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:eruption_boom/eruption_boom_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:final_lap/final_lap_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:finish_sting/finish_sting_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:geyser_burst/geyser_burst_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:gion_bayashi/gion_bayashi_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:gion_wheels/gion_wheels_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:go_beep/go_beep_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:gong_hit/gong_hit_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:gull_call/gull_call_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:haboob_roar/haboob_roar_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:hazard_barrier_hit/hazard_barrier_hit_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:hazard_bus_hit/hazard_bus_hit_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:horse_neigh/horse_neigh_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ice_crack/ice_crack_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:impact_clack/impact_clack_v10.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:impact_crash/impact_crash_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:impact_crash/impact_crash_v10.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:impact_crunch/impact_crunch_v11.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:impact_tap/impact_tap_v8.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:jungle_bed/jungle_bed_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:kerb_rattle/kerb_rattle_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:land/land_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:land_heavy/land_heavy_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:lap_chime/lap_chime_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:lava_burn/lava_burn_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:metal_hit/metal_hit_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_meniu/muzica_meniu_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_monument_valley/muzica_monument_valley_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_monument_valley/muzica_monument_valley_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_rezultate/muzica_rezultate_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:parrot_squawk/parrot_squawk_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:plank_rattle/plank_rattle_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:prop_knock_a/prop_knock_a_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:prop_knock_b/prop_knock_b_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rain_leaves/rain_leaves_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:raven_caw/raven_caw_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:respawn_pop/respawn_pop_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rock_impact/rock_impact_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rock_warn/rock_warn_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rocket_ratchet/rocket_ratchet_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rocket_spring/rocket_spring_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:roll_grass/roll_grass_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:roll_gravel/roll_gravel_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:roll_water/roll_water_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:root_creak/root_creak_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:rub_car/rub_car_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:scrape_wall/scrape_wall_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:sea_lion_bark/sea_lion_bark_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:shishimai_clack/shishimai_clack_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:shishimai_music/shishimai_music_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:skid_asphalt/skid_asphalt_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:skid_gravel/skid_gravel_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:splash/splash_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:stinger_down/stinger_down_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:stinger_up/stinger_up_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:thunder_crack/thunder_crack_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:thunder_roll/thunder_roll_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:toy_horn/toy_horn_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:train_horn/train_horn_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:turbo_click/turbo_click_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:turbo_release/turbo_release_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:turbo_whoosh/turbo_whoosh_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:typhoon_roar/typhoon_roar_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ui_back/ui_back_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ui_click/ui_click_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ui_pause/ui_pause_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ui_select/ui_select_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:ui_step_ok/ui_step_ok_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:wall_hit/wall_hit_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:wave_wash/wave_wash_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:wind_speed/wind_speed_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"engine_whine.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"engine_whirr.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"kerb_rattle.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"mut:amb_transfagarasan": {
+			"nota": "",
+			"verdict": "las_mut"
+		},
+		"mut:cursa_aruncat": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_desprindere": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_finis": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_repunere": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_sens_gresit": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_strivit": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_tur": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:cursa_ultimul_tur": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_buton": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_masina_castigata": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_pauza": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_podium": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_selector": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:ui_tutorial": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"plank_rattle.wav": {
+			"nota": "",
+			"verdict": "pastrez"
+		},
+		"roll_grass.wav": {
+			"nota": "",
+			"verdict": "reglat"
+		},
+		"roll_gravel.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"roll_water.wav": {
+			"nota": "",
+			"verdict": "reglat"
+		},
+		"scenariu:aterizare": {
+			"nota": "",
+			"verdict": "reglat"
+		},
+		"scenariu:drift": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"scenariu:impact_masina": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"scenariu:impact_perete": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"scenariu:start": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"scenariu:turbo": {
+			"nota": "",
+			"verdict": "reglat"
+		},
+		"skid_gravel.wav": {
+			"nota": "",
+			"verdict": "reglat"
+		},
+		"skid_loop.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		},
+		"wind_loop.wav": {
+			"nota": "",
+			"verdict": "inlocuiesc"
+		}
+	}
+}

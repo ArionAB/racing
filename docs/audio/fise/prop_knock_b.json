@@ -1,0 +1,23 @@
+{
+	"id": "prop_knock_b",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:54+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One knock of a light empty metal barrel being hit and tipping over, a single hollow metallic bonk, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "prop_knock_b.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "b53dfa09d87703b7309e20cf0356edc5f50712efe729c9bb252c492c41af18d0",
+	"octeti": 13208,
+	"varf_db": -0.9
+}

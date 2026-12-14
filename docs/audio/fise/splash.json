@@ -1,0 +1,23 @@
+{
+	"id": "splash",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:26:14+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A car driving fast into shallow water, a single big splash with spray falling back, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "splash.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "74924c95d5f5b96be67bbd31f46c9c69df5089d189f183bd8a3bd17642cb9639",
+	"octeti": 25747,
+	"varf_db": -1.2
+}

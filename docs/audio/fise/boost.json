@@ -1,0 +1,23 @@
+{
+	"id": "boost",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:24+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Nitrous boost kicking in on a race car, a single fast punchy whoosh of ignition with a short burst of flame, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "boost.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "f0b4895bef96e1ed0f767add75b2e07020ca46beda8a7f965b13e06fb257044b",
+	"octeti": 25747,
+	"varf_db": -1.4
+}

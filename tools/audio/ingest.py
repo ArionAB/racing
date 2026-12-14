@@ -66,6 +66,12 @@ def _varf_db(cale: Path) -> float:
     return float(m.group(1)) if m else 0.0
 
 
+def _medie_db(cale: Path) -> float:
+    log = _ffmpeg("-i", str(cale), "-af", "volumedetect", "-f", "null", "-")
+    m = re.search(r"mean_volume:\s*(-?[\d.]+) dB", log)
+    return float(m.group(1)) if m else -20.0
+
+
 def _loudnorm_masurat(cale: Path, tinta: float) -> str:
     """Filtrul loudnorm pentru a doua trecere, cu valorile masurate in prima."""
     log = _ffmpeg("-i", str(cale), "-af", f"loudnorm=I={tinta}:TP=-1.5:LRA=11:print_format=json",
@@ -95,6 +101,13 @@ def _coase(intrare: Path, iesire: Path, cusatura: float) -> None:
     _ffmpeg("-i", str(intrare), "-filter_complex", graf, "-map", "[out]", str(iesire))
 
 
+def _rand_vechi(fisier: str) -> dict | None:
+    for s in json.loads(CATALOG.read_text(encoding="utf-8"))["sunete"]:
+        if s["fisier"] == fisier:
+            return s
+    return None
+
+
 def _registru(rand: dict, fisier: str, sursa: str, licenta: str) -> None:
     # Randul se scrie ca TEXT, in forma celorlalte (doua linii), nu prin json.dumps pe tot
     # fisierul: altfel fiecare ingest ar rescrie catalogul intreg si diff-ul n-ar mai arata nimic.
@@ -116,9 +129,22 @@ def _registru(rand: dict, fisier: str, sursa: str, licenta: str) -> None:
     CATALOG.write_text(brut, encoding="utf-8", newline="\n")
     text = REGISTRU.read_text(encoding="utf-8")
     linie = f"| `{fisier}` | {rand['unde']} | {sursa} | {licenta} |"
-    if f"`{fisier}`" in text:
-        text = re.sub(rf"^\| `{re.escape(fisier)}` \|.*$", lambda _m: linie, text, flags=re.M)
-    else:
+    # Randul vechi al fisierului dispare din tabelul lui (sintetizate sau AI) si cel nou se scrie
+    # la «Generate cu AI». Un rand impartit cu alte fisiere (`a.wav` / `b.wav`) le pastreaza pe ele.
+    pastrate = []
+    for rand_text in text.split("\n"):
+        celule = rand_text.split("|")
+        if rand_text.startswith("|") and len(celule) > 2:
+            nume = [n.strip() for n in celule[1].split("/")]
+            if f"`{fisier}`" in nume:
+                rest = [n for n in nume if n != f"`{fisier}`"]
+                if rest:
+                    celule[1] = " " + " / ".join(rest) + " "
+                    pastrate.append("|".join(celule))
+                continue
+        pastrate.append(rand_text)
+    text = "\n".join(pastrate)
+    if True:
         if TITLU_AI not in text:
             bloc = (f"\n{TITLU_AI}\n\nAduse cu `tools/audio/ingest.py`; fisa fiecaruia (prompt, model, "
                     f"plan, data) sta langa candidat, in afara repo-ului.\n\n"
@@ -149,6 +175,16 @@ def main() -> None:
     ap.add_argument("--rata", type=int, default=44100)
     ap.add_argument("--dir-iesire", type=Path, default=REPO / "assets" / "audio")
     ap.add_argument("--fara-registru", action="store_true", help="nu atinge catalogul si registrul (proba)")
+    ap.add_argument("--inlocuieste", action="store_true",
+                    help="fisierul <id> exista deja in joc: randul lui din catalog se pastreaza (unde, cod, "
+                         "niveluri, piste) si i se schimba doar sursa si licenta; nivelul nou se potriveste "
+                         "cu al celui vechi (varful la una-lovitura, media la bucle), ca mixul din joc sa "
+                         "ramana un punct de plecare valabil")
+    ap.add_argument("--lungime-exacta", type=float, default=0.0,
+                    help="bucla legata de un ceas din joc: fara taiere si fara cusatura, lungimea fortata "
+                         "la atatea secunde, cu stingeri de 5 ms la capete")
+    ap.add_argument("--fise", type=Path, default=REPO / "docs" / "audio" / "fise",
+                    help="unde se copiaza fisa candidatului (dovada de licenta, in repo)")
     ap.add_argument("--sursa", default="")
     ap.add_argument("--licenta", default="")
     args = ap.parse_args()
@@ -166,7 +202,14 @@ def main() -> None:
     if fisa_cale.is_file():
         fisa = json.loads(fisa_cale.read_text(encoding="utf-8"))
         sursa = sursa or f"{fisa['unealta']} (generat cu AI), {fisa['data'][:10]}"
-        licenta = licenta or f"plan {fisa['plan']}, folosire comerciala; fisa: {fisa_cale.name}"
+        licenta = licenta or (f"plan {fisa['plan']}, folosire comerciala; "
+                              f"fisa: docs/audio/fise/{args.id}.json (candidat {fisa_cale.stem})")
+    vechi = None
+    if args.inlocuieste:
+        vechi = _rand_vechi(f"{args.id}.wav")
+        if vechi is None:
+            sys.exit(f"--inlocuieste: {args.id}.wav n-are rand in catalog")
+        args.cat, args.unde = vechi["cat"], vechi["unde"]
     if not args.fara_registru:
         if not sursa or not licenta:
             sys.exit("Candidatul n-are fisa (.json) langa el: da --sursa si --licenta. "
@@ -183,6 +226,10 @@ def main() -> None:
     canale = 2 if (lung_fisier or args.stereo) else 1
     args.dir_iesire.mkdir(parents=True, exist_ok=True)
     iesire = args.dir_iesire / f"{args.id}.{'ogg' if lung_fisier else 'wav'}"
+    # nivelul celui vechi se masoara INAINTE sa fie suprascris
+    varf_vechi = medie_veche = None
+    if args.inlocuieste and iesire.is_file():
+        varf_vechi, medie_veche = _varf_db(iesire), _medie_db(iesire)
 
     with tempfile.TemporaryDirectory() as tmp_nume:
         tmp = Path(tmp_nume)
@@ -192,12 +239,16 @@ def main() -> None:
         # coada se taie mai jos decat capul: o reverberatie care se stinge e sunet, nu liniste
         taie = (f"silenceremove=start_periods=1:start_threshold={prag}:start_silence=0.005,"
                 f"areverse,silenceremove=start_periods=1:start_threshold=-65dB:start_silence=0.005,areverse")
+        if args.lungime_exacta > 0:
+            L = args.lungime_exacta
+            taie = (f"apad=whole_dur={L:.4f},atrim=end={L:.4f},afade=t=in:d=0.005,"
+                    f"afade=t=out:st={L - 0.005:.4f}:d=0.005")
         _ffmpeg("-i", str(args.candidat), "-af", taie, "-ar", str(args.rata), "-ac", str(canale),
                 "-c:a", "pcm_s24le", str(taiat))
         lung_brut = _durata(args.candidat)
         # 2. cusatura de bucla
         cusut = tmp / "cusut.wav"
-        if bucla:
+        if bucla and args.lungime_exacta <= 0:
             _coase(taiat, cusut, cusatura)
         else:
             shutil.copyfile(taiat, cusut)
@@ -207,7 +258,16 @@ def main() -> None:
             _ffmpeg("-i", str(cusut), "-af", filtru, "-ar", str(args.rata), "-ac", "2",
                     "-c:a", "libvorbis", "-q:a", CALITATE_OGG[args.tip], str(iesire))
         else:
-            castig = args.db - _varf_db(cusut)
+            varf_nou = _varf_db(cusut)
+            castig = args.db - varf_nou
+            if varf_vechi is not None:
+                if bucla:
+                    # bucla: aceeasi medie ca cea veche, dar varful nu trece de --db
+                    castig = min(medie_veche - _medie_db(cusut), args.db - varf_nou)
+                else:
+                    castig = min(varf_vechi, args.db) - varf_nou
+                print(f"  nivel potrivit cu cel vechi (varf {varf_vechi:.1f} dBFS, medie {medie_veche:.1f}): "
+                      f"castig {castig:+.1f} dB")
             filtre = [f"volume={castig:.2f}dB"]
             if not bucla:
                 d = _durata(cusut)
@@ -223,6 +283,9 @@ def main() -> None:
     if args.fara_registru:
         print("Registrul n-a fost atins (--fara-registru).")
         return
+    if fisa_cale.is_file():
+        args.fise.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(fisa_cale, args.fise / f"{args.id}.json")
     piste = [p.strip() for p in args.piste.split(",") if p.strip()]
     rand = {
         "fisier": iesire.name, "cat": args.cat, "bucla": bucla,
@@ -230,6 +293,11 @@ def main() -> None:
         "db": [args.db_joc, args.db_joc], "pitch": [1, 1], "piste": piste,
         "unde": args.unde, "cod": "de cablat", "sursa": sursa, "licenta": licenta,
     }
+    if vechi is not None:
+        if bool(vechi["bucla"]) != bucla:
+            sys.exit(f"--inlocuieste: {iesire.name} e {'bucla' if vechi['bucla'] else 'una-lovitura'} "
+                     f"in catalog, dar a fost adus cu --tip {args.tip}")
+        rand = dict(vechi, sursa=sursa, licenta=licenta)
     _registru(rand, iesire.name, sursa, licenta)
     print(f"Rand adaugat in {CATALOG.relative_to(REPO)} si in {REGISTRU.relative_to(REPO)}.")
     print("Ramane de facut in cod: inregistrarea in AudioManager.SFX"

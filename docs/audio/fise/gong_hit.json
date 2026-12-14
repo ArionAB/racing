@@ -1,0 +1,23 @@
+{
+	"id": "gong_hit",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:58+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One single strike on a large bronze temple gong, a deep rich tone with a long shimmering decay, no other sounds. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "gong_hit.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "9b0b624e62015ef317d626a47ad6c6eefae3ee996e18af6e84c9eec188b2f962",
+	"octeti": 97845,
+	"varf_db": -6.5
+}

@@ -401,7 +401,28 @@ func _peak_norm(a: PackedFloat32Array, peak: float) -> PackedFloat32Array:
 	return out
 
 
+## Sunetele inlocuite cu inregistrari generate (ElevenLabs) NU se mai suprascriu: catalogul
+## spune cine e sursa fiecarui fisier, iar generatorul scrie doar ce mai e al lui.
+var _foreign: Dictionary = {}
+var _foreign_read := false
+
+
+func _is_foreign(name: String) -> bool:
+	if not _foreign_read:
+		_foreign_read = true
+		var parsed: Variant = JSON.parse_string(
+			FileAccess.get_file_as_string("res://tools/audio/catalog.json"))
+		if parsed is Dictionary:
+			for s: Dictionary in (parsed as Dictionary).get("sunete", []):
+				if not String(s.get("sursa", "")).begins_with("tools/generate_sfx"):
+					_foreign[String(s["fisier"])] = true
+	return _foreign.has(name + ".wav")
+
+
 func _save(name: String, data: PackedFloat32Array) -> void:
+	if _is_foreign(name):
+		print("  sarit: %s.wav vine din alta sursa (vezi tools/audio/catalog.json)" % name)
+		return
 	var path := "res://assets/audio/%s.wav" % name
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:

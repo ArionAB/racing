@@ -1,0 +1,23 @@
+{
+	"id": "shishimai_music",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:03+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Traditional Japanese lion dance festival music, taiko drum, shinobue bamboo flute and small hand cymbals, lively steady rhythm, real acoustic instruments, no voices, seamless loop.",
+		"duration_seconds": 9.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "shishimai_music.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "44a5c3fdabbc6683a804592c226d8228892f0b1ff65adc9a1f84fb05b3799621",
+	"octeti": 217590,
+	"varf_db": -2.0
+}

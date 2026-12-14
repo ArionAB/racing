@@ -66,52 +66,8 @@ Pentru cele doua excepții vezi [Datoria tehnica](#datorie-tehnica-doua-fisiere-
 |---|---|---|---|
 | `engine_loop.wav` | bucla de motor veche (inlocuita pe masini de `engine_whine`/`engine_whirr`; din dec 2026 nu mai e incarcata de `AudioManager`, fisierul a ramas) | `generate_sfx.gd` | proprietate proiect |
 | `engine_whine.wav` | motor de jucarie, stratul tiuit (bucla 0.5 s, 330 Hz; jucator si AI) | `generate_sfx_car.gd` | proprietate proiect |
-| `engine_whirr.wav` | motor de jucarie, stratul zumzet de angrenaje (bucla 0.5 s; doar jucator, sub sarcina) | `generate_sfx_car.gd` | proprietate proiect |
-| `skid_gravel.wav` | sisait de derapaj pe sol afanat (bucla 0.6 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `roll_grass.wav` / `roll_gravel.wav` / `roll_water.wav` | rularea pe iarba / pietris-nisip / apa mica (bucle 1 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `kerb_rattle.wav` | zdranganeala de bordura (bucla 0.4 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `wind_loop.wav` | vant dupa viteza (bucla 1.2 s, doar jucator) | `generate_sfx_car.gd` | proprietate proiect |
-| `turbo_click.wav` / `turbo_release.wav` | clickul la apasarea turbo / sisaitul de la capat | `generate_sfx_car.gd` | proprietate proiect |
-| `turbo_whoosh.wav` | suvoiul turbo cat arde (bucla 0.8 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `impact_clack_a.wav` / `impact_clack_b.wav` | clac de plastic peste impactul intre masini (doua variante, ~0,085 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `rocket_spring.wav` | „zrrrt” de arc tras la GO, doar pe start rocket (~0,66 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `rocket_ratchet.wav` | clichetul cheii cat tii TURBO in numaratoare (~0,32 s) | `generate_sfx_car.gd` | proprietate proiect |
-| `skid_loop.wav` | bucla de derapaj | `generate_sfx.gd` | proprietate proiect |
-| `boost.wav` | turbo | `generate_sfx.gd` | proprietate proiect |
-| `drift_start.wav` / `drift_level.wav` | intrare in drift / prag de bara | `generate_sfx.gd` | proprietate proiect |
-| `backfire.wav` | rateu la ridicarea piciorului | `generate_sfx.gd` | proprietate proiect |
-| `wall_hit.wav` / `bump.wav` / `metal_hit.wav` | perete / masina-masina / tabla pe tabla | `generate_sfx.gd` | proprietate proiect |
-| `land.wav` | aterizare dupa saritura | `generate_sfx.gd` | proprietate proiect |
-| `splash.wav` | intrare in apa | `generate_sfx.gd` | proprietate proiect |
-| `count_beep.wav` / `go_beep.wav` | countdown / start | `generate_sfx.gd` | proprietate proiect |
-| `rock_warn.wav` / `rock_impact.wav` | rockfall: avertisment / impact | `generate_sfx.gd` | proprietate proiect |
-| `train_horn.wav` / `crossing_bell.wav` | tren / trecere la nivel | `generate_sfx.gd` | proprietate proiect |
-| `typhoon_roar.wav` | tromba (bucla, Okinawa) | `generate_sfx.gd` | proprietate proiect |
-| `wave_wash.wav` | val peste dig (bucla, Okinawa) | `generate_sfx.gd` | proprietate proiect |
-| `avalanche_rumble.wav` / `avalanche_hit.wav` | avalansa: huruit (bucla) / impact | `generate_sfx.gd` | proprietate proiect |
-| `ice_crack.wav` | trosnet de gheata (Baikal) | `generate_sfx.gd` | proprietate proiect |
+| `avalanche_rumble.wav` | avalansa: huruit (bucla) / impact | `generate_sfx.gd` | proprietate proiect |
 | `daruma_toc.wav` / `daruma_slide.wav` | daruma-otoshi (Kyoto) | `generate_sfx.gd` | proprietate proiect |
-| `shishimai_music.wav` / `shishimai_clack.wav` | shishimai (Kyoto) | `generate_sfx.gd` | proprietate proiect |
-| `gion_bayashi.wav` / `gion_wheels.wav` | car Gion Matsuri (Kyoto) | `generate_sfx.gd` | proprietate proiect |
-| `impact_tap_a.wav` / `impact_tap_b.wav` | impact usor, strat tap (doua variante, ~0,1 s) | `generate_sfx.gd` | proprietate proiect |
-| `impact_crunch_a.wav` / `impact_crunch_b.wav` | impact mediu, strat crunch (~0,26 s) | `generate_sfx.gd` | proprietate proiect |
-| `impact_crash_a.wav` / `impact_crash_b.wav` | impact tare, strat crash (~0,55 s) | `generate_sfx.gd` | proprietate proiect |
-| `scrape_loop.wav` / `rub_loop.wav` | bucle de contact: razuire pe perete / frecare intre masini | `generate_sfx.gd` | proprietate proiect |
-| `land_heavy.wav` | strat greu al aterizarii (peste `land.wav`) | `generate_sfx.gd` | proprietate proiect |
-| `toy_horn.wav` | claxon de jucarie al AI-ului (ranchiuna, frecare) | `generate_sfx.gd` | proprietate proiect |
-| `stinger_up.wav` / `stinger_down.wav` | stinger la depasire / la fiind depasit | `generate_sfx.gd` | proprietate proiect |
-| `hazard_barrier_hit.wav` / `hazard_bus_hit.wav` | contact cu bariera glisanta / cu autobuzul | `generate_sfx.gd` | proprietate proiect |
-| `prop_knock_a.wav` / `prop_knock_b.wav` | decor usor lovit (lemn / plastic) | `generate_sfx.gd` | proprietate proiect |
-| `drift_end.wav` | ciripitul de la iesirea din drift | `generate_sfx.gd` | proprietate proiect |
-| `thunder_roll.wav` / `thunder_crack.wav` | tunet indepartat / apropiat (Angkor) | `generate_sfx.gd` | proprietate proiect |
-| `root_creak.wav` | scartaitul radacinilor, telegraful dominoului (Angkor) | `generate_sfx.gd` | proprietate proiect |
-| `jungle_bed.wav` / `rain_leaves.wav` | ambianta: jungla / ploaia pe frunze (bucle, Angkor) | `generate_sfx.gd` | proprietate proiect |
-| `elephant_trumpet.wav` | trambita elefantului la contact (Angkor) | `generate_sfx.gd` | proprietate proiect |
-| `gong_hit.wav` | gongul de bronz din templu (Angkor) | `generate_sfx.gd` | proprietate proiect |
-| `cable_bell_climb.wav` / `cable_bell_mouth.wav` | clopotele celor doua tramvaie (San Francisco) | `generate_sfx.gd` | proprietate proiect |
-| `cable_hum.wav` | zumzetul cablului de tramvai (bucla, San Francisco) | `generate_sfx.gd` | proprietate proiect |
-| `plank_rattle.wav` | scandurile pontonului sub roti (bucla, San Francisco) | `generate_sfx.gd` | proprietate proiect |
-| `gull_call.wav` / `sea_lion_bark.wav` / `parrot_squawk.wav` | golful: pescarusi, lei de mare, papagali (San Francisco) | `generate_sfx.gd` | proprietate proiect |
 
 **Muzica: nicio piesa inca, dar locul ei exista** (dec 2026). Bus `Music` cu
 sliderul «Music volume», redare cu treceri in `scenes/audio/music_player.gd`,
@@ -134,6 +90,82 @@ iar ce piesa se aude unde (meniu, cursa per pista, rezultate) sta in
    randul in catalog si in tabelul «Generate cu AI» de mai jos.
 5. Cablarea in cod (`AudioManager.SFX`, sau `music_library.tres` pentru muzica).
    Pana atunci `ProbeAudioCatalog` pica: un sunet adus si necablat nu trece.
+
+### Generate cu AI
+
+Aduse cu `tools/audio/ingest.py`; fisa fiecaruia (prompt, model, plan, data) sta langa candidat, in afara repo-ului.
+
+| Fisier | Rol | Sursa | Licenta |
+|---|---|---|---|
+| `avalanche_hit.wav` | Avalansa te-a inghitit. Acelasi fisier, la alt pitch, pentru cinci lucruri: avalansa, arsura de lava, aprinderea de la gheizer, lansarea gheizerului, bubuitul eruptiei (Stromboli). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/avalanche_hit.json (candidat avalanche_hit_v2) |
+| `backfire.wav` | Rateuri cand ridici piciorul de pe gaz peste 70% din viteza maxima. Uneori dublu. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/backfire.json (candidat backfire_v2) |
+| `drift_level.wav` | Bara de turbo s-a umplut (pitch 1,3). Refolosit ca ding la record de tur si de cursa (pitch 1,5). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/drift_level.json (candidat bar_full_v3) |
+| `boost.wav` | Pornirea turbo-ului. Se aude in acelasi moment cu turbo_click. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/boost.json (candidat boost_v4) |
+| `bump.wav` | Corpul loviturii masina in masina. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/bump.json (candidat bump_v2) |
+| `cable_bell_climb.wav` | Clopotul tramvaiului de pe urcare: doua lovituri rare, cand te apropii de el. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/cable_bell_climb.json (candidat cable_bell_climb_v3) |
+| `cable_bell_mouth.wav` | Clopotul tramvaiului de la gura strazii: trei lovituri dese. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/cable_bell_mouth.json (candidat cable_bell_mouth_v3) |
+| `cable_hum.wav` | Zumzetul cablului de tramvai, doar pe strada lui (plin pana la 14 m, mut de la 45 m). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/cable_hum.json (candidat cable_hum_v1) |
+| `count_beep.wav` | Numaratoarea 3, 2, 1. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/count_beep.json (candidat count_beep_v4) |
+| `crossing_bell.wav` | Clopot de avertizare, batut repetat. Acelasi fisier la patru hazarde: tren, pod mobil, monorail, sania de marmura. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/crossing_bell.json (candidat crossing_bell_v4) |
+| `drift_end.wav` | Iesirea din drift, daca a tinut peste 0,3 s (ciripitul). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/drift_end.json (candidat drift_end_v2) |
+| `drift_start.wav` | Intrarea in drift. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/drift_start.json (candidat drift_start_v1) |
+| `elephant_trumpet.wav` | Trambita elefantului de la poarta Angkor, cand te impinge. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/elephant_trumpet.json (candidat elephant_trumpet_v4) |
+| `engine_whirr.wav` | Zumzet de angrenaje peste motor, doar la masina jucatorului. Creste cu gazul. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/engine_whirr.json (candidat engine_whirr_v2) |
+| `gion_bayashi.wav` | Muzica de festival a carului Gion (toba si clopotel), cat avertizeaza si cat traverseaza. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/gion_bayashi.json (candidat gion_bayashi_v4) |
+| `gion_wheels.wav` | Scartaitul rotilor carului Gion cat traverseaza drumul. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/gion_wheels.json (candidat gion_wheels_v1) |
+| `go_beep.wav` | GO. Refolosit, mai ascutit, la ecranul de campion al cupei. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/go_beep.json (candidat go_beep_v1) |
+| `gong_hit.wav` | Gongurile de bronz din templu, cand le lovesti. Patru gonguri, patru note (0,75 / 0,84 / 1,12 / 1,26). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/gong_hit.json (candidat gong_hit_v1) |
+| `gull_call.wav` | Pescarusi, rar, din patru locuri de pe golf. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/gull_call.json (candidat gull_call_v4) |
+| `hazard_barrier_hit.wav` | Te impinge un hazard mobil. Acelasi fisier pentru bariera si pentru toate animalele: elefanti, vite, lame, cai, ursi, jonca. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/hazard_barrier_hit.json (candidat hazard_barrier_hit_v2) |
+| `hazard_bus_hit.wav` | Te impinge un autobuz, un camion sau un tramvai. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/hazard_bus_hit.json (candidat hazard_bus_hit_v3) |
+| `ice_crack.wav` | Gheata: trosnet mic cand urci pe o placa, mare cand se rupe. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ice_crack.json (candidat ice_crack_v2) |
+| `impact_clack_a.wav` | Clac de plastic peste lovitura masina in masina, varianta A. Asta spune ca sunt jucarii. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_clack_a.json (candidat impact_clack_v10) |
+| `impact_clack_b.wav` | Clac de plastic, varianta B. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_clack_b.json (candidat impact_clack_v10) |
+| `impact_crash_a.wav` | Lovitura tare, varianta A. Intra de la ~10 m/s. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_crash_a.json (candidat impact_crash_v1) |
+| `impact_crash_b.wav` | Lovitura tare, varianta B. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_crash_b.json (candidat impact_crash_v10) |
+| `impact_crunch_a.wav` | Lovitura medie, varianta A. Domina intre ~8 si ~14 m/s. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_crunch_a.json (candidat impact_crunch_v11) |
+| `impact_crunch_b.wav` | Lovitura medie, varianta B. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_crunch_b.json (candidat impact_crunch_v11) |
+| `impact_tap_a.wav` | Lovitura usoara, varianta A. Stratul care domina sub ~8 m/s. Asculta scenariile de impact pentru amestecul real. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_tap_a.json (candidat impact_tap_v8) |
+| `impact_tap_b.wav` | Lovitura usoara, varianta B (alterneaza cu A, niciodata aceeasi de doua ori). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/impact_tap_b.json (candidat impact_tap_v8) |
+| `jungle_bed.wav` | Fondul de jungla, toata cursa. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/jungle_bed.json (candidat jungle_bed_v3) |
+| `kerb_rattle.wav` | Zdranganit cat esti cu rotile pe bordura. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/kerb_rattle.json (candidat kerb_rattle_v1) |
+| `land.wav` | Aterizarea dupa saritura, dupa viteza de cadere. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/land.json (candidat land_v1) |
+| `land_heavy.wav` | Stratul greu al aterizarii, doar la caderi mari (peste 9 m/s). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/land_heavy.json (candidat land_heavy_v1) |
+| `metal_hit.wav` | Tabla pe tabla, peste lovitura masina in masina. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/metal_hit.json (candidat metal_hit_v3) |
+| `parrot_squawk.wav` | Papagalii, din trei locuri. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/parrot_squawk.json (candidat parrot_squawk_v4) |
+| `plank_rattle.wav` | Scandurile pontonului sub roti, doar pe pontonul din San Francisco. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/plank_rattle.json (candidat plank_rattle_v2) |
+| `prop_knock_a.wav` | Decor usor lovit (lemn), varianta A. Si animalele de turma. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/prop_knock_a.json (candidat prop_knock_a_v1) |
+| `prop_knock_b.wav` | Decor usor lovit (plastic), varianta B. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/prop_knock_b.json (candidat prop_knock_b_v1) |
+| `rain_leaves.wav` | Ploaia pe frunze, cat ploua. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rain_leaves.json (candidat rain_leaves_v1) |
+| `rock_impact.wav` | Bolovanul a cazut. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rock_impact.json (candidat rock_impact_v3) |
+| `rock_warn.wav` | Avertismentul inainte sa cada un bolovan. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rock_warn.json (candidat rock_warn_v2) |
+| `rocket_ratchet.wav` | Clichetul cheii cat tii TURBO in ultima secunda a numaratorii. Urca in ton. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rocket_ratchet.json (candidat rocket_ratchet_v1) |
+| `rocket_spring.wav` | Arcul care se descarca la GO, doar la un rocket start reusit. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rocket_spring.json (candidat rocket_spring_v2) |
+| `roll_grass.wav` | Rularea pe iarba (doar jucator). Refolosit ca fosnet scurt cand treci printr-o tufa sau prin perdeaua de liane de la Angkor. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/roll_grass.json (candidat roll_grass_v2) |
+| `roll_gravel.wav` | Rularea pe pietris sau nisip (doar jucator). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/roll_gravel.json (candidat roll_gravel_v2) |
+| `roll_water.wav` | Rularea prin apa mica: vad, parau, maree (doar jucator). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/roll_water.json (candidat roll_water_v1) |
+| `root_creak.wav` | Scartaitul radacinilor inainte sa cada blocurile din dominoul de la Angkor. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/root_creak.json (candidat root_creak_v1) |
+| `rub_loop.wav` | Cat te freci de alta masina. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/rub_loop.json (candidat rub_car_v3) |
+| `scrape_loop.wav` | Cat te freci de un perete. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/scrape_loop.json (candidat scrape_wall_v4) |
+| `sea_lion_bark.wav` | Leii de mare de pe pluta lor. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/sea_lion_bark.json (candidat sea_lion_bark_v2) |
+| `shishimai_clack.wav` | Clampanitul falcii leului: in dans si, mai gros, la atac. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/shishimai_clack.json (candidat shishimai_clack_v2) |
+| `shishimai_music.wav` | Muzica dansului leului: o bucla de exact 9 s, in faza cu atacul lui. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/shishimai_music.json (candidat shishimai_music_v1) |
+| `skid_loop.wav` | Scrasnet de cauciuc pe asfalt: drift, alunecare laterala, frana tare. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/skid_loop.json (candidat skid_asphalt_v1) |
+| `skid_gravel.wav` | Acelasi derapaj, dar pe sol afanat (pietris, nisip): sisait in loc de scrasnet. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/skid_gravel.json (candidat skid_gravel_v1) |
+| `splash.wav` | Intrarea in apa: ascutit la pas, gros la cadere de sus. Refolosit cand te loveste cascada sau torentul (Fiordland). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/splash.json (candidat splash_v3) |
+| `stinger_down.wav` | Ai pierdut o pozitie. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/stinger_down.json (candidat stinger_down_v3) |
+| `stinger_up.wav` | Ai castigat o pozitie. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/stinger_up.json (candidat stinger_up_v2) |
+| `thunder_crack.wav` | Tunetul apropiat, cu pocnet, cand fulgerul a fost aproape. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/thunder_crack.json (candidat thunder_crack_v2) |
+| `thunder_roll.wav` | Tunetul indepartat, la 0,8 - 2 s dupa fulger. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/thunder_roll.json (candidat thunder_roll_v1) |
+| `toy_horn.wav` | Claxonul de jucarie al AI-ului pe care l-ai lovit sau de care te-ai frecat. Fiecare masina are tonul ei. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/toy_horn.json (candidat toy_horn_v4) |
+| `train_horn.wav` | Sirena trenului, o data, inainte sa treaca. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/train_horn.json (candidat train_horn_v3) |
+| `turbo_click.wav` | Clickul din clipa in care apesi TURBO. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/turbo_click.json (candidat turbo_click_v4) |
+| `turbo_release.wav` | Sisaitul de la capatul turbo-ului, daca a ars cel putin un sfert de secunda. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/turbo_release.json (candidat turbo_release_v1) |
+| `turbo_whoosh.wav` | Suvoiul cat arde turbo-ul. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/turbo_whoosh.json (candidat turbo_whoosh_v1) |
+| `typhoon_roar.wav` | Vuietul trombei de la Okinawa, prezent toata cursa. Refolosit ca vuiet al furtunii de nisip (haboob) la Monument Valley. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/typhoon_roar.json (candidat typhoon_roar_v3) |
+| `wall_hit.wav` | Corpul loviturii de perete (bufnitura de sub straturile de impact). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wall_hit.json (candidat wall_hit_v4) |
+| `wave_wash.wav` | Valul peste dig: volumul urmeaza cat din drum acopera. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wave_wash.json (candidat wave_wash_v1) |
+| `wind_loop.wav` | Vantul de viteza: mut sub o treime din viteza maxima, urca spre plafon, se umfla putin in trena altei masini. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wind_loop.json (candidat wind_speed_v1) |
 
 ## Regula de licenta
 

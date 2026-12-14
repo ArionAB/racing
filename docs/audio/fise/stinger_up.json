@@ -1,0 +1,23 @@
+{
+	"id": "stinger_up",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:27+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Short bright rising two note sting from a modern arcade racing game, played when the player gains a position, positive and punchy, clean, no reverb tail, no voices.",
+		"duration_seconds": 0.6,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "stinger_up.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "66ef26b9a04cc5d1bebed5236a5806252a53347e3b9bf6a67a08108e35e7f07f",
+	"octeti": 15716,
+	"varf_db": -18.8
+}

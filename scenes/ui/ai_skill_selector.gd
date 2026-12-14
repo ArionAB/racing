@@ -26,6 +26,22 @@ const LEVEL_HINTS: Array[String] = [
 	"Flat out: they use every bit of their car.",
 ]
 const BUTTON_SIZE := Vector2(150, 56)
+## Stilul „carte postala" (WORLD CUP): doar cele trei trepte de hartie, latite
+## pe tot randul; eticheta RIVALS o pune panoul deasupra, iar randul de
+## explicatie lipseste (macheta). Se seteaza inainte de intrarea in arbore.
+var postcard := false
+## Hartia treptei alese, in stilul „carte postala", si culoarea textului pe ea.
+const POSTCARD_FILL: Array[Color] = [Color("#8d4b19"), Color("#9aa7b0"), Color("#e0a91c")]
+const POSTCARD_TEXT: Array[Color] = [Color("#f6dcb4"), Color("#0b2b2d"), Color("#0b2b2d")]
+## Varianta din antetul QUICK RACE (macheta_quick_race.jpg, dec 2026): valuri
+## ruginii, DIFFICULTY, bara, apoi trei trepte mici de hartie deschisa cu contur
+## subtire; treapta aleasa se umple. Bronzul din macheta e mai portocaliu decat
+## cel din WORLD CUP. Se seteaza inainte de intrarea in arbore (cu `postcard`).
+var in_header := false
+const HEADER_FILL: Array[Color] = [Color("#b9550a"), Color("#9aa7b0"), Color("#e0a91c")]
+## Tinta de atingere ramane 56 px (ProbeAiSkillWiring); hartia se vede ~44 px.
+const HEADER_BUTTON := Vector2(124, 56)
+const HEADER_INSET := Vector2(0, 6)
 ## Doar pentru sonde: `false` = alegerea nu se scrie in user://settings.cfg
 ## (setarile reale ale dezvoltatorului, pe masina de lucru).
 static var persist: bool = true
@@ -37,6 +53,9 @@ var _hint: Label
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 12)
+	if postcard:
+		_ready_postcard()
+		return
 	var caption := Label.new()
 	caption.text = "RIVALS"
 	caption.add_theme_font_size_override("font_size", 20)
@@ -59,6 +78,65 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			_select(GameState.ai_level, false))
+
+
+func _ready_postcard() -> void:
+	add_theme_constant_override("separation", 14)
+	if in_header:
+		_header_caption()
+	var group := ButtonGroup.new()
+	for i in AiSkill.LEVEL_NAMES.size():
+		var b := PostcardButton.new()
+		b.name = "Level_%s" % AiSkill.LEVEL_NAMES[i]
+		b.text = AiSkill.LEVEL_NAMES[i]
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.show_arrow = false
+		b.pad = 10.0
+		b.font_max = 40
+		b.font_min = 16
+		b.pressed_color = POSTCARD_FILL[i]
+		b.pressed_font_color = POSTCARD_TEXT[i]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 70)
+		if in_header:
+			b.look = PostcardButton.Look.PAPER_LIGHT
+			b.pressed_color = HEADER_FILL[i]
+			b.outline_color = Color(PostcardStyle.INK, 0.35)
+			b.outline_width = 1.5
+			b.paper_inset = HEADER_INSET
+			b.font_max = 30
+			b.font_min = 14
+			b.height_ratio = 0.56
+			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			b.custom_minimum_size = HEADER_BUTTON
+		var level := i
+		b.pressed.connect(func() -> void: _select(level, true))
+		add_child(b)
+		buttons.append(b)
+	_select(GameState.ai_level, false)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			_select(GameState.ai_level, false))
+
+
+## Valurile, DIFFICULTY si bara verticala, inaintea treptelor (antetul).
+func _header_caption() -> void:
+	add_theme_constant_override("separation", 12)
+	var waves := PostcardStyle.icon("waves", 0.0)
+	waves.custom_minimum_size = Vector2(58, 38)
+	waves.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(waves)
+	var caption := PostcardStyle.fit_label("DIFFICULTY", 38, 18)
+	caption.name = "Caption"
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.size_flags_vertical = Control.SIZE_FILL
+	# Latimea textului englezesc la corpul maxim; in germana se strange.
+	caption.custom_minimum_size.x = 176
+	add_child(caption)
+	var bar := PostcardStyle.divider(PostcardStyle.INK, 34.0, 3.0)
+	add_child(bar)
 
 
 func _make_button(level: int, group: ButtonGroup) -> Button:
@@ -98,7 +176,8 @@ func _select(level: int, save: bool) -> void:
 	level = clampi(level, 0, buttons.size() - 1)
 	for i in buttons.size():
 		buttons[i].set_pressed_no_signal(i == level)
-	_hint.text = LEVEL_HINTS[level]
+	if _hint != null:
+		_hint.text = LEVEL_HINTS[level]
 	if save and GameState.ai_level != level:
 		GameState.ai_level = level
 		if persist:

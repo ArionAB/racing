@@ -181,6 +181,22 @@ msgstr "REINICIAR"
 msgid "MENU"
 msgstr "MENÚ"
 
+#: scenes/ui/hud.gd
+msgid "RESTART RACE?"
+msgstr "¿REINICIAR LA CARRERA?"
+
+#: scenes/ui/hud.gd
+msgid "QUIT TO MENU?"
+msgstr "¿SALIR AL MENÚ?"
+
+#: scenes/ui/hud.gd
+msgid "Progress in this race will be lost."
+msgstr "Se perderá el progreso de esta carrera."
+
+#: scenes/ui/hud.gd
+msgid "CANCEL"
+msgstr "CANCELAR"
+
 #: scenes/ui/hud.gd:761
 msgid "LAP %d/%d"
 msgstr "VUELTA %d/%d"
@@ -566,6 +582,10 @@ msgstr "ELIGE UNA PISTA"
 #: scenes/ui/track_card.gd:182
 msgid "LAP"
 msgstr "VUELTA"
+
+#: scenes/ui/ai_skill_selector.gd
+msgid "DIFFICULTY"
+msgstr "DIFICULTAD"
 
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
@@ -1190,3 +1210,57 @@ msgstr "TAMBIÉN EN CURSO: %s"
 msgid "RACE %d / %d  ·  %s  ·  %d PTS  ·  %s"
 msgstr "CARRERA %d / %d  ·  %s  ·  %d PTS  ·  %s"
 
+
+#. Big yellow button that starts a world cup.
+#: scenes/ui/world_cup_panel.gd
+msgid "START CUP"
+msgstr "EMPEZAR COPA"
+
+#. Ruled line under the cup pager: the cup after the one on screen. %s = cup name.
+#: scenes/ui/world_cup_panel.gd
+msgid "NEXT: %s"
+msgstr "SIGUIENTE: %s"
+
+#. Career: title of the progress card (points, cars, medals).
+#: scenes/ui/career_panel.gd
+msgid "YOUR JOURNEY"
+msgstr "TU VIAJE"
+
+#. Career: word next to the big "31 / 64" point count.
+#: scenes/ui/career_panel.gd
+msgid "POINTS"
+msgstr "PUNTOS"
+
+#. Career: title of the card showing the next car to earn.
+#: scenes/ui/career_panel.gd
+msgid "NEXT CAR"
+msgstr "PRÓXIMO COCHE"
+
+#. Career: small pill under the next car, points still missing to earn it.
+#: scenes/ui/career_panel.gd
+msgid "%d MORE POINT"
+msgid_plural "%d MORE POINTS"
+msgstr[0] "FALTA %d PUNTO"
+msgstr[1] "FALTAN %d PUNTOS"
+
+#. Garage: title of the driver sheet, opened by tapping the driver's name.
+#: scenes/ui/driver_picker.gd
+msgid "CHOOSE DRIVER"
+msgstr "ELIGE PILOTO"
+
+#. Driver sheet: button that makes the driver on the pedestal yours. One line.
+#: scenes/ui/driver_picker.gd
+msgid "SELECT DRIVER"
+msgstr "ELEGIR PILOTO"
+
+#. Driver sheet: line under the driver's name on the pedestal.
+#: scenes/ui/driver_picker.gd
+msgid "Ready to race!"
+msgstr "¡Listo para correr!"
+
+#. Driver sheet: how many drivers there are to pick from.
+#: scenes/ui/driver_picker.gd
+msgid "%d DRIVER"
+msgid_plural "%d DRIVERS"
+msgstr[0] "%d PILOTO"
+msgstr[1] "%d PILOTOS"

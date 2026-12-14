@@ -17,6 +17,9 @@ extends Node
 ##                    noaptea", iar panourile translucide se verifica pe
 ##                    extreme, nu pe o singura tema.
 ##   --turbo=0.72     cat de plina e bara (1.0 aprinde fulgerul si butonul)
+##   --pause=list|restart|menu
+##                    pauza deschisa: lista, sau intrebarea de confirmare
+##                    pentru RESTART / MENU
 
 const BACKGROUNDS := {
 	"nisip": Color(0.86, 0.76, 0.55),
@@ -28,6 +31,7 @@ func _ready() -> void:
 	var out := "snapshots/hud.png"
 	var bg_name := "nisip"
 	var turbo := 0.72
+	var pause := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out = arg.substr(6)
@@ -35,6 +39,8 @@ func _ready() -> void:
 			bg_name = arg.substr(5)
 		elif arg.begins_with("--turbo="):
 			turbo = float(arg.substr(8))
+		elif arg.begins_with("--pause="):
+			pause = arg.substr(8)
 	if not BACKGROUNDS.has(bg_name):
 		push_error("--bg necunoscut: %s (are: %s)" % [
 			bg_name, ", ".join(BACKGROUNDS.keys())])
@@ -71,6 +77,13 @@ func _ready() -> void:
 	# Starea de „degete apasate" se pune DUPA asezare: ancorele rescriu `size`
 	# dupa `_ready()`, iar butoanele se deseneaza raportat la ea.
 	_fake_touch(hud)
+	if pause != "":
+		hud.call("_open_pause")
+		if pause == "restart":
+			hud.call("_ask_confirm", "RESTART RACE?", "RESTART", Callable())
+		elif pause == "menu":
+			hud.call("_ask_confirm", "QUIT TO MENU?", "MENU", Callable())
+		await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 

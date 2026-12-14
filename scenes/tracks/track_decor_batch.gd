@@ -179,6 +179,10 @@ static func _emit(groups: Dictionary, holder: Node3D, sway: SwayDriver) -> int:
 		mmi.multimesh = mm
 		mmi.material_override = g["mat"]
 		mmi.cast_shadow = g["shadow"]
+		if bool(g.get("lit", false)):
+			# Lot luminat: cutia lui a fost verificata pe plafonul de lumini;
+			# contopirea nu are voie sa-l mareasca (`merge_multimeshes`).
+			mmi.set_meta(LIT_META, true)
 		holder.add_child(mmi)
 		instances += xforms.size()
 		if sway != null:
@@ -375,6 +379,20 @@ static func _walk(node: Node) -> Array[Node]:
 ## mai apropiate 8 lumini ale lui, ca inainte.
 const DECAL_CELL_M: float = 40.0
 
+## LOTURI LUMINATE (dec 2026, caverna Cappadocia: ~1.700 de piese din raza celor
+## 34 de torte ramaneau noduri, deci ~1.800 de desene in sala). O piesa din raza
+## luminilor intra totusi in lot daca lotul are pe TOATE piesele aceeasi
+## semnatura de lumini (cheia o contine) si daca intreaga lui cutie in lume
+## atinge cel mult `LIGHTS_PER_INSTANCE` omni si tot atatea spot (verificat dupa
+## colectare, in `bake_manual`). Atunci rendererul Mobile da lotului toate
+## luminile lui, si fiecare piesa se lumineaza exact ca nod. Celula mica tine
+## cutia stransa langa luminile ei. `--no-lit-batch` / `lit_batching` = false
+## intoarce regula veche (A/B).
+const LIGHTS_PER_INSTANCE: int = 8
+const LIT_CELL_M: float = 30.0
+static var lit_batching: bool = not OS.get_cmdline_user_args().has("--no-lit-batch")
+const LIT_META: StringName = &"lit_batch"
+
 ## SCALAREA NEUNIFORMA: shaderul Godot alege matricea normalelor dupa steagul
 ## de scalare neuniforma al NODULUI. Un [MultiMeshInstance3D] cu scala 1 nu-l
 ## are, deci normalele unei instante turtite pe o axa (225 de piese pe Jodhpur,
@@ -568,6 +586,7 @@ static func bake_manual(dm: Node3D, decal_cell_m: float = DECAL_CELL_M) -> Dicti
 	# de lume. O lumina omni/spot se aproximeaza cu cutia sferei ei de raza.
 	var decals: Array[AABB] = []
 	var lights: Array[AABB] = []
+	var light_spot: Array[bool] = []
 	var scope: Node = dm.get_parent() if dm.get_parent() != null else dm
 	for d in scope.find_children("*", "Decal", true, false):
 		var dec := d as Decal
@@ -581,12 +600,44 @@ static func bake_manual(dm: Node3D, decal_cell_m: float = DECAL_CELL_M) -> Dicti
 		if r > 0.0:
 			var c := (l as Node3D).global_position
 			lights.append(AABB(c - Vector3.ONE * r, Vector3.ONE * r * 2.0))
+			light_spot.append(l is SpotLight3D)
 	var ctx := {"to_local": to_local, "decals": decals, "lights": lights,
+		"light_spot": light_spot, "lit_src": {},
 		"cell": decal_cell_m,
 		"groups": groups, "sources": sources, "flipped": flipped}
 	for c in dm.get_children():
 		if c is Node3D:
 			_collect_manual(c as Node3D, ctx)
+	# Loturile din raza luminilor locale se pastreaza doar daca TOT lotul (cutia
+	# lui in lume) atinge cel mult 8 omni si 8 spot: atunci rendererul ii da
+	# toate luminile, iar fiecare piesa primeste exact ce primea ca nod (o
+	# lumina care atinge cutia dar nu piesa ajunge la ea cu atenuare zero).
+	var lit_kept := 0
+	var lit_src: Dictionary = ctx["lit_src"]
+	var dm_xf := dm.global_transform
+	for key: String in lit_src:
+		var g: Dictionary = groups[key]
+		var box := AABB()
+		var first := true
+		var maabb := (g["mesh"] as Mesh).get_aabb()
+		for xf: Transform3D in g["xforms"]:
+			var w := (dm_xf * xf) * maabb
+			box = w if first else box.merge(w)
+			first = false
+		var n_omni := 0
+		var n_spot := 0
+		for i in lights.size():
+			if lights[i].intersects(box):
+				if light_spot[i]:
+					n_spot += 1
+				else:
+					n_omni += 1
+		if n_omni <= LIGHTS_PER_INSTANCE and n_spot <= LIGHTS_PER_INSTANCE:
+			sources.append_array(lit_src[key])
+			g["lit"] = true
+			lit_kept += 1
+		else:
+			groups.erase(key)
 	if groups.is_empty():
 		return {"instances": 0, "batches": 0, "hidden": 0}
 	for mi in sources:
@@ -618,6 +669,7 @@ static func bake_manual(dm: Node3D, decal_cell_m: float = DECAL_CELL_M) -> Dicti
 		"instances": instances,
 		"batches": groups.size(),
 		"hidden": sources.size(),
+		"lit_batches": lit_kept,
 		"tri_converted": converted,
 	}
 
@@ -633,7 +685,7 @@ static func _collect_manual(node: Node3D, ctx: Dictionary) -> void:
 		if not node.find_children("*", "AnimationPlayer", true, false).is_empty() \
 				or not node.find_children("*", "Skeleton3D", true, false).is_empty():
 			return
-	if node is MeshInstance3D and _bakeable(node as MeshInstance3D, ctx["lights"]):
+	if node is MeshInstance3D and _bakeable(node as MeshInstance3D, []):
 		var mi := node as MeshInstance3D
 		var world := mi.global_transform * mi.get_aabb()
 		var cell_m := cell_default()
@@ -641,13 +693,41 @@ static func _collect_manual(node: Node3D, ctx: Dictionary) -> void:
 			if box.intersects(world):
 				cell_m = float(ctx["cell"])
 				break
-		var xf := (ctx["to_local"] as Transform3D) * mi.global_transform
-		var nu := _non_uniform(xf.basis)
-		var key := _add(mi, xf, false, ctx["groups"], ctx["flipped"],
-			"|s%d|c%d|n%d" % [mi.cast_shadow, int(cell_m), int(nu)], cell_m)
-		if nu:
-			(ctx["groups"][key] as Dictionary)["nu"] = true
-		(ctx["sources"] as Array).append(mi)
+		# Luminile locale care ating piesa: semnatura lor intra in cheie, deci
+		# un lot are pe toate piesele exact aceleasi lumini (vezi `LIT_CELL_M`).
+		var sig := PackedStringArray()
+		var n_omni := 0
+		var n_spot := 0
+		var lights: Array[AABB] = ctx["lights"]
+		var spot: Array[bool] = ctx["light_spot"]
+		for i in lights.size():
+			if lights[i].intersects(world):
+				sig.append(str(i))
+				if spot[i]:
+					n_spot += 1
+				else:
+					n_omni += 1
+		var lit := not sig.is_empty()
+		if lit and (n_omni > LIGHTS_PER_INSTANCE or n_spot > LIGHTS_PER_INSTANCE \
+				or not lit_batching):
+			pass
+		else:
+			if lit:
+				cell_m = minf(cell_m, LIT_CELL_M)
+			var xf := (ctx["to_local"] as Transform3D) * mi.global_transform
+			var nu := _non_uniform(xf.basis)
+			var key := _add(mi, xf, false, ctx["groups"], ctx["flipped"],
+				"|s%d|c%d|n%d%s" % [mi.cast_shadow, int(cell_m), int(nu),
+					("|L" + ",".join(sig)) if lit else ""], cell_m)
+			if nu:
+				(ctx["groups"][key] as Dictionary)["nu"] = true
+			if lit:
+				var ls: Dictionary = ctx["lit_src"]
+				if not ls.has(key):
+					ls[key] = [] as Array[MeshInstance3D]
+				(ls[key] as Array[MeshInstance3D]).append(mi)
+			else:
+				(ctx["sources"] as Array).append(mi)
 	# Coborarea continua si sub un mesh necopt: copiii lui (trunchiul de sub
 	# coroana) se judeca separat.
 	for c in node.get_children():
@@ -671,3 +751,249 @@ static func _bakeable(mi: MeshInstance3D, lights: Array) -> bool:
 		if box.intersects(world):
 			return false
 	return true
+
+
+## ############################################################################
+## CONTOPIREA LOTURILOR (dec 2026, desenele Okinawei).
+##
+## Dupa coacere, acelasi mesh cu acelasi material ajungea in multe MultiMesh-uri
+## vecine: stolurile copte in .tscn (`tools/bake_okinawa_decor.py`) sunt pe
+## (zona, GLB, celula de 80 m), deci un hibiscus din zona D si unul din zona E,
+## la cativa metri, erau doua desene. Pe Okinawa: 832 de hibiscusi in 41 de
+## MultiMesh-uri, 657 de cycasi in 39 (x2 materiale). Desenul e pe MultiMesh,
+## nu pe instanta, deci aici se strang toate loturile cu aceeasi cheie de
+## randare (mesh, material, umbra, straturi, distanta de taiere) din aceeasi
+## celula de `cell_default()` m intr-unul singur. Nimic nu se schimba pe ecran:
+## aceleasi instante, aceleasi transformari, acelasi material.
+##
+## NU se ating: instantele care se leagana (SwayDriver le misca pe index),
+## padurea MeshForest (felii cu praguri si `visibility_parent`), loturile cu
+## `custom_aabb`, culori sau date pe instanta, nodurile scalate neuniform
+## (vezi `NU_SCALE`) si orice lot cu un copil vizibil care nu se poate contopi
+## (halourile lampilor) — acela ar disparea odata cu parintele ascuns.
+##
+## Pe randarea headless NU ruleaza: serverul fals nu pastreaza bufferul
+## MultiMesh-ului, deci transformarile citite ar fi toate zero (vezi nota din
+## `FlockProp._build`). Sondele headless vad loturile originale.
+## `--no-mmi-merge` o opreste (A/B in ProbePerf).
+## ############################################################################
+static var merge_enabled: bool = true
+## Doar pentru garda headless (`ProbeMmiMerge`): acolo transformarile citite
+## sunt zero, dar numaratoarea pe cheie de randare ramane adevarata.
+static var merge_allow_headless: bool = false
+
+static func merge_multimeshes(roots: Array[Node3D], holder_parent: Node3D) -> Dictionary:
+	var out := {"sources": 0, "merged": 0, "groups": 0}
+	if not merge_enabled or (DisplayServer.get_name() == "headless" and not merge_allow_headless) \
+			or OS.get_cmdline_user_args().has("--no-mmi-merge"):
+		return out
+	# Decalurile si luminile locale au plafon de 8 pe instanta (vezi
+	# `DECAL_CELL_M`): un lot atins de ele a fost taiat mic sau lasat nod
+	# DINADINS, iar o celula de 250 m l-ar strica. Se lasa pe loc.
+	var touch: Array[AABB] = []
+	var scope := holder_parent.get_parent() if holder_parent.get_parent() != null else holder_parent
+	for d in scope.find_children("*", "Decal", true, false):
+		var dec := d as Decal
+		touch.append(dec.global_transform * AABB(-dec.size * 0.5, dec.size))
+	for l in scope.find_children("*", "Light3D", true, false):
+		var r := 0.0
+		if l is OmniLight3D:
+			r = (l as OmniLight3D).omni_range
+		elif l is SpotLight3D:
+			r = (l as SpotLight3D).spot_range
+		if r > 0.0:
+			var c := (l as Node3D).global_position
+			touch.append(AABB(c - Vector3.ONE * r, Vector3.ONE * r * 2.0))
+	var swaying := {}
+	for root in roots:
+		for d in root.find_children("*", "SwayDriver", true, false):
+			for e: Dictionary in (d as SwayDriver).tracked_instances():
+				swaying[(e["multimesh"] as MultiMesh).get_instance_id()] = true
+	var cand := {}
+	var all_geo: Array[GeometryInstance3D] = []
+	for root in roots:
+		for n in root.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			if not gi.is_visible_in_tree():
+				continue
+			all_geo.append(gi)
+			if gi is MultiMeshInstance3D and _mergeable(gi as MultiMeshInstance3D, root, swaying) \
+					and not _touches(gi, touch):
+				cand[gi.get_instance_id()] = gi
+	# Un lot cu un copil vizibil care ramane pe loc nu se poate ascunde.
+	var changed := true
+	while changed:
+		changed = false
+		for gi in all_geo:
+			if cand.has(gi.get_instance_id()):
+				continue
+			var p := gi.get_parent()
+			while p != null and not (p in roots):
+				if cand.has(p.get_instance_id()):
+					cand.erase(p.get_instance_id())
+					changed = true
+				p = p.get_parent()
+	var cell := cell_default()
+	var groups := {}
+	for id in cand:
+		var mmi := cand[id] as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		var gx := mmi.global_transform
+		var base_key := "%d|%d|%d|%d|%.2f|%.2f|%.3f|%.3f" % [mm.mesh.get_instance_id(),
+			mmi.material_override.get_instance_id() if mmi.material_override != null else 0,
+			mmi.cast_shadow, mmi.layers, mmi.visibility_range_end,
+			mmi.visibility_range_end_margin, mmi.lod_bias, mmi.transparency]
+		for i in mm.instance_count:
+			var xf := gx * mm.get_instance_transform(i)
+			var key := "%s|%d|%d" % [base_key, floori(xf.origin.x / cell), floori(xf.origin.z / cell)]
+			if not groups.has(key):
+				groups[key] = {"proto": mmi, "xforms": [] as Array[Transform3D], "src": {}}
+			var g: Dictionary = groups[key]
+			(g["xforms"] as Array[Transform3D]).append(xf)
+			(g["src"] as Dictionary)[id] = true
+	# Un lot se ascunde doar daca TOATE grupurile in care a intrat se contopesc
+	# (au cel putin doua surse); altfel ramane cum era, cu instantele lui.
+	var keep_src := {}
+	for key in groups:
+		if (groups[key]["src"] as Dictionary).size() < 2:
+			for id in groups[key]["src"]:
+				keep_src[id] = true
+	# Un lot pastrat isi tine TOATE instantele, deci orice grup in care intra
+	# nu se mai contopeste, iar ceilalti membri ai lui raman si ei pe loc.
+	var spread := true
+	while spread:
+		spread = false
+		for key in groups:
+			var srcs: Dictionary = groups[key]["src"]
+			var hit := false
+			for id in srcs:
+				if keep_src.has(id):
+					hit = true
+					break
+			if hit:
+				for id in srcs:
+					if not keep_src.has(id):
+						keep_src[id] = true
+						spread = true
+	var holder := Node3D.new()
+	holder.name = "Contopit"
+	holder_parent.add_child(holder)
+	var to_local := holder.global_transform.affine_inverse()
+	for key: String in groups:
+		var g: Dictionary = groups[key]
+		var srcs: Dictionary = g["src"]
+		var any_kept := false
+		for id in srcs:
+			if keep_src.has(id):
+				any_kept = true
+				break
+		if any_kept:
+			continue
+		var proto := g["proto"] as MultiMeshInstance3D
+		var xforms: Array[Transform3D] = g["xforms"]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = proto.multimesh.mesh
+		mm.instance_count = xforms.size()
+		for i in xforms.size():
+			mm.set_instance_transform(i, to_local * xforms[i])
+		var mmi := MultiMeshInstance3D.new()
+		# Prefixul numelui ramane al sursei: `probe_decor._source_of` atribuie
+		# vizualul unui GLB dupa el (vezi `_emit`).
+		mmi.name = "%s_mg%d" % [proto.name, out["groups"]]
+		mmi.multimesh = mm
+		mmi.material_override = proto.material_override
+		mmi.cast_shadow = proto.cast_shadow
+		mmi.layers = proto.layers
+		mmi.visibility_range_end = proto.visibility_range_end
+		mmi.visibility_range_end_margin = proto.visibility_range_end_margin
+		mmi.lod_bias = proto.lod_bias
+		mmi.transparency = proto.transparency
+		holder.add_child(mmi)
+		out["groups"] += 1
+		out["merged"] += srcs.size()
+	# Ascunderea la sfarsit: un lot poate intra in mai multe celule.
+	var hidden := {}
+	for key: String in groups:
+		for id in groups[key]["src"]:
+			if not keep_src.has(id) and not hidden.has(id):
+				hidden[id] = true
+				(cand[id] as Node3D).visible = false
+	out["sources"] = hidden.size()
+	return out
+
+
+static func _touches(gi: GeometryInstance3D, boxes: Array[AABB]) -> bool:
+	if boxes.is_empty():
+		return false
+	var world := gi.global_transform * gi.get_aabb()
+	for b: AABB in boxes:
+		if b.intersects(world):
+			return true
+	return false
+
+
+static func _mergeable(mmi: MultiMeshInstance3D, root: Node, swaying: Dictionary) -> bool:
+	var mm := mmi.multimesh
+	if mm == null or mm.mesh == null or mm.instance_count <= 0:
+		return false
+	if mm.transform_format != MultiMesh.TRANSFORM_3D or mm.use_colors or mm.use_custom_data \
+			or mm.visible_instance_count >= 0:
+		return false
+	if swaying.has(mm.get_instance_id()) or mmi.has_meta(LIT_META):
+		return false
+	if mmi.visibility_range_begin > 0.0 or mmi.visibility_parent != NodePath() \
+			or mmi.custom_aabb.size != Vector3.ZERO:
+		return false
+	var s := mmi.global_transform.basis.get_scale()
+	if absf(s.x - 1.0) > 0.001 or absf(s.y - 1.0) > 0.001 or absf(s.z - 1.0) > 0.001:
+		return false
+	if mmi.get_script() != null and not (mmi is FlockProp):
+		return false
+	var p := mmi.get_parent()
+	while p != null and p != root:
+		if p is MeshForest or p is PhysicsBody3D or p is AnimationPlayer \
+				or (p.get_script() != null and not (p is FlockProp)):
+			return false
+		p = p.get_parent()
+	return true
+
+
+## ############################################################################
+## UMBRA DECORULUI MIC (dec 2026, cerut de dezvoltator dupa defalcarea Okinawei).
+##
+## Pe telefon pasa de umbra deseneaza din nou tot ce o arunca (~90-100 de desene
+## pe Okinawa, peste cadrul propriu-zis). Piesele mici — hibiscus, coral mic,
+## pietris, iarba de plaja, crengi, lazi, ulcioare — arunca o pata de cativa
+## centimetri pe care ochiul n-o cauta la viteza de cursa. Sub `SMALL_SHADOW_H`
+## inaltime SI `SMALL_SHADOW_W` latime (cutia mesh-ului, la scara nodului) umbra
+## se stinge; arborii, casele, barcile, zidurile si stancile mari o pastreaza.
+## Masura e pe PIESA, nu pe model: o bucata mica a unui obiect mare (shisa de pe
+## acoperis) isi pierde si ea umbra. Miezurile doar-umbra (SHADOWS_ONLY) nu se
+## ating. `--small-shadows` le lasa umbra (A/B).
+## ############################################################################
+const SMALL_SHADOW_H: float = 1.0
+const SMALL_SHADOW_W: float = 2.0
+static var small_shadows_off: bool = not OS.get_cmdline_user_args().has("--small-shadows")
+
+static func drop_small_shadows(roots: Array[Node3D]) -> int:
+	if not small_shadows_off:
+		return 0
+	var n := 0
+	for root in roots:
+		for node in root.find_children("*", "GeometryInstance3D", true, false):
+			var g := node as GeometryInstance3D
+			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				continue
+			var mesh: Mesh = null
+			if g is MeshInstance3D:
+				mesh = (g as MeshInstance3D).mesh
+			elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+				mesh = (g as MultiMeshInstance3D).multimesh.mesh
+			if mesh == null:
+				continue
+			var sz := mesh.get_aabb().size * g.global_transform.basis.get_scale().abs()
+			if sz.y < SMALL_SHADOW_H and maxf(sz.x, sz.z) < SMALL_SHADOW_W:
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				n += 1
+	return n

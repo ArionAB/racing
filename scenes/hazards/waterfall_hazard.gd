@@ -115,12 +115,16 @@ const FogCorridorHazardScript = preload("res://scenes/hazards/fog_corridor_hazar
 ## de ploaie, vezi `rain_factor`).
 @export_range(4.0, 80.0, 0.5) var length: float = 30.0:
 	set(value):
+		if length == value:
+			return # vezi nota de la `_rebuild`: o scriere identica nu reconstruieste
 		length = value
 		_rebuild()
 ## Latimea perdelei (m), perpendicular pe drum. Brief: 6 (perdeaua "prin", nu
 ## pragul uscat din spate — acela e geometrie de pista, nu hazardul).
 @export_range(1.0, 30.0, 0.5) var thickness: float = 6.0:
 	set(value):
+		if thickness == value:
+			return # vezi nota de la `_rebuild`: o scriere identica nu reconstruieste
 		thickness = value
 		_rebuild()
 ## Inaltimea vizuala a perdelei (m) — doar vizual; cascada reala cade de la
@@ -128,6 +132,8 @@ const FogCorridorHazardScript = preload("res://scenes/hazards/fog_corridor_hazar
 ## topeste continuu in alpha (`top_frac` din shader), deci nu e o muchie.
 @export_range(2.0, 40.0, 0.5) var visual_height: float = 14.0:
 	set(value):
+		if visual_height == value:
+			return # vezi nota de la `_rebuild`: o scriere identica nu reconstruieste
 		visual_height = value
 		_rebuild()
 
@@ -211,6 +217,8 @@ const FogCorridorHazardScript = preload("res://scenes/hazards/fog_corridor_hazar
 ## stie cine il seteaza.
 @export_range(0.5, 2.0, 0.01) var rain_factor: float = 1.0:
 	set(value):
+		if rain_factor == value:
+			return # vezi nota de la `_rebuild`: o scriere identica nu reconstruieste
 		rain_factor = value
 		_rebuild()
 ## Cat de multi metri se adauga la `thickness` la `rain_factor` = 1.3 (brief:
@@ -222,6 +230,8 @@ const FogCorridorHazardScript = preload("res://scenes/hazards/fog_corridor_hazar
 ## la Stirling, 16 la o cascada de ploaie; 0 = fara spray.
 @export_range(0, 64, 1) var spray_count: int = 48:
 	set(value):
+		if spray_count == value:
+			return # vezi nota de la `_rebuild`: o scriere identica nu reconstruieste
 		spray_count = value
 		_rebuild()
 ## Citit/scris de `RainCycle` (`_node_alpha`/`_set_node_alpha`): alpha-ul e
@@ -324,6 +334,13 @@ func _current_thickness() -> float:
 	return thickness + extra
 
 
+## [b]Se cheama doar cand o valoare chiar s-a schimbat[/b] (gardele din setteri).
+##
+## `TorrentCycle` scrie `rain_factor` in fiecare pas de fizica, iar setterul
+## reconstruia necondiționat: zona, vizualul si ceata se stergeau si se faceau
+## la loc de 60 de ori pe secunda. Masurat cu ProbeHitch pe Fiordland (dec
+## 2026): torentul din Chasm costa ~3.3 ms din fiecare pas de fizica, adica
+## un sfert din pasul intregii piste.
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return

@@ -2,7 +2,8 @@
 # (luminisurile din zona_<x>.py — disc cu "claim": True si fara specii — scot padurea din piete/temple).
 # Contractul: docs/track_briefs/angkor_poi_gauntlet.md, „J — Jungla in masa”.
 #
-# Totul aici e MeshForest (scenes/props/mesh_forest.gd): fantome, fara coliziune, in MultiMesh feliat.
+# Totul aici e MeshForest (scenes/props/mesh_forest.gd), in MultiMesh feliat: fantome, fara coliziune, cu exceptia
+# trunchiurilor de palmier din banda apropiata (`trunk_species` / `trunk_edge_m` in FOREST_SETTINGS).
 # FOREST_GLBS: stem -> glb (relativ la res://assets/models/angkor/ sau res:// complet). Numele speciei
 #   din FOREST = stem-ul fisierului.
 # FOREST: lista de dict-uri, campurile MeshForestZone (scenes/props/mesh_forest_zone.gd):
@@ -36,6 +37,11 @@ FOREST_SETTINGS = {
     'slice_near_m': '40.0',
     'mid_from_far_species': 'PackedStringArray("tropical_shrub", "fern_cluster")',
     'frond_thin_species': 'PackedStringArray("sugar_palm", "tropical_shrub", "fern_cluster")',
+    # Trunchiuri solide (dec 2026, feedback: „copacii de pe marginea drumului nu au coliziune"): palmierii
+    # din banda apropiata (etajul de mijloc si ciorchinii, de la 4 m de margine) primesc cilindru pe trunchi
+    # pana la 14 m de asfalt. Coronamentul incepe la ~25 m de margine, iar tufele si ferigile raman fantome.
+    'trunk_species': 'PackedStringArray("sugar_palm")',
+    'trunk_edge_m': '14.0',
 }
 
 import random

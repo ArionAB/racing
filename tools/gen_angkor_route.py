@@ -757,6 +757,19 @@ CURTAIN_AFTER_FORK = float(os.environ.get("ANGKOR_CURTAIN_AFTER_FORK", "40.0"))
 TEMPLE_GLB = "structures/angkor_wat_drive.glb"
 TEMPLE_GLB_OK = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models",
                                             "angkor", *TEMPLE_GLB.split("/")))
+# Templul vertical (F): macheta `GreyboxBlocks` e corpul; GLB-ul o imbraca (tools/blender/
+# build_angkor_vertical_temple.py, din tools/data/angkor_vertical_temple.json scris mai jos). Cu GLB-ul
+# prezent, mesh-ul machetei se ascunde, iar pe buza tamburului intra turnurile cu fete in locul celor din
+# cutii; fara el, totul ramane ca in greybox.
+VT_GLB = "structures/vertical_temple.glb"
+VT_GLB_OK = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models",
+                                        "angkor", *VT_GLB.split("/")))
+VT_TOWER_SCALE = (2.6, 2.2, 2.6)   # turnul Bayon (3 x 9 x 3 m) pe buza: 7,8 m de lat, ~20 m inalt (la 2,0
+                                   # citea cos de fum, nu prasat)
+FIRE_STATUES_OK = all(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets",
+                                                   "models", "angkor", "kit", n_))
+                      for n_ in ("fire_kala_head.glb", "fire_singha.glb"))
+VT_TREE_SCALE = 2.5               # banianul din mijlocul atriumului (6,6 x 5,6 m -> ~16 x 14 m)
 TEMPLE_TUBE_HW = 6.0        # semilatimea minima a tubului (peretii urmeaza soseaua unde e mai lata)
 TEMPLE_CEIL = 10.0          # tavanul navelor
 TEMPLE_HALL_CEIL = 15.0     # tavanul salii centrale (unde soseaua e cea mai lata)
@@ -1359,15 +1372,22 @@ period = {FIRE_PERIOD}
 phase = {0.0 if fsign_ > 0 else 0.5}
 jet_from = {r2(FIRE_OUT - 0.2)}
 jet_to = {r2(FIRE_OUT + 2.0 * fhw_ * FIRE_COVER)}
-"""
-        # Statuia: pana la asset-ul ei, capul naga din kit (cele sapte guri), marit, pe soclul hazardului,
-        # privind spre drum. Fara corp: sta in spatele balustradei, care e deja zid.
+""" + ("plinth = false\npilot_lean = 0.9\n" if FIRE_STATUES_OK else "")
         fh_ = (fjx_, 0.0, fjz_)
-        fX_ = _cross((0.0, 1.0, 0.0), (-fh_[0], 0.0, -fh_[2]))
-        k1_ = FIRE_HEAD_SCALE
-        decor_txt += place(f"StatuieFocCap{k_}", "19_nagahead",
-                           tuple(c_ * k1_ for c_ in fX_), (0.0, k1_, 0.0), tuple(-c_ * k1_ for c_ in fh_),
-                           fpx_, fy_ + 1.1, -fpy_)
+        if FIRE_STATUES_OK:
+            # Statuia modelata (tools/blender/build_angkor_fire_statues.py): originea e nodul, gura la
+            # (0, 1,9, -0,75), deci sta pe nod cu aceeasi baza. Capul kala in nisele zidului, leul pe
+            # contraforturile dinspre atrium. Fara corp: sta in spatele balustradei, care e deja zid.
+            decor_txt += place(f"StatuieFocCap{k_}", "64_singha" if fsign_ > 0 else "63_kala",
+                               (r3(fxx_), 0.0, r3(fxz_)), (0.0, 1.0, 0.0), (r3(fzx_), 0.0, r3(fzz_)),
+                               fpx_, fy_, -fpy_)
+        else:
+            # Pana la asset: capul naga din kit (cele sapte guri), marit, pe soclul hazardului.
+            fX_ = _cross((0.0, 1.0, 0.0), (-fh_[0], 0.0, -fh_[2]))
+            k1_ = FIRE_HEAD_SCALE
+            decor_txt += place(f"StatuieFocCap{k_}", "19_nagahead",
+                               tuple(c_ * k1_ for c_ in fX_), (0.0, k1_, 0.0), tuple(-c_ * k1_ for c_ in fh_),
+                               fpx_, fy_ + 1.1, -fpy_)
         print(f"  statuie {k_}: elice {fdeg_:.0f} grade, axa ({fax_:.1f}, {fay_:.1f}) s {fs_:.1f} idx {IDXs(fs_)}, "
               f"{'atrium (dreapta)' if fsign_ > 0 else 'zid (stanga)'}, semilatime {fhw_:.2f}, cota {fy_:.2f}")
 
@@ -1477,8 +1497,9 @@ jet_to = {r2(FIRE_OUT + 2.0 * fhw_ * FIRE_COVER)}
     for d_, sg_, x_, y_, e_ in fire_at:
         if sg_ > 0:
             gb_(x_, y_, Y_PIATA - 1.0, e_, 2.6, 2.6, 90.0 - d_, GB_COL)
-    # turnurile (prasat) de pe buza: NE, SV si cel de peste poarta (NV); SE e iesirea
-    for d_ in (45.0, 225.0, 315.0):
+    # turnurile (prasat) de pe buza: NE, SV si cel de peste poarta (NV); SE e iesirea. Cu templul modelat
+    # sunt turnurile Bayon din kit (fete pe patru laturi), nu cutiile.
+    for d_ in ((45.0, 225.0, 315.0) if not VT_GLB_OK else ()):
         z_ = Y_RIM
         for sz_, h_ in ((8.0, 4.0), (6.0, 3.5), (4.0, 3.0), (2.2, 2.5)):
             gb_ring(d_, RW + 4.5 - sz_ / 2.0, RW + 4.5 + sz_ / 2.0, z_, z_ + h_, GB_WALL,
@@ -1487,12 +1508,75 @@ jet_to = {r2(FIRE_OUT + 2.0 * fhw_ * FIRE_COVER)}
     print(f"  macheta templului: {len(gb) // 8} cutii + {len(gp) // 11} prisme; zid R {RW:.2f}..{RW + WALL_T:.2f}, buza +{Y_RIM:.0f}; "
           f"poarta la {min(gate_deg):.1f}..{max(gate_deg):.1f} grade, buza joasa la "
           f"{min(notch_deg):.1f}..{max(notch_deg):.1f}")
+    # Sursa de adevar pentru templul modelat (`tools/blender/build_angkor_vertical_temple.py`): tot ce
+    # stie macheta, in cadrul HARTII (x est, y nord, z cota). Modelul e doar VIZUAL si imbraca macheta,
+    # care ramane corpul (mesh-ul ei se ascunde). Tiparul `angkor_temple_shell.json` din B.
+    import json as _json
+    road_ = []
+    sv_ = S_HEL_IN - 60.0
+    while sv_ <= tag_s["F coama sfarsit"] + 40.0:
+        rx_, ry_ = pos_at(sv_)
+        road_.append([round(sv_ - S_HEL_IN, 2), r2(rx_), r2(ry_), r2(elev_at(sv_)), r2(hw_at(sv_))])
+        sv_ += 2.0
+    vt_ = {
+        "_doc": "Templul vertical din Angkor (F), scris de tools/gen_angkor_route.py. Cadrul hartii: x est, "
+                "y nord, z cota (Godot: gx = x, gz = -y). Unghiurile: grade ORARE de la nord, in jurul centrului.",
+        "center": [r2(HEL_CX), r2(HEL_CY)], "hel_r": HEL_R, "hel_r_baked": list(HEL_R_BAKED),
+        "hel_sweep": HEL_SWEEP, "hel_hw": HEL_HW,
+        "y_base": Y_BASE, "y_piata": Y_PIATA, "y_terasa": Y_TERASA, "y_rim": Y_RIM, "gate_h": GATE_H,
+        "rw": RW, "wall_t": WALL_T, "rin": RIN, "edge": EDGE, "band": BAND, "seg": SEG, "solid_end": SOLID_END,
+        "gate_deg": gate_deg, "notch_deg": notch_deg,
+        "niches": [[d_ % 360.0, y_] for d_, sg_, _x, _y, y_ in fire_at if sg_ < 0], "niche_h": 6.5,
+        "fire": [[d_, sg_, r2(x_), r2(y_), r2(e_)] for d_, sg_, x_, y_, e_ in fire_at],
+        "columns": [d_ for d_ in [SOLID_END + 7.5 + 22.5 * q_ for q_ in range(7)] if d_ <= HEL_SWEEP],
+        "towers": [45.0, 225.0, 315.0],
+        "porch": {"y0": r2(porch_y0_), "y1": r2(porch_y1_), "x": 112.0},
+        "crest_y": CREST_Y, "s_in": 0.0, "s_out": round(S_HEL_OUT - S_HEL_IN, 2),
+        "s_deck1": round(S_DECK1 - S_HEL_IN, 2), "s_crest": round(tag_s["F coama sfarsit"] - S_HEL_IN, 2),
+        "road": road_,
+        "boxes": gb, "prisms": gp,
+    }
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "angkor_vertical_temple.json"),
+              "w", encoding="utf-8", newline="\n") as f_:
+        _json.dump(vt_, f_, indent=1)
+    if VT_GLB_OK:
+        # Templul modelat: in cadrul hartii, cu originea pe axa tamburului si z = 0 la talpa zidurilor.
+        # Doar VIZUAL: corpul e macheta (mai jos, cu mesh-ul ascuns).
+        decor_txt += place("TempluVerticalModel", "61_vtemple", (1, 0, 0), (0, 1, 0), (0, 0, 1),
+                           HEL_CX, Y_BASE, -HEL_CY)
+        for k_, d_ in enumerate((45.0, 225.0, 315.0)):
+            a_ = math.radians(d_)
+            rx_, ry_ = math.sin(a_), math.cos(a_)
+            sx_, sy_, sz_ = VT_TOWER_SCALE
+            # fata -Z a modelului spre axa tamburului: Z = +raza in Godot (x, -y)
+            Z_ = (rx_ * sz_, 0.0, -ry_ * sz_)
+            X_ = (-ry_ * sx_, 0.0, -rx_ * sx_)               # Y x Z: baza dreapta, nu oglinda
+            # cu 0,9 m spre exterior fata de axa zidului: talpa (7,8 m) nu ajunge peste drum, iar ce iese
+            # in afara sta pe consolele din model (VT_TOWER_R in build_angkor_vertical_temple.py)
+            rr_ = RW + WALL_T / 2.0 + 0.9
+            decor_txt += place(f"TempluVerticalTurn{k_}", "12_bayon_b" if k_ == 1 else "10_bayon",
+                               X_, (0.0, sy_, 0.0), Z_, HEL_CX + rr_ * rx_, Y_RIM, -(HEL_CY + rr_ * ry_))
+        # curtea: banianul pe insula din mijlocul iazului, lotusi si nuferi pe apa (cotele din constructor:
+        # podeaua +0,08, insula +0,5, apa +0,2). Nu ficusul din kit: are un zid de 5 m in el, care in
+        # curte domina tot, iar coroana lui e mica (captura din 7 dec 2026).
+        k1_ = VT_TREE_SCALE
+        decor_txt += place("TempluVerticalBanian", "62_banyan", (k1_, 0, 0), (0, k1_, 0), (0, 0, k1_),
+                           HEL_CX, Y_PIATA + 0.5, -HEL_CY)
+        for k_ in range(9):
+            a_ = math.radians(17.0 + 40.0 * k_)
+            rr_ = 3.55 + 0.35 * ((k_ * 7) % 3 - 1)
+            rid_ = "48_lotus" if k_ % 3 != 1 else "49_lily"
+            c_, s_ = math.cos(a_ * 3.0), math.sin(a_ * 3.0)
+            decor_txt += place(f"TempluVerticalLotus{k_}", rid_, (c_, 0, -s_), (0, 1, 0), (s_, 0, c_),
+                               HEL_CX + rr_ * math.sin(a_), Y_PIATA + 0.28, -(HEL_CY + rr_ * math.cos(a_)))
     mach_temple = f"""
 [node name="TempluVertical" type="Node3D" parent="Machete"]
 script = ExtResource("60_greybox")
 boxes = PackedFloat32Array({", ".join(str(v_) for v_ in gb)})
 prisms = PackedFloat32Array({", ".join(str(v_) for v_ in gp)})
 """
+    if VT_GLB_OK:
+        mach_temple += "show_mesh = false\n"
     # Camera in templu: presetul de caverna (camera mai jos, tinta mai sus), ca sa se vada etajul de
     # deasupra si zidul, nu doar podeaua venind spre tine — tiparul `StancaSpirala` din Cappadocia.
     # Fara intuneric: putul e deschis sus. Intinderea e pe fractii (index): cutia nu poate urma o elice.
@@ -2000,6 +2084,13 @@ material = SubResource("Mat_macheta")
 
     temple_ext = (f'[ext_resource type="PackedScene" path="res://assets/models/angkor/{TEMPLE_GLB}" id="30_temple"]\n'
                   if TEMPLE_GLB_OK else "")
+    temple_ext += (f'[ext_resource type="PackedScene" path="res://assets/models/angkor/{VT_GLB}" id="61_vtemple"]\n'
+                   if VT_GLB_OK else "")
+    temple_ext += ('[ext_resource type="PackedScene" path="res://assets/models/okinawa/plants/banyan_tree.glb" '
+                   'id="62_banyan"]\n' if VT_GLB_OK else "")
+    temple_ext += ('[ext_resource type="PackedScene" path="res://assets/models/angkor/kit/fire_kala_head.glb" id="63_kala"]\n'
+                   '[ext_resource type="PackedScene" path="res://assets/models/angkor/kit/fire_singha.glb" id="64_singha"]\n'
+                   if FIRE_STATUES_OK else "")
     tscn = f"""[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/tracks/track_from_path.gd" id="1_track"]

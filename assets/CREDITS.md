@@ -49,12 +49,23 @@ canoea „Canoe - Low Poly" de dannzjs) au fost inlocuite cu modele Builder pe
 - **License:** OFL-1.1 (SIL Open Font License 1.1)
 - **Source:** https://github.com/jpt/barlow (via Google Fonts)
 
-Fontul HUD-ului (SemiBold + Medium), fisierele `.ttf` originale, nemodificate.
+Fontul HUD-ului (SemiBold + Medium) si al meniurilor-ilustrata (ExtraBold, dec 2026),
+fisierele `.ttf` originale, nemodificate.
 Textul integral al licentei e si in `assets/fonts/LICENSE_barlow_OFL.txt`. OFL
 nu cere atribuire pe ecran, dar cere ca nota de copyright si licenta sa insoteasca
 fontul distribuit — pe telefon fontul e in pachet, deci nota sta aici. Conditiile
 pe care le respectam: fontul nu se vinde separat, iar numele rezervat („Barlow")
 nu se foloseste pentru o versiune modificata — si nu modificam nimic.
+
+### Barlow Semi Condensed
+- **Author:** Jeremy Tribby / The Barlow Project Authors
+- **Copyright:** 2017 The Barlow Project Authors
+- **License:** OFL-1.1 (SIL Open Font License 1.1)
+- **Source:** https://github.com/jpt/barlow (via Google Fonts)
+
+Logoul TOY RACER din meniul principal (Black Italic, dec 2026), fisierul `.ttf`
+original, nemodificat. Aceeasi familie si aceeasi licenta ca Barlow Condensed
+(`assets/fonts/LICENSE_barlow_OFL.txt`), aceleasi conditii OFL.
 
 ### Noto Sans JP
 - **Author:** Google / Adobe (Noto CJK, derived from Source Han Sans)

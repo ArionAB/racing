@@ -183,6 +183,15 @@ extends Node3D
 ## (188 de triunghiuri din 4244) topea coroana in cioburi: dincolo de 65 m padurea citea crengi
 ## goale cu frunze plutind (A/B pe captura cu `--forest-far=400`).
 @export_range(0.0, 0.5, 0.01) var far_lod_min_ratio: float = 0.0
+## TRUNCHIURI SOLIDE (dec 2026, Angkor: „copacii de pe marginea drumului nu au coliziune").
+## Padurea e fantoma prin constructie (mii de instante, zero corpuri), dar arborii din banda
+## apropiata stau la 4 m de asfalt: masina iesita de pe sosea trecea prin ei. Speciile din lista
+## primesc un cilindru pe trunchi cand stau la cel mult `trunk_edge_m` de marginea soselei —
+## raza din `WorldProp.TRUNK_RADIUS` (aceeasi ca la copacul pus de mana), inmultita cu scara
+## instantei. Toate intr-un singur `StaticBody3D` (`Trunchiuri`), formele impartite pe raza.
+## Gol sau 0 = padure fantoma, ca pana acum.
+@export var trunk_species: PackedStringArray = PackedStringArray()
+@export_range(0.0, 80.0, 0.5, "suffix:m") var trunk_edge_m: float = 0.0
 ## Stinge tot (sabotaj pentru sonde: A/B cu si fara padure).
 @export var enabled: bool = true
 ## Afiseaza raportul constructiei in log.
@@ -219,6 +228,8 @@ var total_tris: int = 0
 var build_ms: int = 0
 ## Cat a durat fiecare faza a constructiei (ms): prepare, species, fill, emit.
 var phase_ms: Dictionary = {}
+## Cate trunchiuri solide are padurea (vezi `trunk_species`).
+var trunk_count: int = 0
 ## Cate candidate au picat si de ce (diagnostic).
 var rejected: Dictionary = {}
 
@@ -238,10 +249,16 @@ var _occ: Dictionary = {}
 var _species_mesh: Dictionary = {}   # stem -> ArrayMesh
 var _species_mid: Dictionary = {}    # stem -> ArrayMesh la nivelul MEDIU (sau acelasi)
 var _species_far: Dictionary = {}    # stem -> ArrayMesh la cel mai grosier (sau acelasi)
+## stem -> {mesh-ul treptei: acelasi mesh FARA miezul coroanei punctate}
+## (`Palette.core_shadow_only`), pentru feliile a caror umbra o arunca treapta
+## urmatoare (sau care nu arunca umbra); lipseste cand specia n-are miez.
+var _species_near: Dictionary = {}
 var _species_xfar: Dictionary = {}   # stem -> ArrayMesh cu bulgari (sau acelasi cu far)
 var _species_tris: Dictionary = {}   # stem -> int
 var _check_edge: float = 0.0         # distanta la margine a ultimului candidat din `_check`
 var _claims: Array[Vector3] = []     # (x, z, raza) ale zonelor cu claim
+var _trunks: Array[Vector4] = []     # (x, y sol, z, scara) ale arborilor cu trunchi solid
+var _trunk_stems: PackedStringArray = PackedStringArray()   # specia fiecarui trunchi
 ## Zona -> prima zona cu acelasi `view_m`: cheia feliilor (vezi `_view_groups`).
 var _zone_group: PackedInt32Array = PackedInt32Array()
 var _bounds: Rect2 = Rect2()
@@ -312,7 +329,7 @@ func _build() -> void:
 	var t0 := Time.get_ticks_msec()
 	# A/B din sonde (ProbePerf), fara sa editam scena: --forest-near=, --forest-far=,
 	# --forest-slice-near=, --forest-mid-ratio=, --forest-far-cell=, --forest-xfar=,
-	# --forest-far-shadow=0/1. Doar pe sesiune.
+	# --forest-far-shadow=0/1, --forest-trunk-edge=. Doar pe sesiune.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--forest-far-cell="):
 			far_cell_m = float(a.trim_prefix("--forest-far-cell="))
@@ -334,6 +351,9 @@ func _build() -> void:
 			mid_from_far_species = a.trim_prefix("--forest-mid-far=").split(",", false)
 		elif a.begins_with("--forest-shadow-lod="):
 			shadow_lod = a.trim_prefix("--forest-shadow-lod=") == "1"
+		elif a.begins_with("--forest-trunk-edge="):
+			# A/B pe trunchiurile solide (ProbeRace): 0 = padure fantoma.
+			trunk_edge_m = float(a.trim_prefix("--forest-trunk-edge="))
 	_sampler = track.get("_sampler") as TrackSideSampler
 	_trace("MeshForest %s: start (shadow_lod %s, mid_from_far %d)" % [
 		name, shadow_lod, mid_from_far_species.size()])
@@ -355,6 +375,7 @@ func _build() -> void:
 	build_ms = Time.get_ticks_msec() - t0
 	phase_ms = {"prepare": t1 - t0, "species": t2 - t1, "fill": t3 - t2, "emit": t0 + build_ms - t3}
 	mmi_count = get_child_count()
+	_emit_trunks()
 	if mmi_count > PHONE_MULTIMESH_BUDGET:
 		push_error("MeshForest %s: %d MultiMesh-uri, peste plafonul de telefon %d — pe iPhone pista moare la incarcare (vezi PHONE_MULTIMESH_BUDGET)" % [
 			name, mmi_count, PHONE_MULTIMESH_BUDGET])
@@ -365,6 +386,42 @@ func _build() -> void:
 			name, mmi_count, instance_count, slice_count, hlod_count, total_tris, build_ms, phase_ms,
 			counts_by_species, tris_by_lod, counts_by_zone, rejected])
 	built.emit()
+
+
+## Corpul trunchiurilor: un `StaticBody3D` cu cate un cilindru pe instanta. Adaugat DUPA ce
+## `mmi_count` a numarat MultiMesh-urile (corpul nu e unul).
+func _emit_trunks() -> void:
+	trunk_count = _trunks.size()
+	if _trunks.is_empty():
+		return
+	var body := StaticBody3D.new()
+	body.name = "Trunchiuri"
+	body.set_meta("mod_coliziune", "trunk")
+	var shapes: Dictionary = {}
+	for i in _trunks.size():
+		var t := _trunks[i]
+		var stem := _trunk_stems[i]
+		var r := float(WorldProp.TRUNK_RADIUS.get(stem, WorldProp.TRUNK_MIN_RADIUS)) * t.w
+		var aabb: AABB = (_species_mesh[stem] as Mesh).get_aabb()
+		# Pana sub coroana: 85% din inaltimea arborelui (frondele palmierului incep la ~12 din 14,4 m).
+		var h := aabb.size.y * t.w * 0.85
+		# Cuantizate, ca instantele vecine sa imparta forma (scara e trasa continuu).
+		r = snappedf(r, 0.02)
+		h = snappedf(h, 0.5)
+		var key := "%s|%.2f|%.1f" % [stem, r, h]
+		if not shapes.has(key):
+			var cyl := CylinderShape3D.new()
+			cyl.radius = r
+			cyl.height = h
+			shapes[key] = cyl
+		var col := CollisionShape3D.new()
+		col.shape = shapes[key]
+		col.position = Vector3(t.x, t.y + h * 0.5, t.z)
+		body.add_child(col)
+	add_child(body)
+	if verbose:
+		print("MeshForest %s: %d trunchiuri solide (<= %.1f m de margine), %d forme" % [
+			name, trunk_count, trunk_edge_m, shapes.size()])
 
 
 # --- pregatire -------------------------------------------------------------
@@ -456,6 +513,7 @@ func _build_species(theme: String) -> void:
 	_species_mesh.clear()
 	_species_mid.clear()
 	_species_far.clear()
+	_species_near.clear()
 	_species_xfar.clear()
 	_species_tris.clear()
 	for ps in scenes:
@@ -500,6 +558,17 @@ func _build_species(theme: String) -> void:
 		_species_mesh[stem] = mesh
 		_species_mid[stem] = mid
 		_species_far[stem] = far
+		var near: ArrayMesh = levels.get("near", null)
+		if near != null and near.get_surface_count() < mesh.get_surface_count():
+			var swap := {mesh: _smoothed(near)}
+			var mid_near: ArrayMesh = levels.get("mid_near", null)
+			# Treapta medie copiata din cea grosiera (`mid_from_far_species` fara
+			# carduri) nu mai e cea din care s-a scos miezul.
+			var mid_copied := mid_from_far_species.has(stem) and not levels.has("leaves")
+			if mid != mesh and mid_near != null and not mid_copied \
+					and mid_near.get_surface_count() < mid.get_surface_count():
+				swap[mid] = _smoothed(mid_near)
+			_species_near[stem] = swap
 		_species_xfar[stem] = xfar
 		var tris := _mesh_tris(mesh)
 		_species_tris[stem] = tris
@@ -1052,8 +1121,10 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 	var by_theme: Variant = WorldProp.SLOT_REMAP_BY_THEME.get(theme, null)
 	if by_theme is Dictionary and (by_theme as Dictionary).has(stem):
 		remap = (by_theme as Dictionary)[stem]
-	var outs := {"full": null, "mid": null, "far": null}
-	var mats := {"full": [] as Array[Material], "mid": [] as Array[Material], "far": [] as Array[Material]}
+	var outs := {"full": null, "mid": null, "far": null, "near": null, "mid_near": null}
+	var mats := {"full": [] as Array[Material], "mid": [] as Array[Material],
+		"far": [] as Array[Material], "near": [] as Array[Material],
+		"mid_near": [] as Array[Material]}
 	var any_lod := false
 	var has_leaves := false
 	for mi in nodes:
@@ -1096,6 +1167,11 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 		elif role == Palette.CROWN_PREFIX:
 			# Fara LOD exista o singura infatisare, cea de aproape.
 			levels = {"full": null, "mid": null, "far": null}
+		# "near" = treapta intreaga fara miez (miezul ramane doar in umbra, prin
+		# treapta urmatoare; vezi `Palette.core_shadow_only`).
+		var drop_core := role == Palette.CORE_PREFIX and Palette.core_shadow_only
+		levels["near"] = null if drop_core else levels["full"]
+		levels["mid_near"] = null if drop_core else levels["mid"]
 		for level: String in levels:
 			var pm_src: Mesh = levels[level]
 			if pm_src == null:      # nodul lipseste de pe treapta asta
@@ -1116,6 +1192,8 @@ func _species_meshes(ps: PackedScene, stem: String, theme: String) -> Dictionary
 		return {}
 	for level: String in outs:
 		var out: ArrayMesh = outs[level]
+		if out == null:
+			continue
 		var ml: Array[Material] = mats[level]
 		for i in ml.size():
 			out.surface_set_material(i, ml[i])
@@ -1377,6 +1455,9 @@ func _fill_zone(zi: int, z: MeshForestZone, track: Track, main: TrackRoute,
 		(groups[key]["xf"] as Array[Transform3D]).append(xf)
 		(groups[key]["edge"] as Array[float]).append(edge)
 		_occupy(c)
+		if trunk_edge_m > 0.0 and edge <= trunk_edge_m and trunk_species.has(stem):
+			_trunks.append(Vector4(c.x, gy - sink_m, c.y, s))
+			_trunk_stems.append(stem)
 		placed += 1
 		counts_by_species[stem] = int(counts_by_species.get(stem, 0)) + 1
 		instance_count += 1
@@ -1649,7 +1730,13 @@ func _emit(groups: Dictionary) -> void:
 				if shadow and shadow_lod \
 					and (shadow_lod_mid or String(steps[k][3]) == "") else null
 			var nm := String(key).replace("|", "_") + String(steps[k][3])
-			var mmi := _slice_mmi(nm, steps[k][0], xfs, union, begin, end,
+			# Miezul coroanei punctate e doar umbra (`Palette.core_shadow_only`):
+			# iese din culoare cand umbra felie o aduce copia de umbra, cand felia
+			# nu arunca umbra, sau pe nivelul Low (pista se construieste fara umbre).
+			var main_mesh: ArrayMesh = steps[k][0]
+			if cheap != null or not shadow or Track.gfx_tier < 1:
+				main_mesh = (_species_near.get(stem, {}) as Dictionary).get(main_mesh, main_mesh)
+			var mmi := _slice_mmi(nm, main_mesh, xfs, union, begin, end,
 				shadow and cheap == null)
 			add_child(mmi)
 			if cheap != null:
@@ -1678,6 +1765,13 @@ func _emit(groups: Dictionary) -> void:
 	cks.sort()
 	for ck in cks:
 		_emit_cell(String(ck), cells[ck])
+
+
+## Coroana netezita (`Palette.SMOOTH_FOLIAGE`) pe un mesh fara miez, ca treapta
+## din care vine.
+static func _smoothed(m: ArrayMesh) -> ArrayMesh:
+	var fol := Palette.foliage_surfaces(m)
+	return m if fol.is_empty() else Palette.smoothed_mesh(m, fol)
 
 
 ## Un MultiMesh de felie (sau de celula) cu pragurile lui de vizibilitate.

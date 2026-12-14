@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="WorldCup" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldCup" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/world_cup/world_cup.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/emblem_europe.svg" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"europe_cup"
 display_name = "EUROPE CUP"
 accent = Color(0.30, 0.56, 0.82, 1)
+emblem = ExtResource("2")
 tracks = Array[StringName]([&"transfagarasan", &"cappadocia", &"stromboli", &"baikal"])

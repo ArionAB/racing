@@ -1031,6 +1031,8 @@ static func _mv_hide_crowns(n: Node) -> void:
 	var mi := n as MeshInstance3D
 	if mi != null and Palette.is_crown_material(mi.material_override):
 		mi.visible = false
+	elif mi != null and Palette.is_core_material(mi.material_override):
+		Palette.shade_core(mi)
 
 
 static func _mv_collect(n: Node3D, xf: Transform3D, is_root: bool,
@@ -2180,6 +2182,8 @@ static func _strip_stipple_crown(root: Node) -> void:
 			crowns.append(mi)
 		elif Palette.is_leaf_material(mi.material_override):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif Palette.is_core_material(mi.material_override):
+			Palette.shade_core(mi)
 	for c in crowns:
 		c.get_parent().remove_child(c)
 		c.free()
@@ -3590,6 +3594,8 @@ static func _oki_stipple_parts(n: Node) -> void:
 		mi.visible = false
 	elif Palette.is_leaf_material(mi.material_override):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif Palette.is_core_material(mi.material_override):
+		Palette.shade_core(mi)
 
 
 ## Un loc bun pentru o planta? (departe de asfalt, pe uscat, nu in canal, nu pe

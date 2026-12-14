@@ -503,6 +503,13 @@ func _check_screens() -> void:
 	for d in GameState.DRIVER_DATA.size():
 		garage.call("_show_driver", d)
 		await _inspect("garaj/sofer%d" % d, garage, [["vitrina", preview]])
+	# Foaia CHOOSE DRIVER, deschisa din numele soferului: grila (toate numele,
+	# derulata) si numele de sub soclu, pe fiecare sofer.
+	garage.call("_open_picker")
+	var picker := garage.get("_picker") as Control
+	for d in GameState.DRIVER_DATA.size():
+		picker.call("_show", d)
+		await _inspect("garaj/foaie_sofer%d" % d, picker)
 	garage.free()
 
 	var settings := SettingsPanel.new()
@@ -621,6 +628,12 @@ func _check_hud() -> void:
 	hud.set("_pause_locked", false)
 	hud.call("_open_pause")
 	await _inspect("hud/pauza", hud, [], dev)
+	# Intrebarile de confirmare din pauza (RESTART / MENU), cu textul lor.
+	hud.call("_ask_confirm", "RESTART RACE?", "RESTART", Callable())
+	await _inspect("hud/pauza_restart", hud, [], dev)
+	hud.call("_ask_confirm", "QUIT TO MENU?", "MENU", Callable())
+	await _inspect("hud/pauza_meniu", hud, [], dev)
+	hud.call("_cancel_confirm")
 	var pause_settings := hud.get("_settings") as SettingsPanel
 	(hud.get("_pause_panel") as Control).visible = false
 	pause_settings.visible = true

@@ -347,6 +347,8 @@ func _add_stipple(mm: MultiMesh, stip: Dictionary, inst_xf: Array[Transform3D]) 
 		child.multimesh = mm2
 		child.material_override = Palette.stipple_material(cls)
 		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if cls == Palette.LEAF_PREFIX else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if cls == Palette.CORE_PREFIX:
+			Palette.shade_core(child)
 		if view_m > 0.0:
 			child.visibility_range_end = view_m
 		add_child(child)

@@ -131,7 +131,7 @@ func _build_world() -> void:
 	box.material = wmat
 	wmesh.mesh = box
 	wall.add_child(wmesh)
-	_marks = Node3D.new()
+	_marks = SkidMarkLayer.new()
 	_marks.name = "Marks"
 	add_child(_marks)
 	_cam = Camera3D.new()

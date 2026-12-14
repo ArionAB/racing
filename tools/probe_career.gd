@@ -471,7 +471,7 @@ func _check_panel() -> void:
 	_expect(boxes == 4, "o cutie per lume: asteptat 4, sunt %d" % boxes)
 	_expect(cards.size() == 4, "doar lumea 1 e deschisa => 4 carduri, sunt %d" % cards.size())
 	_expect(sealed == 3, "3 lumi sigilate => 3 etichete SEALED, sunt %d" % sealed)
-	_expect(panel._points_label.text == "POINTS  0 / %d" % MAX_POINTS,
+	_expect(panel._points_label.text == "0 / %d" % MAX_POINTS,
 		"pasaport initial: '%s'" % panel._points_label.text)
 	for card in cards:
 		_expect(card._medals != null, "cardul din cariera trebuie sa aiba medaliile")
@@ -485,7 +485,7 @@ func _check_panel() -> void:
 
 	# progress_changed reimprospateaza pasaportul si cardul.
 	Career.set_race_medal(&"kyoto", Career.MEDAL_GOLD)
-	_expect(panel._points_label.text == "POINTS  3 / %d" % MAX_POINTS,
+	_expect(panel._points_label.text == "3 / %d" % MAX_POINTS,
 		"dupa o medalie: '%s'" % panel._points_label.text)
 	all.clear()
 	_collect(panel, all)

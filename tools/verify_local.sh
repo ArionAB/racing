@@ -215,6 +215,10 @@ run_step "Reintrarea pe sosea dupa iesirea pe nisip" reentry.log 'VERDICT:' -- \
 run_step "Camera in caverna (tot intervalul de slidere)" cavecam.log 'TOATE OK|PICAT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeCavecam.tscn
 run_step "Mareea Ha Long: zona pe banda, prin apa ~80% din viteza" maree_vad.log 'REZULTAT FINAL:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeMareeVad.tscn
+run_step "Mareea Ha Long: banda inundata e banda, nu offroad" maree_offroad.log 'REZULTAT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeMareeOffroad.tscn
+run_step "Jonca Ha Long: pe apa, prin vadul de pe canal" halong_boat.log 'REZULTAT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeHalongBoat.tscn
 run_step "Strivit: turbo-ul nu scoate masina din strivire" crush_turbo.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeCrushTurbo.tscn
 run_step "Feed-ul de contact: perete, razuire, masina" contact_feed.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeContactFeed.tscn
 run_step "Motor cu trepte si sarcina (sunet): caderi la schimbare, zumzet sub gaz" engine_voice.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeEngineVoice.tscn
@@ -358,6 +362,24 @@ run_step "Niveluri AI: profil implicit, fir, ordine, selector" ai_skill_wiring.l
 # cu zarul; nivelurile sunt mereu un pariu (1-5 fete), o data per trecere, iar
 # pe Kyoto zarul chiar se da in cursa reala (hazarde pe ceas + furca).
 run_step "Niveluri AI: zarul de hazard si de scurtatura" ai_dice.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeAiDice.tscn
+# Coroana punctata fara miez (dec 2026, alegerea dezvoltatorului): miezul
+# `*_Core` nu se mai deseneaza in culoare, ramane doar arunca-umbra; pe Low nici
+# padurea nu-l mai pastreaza. Pe Okinawa, Kyoto, Carrara, Angkor + Kyoto pe Low;
+# sabotajul (miezul desenat ca inainte) trebuie sa pice.
+run_step "Coroana punctata: miezul doar umbra" core_shadow.log 'VERDICT' -- \
+	--headless --path . res://tools/ProbeCoreShadow.tscn
+run_step "Coroana punctata: sabotajul miezului e prins" core_shadow_sab.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeCoreShadow.tscn -- --sabotage
+# Contopirea loturilor (dec 2026): MultiMesh-urile vecine cu aceeasi cheie de
+# randare se strang pe celula; numaratoarea pe cheie (mesh, material, umbra)
+# ramane identica cu si fara contopire pe Okinawa, Jodhpur, Fiordland. Doua
+# sabotaje (un lot pierdut, o sursa dublata) trebuie sa pice.
+run_step "Contopirea loturilor: aceleasi instante" mmi_merge.log 'VERDICT' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn
+run_step "Contopirea loturilor: lot pierdut e prins" mmi_merge_sab1.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn -- --sabotaj=pierdut
+run_step "Contopirea loturilor: sursa dublata e prinsa" mmi_merge_sab2.log 'VERDICT OK' -- \
+	--headless --path . res://tools/ProbeMmiMerge.tscn -- --sabotaj=dublu
 # CREDITS (#691): assets/CREDITS.md ajunge in export (include_filter), fiecare
 # addon / LICENSE_*.txt / font are intrare, fiecare intrare apare pe ecran cu
 # autor si licenta, motorul din API, layout la 1280x720 si pe telefon.
@@ -375,6 +397,10 @@ run_step "Localizare: catalog, scurgeri, glife, incadrare, limba" localization.l
 # cupele nu trimit pe un banc de test; registrul TRACK_SCENES nu s-a tasat.
 run_step "Quick Race: piste de lansare, fara bancuri de test" quick_race.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeQuickRace.tscn
+# Pauza (dec 2026): RESTART si MENU cer confirmare; CANCEL/ESC intorc la lista,
+# „da" emite o singura data, pauza redeschisa nu ramane pe intrebare.
+run_step "Pauza: confirmare la RESTART / MENU" pause_confirm.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbePauseConfirm.tscn
 
 # Recordurile, cariera si fantomele jucatorilor sunt cheiate pe TrackInfo.id,
 # fara tabela de alias-uri: o pista fara .tres primeste id-ul dedus (`track25`)

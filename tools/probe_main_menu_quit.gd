@@ -12,12 +12,13 @@ extends Node
 ## Contracte:
 ##   1. QUIT: pe mobil niciun buton cu QUIT/EXIT in tot meniul (si in panourile
 ##      ascunse, si butoane ascunse cu `visible = false` — butonul nu trebuie sa
-##      EXISTE); pe desktop exact unul, in coloana principala.
-##   2. RESTUL MENIULUI: pe mobil coloana are aceleasi butoane ca pe desktop,
-##      minus QUIT (nu pierdem altceva odata cu el).
-##   3. FARA GOL: coloana se termina cu un buton, distantele dintre elemente
-##      sunt toate egale cu separarea, iar coloana incape in ecran — la 1280x720
-##      si la iPhone 2532x1170 (1558x720 dupa stretch canvas_items/expand).
+##      EXISTE); pe desktop exact unul, in coltul ecranului principal.
+##   2. RESTUL MENIULUI: coloana „Buttons" are aceleasi 5 butoane pe mobil si
+##      pe desktop (nu pierdem altceva odata cu QUIT).
+##   3. FARA GOL: coloana se termina cu butoane, distantele dintre elemente
+##      sunt toate egale cu separarea, fiecare buton (si QUIT) incape in ecran,
+##      iar QUIT nu acopera niciun buton — la 1280x720 si la iPhone 2532x1170
+##      (1558x720 dupa stretch canvas_items/expand).
 ##   4. FOCUS: niciun focus_neighbor nu arata spre un nod lipsa, iar lantul de
 ##      focus pornit din primul buton trece prin toate butoanele coloanei.
 ##   5. SURSE: in scenes/ si scripts/ singurul `quit(` e cel din main_menu.gd
@@ -134,29 +135,36 @@ func _check_menu(label: String, tags: PackedStringArray, want_quit: bool,
 	var all_buttons: Array[Button] = []
 	_buttons_in(menu, all_buttons)
 	var quits := all_buttons.filter(_is_quit)
-	var box: VBoxContainer = menu.get("_main_box")
+	# Din redesignul cu ilustrata (dec 2026): coloana „Buttons" din dreapta
+	# (QUICK RACE, WORLD CUP, CAREER, apoi GARAGE + SETTINGS pe un rand), iar
+	# QUIT e mic, in coltul ecranului principal (`_main_box`), nu in coloana.
+	var screen_box: Control = menu.get("_main_box")
+	var box := menu.find_child("Buttons", true, false) as VBoxContainer
+	_expect(screen_box != null and box != null, "meniul are ecranul principal si coloana Buttons")
+	if screen_box == null or box == null:
+		host.queue_free()
+		return
 	if want_quit:
-		_expect(quits.size() == 1 and quits[0].get_parent() == box,
-			"desktop: exact un QUIT, in coloana (gasite %d)" % quits.size())
+		_expect(quits.size() == 1 and quits[0].get_parent() == screen_box,
+			"desktop: exact un QUIT, pe ecranul principal (gasite %d)" % quits.size())
 	else:
 		_expect(quits.is_empty(), "mobil: niciun buton QUIT/EXIT (gasite %d)" % quits.size())
 
-	# 2. Butoanele coloanei.
+	# 2. Butoanele coloanei (si cele de pe randul GARAGE + SETTINGS).
 	var col: Array[Button] = []
 	var texts: Array[String] = []
-	for c in box.get_children():
-		if c is Button and (c as Button).visible:
-			col.append(c)
-			texts.append((c as Button).text)
+	var in_col: Array[Button] = []
+	_buttons_in(box, in_col)
+	for b in in_col:
+		if b.visible:
+			col.append(b)
+			texts.append(b.text)
+	_expect(col.size() == 5, "coloana are 5 butoane %s" % str(texts))
 	if want_quit:
 		if _desktop_texts.is_empty():
 			_desktop_texts = texts.duplicate()
 	else:
-		var want: Array[String] = []
-		for t in _desktop_texts:
-			if not t.to_upper().contains("QUIT"):
-				want.append(t)
-		_expect(texts == want, "mobil: coloana = desktop fara QUIT %s" % str(texts))
+		_expect(texts == _desktop_texts, "mobil: coloana = desktop %s" % str(texts))
 
 	# 3. Fara gol, in ecran.
 	var sep := box.get_theme_constant("separation")
@@ -171,12 +179,17 @@ func _check_menu(label: String, tags: PackedStringArray, want_quit: bool,
 		worst_gap = maxf(worst_gap, absf(gap - sep))
 	_expect(worst_gap < 1.0, "distante egale cu separarea %d (abatere max %.1f)" % [sep, worst_gap])
 	var last := visible_kids[visible_kids.size() - 1]
-	_expect(last is Button and is_equal_approx(last.position.y + last.size.y, box.size.y),
-		"coloana se termina cu un buton (%s)" % (last as Button).text if last is Button
-		else "coloana se termina cu un buton (ultimul e %s)" % last.get_class())
+	var last_buttons: Array[Button] = []
+	_buttons_in(last, last_buttons)
+	_expect(not last_buttons.is_empty(), "coloana se termina cu butoane (ultimul e %s)" % last.name)
 	var screen := Rect2(Vector2.ZERO, sz)
-	var r := box.get_global_rect()
-	_expect(screen.encloses(r), "coloana in ecran %s" % str(r))
+	for b in col:
+		_expect(screen.encloses(b.get_global_rect()), "%s in ecran %s" % [b.text, str(b.get_global_rect())])
+	for q in quits:
+		_expect(screen.encloses((q as Button).get_global_rect()), "QUIT in ecran")
+		for b in col:
+			_expect(not (q as Button).get_global_rect().intersects(b.get_global_rect()),
+				"QUIT nu acopera %s" % b.text)
 
 	# 4. Focus.
 	var dangling := 0

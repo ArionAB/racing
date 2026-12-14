@@ -103,7 +103,8 @@ static var _menu_font: FontVariation
 
 
 static func _text_fonts() -> Array[Font]:
-	var out: Array[Font] = [FONT_BOLD, FONT_MEDIUM, ThemeDB.fallback_font]
+	var out: Array[Font] = [FONT_BOLD, FONT_MEDIUM, ThemeDB.fallback_font,
+		PostcardStyle.FONT_DISPLAY, PostcardStyle.FONT_LOGO, PostcardStyle.FONT_BODY]
 	var theme := ThemeDB.get_default_theme()
 	if theme != null and theme.default_font != null and not theme.default_font in out:
 		out.append(theme.default_font)

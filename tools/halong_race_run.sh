@@ -7,5 +7,5 @@ WT="$1"; OUT="$2"; PAR="$3"; shift 3
 GODOT=/d/GameDev/Godot_v4.7-stable_win64_console.exe
 mkdir -p "$OUT"
 cd "$WT" || exit 2
-seq "${SEED_FROM:-1}" "$(( ${SEED_FROM:-1} + ${SEEDS:-8} - 1 ))" | xargs -P "$PAR" -I{} sh -c "timeout 1500 '$GODOT' --headless --fixed-fps 60 --path . res://tools/ProbeRace.tscn -- --mode=race --track=14 --seed={} --seconds=230 --seed-ai-prefs $* > '$OUT/seed{}.log' 2>&1"
+seq "${SEED_FROM:-1}" "$(( ${SEED_FROM:-1} + ${SEEDS:-8} - 1 ))" | xargs -P "$PAR" -I{} sh -c "timeout 1500 '$GODOT' --headless --fixed-fps 60 --path . res://tools/ProbeRace.tscn -- --mode=race --track=22 --seed={} --seconds=230 --seed-ai-prefs $* > '$OUT/seed{}.log' 2>&1"
 echo "gata: $(ls "$OUT" | wc -l) log-uri"

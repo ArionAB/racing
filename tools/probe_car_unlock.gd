@@ -579,29 +579,34 @@ func _mutate(rule: String, c: CareerConfig) -> void:
 
 # --------------------------------------------------------------- 7. textele
 
+## Cartea NEXT CAR din cariera: numele mașinii și pastila cu punctele lipsă.
+func _next_car(panel: CareerPanel) -> String:
+	return "%s | %s" % [panel._next_car_name.text, panel._next_car_points.text]
+
+
 func _check_texts() -> void:
 	_fresh()
 	var w := Career.worlds()[0].tracks
 	var panel := CareerPanel.new()
 	add_child(panel)
 	await get_tree().process_frame
-	_check("7", panel._next_car_label.text == "NEXT CAR  AMBULANCE  ·  3 MORE POINTS",
-		"pasaport, save gol: '%s'" % panel._next_car_label.text)
+	_check("7", _next_car(panel) == "AMBULANCE | 3 MORE POINTS",
+		"pasaport, save gol: '%s'" % _next_car(panel))
 	_check("7", panel._cars_label.text == "CARS  2 / 10",
 		"pasaport, save gol: '%s'" % panel._cars_label.text)
 	# 5 puncte (aur + argint): urmeaza Politia, la 1 punct.
 	Career.set_race_medal(w[0], Career.MEDAL_GOLD)
 	Career.set_race_medal(w[1], Career.MEDAL_SILVER)
-	_check("7", panel._next_car_label.text == "NEXT CAR  POLICE  ·  1 MORE POINT",
-		"pasaport la 5 puncte: '%s'" % panel._next_car_label.text)
+	_check("7", _next_car(panel) == "POLICE | 1 MORE POINT",
+		"pasaport la 5 puncte: '%s'" % _next_car(panel))
 	_check("7", panel._cars_label.text == "CARS  3 / 10",
 		"pasaport la 5 puncte: '%s'" % panel._cars_label.text)
 	# Comutatorul nu minte pasaportul: progresul real ramane.
 	GameState.dev_unlock_all_cars = true
 	panel._refresh()
-	_check("7", "POLICE" in panel._next_car_label.text and panel._cars_label.text == "CARS  3 / 10",
+	_check("7", "POLICE" in _next_car(panel) and panel._cars_label.text == "CARS  3 / 10",
 		"comutatorul aprins nu schimba pasaportul ('%s', '%s')"
-			% [panel._next_car_label.text, panel._cars_label.text])
+			% [_next_car(panel), panel._cars_label.text])
 	GameState.dev_unlock_all_cars = false
 	panel.queue_free()
 

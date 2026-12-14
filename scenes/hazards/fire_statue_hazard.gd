@@ -71,6 +71,14 @@ const FLAME_SEGMENTS: int = 8
 ## Inaltimea gurii peste nod.
 @export_range(0.5, 5.0, 0.05) var mouth_height: float = 1.9
 
+@export_group("Statuia")
+## Soclul din cutii si vasul de jar. Stins cand statuia e un model care le are pe ale lui
+## (`fire_kala_head.glb`, `fire_singha.glb`: vasul de bronz e in gura, sub flacara).
+@export var plinth: bool = true
+## Cat se apleaca flacara de veghe spre drum (0 = drept in sus, 1 = la 45 de grade inainte). Intr-un
+## cap sculptat, flacara dreapta ar urca prin buza de sus; aplecata iese din gura.
+@export_range(0.0, 2.0, 0.05) var pilot_lean: float = 0.0
+
 @export_group("AI")
 ## Vezi [method ai_reach_m].
 @export_range(10.0, 80.0, 0.5) var ai_reach: float = 44.0
@@ -95,6 +103,11 @@ var _area: Area3D
 var _pilot: MeshInstance3D
 var _jet: MeshInstance3D
 var _scorch: MeshInstance3D
+## Bulgarii de foc ai rafalei si scanteile telegrafului (particule CPU, plafon mic: 4 statui).
+var _blaze: CPUParticles3D
+var _sparks: CPUParticles3D
+## Materialul particulelor, comun tuturor statuilor de pe pista (un singur material nou).
+static var _puff_mat: StandardMaterial3D
 var _cooldown: Dictionary = {}
 var _was_blasting: bool = false
 var _was_telegraph: bool = false
@@ -316,6 +329,12 @@ func _animate(t: float, tele: bool, blasting: bool) -> void:
 		grow = 2.6
 	_pilot.scale = Vector3.ONE * (0.55 * grow * flick)
 	_jet.visible = blasting
+	if _blaze != null:
+		# Bulgarii pornesc odata cu jetul si se opresc cu 0,25 s inainte de capatul lui: cei deja
+		# iesiti isi termina zborul, deci focul se stinge din gura spre varf, ca un jet real.
+		var k_b := (t - telegraph) / maxf(blast, 0.01)
+		_blaze.emitting = blasting and k_b < 1.0 - 0.25 / maxf(blast, 0.01)
+		_sparks.emitting = tele
 	_scorch.visible = tele or blasting
 	if blasting:
 		var k := (t - telegraph) / maxf(blast, 0.01)
@@ -330,6 +349,8 @@ func _animate(t: float, tele: bool, blasting: bool) -> void:
 
 
 func _build_plinth() -> void:
+	if not plinth:
+		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Soclu in doua trepte si vasul de jar de sub gura. Statuia propriu-zisa (capul naga din
@@ -350,7 +371,7 @@ func _build_flames() -> void:
 	# Flacara de veghe: con cu varful in sus, deasupra vasului.
 	_pilot = MeshInstance3D.new()
 	_pilot.name = "Veghe"
-	_pilot.mesh = _cone_mesh(Vector3.UP, 0.42, 1.5)
+	_pilot.mesh = _cone_mesh(Vector3(0.0, 1.0, -pilot_lean).normalized(), 0.42, 1.5)
 	_pilot.material_override = mat
 	_pilot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pilot.position = Vector3(0.0, mouth_height - 0.2, -0.75)
@@ -382,6 +403,87 @@ func _build_flames() -> void:
 	_scorch.position = Vector3(0.0, 0.12, -mid)
 	_scorch.visible = false
 	add_child(_scorch)
+	_build_particles(holder)
+
+
+## Focul cu particule (brief §11.7 punctul 2): bulgari low-poly care zboara din gura pe toata
+## lungimea zonei care arde si se sting in fum, plus scanteile din telegraf. Limba din mesh ramane
+## miezul jetului (citeste forma si de departe); bulgarii ii dau volum si miscare.
+func _build_particles(holder: Node3D) -> void:
+	if _puff_mat == null:
+		_puff_mat = StandardMaterial3D.new()
+		_puff_mat.vertex_color_use_as_albedo = true
+		_puff_mat.vertex_color_is_srgb = true
+		_puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		# Fara scriere in adancime (ca la flacarile masinii): bulgarii se suprapun fara sa se taie.
+		_puff_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var reach := maxf(jet_to - 0.75, 1.0)
+	_blaze = CPUParticles3D.new()
+	_blaze.name = "Bulgari"
+	_blaze.emitting = false
+	_blaze.amount = 40
+	_blaze.lifetime = 0.55
+	# Pe -Z (directia jetului), cu viteza care duce bulgarele pana la varful zonei in ~0,45 s.
+	_blaze.direction = Vector3(0.0, 0.0, -1.0)
+	_blaze.spread = 9.0
+	_blaze.initial_velocity_min = reach / 0.5
+	_blaze.initial_velocity_max = reach / 0.4
+	_blaze.damping_min = 4.0
+	_blaze.damping_max = 7.0
+	# Aerul cald urca; jetul se curbeaza putin in sus spre varf.
+	_blaze.gravity = Vector3(0.0, 3.0, 0.0)
+	_blaze.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_blaze.emission_sphere_radius = 0.25
+	_blaze.scale_amount_min = 0.7
+	_blaze.scale_amount_max = 1.3
+	var grow := Curve.new()          # CPUParticles3D vrea Curve direct (vezi fumarole_hazard.gd)
+	grow.add_point(Vector2(0.0, 0.35))
+	grow.add_point(Vector2(0.35, 1.0))
+	grow.add_point(Vector2(1.0, 1.5))
+	_blaze.scale_amount_curve = grow
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.93, 0.55, 1.0))
+	ramp.add_point(0.3, Color(1.0, 0.62, 0.14, 1.0))
+	ramp.add_point(0.7, Color(0.85, 0.27, 0.08, 0.85))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.25, 0.2, 0.18, 0.0))
+	_blaze.color_ramp = ramp
+	_blaze.mesh = _puff_mesh(0.55)
+	_blaze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(_blaze)
+
+	_sparks = CPUParticles3D.new()
+	_sparks.name = "Scantei"
+	_sparks.emitting = false
+	_sparks.amount = 10
+	_sparks.lifetime = 0.7
+	_sparks.direction = Vector3(0.0, 0.8, -1.0)
+	_sparks.spread = 28.0
+	_sparks.initial_velocity_min = 2.0
+	_sparks.initial_velocity_max = 4.5
+	_sparks.gravity = Vector3(0.0, -4.0, 0.0)
+	_sparks.scale_amount_min = 0.6
+	_sparks.scale_amount_max = 1.2
+	var sramp := Gradient.new()
+	sramp.set_color(0, Color(1.0, 0.85, 0.35, 1.0))
+	sramp.set_color(1, Color(0.9, 0.3, 0.05, 0.0))
+	_sparks.color_ramp = sramp
+	_sparks.mesh = _puff_mesh(0.09)
+	_sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(_sparks)
+
+
+## Bila low-poly pentru particule. Segmente EXPLICIT: implicitul (64x32) are 4.224 de triunghiuri
+## (CLAUDE.md, regula sferei).
+func _puff_mesh(radius: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = radius
+	m.height = radius * 2.0
+	m.radial_segments = 6
+	m.rings = 3
+	m.material = _puff_mat
+	return m
 
 
 ## Con cu baza in origine si varful la `height` pe `axis`. UV-urile pe slotul flacarii.
@@ -407,8 +509,10 @@ func _jet_mesh(length: float) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var uv := Palette.uv(FLAME_SLOT)
 	var rings := [[0.0, 0.25], [0.35, 0.85], [0.8, 1.15], [1.0, 0.0]]
-	# Pe orizontala limba e lata cat zona care arde (`jet_width`), pe verticala ramane joasa.
-	var wide := jet_width * 0.5 / 1.15
+	# Miezul jetului: cam jumatate din latimea zonei care arde (`jet_width`), jos pe verticala.
+	# Volumul il dau bulgarii (`_build_particles`), iar cat arde il arata dara de pe asfalt: o limba
+	# plina cat toata zona iesea un poligon galben peste particule.
+	var wide := jet_width * 0.5 / 1.15 * 0.55
 	for i in rings.size() - 1:
 		var z0: float = -float(rings[i][0]) * length
 		var z1: float = -float(rings[i + 1][0]) * length
@@ -417,10 +521,10 @@ func _jet_mesh(length: float) -> ArrayMesh:
 		for k in FLAME_SEGMENTS:
 			var a0 := TAU * float(k) / float(FLAME_SEGMENTS)
 			var a1 := TAU * float(k + 1) / float(FLAME_SEGMENTS)
-			var p00 := Vector3(cos(a0) * wide * r0, sin(a0) * r0 * 0.75, z0)
-			var p01 := Vector3(cos(a1) * wide * r0, sin(a1) * r0 * 0.75, z0)
-			var p10 := Vector3(cos(a0) * wide * r1, sin(a0) * r1 * 0.75, z1)
-			var p11 := Vector3(cos(a1) * wide * r1, sin(a1) * r1 * 0.75, z1)
+			var p00 := Vector3(cos(a0) * wide * r0, sin(a0) * r0 * 0.5, z0)
+			var p01 := Vector3(cos(a1) * wide * r0, sin(a1) * r0 * 0.5, z0)
+			var p10 := Vector3(cos(a0) * wide * r1, sin(a0) * r1 * 0.5, z1)
+			var p11 := Vector3(cos(a1) * wide * r1, sin(a1) * r1 * 0.5, z1)
 			_tri(st, p00, p10, p01, uv)
 			if r1 > 0.001:
 				_tri(st, p01, p10, p11, uv)

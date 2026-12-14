@@ -1270,9 +1270,10 @@ through a vertical temple something like the cavern in cappadocia.”*
 ca stânca-spirală din Cappadocia (POI G). Din versiunea plată au rămas hazardul (`FireStatueHazard`),
 garda lui și unealta `--fire-at`; traseul, zidurile și așezarea statuilor sunt noi.
 
-**Stare: greybox.** Traseul, volumul templului, statuile și săritura se conduc și sunt păzite de
-sonde. **Templul sculptat (piatră, turnuri cu fețe, galerii, statuile, focul cu particule) NU e
-făcut** — vine după verdictul la volan și după imaginea de referință (§11.6).
+**Stare (7 dec 2026): sculptat peste greybox.** Traseul, volumul, statuile și săritura sunt cele
+din greybox, păzite de sonde. Peste ele stau acum templul sculptat în Blender, statuile (cap de
+kala în nișe, leu pe soclu) și focul cu particule, după imaginile ChatGPT din §11.6.1. Coliziunea
+e tot a machetei: modelul e doar piele (§11.6.2).
 
 ### 11.1 Traseul
 
@@ -1505,6 +1506,45 @@ Pentru statuia singură (planșă de asset pentru Blender), după ce (a)–(c) s
 > on a 2 m stepped plinth, grey-ochre sandstone with lichen, mouth wide open with a bronze brazier,
 > chunky low-poly shapes that read from 40 m away. No text.*
 
+### 11.6.1 Rezultatul: trei imagini (7 dec 2026)
+
+`img/angkor_templu_vertical_ref_volan.jpg`, `…_ref_aerian.jpg`, `…_ref_curte.jpg`. Din ele s-au
+luat: tamburul în etaje de galerii cu ferestre cu baluștri și creneluri, turnurile Bayon cu fețe pe
+buză, colonada pe două niveluri dinspre curte, dalele în inele, temelia de laterit, petele de lichen
+și dârele negre, **capul de kala în nișa înnegrită** (gura deschisă, colți, ochi bulbucați, flăcări
+în coroană), **leul așezat pe soclu** dinspre atrium, smochinul și iazul cu lotuși din curte.
+
+Abateri, voite:
+
+- **Geometria rămâne a greybox-ului** (regula din §9): imaginile au rampa mai lată, curtea mai mare
+  și o poartă-gopura înaltă. Poarta noastră are 9 m liberi și buiandrugul la +21,6 (cel vizual,
+  coborât sub cel de coliziune de la +23), cu stâlpi și console, ca să se citească drept poartă,
+  nu drept pasaj.
+- **Fără statui de Buddha și fără nagas cu șapte capete pe rampă** (regulile kitului, `angkor_kit.md`):
+  păzitorii sunt kala și singha.
+- **Copacul din curte e banianul din kitul Okinawa (×2,5)**, nu smochinul-sugrumător al kitului
+  Angkor, al cărui zid de 5 m umplea curtea.
+
+### 11.6.2 Cum e făcut
+
+- **Templul:** `tools/blender/build_angkor_vertical_temple.py` →
+  `assets/models/angkor/structures/vertical_temple.glb` (nod `VerticalTemple_Stone` → clasa
+  `angkor_sandstone`). Măsurile vin din `tools/data/angkor_vertical_temple.json`, scris de generator,
+  deci modelul urmează elicea dacă se re-reglează traseul (se reconstruiește GLB-ul după).
+  `VT_FAST=1` = probă rapidă (AO pe 4 eșantioane, fără teșituri). Scriptul își face singur
+  auditul: niciun vârf al modelului nu intră peste carosabil (`AUDIT`).
+- **Macheta rămâne corpul.** `GreyboxBlocks.show_mesh = false` păstrează coliziunea și nu mai
+  desenează mesh-ul; generatorul îl stinge singur când GLB-ul există (`VT_GLB_OK`). Turnurile Bayon
+  (`10_bayon` / `12_bayon_b`, ×2,6) iau locul celor trei cutii de pe buză.
+- **Statuile:** `tools/blender/build_angkor_fire_statues.py` → `kit/fire_kala_head.glb` (în nișe) și
+  `kit/fire_singha.glb` (pe contraforți), puse lângă nodul hazardului, cu gura pe contractul lui
+  (`mouth_height` 1,9, jetul pe −Z). Hazardul nu-și mai face soclul (`plinth = false`), iar flacăra
+  de veghe se apleacă spre drum (`pilot_lean`).
+- **Focul:** `FireStatueHazard` are acum două `CPUParticles3D` (vâlvătaia, 30 de particule, în
+  rafală; scânteile, 10, în avertisment), cu un singur material partajat pe toate statuile. Limbile
+  de foc din mesh au rămas sub ele. `tools/snapshot.gd --fire-at` pre-simulează particulele, ca
+  să apară în capturi.
+
 ### 11.7 Ce rămâne al dezvoltatorului
 
 1. **Verdictul la volan**, pe greybox: e spirala prea strânsă sau prea lungă (`HEL_SWEEP`,
@@ -1512,7 +1552,9 @@ Pentru statuia singură (planșă de asset pentru Blender), după ce (a)–(c) s
    săritură, cât de des te prinde focul și cât doare (`burn_seconds`, plafonul de 78%). Slalomul
    dintre două rafale la rând e gândit ca miezul secțiunii — dacă la volan e doar enervant,
    `FIRE_COVER` (cât din lățime arde) și `blast` sunt primele de micșorat.
-2. **Imaginea** (§11.6), apoi kitul templului și statuia în Blender, apoi focul cu particule.
+2. **Aspectul sculptat** (§11.6.1–2), de privit la volan: capul de kala se vede puțin din unghi
+   oblic (stă adânc în nișă), coroana banianului iese închisă și zgomotoasă din curte, iar limba de
+   foc din mesh e încă un con galben plin sub particule.
 3. **Turul e cu ~8,7 s mai lung** (193,8 m), iar recordurile de pe Angkor sunt ținute fără versiune
    de traseu (§10.6 punctul 3): timpii vechi din `records.cfg` nu mai pot fi bătuți. De șters sau de
    versionat.

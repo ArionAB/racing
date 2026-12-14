@@ -91,6 +91,10 @@ const RES := {
 	"tall_bay": "res://assets/models/cappadocia/grota/cave_wall_tall_bay.glb",
 	"tall_niche": "res://assets/models/cappadocia/grota/cave_wall_tall_niche.glb",
 	"vault_hall": "res://assets/models/cappadocia/grota/cave_vault_hall.glb",
+	"pillar_hall": "res://assets/models/cappadocia/grota/cave_pillar_hall.glb",
+	"rib_hall": "res://assets/models/cappadocia/grota/cave_rib_hall.glb",
+	"portal": "res://assets/models/cappadocia/grota/cave_portal_half.glb",
+	"slab": "res://assets/models/cappadocia/grota/cave_slab.glb",
 }
 
 ## Runda 4 (14 dec 2026, cererea dezvoltatorului: „pune si in partile din grota
@@ -133,6 +137,34 @@ const ZONES2 := [
 ## Linia masurata e valida intre atat (altfel e gol: intersectie, iesire).
 const LINE_MIN: float = 5.0
 const LINE_MAX: float = 14.5
+## Runda 5 (14 dec 2026, „refa si pe ele"): in sali coloanele prismatice si
+## arcadele de piatra deschisa ies. Coloana -> stalp cu dungi pe aceeasi talpa
+## (scalat doar pe X/Z, coliziunea ramane hull, ca a coloanei); arcada care
+## traversa drumul -> cate o nervura pe bolta, pe fiecare parte, la fractia ei.
+## Arcadele mici dintre coloanele salii 2 si capitelurile lor ies fara inlocuitor.
+const PILLAR_FROM := ["coloanaF2", "coloanas2", "coloanaGura"]
+const PILLAR_HALF: float = 1.08        # jumatatea talpii stalpului nou (GLB)
+const COLUMN_HALF: float = 1.175       # jumatatea talpii hall_column (GLB)
+const RIB_FROM := ["arcF2", "arcadas1", "arcadas2", "arcGat"]
+const RIB_GROUPS := ["F2_Sala1", "F3_Gat", "F4_Sala2"]
+const DROP_PLAIN := ["arcmics2", "capitels2"]
+## Piesele vechi din `hall_alcove` care raman (tavanele intersectiilor de 8-10 m,
+## frontoanele, peretii vechi de la capete, soclurile, grohotisul) isi schimba
+## doar modelul cu placa de roca (`cave_slab`, aceeasi cutie): scoase, ar fi
+## lasat gauri spre cer (captura 0.705 cu lespezile de la gura gatului scoase).
+## Lespezi de grohotis scoase pe nume (ProbeRace cu numele corpului lovit):
+## fara piciorul arcadei `arcadas1` (pe main 25 de ejectari in 8 curse la
+## 0.704) masinile ajungeau in gramada de lespezi din iesirea virajului
+## (`grohotiss1_301/307`: 11 in 5 curse la 0.706; scoase ele, vecina `_308`:
+## 6 in 5) — iese toata gramada; `grohotiss2_581` e punctul vechi de la 0.746,
+## si pe main.
+const DROP_NAMED := [["F2_Sala1", "grohotiss1_295"], ["F2_Sala1", "grohotiss1_301"],
+	["F2_Sala1", "grohotiss1_302"], ["F2_Sala1", "grohotiss1_303"],
+	["F2_Sala1", "grohotiss1_307"], ["F2_Sala1", "grohotiss1_308"],
+	["F4_Sala2", "grohotiss2_581"]]
+const RESKIN := ["tavan", "fronton", "perete", "grohotis", "soclu", "baza", "toc"]
+const RESKIN_GROUPS := ["F1_Gura", "F2_Sala1", "F3_Gat", "F4_Sala2", "F5_Ocol"]
+const RESKIN_OUT := "res://tools/_capp_grota_v2_reskin.txt"
 ## Raza in jurul pieselor `keep_clear` in care nu se pune modul.
 const KEEP_CLEAR_R: float = 3.0
 ## Grohotisul (lespezi turtite pe acostament) are prefixul asta.
@@ -243,6 +275,7 @@ func _ready() -> void:
 						return true
 		return false
 
+	var portal_drops := PackedStringArray()
 	var i0 := int(round(T0 * float(n)))
 	var i1 := int(round(T1 * float(n)))
 	var counter := 0
@@ -417,6 +450,32 @@ func _ready() -> void:
 		var lb := Basis(d["side"] as Vector3, Vector3.UP, d["fw"] as Vector3)
 		emit.call("g2grinda_1", "lintel", bp, lb, "none")
 
+	# Portalurile (runda 5): la capetele gatului, peretele de deasupra gurii
+	# tubului, cate o jumatate pe parte, in cadrul boltii (Z scalat cu
+	# piciorul/6, deci deschiderea cade pe profilul tubului). Fata in relief
+	# (-X local) priveste sala: la T0 in amonte, la T1 in aval. Pe partea stanga
+	# baza e oglindita (det < 0), ca fata sa priveasca tot sala.
+	var portal_i: Array[int] = []
+	for spec: Array in [[T0, 1.0], [T1, -1.0]]:
+		var ip := int(round(float(spec[0]) * float(n)))
+		portal_i.append(ip)
+		var dp: Dictionary = frame.call(ip)
+		var w: float = float(dp["hw"]) + SHOULDER
+		for sgn: float in [-1.0, 1.0]:
+			var zf: Vector3 = -(dp["side"] as Vector3) * sgn
+			var xf: Vector3 = (dp["fw"] as Vector3) * float(spec[1])
+			var pp: Vector3 = (dp["c"] as Vector3) + (dp["side"] as Vector3) * w * sgn
+			var tow: Vector3 = zf
+			var probe: Array = []
+			for k in range(0, 7):
+				probe.append(pp - tow * float(k))
+			var blocked: bool = in_other_route.call(probe)
+			print("  portal i=%d parte %+d: picior %.2f%s" % [ip, int(sgn), w,
+				" (sarit: ruta ocolului)" if blocked else ""])
+			if blocked:
+				continue
+			emit.call("g2portal_%d_%d" % [ip, int(sgn) + 1], "portal", pp,
+				Basis(xf, Vector3.UP, zf * (w / VAULT_REF_SPAN)), "none")
 	# Tortele si focurile lor: daca fata peretelui nou ar trece peste ele, se
 	# muta spre ax pe aceeasi perpendiculara, pastrand inaltimea.
 	for t in torches:
@@ -440,9 +499,11 @@ func _ready() -> void:
 			moves.append("%s %s %.4f %.4f %.4f" % [GROUP, t.name, np.x, np.y, np.z])
 
 	# --- Runda 4: gura, salile, ocolul -------------------------------------
-	var drops := PackedStringArray()
+	var drops := portal_drops
 	var lj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LINES))
 	var zone_mods := 0
+	var pillars := 0
+	var ribs := 0
 	for z: Dictionary in ZONES2:
 		var zg: String = z["group"]
 		var zl: Dictionary = lj[zg]
@@ -484,6 +545,7 @@ func _ready() -> void:
 							return true
 			return false
 		var covered := {}       # "sgn:i" -> fata (distanta varfurilor de la ax)
+		var zone_line := {}     # sgn -> linia netezita (fata per esantion, -1 = gol)
 		for sgn: float in [-1.0, 1.0]:
 			var raw: Array = (zl["sides"][str(int(sgn))] as Array).duplicate()
 			var m := raw.size()
@@ -516,6 +578,7 @@ func _ready() -> void:
 						acc += float(med[q])
 						cnt += 1
 				dline.append(acc / float(cnt))
+			zone_line[int(sgn)] = dline
 			# Rulari continue de esantioane valide -> cate un sir de module.
 			var k0 := 0
 			while k0 < m:
@@ -695,8 +758,104 @@ func _ready() -> void:
 			if (droppable and (nm.begins_with(DEBRIS) or absf(lat) >= face2 - 1.0)) \
 					or (hide_inside and absf(lat) > face2 - 0.3):
 				drops.append("%s %s" % [zg, nm])
+		if true:
+			# Stalpii: pe talpa coloanei vechi, aceeasi orientare, Y neschimbat.
+			# (si poarta de la capatul gurii: coloanele ei erau aceleasi prisme)
+			for ch in zdm.get_children():
+				if not ch is Node3D:
+					continue
+				var nm := String(ch.name)
+				# corpurile de coliziune facute la incarcare (`*_col`) nu sunt piese
+				if nm.ends_with("_col") or nm.ends_with("_bump"):
+					continue
+				var is_col := false
+				for pf: String in PILLAR_FROM:
+					if nm.begins_with(pf):
+						is_col = true
+				var plain := false
+				for pf: String in DROP_PLAIN:
+					if nm.begins_with(pf):
+						plain = true
+				if plain:
+					drops.append("%s %s" % [zg, nm])
+					continue
+				if not is_col:
+					continue
+				var ob: Basis = (ch as Node3D).global_transform.basis
+				var k := COLUMN_HALF * ob.x.length() / PILLAR_HALF
+				var pb := Basis(ob.x.normalized() * k, Vector3.UP, ob.z.normalized() * k)
+				pillars += 1
+				emit_g.call(zg, "g2stalp_%d" % pillars, "pillar_hall",
+					(ch as Node3D).global_position, pb, "hull")
+				drops.append("%s %s" % [zg, nm])
+			# Nervurile: la fractia fiecarei arcade vechi, pe fiecare parte unde
+			# zona are perete (linia masurata), ca bolta: piciorul pe fata+bulge.
+			var zm: int = (zl["ceil"] as Array).size()
+			for gname: String in (RIB_GROUPS if hall else []):
+				var gdm := track.get_node("DecorManual/" + gname)
+				for ch in gdm.get_children():
+					if not ch is Node3D:
+						continue
+					var nm := String(ch.name)
+					if nm.ends_with("_col") or nm.ends_with("_bump"):
+						continue
+					var is_arch := false
+					for pf: String in RIB_FROM:
+						if nm.begins_with(pf):
+							is_arch = true
+					if not is_arch:
+						continue
+					var gp := (ch as Node3D).global_position
+					var bi := -1
+					var bd := INF
+					for i in range(zi0, zi0 + zm):
+						var dd := Vector2(rr.baked[i].x - gp.x, rr.baked[i].z - gp.z).length()
+						if dd < bd:
+							bd = dd
+							bi = i
+					if bi < 0 or bd > 6.0:
+						continue
+					var fd: Dictionary = zframe.call(bi)
+					for sgn: float in [-1.0, 1.0]:
+						var dl: Array = zone_line.get(int(sgn), [])
+						var face := -1.0
+						for dk in [0, -1, 1, -2, 2, -3, 3]:
+							var kk: int = bi - zi0 + dk
+							if kk >= 0 and kk < dl.size() and float(dl[kk]) > 0.0:
+								face = float(dl[kk])
+								break
+						if face < 0.0:
+							continue
+						var foot: float = face + FACE_BULGE
+						var sidev: Vector3 = fd["side"]
+						var zf: Vector3 = -sidev * sgn
+						var xf: Vector3 = (fd["fw"] as Vector3) * sgn
+						var rp: Vector3 = (fd["c"] as Vector3) + sidev * foot * sgn
+						ribs += 1
+						emit_g.call(zg, "g2nerva_%d" % ribs, "rib_hall", rp,
+							Basis(xf, Vector3.UP, zf * (foot / VAULT_REF_SPAN)), "none")
+					drops.append("%s %s" % [gname, nm])
 		print("  %s: %d piese vechi scoase" % [zg, drops.size() - before])
 
+	# Placa de roca pe piesele vechi ramase (apply schimba doar modelul, si doar
+	# la instantele `hall_alcove`; ce e in lista de scoase dispare oricum).
+	var reskin := PackedStringArray()
+	for gname: String in RESKIN_GROUPS:
+		for ch in track.get_node("DecorManual/" + gname).get_children():
+			var nm := String(ch.name)
+			if nm.ends_with("_col") or nm.ends_with("_bump") or not ch is Node3D:
+				continue
+			for pf: String in RESKIN:
+				if nm.begins_with(pf):
+					reskin.append("%s %s" % [gname, nm])
+					break
+	var fr2 := FileAccess.open(RESKIN_OUT, FileAccess.WRITE)
+	fr2.store_string("\n".join(reskin))
+	fr2.close()
+	print("grota v2: %d piese vechi candidate la placa de roca" % reskin.size())
+
+	for dn: Array in DROP_NAMED:
+		drops.append("%s %s" % [dn[0], dn[1]])
 	var fd2 := FileAccess.open(DROP_OUT, FileAccess.WRITE)
 	fd2.store_string("\n".join(drops))
 	fd2.close()
@@ -707,6 +866,6 @@ func _ready() -> void:
 	var fm := FileAccess.open("res://tools/_capp_grota_v2_moves.txt", FileAccess.WRITE)
 	fm.store_string("\n".join(moves))
 	fm.close()
-	print("grota v2: F3 %d module, zone %d module, %d torte mutate, %d scoase -> %s"
-		% [counter, zone_mods, moves.size(), drops.size(), OUT])
+	print("grota v2: F3 %d module, zone %d module, %d stalpi, %d nervuri, %d torte mutate, %d scoase -> %s"
+		% [counter, zone_mods, pillars, ribs, moves.size(), drops.size(), OUT])
 	get_tree().quit()

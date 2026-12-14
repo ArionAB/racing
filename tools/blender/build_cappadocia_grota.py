@@ -12,6 +12,12 @@ continua dungile, nise arcuite, bolovani fatetati.
   cappadocia/grota/cave_boulder_a/b/c.glb   bolovani fatetati 0.5 / 0.9 / 1.3 m
   cappadocia/grota/cave_pot.glb             ulcior cu banda zigzag
   cappadocia/grota/cave_timber_lintel.glb   grinda peste poarta cu roata
+  cappadocia/grota/cave_wall_tall_*.glb     peretii salilor (11.4 m)
+  cappadocia/grota/cave_vault_hall.glb      bolta salii (creasta 15.2)
+  cappadocia/grota/cave_pillar_hall.glb     stalpul salii, in locul coloanelor
+  cappadocia/grota/cave_rib_hall.glb        nervura pe bolta, in locul arcadelor
+  cappadocia/grota/cave_portal_half.glb     peretele de deasupra gurii tubului
+  cappadocia/grota/cave_slab.glb            placa de roca in cutia lui hall_alcove
 
 Conventia de axe (brief §3) e in spatiul JOCULUI: X de-a lungul drumului, Y sus,
 +Z spre axul drumului. Aici totul se scrie prin `P(x, y, z)`, care o traduce in
@@ -441,10 +447,10 @@ def build_niche_cutter(zf):
     return b.to_object("NicheCutter"), z_ref, z_back
 
 
-def boolean_cut(obj, cutter):
+def boolean_cut(obj, cutter, solver="EXACT"):
     mod = obj.modifiers.new("Niche", "BOOLEAN")
     mod.operation = "DIFFERENCE"
-    mod.solver = "EXACT"
+    mod.solver = solver
     mod.object = cutter
     bpy.context.view_layer.objects.active = obj
     for o in bpy.context.view_layer.objects:
@@ -833,6 +839,12 @@ BAND_TONES = [T_DARK, T_LIGHT, T_MID, T_LIGHT, T_ACCENT, T_DARK, T_LIGHT, T_MID,
 assert len(BAND_TONES) == len(BOUNDS) + 1
 BAND_SLOT_SET = (DARK, LIGHT, ACCENT)
 EDGE_TOL = 0.012
+# Fasia de sub creasta in care tonul trece spre mijlociu (runda 5): bolta
+# tubului are creasta la 9.0, a salii la 15.2.
+# Runda 5b: incepe mai jos — si pe panta de sub creasta unda marginilor taia
+# suprafata in unghi mic si iesea in pete (captura 0.735).
+CREST_TUBE = (6.6, 8.4)
+CREST_HALL = (12.6, 14.2)
 EDGE_W = 0.18
 
 
@@ -854,7 +866,8 @@ def band_tone(x, y, accent=True):
 
 
 def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
-                  origin=None, band_value=None, tones=False):
+                  origin=None, band_value=None, tones=False, crest=None,
+                  tone_fn=None):
     """UV pe centrul slotului, fatete dure, AO pe varf * gradient * tenta pe
     fateta (domeniu CORNER). `extra(poly)` -> multiplicator per fateta."""
     me = obj.data
@@ -903,7 +916,13 @@ def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
             c = max(0.06, min(1.0, vals[vi] * g * m))
             lo, hi = min(lo, c), max(hi, c)
             if toned:
-                t = band_tone(co.x, co.z, sl == ACCENT)   # Blender z = Y joc
+                t = tone_fn(co) if tone_fn else band_tone(co.x, co.z, sl == ACCENT)
+                if crest is not None:
+                    # Runda 5: langa creasta bolta e aproape orizontala, iar unda
+                    # de +-0.15 m a marginilor se intinde acolo pe metri: dunga
+                    # inchisa iesea in pete. Tonul trece lin spre mijlociu.
+                    f = smooth((co.z - crest[0]) / (crest[1] - crest[0]))
+                    t = tuple(lerp(t[j], T_MID[j], f) for j in range(3))
                 ca.data[li].color = (c * t[0], c * t[1], c * t[2], 1.0)
             else:
                 ca.data[li].color = (c, c, c, 1.0)
@@ -916,6 +935,9 @@ def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
 
 
 AO_WALL = dict(samples=28, dist=3.0, gradient="none", floor=0.07)
+# Bolta (runda 5b): ocluzia pe jumatate — crestele reliefului o intunecau in
+# dungi scurte, care cu tonurile benzilor se citeau ca pete.
+AO_VAULT = dict(AO_WALL, strength=0.5)
 AO_ROCK = dict(samples=24, dist=1.0, gradient="vertical", low=0.52, high=1.0,
                power=0.9, floor=0.2)
 AO_POT = dict(samples=20, dist=0.5, gradient="vertical", low=0.55, high=1.0,
@@ -971,8 +993,9 @@ emit(wall_n, "cave_wall_niche.glb",
 
 # bolta
 vault = build_vault()
-emit(vault, "cave_vault_haunch.glb", finish_facets(vault, AO_WALL, cave_grad, seed=17,
-                                                         band_value=BAND_VALUE, tones=True))
+emit(vault, "cave_vault_haunch.glb", finish_facets(vault, AO_VAULT, cave_grad, seed=17,
+                                                         band_value=BAND_VALUE, tones=True,
+                                                         crest=CREST_TUBE))
 
 # bloc
 block = build_block()
@@ -1026,8 +1049,337 @@ emit(wall_tn, "cave_wall_tall_niche.glb",
 WALL_TOP[0] = WALL_Y1
 vault_h = build_vault(seed=37, dy=VAULT_DY_HALL, name="Cave_Vault_Hall")
 emit(vault_h, "cave_vault_hall.glb",
-     finish_facets(vault_h, AO_WALL, cave_grad, seed=29, band_value=BAND_VALUE,
+     finish_facets(vault_h, AO_VAULT, cave_grad, seed=29, band_value=BAND_VALUE,
+                   tones=True, crest=CREST_HALL))
+
+
+# --- Runda 5: stalpii si nervurile salilor ----------------------------------
+# Cererea dezvoltatorului (14 dec 2026, „refa si pe ele"): arcadele de piatra
+# deschisa si coloanele prismatice intunecate din sali ies din grota in piatra
+# cu dungi. In locul coloanelor: stalpi fatetati cu aceleasi benzi pe cota
+# absoluta (urca in bolta, ca pilastrii din referinta); in locul arcadelor:
+# nervuri pe bolta salii, aceeasi curba coborata spre drum.
+
+PILLAR_R = 0.85
+# patrat tesit: fete late pe axe, tesituri pe diagonale
+PILLAR_RING = [(1.0, 0.42), (0.42, 1.0), (-0.42, 1.0), (-1.0, 0.42),
+               (-1.0, -0.42), (-0.42, -1.0), (0.42, -1.0), (1.0, -0.42)]
+PILLAR_Y1_HALL = 15.6
+
+
+def build_pillar(name, y1, seed):
+    """Stalp de ~2 x 2 m (generatorul il scaleaza pe X/Z la talpa coloanei
+    vechi, niciodata pe Y: benzile raman pe cota peretilor). Straturile ies
+    fiecare putin altfel (LEDGE, rulada pe banda), axul serpuieste lin."""
+    b = Builder()
+    rand = _lcg(seed)
+    plan, slots = row_plan(WALL_Y0, y1, 0.9, 0.85)
+    nr, nj = len(plan), len(PILLAR_RING)
+    grid = [[None] * nr for _ in range(nj)]
+    for j, (ux, uz) in enumerate(PILLAR_RING):
+        ln = math.hypot(ux, uz)
+        dx, dz = ux / ln, uz / ln
+        xb = ux * PILLAR_R
+        ys = [None] * nr
+        for r, d in enumerate(plan):
+            if d[0] != "mid":
+                ys[r] = anchor_y(d, xb)
+        for r, d in enumerate(plan):
+            if d[0] == "mid":
+                lo = anchor_y(plan[d[1]], xb)
+                hi = anchor_y(plan[d[2]], xb)
+                ys[r] = lo + (hi - lo) * (d[3] + (rand() - 0.5) * 0.25) / d[4]
+        for r in range(nr):
+            y = ys[r]
+            sx = 0.07 * math.sin(0.41 * y + 0.3)
+            sz = 0.06 * math.sin(0.33 * y + 1.9)
+            add = 0.10 * math.sin(math.pi * band_pos(xb, y)) \
+                + 0.9 * ledge_at(xb, y) \
+                + 0.10 * (1.0 - smooth((y - 0.2) / 0.6))
+            if plan[r][0] == "mid":
+                add += (rand() - 0.5) * 0.05
+            grid[j][r] = b.bm.verts.new(P(sx + ux * PILLAR_R + dx * add, y,
+                                          sz + uz * PILLAR_R + dz * add))
+    grp = b.bm.faces.layers.int.new("grp")
+    for j in range(nj):
+        j2 = (j + 1) % nj
+        for r in range(nr - 1):
+            v00, v10 = grid[j][r], grid[j2][r]
+            v01, v11 = grid[j][r + 1], grid[j2][r + 1]
+            if (v00.co - v11.co).length <= (v10.co - v01.co).length:
+                tris = ((v00, v10, v11), (v00, v11, v01))
+            else:
+                tris = ((v00, v10, v01), (v10, v11, v01))
+            sl = DARK if slots[r] == ACCENT else slots[r]
+            for t in tris:
+                f = b.bm.faces.new(t)
+                f[b.slot] = sl
+                f[grp] = 1 + j * 1000 + r
+    for row in (0, nr - 1):
+        f = b.bm.faces.new([grid[j][row] for j in range(nj)])
+        f[b.slot] = DARK
+    bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces[:])
+    triangulate(b)
+    return b.to_object(name)
+
+
+RIB_HALF = 0.85
+RIB_DROP = 0.75
+# (x, cat coboara din RIB_DROP): radacinile stau in spatele boltii (+0.15 m),
+# muchiile putin mai sus decat mijlocul — nervura iese rotunjita, nu cutie
+RIB_COLS = [(-RIB_HALF, None), (-RIB_HALF + 0.14, 0.80), (-0.30, 1.0),
+            (0.30, 1.0), (RIB_HALF - 0.14, 0.80), (RIB_HALF, None)]
+
+
+def build_rib(seed=41, dy=VAULT_DY_HALL, name="Cave_Rib_Hall"):
+    global VAULT_P, VAULT_EXT
+    saved = (VAULT_P, VAULT_EXT)
+    VAULT_P = [(z, y + dy) for z, y in VAULT_P]
+    VAULT_EXT = (VAULT_EXT[0], VAULT_EXT[1] + dy)
+    try:
+        return _build_rib(seed, name)
+    finally:
+        VAULT_P, VAULT_EXT = saved
+
+
+def _build_rib(seed, name):
+    """Jumatate de nervura: aceeasi curba ca bolta (generatorul o scaleaza pe
+    Z la fel), coborata cu RIB_DROP spre drum. Porneste din bolta la picior
+    (iese de sub peretele inalt ca o consola) si se stinge in jumatatea din
+    fata la creasta."""
+    b = Builder()
+    tab = vault_table()
+    pts, s_tab, crest_i = tab
+    s_crest, s_end = s_tab[crest_i], s_tab[-1]
+    y0, y_top = VAULT_P[0][1], VAULT_P[-1][1]
+    ks = [k for k, bnd in enumerate(BOUNDS)
+          if bnd - WAVE_MAX > y0 + 0.01 and bnd + WAVE_MAX < y_top - 0.15]
+    anchors = [("s", 0.0)] + [("bnd", k) for k in ks] + [("s", s_crest), ("s", s_end)]
+    nominal = [0.0] + [vault_s_at_y(tab, BOUNDS[k]) for k in ks] + [s_crest, s_end]
+    plan, slots = expand_plan(
+        anchors, nominal, 1.0,
+        lambda j: slot_of_interval(vault_eval(tab, (nominal[j] + nominal[j + 1]) * 0.5)[1]))
+
+    def anchor_s(d, x):
+        return d[1] if d[0] == "s" else vault_s_at_y(tab, bound_y(d[1], x))
+
+    rand = _lcg(seed)
+    nc, nr = len(RIB_COLS), len(plan)
+    grid = [[None] * nr for _ in range(nc)]
+    for c, (x0, dropf) in enumerate(RIB_COLS):
+        root = dropf is None
+        xv = [x0 if root else x0 + (rand() - 0.5) * 0.08 for _ in range(nr)]
+        sv = [None] * nr
+        for r, d in enumerate(plan):
+            if d[0] != "mid":
+                sv[r] = anchor_s(d, xv[r])
+        for r, d in enumerate(plan):
+            if d[0] == "mid":
+                lo = anchor_s(plan[d[1]], xv[r])
+                hi = anchor_s(plan[d[2]], xv[r])
+                sv[r] = lo + (hi - lo) * (d[3] + (rand() - 0.5) * 0.25) / d[4]
+        for r in range(nr):
+            z, y, (nz, ny) = vault_eval(tab, sv[r])
+            if root:
+                off = 0.15
+            else:
+                fade = smooth(sv[r] / 1.4)
+                off = -RIB_DROP * dropf * fade * (1.0 + 0.10 * math.sin(1.3 * r + c))
+            grid[c][r] = b.bm.verts.new(P(xv[r], y + ny * off, z + nz * off))
+    grp = b.bm.faces.layers.int.new("grp")
+    for c in range(nc - 1):
+        for r in range(nr - 1):
+            v00, v10 = grid[c][r], grid[c + 1][r]
+            v01, v11 = grid[c][r + 1], grid[c + 1][r + 1]
+            if (v00.co - v11.co).length <= (v10.co - v01.co).length:
+                tris = ((v00, v10, v11), (v00, v11, v01))
+            else:
+                tris = ((v00, v10, v01), (v10, v11, v01))
+            for t in tris:
+                f = b.bm.faces.new(t)
+                f[b.slot] = DARK if slots[r] == ACCENT else slots[r]
+                f[grp] = 1 + c * 1000 + r
+    # capatul de la creasta (in jumatatea din fata): normala spre +Z joc
+    cap = b.bm.faces.new([grid[c][nr - 1] for c in range(nc)])
+    cap[b.slot] = DARK
+    cap.normal_update()
+    if cap.normal.y > 0.0:          # +Z joc = -y Blender
+        cap.normal_flip()
+    triangulate(b)
+    return b.to_object(name)
+
+
+
+# Portalul: peretele de la capatul salii, peste gura tubului (in locul lespezilor
+# vechi `tavangat` / `frontongat` de la 8-10 m). O JUMATATE, in cadrul boltii
+# (Z lateral de la piciorul peretelui spre ax, scalat de generator cu
+# picior/6, ca deschiderea sa cada exact pe profilul tubului), grosime pe X
+# (fata in relief spre -X), Y pe cota absoluta — dungile continua din pereti.
+PORTAL_OUT = 6.0       # cat iese spre exterior, peste latimea salii
+PORTAL_Y1 = 17.0       # peste creasta boltii salii (15.2, prelungirea 16.7)
+PORTAL_Z0 = 0.30       # marginea deschiderii, la piciorul tubului
+PORTAL_COLS = [(-PORTAL_OUT, 0.30), (-5.1, 0.75), (-4.3, 0.05), (-3.6, -0.25),
+               (-2.9, 0.40), (-2.1, 0.80), (-1.3, 0.10), (-0.6, -0.20),
+               (0.2, 0.45), (1.0, 0.85), (1.8, 0.15), (2.6, -0.20), (3.4, 0.35),
+               (4.2, 0.80), (5.0, 0.10), (5.8, -0.15), (6.8, 0.30)]
+
+
+def portal_col_z(zmid, x, y):
+    roll = 0.15 * math.sin(math.pi * band_pos(x, y))
+    ledge = ledge_at(x, y) * max(0.3, min(1.0, zmid + 0.4))
+    foot = 0.08 * (1.0 - smooth((y - 0.25) / 0.35))
+    return zmid + roll + ledge + foot
+
+
+def build_portal(seed=5101, name="Cave_Portal_Half"):
+    b = Builder()
+    rand = _lcg(seed)
+    face_slab(b, PORTAL_COLS, WALL_Y0, PORTAL_Y1, portal_col_z, -2.0, rand,
+              step=0.9, zmin=-0.45, zmax=1.15)
+    # din cadrul placii (x lateral, fata spre +Z) in cadrul portalului:
+    # X' = -(z + 1), Z' = x. In Blender (bx, by, bz) -> (by - 1, -bx, bz).
+    for v in b.bm.verts:
+        bx, by, bz = v.co.x, v.co.y, v.co.z
+        v.co = Vector((by - 1.0, -bx, bz))
+    triangulate(b)
+    obj = b.to_object(name)
+    # deschiderea: peretele tubului (Z0) + bolta tubului, cu 0.25 m de joc
+    tab = vault_table()
+    pts, s_tab, crest_i = tab
+    outline = [(PORTAL_Z0, -2.0)]
+    last = None
+    for (z, y) in pts[:crest_i + 1]:
+        if z < PORTAL_Z0:
+            continue
+        if last is None or math.hypot(z - last[0], y - last[1]) > 0.45:
+            outline.append((z, y + 0.25))
+            last = (z, y)
+    outline.append((pts[crest_i][0], pts[crest_i][1] + 0.25))
+    outline += [(7.2, pts[crest_i][1] + 0.35), (7.2, -2.0)]
+    cb = Builder()
+    ra = [cb.bm.verts.new(P(-3.5, y, z)) for z, y in outline]
+    rb = [cb.bm.verts.new(P(3.0, y, z)) for z, y in outline]
+    n = len(outline)
+    for i in range(n):
+        j = (i + 1) % n
+        f = cb.bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+        f[cb.slot] = LIGHT
+    for ring in (ra, rb):
+        f = cb.bm.faces.new(ring)
+        f[cb.slot] = LIGHT
+    bmesh.ops.recalc_face_normals(cb.bm, faces=cb.bm.faces[:])
+    triangulate(cb)
+    cut = cb.to_object("PortalCutter")
+    # EXACT golea placa intreaga (0 varfuri, desi ambele sunt inchise si cu
+    # volum pozitiv); MANIFOLD taie corect
+    boolean_cut(obj, cut, solver="MANIFOLD")
+    assert len(obj.data.vertices) > 100, "portalul a iesit gol dupa taiere"
+    return obj
+
+
+
+# Placa de roca (runda 5): aceeasi cutie ca `hall_alcove` (X +-1.6, Y 0..3,
+# Z +-0.75, originea jos la mijloc), ca generatorul sa-i schimbe doar modelul
+# pieselor vechi ramase (tavanele intersectiei, frontoanele, peretii vechi de la
+# capete) — pozitiile, scarile si coliziunea raman. Piesele sunt rotite si
+# scalate oricum, deci dungile nu pot continua pe cota: fasii pe Y-ul local,
+# pe randurile grilei (la ~1.1 m in joc dupa scalare), aceleasi trei tonuri.
+SLAB_X, SLAB_Y, SLAB_Z = 1.6, 3.0, 0.75
+SLAB_NX, SLAB_NY, SLAB_NZ = 6, 8, 3
+SLAB_TONES = [T_MID, T_MID, T_LIGHT, T_LIGHT, T_DARK, T_LIGHT, T_LIGHT, T_MID, T_MID]
+
+
+def build_slab(seed=6101, name="Cave_Slab"):
+    b = Builder()
+    rand = _lcg(seed)
+    verts = {}
+
+    def vid(i, j, k):
+        key = (i, j, k)
+        if key in verts:
+            return verts[key]
+        x = -SLAB_X + 2.0 * SLAB_X * i / SLAB_NX
+        y = SLAB_Y * j / SLAB_NY
+        z = -SLAB_Z + 2.0 * SLAB_Z * k / SLAB_NZ
+        on_x = i in (0, SLAB_NX)
+        on_y = j in (0, SLAB_NY)
+        on_z = k in (0, SLAB_NZ)
+        edges = on_x + on_y + on_z
+        # muchiile si colturile trase inauntru: piatra cioplita, nu cutie
+        pull = 0.07 * (edges - 1)
+        jx = (rand() - 0.5) * 0.06
+        jy = (rand() - 0.5) * 0.05 if not on_y else 0.0
+        jz = (rand() - 0.5) * 0.06
+        bump = (rand() - 0.5) * 0.07
+        if on_x:
+            x += (-1 if i == 0 else 1) * (bump - pull)
+        else:
+            x += jx
+        if on_z:
+            z += (-1 if k == 0 else 1) * (bump - pull)
+        else:
+            z += jz
+        if on_y and j == SLAB_NY:
+            y -= pull * 0.5
+        y += jy
+        v = b.bm.verts.new(P(x, y, z))
+        verts[key] = v
+        return v
+
+    grp = b.bm.faces.layers.int.new("grp")
+    gid = [1]
+
+    def quad(a, bb, c, d):
+        for t in ((a, bb, c), (a, c, d)):
+            f = b.bm.faces.new(t)
+            f[b.slot] = LIGHT
+            f[grp] = gid[0]
+        gid[0] += 1
+
+    for i in range(SLAB_NX):
+        for j in range(SLAB_NY):
+            quad(vid(i, j, SLAB_NZ), vid(i + 1, j, SLAB_NZ), vid(i + 1, j + 1, SLAB_NZ), vid(i, j + 1, SLAB_NZ))
+            quad(vid(i, j, 0), vid(i, j + 1, 0), vid(i + 1, j + 1, 0), vid(i + 1, j, 0))
+    for k in range(SLAB_NZ):
+        for j in range(SLAB_NY):
+            quad(vid(0, j, k), vid(0, j, k + 1), vid(0, j + 1, k + 1), vid(0, j + 1, k))
+            quad(vid(SLAB_NX, j, k), vid(SLAB_NX, j + 1, k), vid(SLAB_NX, j + 1, k + 1), vid(SLAB_NX, j, k + 1))
+    for i in range(SLAB_NX):
+        for k in range(SLAB_NZ):
+            quad(vid(i, 0, k), vid(i + 1, 0, k), vid(i + 1, 0, k + 1), vid(i, 0, k + 1))
+            quad(vid(i, SLAB_NY, k), vid(i, SLAB_NY, k + 1), vid(i + 1, SLAB_NY, k + 1), vid(i + 1, SLAB_NY, k))
+    bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces[:])
+    return b.to_object(name)
+
+
+def slab_tone(co):
+    """Fasia dupa randul grilei (Y local = z Blender); varful de pe granita
+    dintre doua fasii ia media lor."""
+    f = max(0.0, min(float(SLAB_NY), co.z / SLAB_Y * SLAB_NY))
+    j = int(round(f))
+    if abs(f - j) < 0.3:
+        a = SLAB_TONES[max(0, j - 1)]
+        c = SLAB_TONES[min(len(SLAB_TONES) - 1, j)]
+        return tuple((a[q] + c[q]) * 0.5 for q in range(3))
+    return SLAB_TONES[min(len(SLAB_TONES) - 1, int(f))]
+
+
+pillar_h = build_pillar("Cave_Pillar_Hall", PILLAR_Y1_HALL, 4101)
+emit(pillar_h, "cave_pillar_hall.glb",
+     finish_facets(pillar_h, AO_WALL, cave_grad, seed=31, band_value=BAND_VALUE,
                    tones=True))
+slab = build_slab()
+emit(slab, "cave_slab.glb",
+     finish_facets(slab, AO_WALL, None, seed=37, band_value=BAND_VALUE, tones=True,
+                   tone_fn=slab_tone))
+portal = build_portal()
+emit(portal, "cave_portal_half.glb",
+     finish_facets(portal, AO_WALL, cave_grad, seed=35, band_value=BAND_VALUE,
+                   tones=True))
+rib_h = build_rib()
+emit(rib_h, "cave_rib_hall.glb",
+     finish_facets(rib_h, AO_WALL, cave_grad, seed=33, band_value=BAND_VALUE,
+                   tones=True, crest=CREST_HALL))
 
 print()
 for (fname, tris, kb, ax, ay, az, lo, hi) in results:

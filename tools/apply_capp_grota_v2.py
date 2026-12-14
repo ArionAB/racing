@@ -17,6 +17,7 @@ TSCN = ROOT / "scenes/tracks/Track13.tscn"
 NODES = ROOT / "tools/_capp_grota_v2_nodes.txt"
 MOVES = ROOT / "tools/_capp_grota_v2_moves.txt"
 DROPS = ROOT / "tools/_capp_grota_v2_drop.txt"
+RESKIN = ROOT / "tools/_capp_grota_v2_reskin.txt"
 GROUP = 'parent="DecorManual/F3_Gat"'
 # Runda 4: si gura, salile, ocolul. Nodurile g2* din toate se refac la fiecare
 # rulare; piesele vechi din ele se scot doar dupa lista generatorului (DROPS).
@@ -30,6 +31,8 @@ RES = {
     "pot": "cave_pot", "lintel": "cave_timber_lintel",
     "tall_bay": "cave_wall_tall_bay", "tall_niche": "cave_wall_tall_niche",
     "vault_hall": "cave_vault_hall",
+    "pillar_hall": "cave_pillar_hall", "rib_hall": "cave_rib_hall",
+    "portal": "cave_portal_half", "slab": "cave_slab",
 }
 
 
@@ -48,6 +51,13 @@ def main() -> int:
             if line.strip():
                 g, nm = line.split()
                 drop_list.add((g, nm))
+    reskin = set()
+    if RESKIN.exists():
+        for line in RESKIN.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                g, nm = line.split()
+                reskin.add((g, nm))
+    reskinned = 0
     dropped_paths = set()
     out: list[str] = []
     dropped = 0
@@ -73,6 +83,12 @@ def main() -> int:
                 continue
         if head.startswith('[ext_resource') and 'id="g2_' in head:
             continue
+        # Placa de roca: doar modelul se schimba, si doar la `hall_alcove`.
+        if m and parent.startswith("DecorManual/") and parent.count("/") == 1 \
+                and (parent.split("/")[1], m.group(1)) in reskin \
+                and 'instance=ExtResource("hall_alcove")' in head:
+            b = b.replace('instance=ExtResource("hall_alcove")', 'instance=ExtResource("g2_slab")', 1)
+            reskinned += 1
         out.append(b)
         if m and GROUP in head:
             last_group = len(out) - 1
@@ -118,7 +134,8 @@ def main() -> int:
             text2, k = pat.subn(lambda mm: f"{mm.group(1)}{x}, {y}, {z})", text2)
             moved += k
     TSCN.write_text(text2, encoding="utf-8", newline="\n")
-    print(f"scoase {dropped} noduri vechi, adaugate {new_nodes.count('[node ')} noi, mutate {moved} torte/focuri")
+    print(f"scoase {dropped} noduri vechi, adaugate {new_nodes.count('[node ')} noi, "
+          f"mutate {moved} torte/focuri, {reskinned} piese vechi cu placa de roca")
     return 0
 
 

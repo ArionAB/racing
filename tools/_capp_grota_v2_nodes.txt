@@ -504,6 +504,18 @@ metadata/coliziune = "none"
 transform = Transform3D(-1.12456, 0.00000, -0.14207, 0.00000, 1.13350, 0.00000, 0.14207, 0.00000, -1.12456, -327.2465, 12.5626, -73.0516)
 metadata/coliziune = "none"
 
+[node name="g2portal_745_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_portal")]
+transform = Transform3D(-0.53017, 0.00000, -0.68816, 0.00000, 1.00000, -0.00000, 0.84789, 0.00000, -0.43030, -305.1786, 12.9249, -117.8814)
+metadata/coliziune = "none"
+
+[node name="g2portal_770_0" parent="DecorManual/F3_Gat" instance=ExtResource("g2_portal")]
+transform = Transform3D(0.29601, 0.00000, 1.20991, -0.00000, 1.00000, 0.00000, -0.95519, 0.00000, 0.37495, -341.2815, 12.5466, -75.7848)
+metadata/coliziune = "none"
+
+[node name="g2portal_770_2" parent="DecorManual/F3_Gat" instance=ExtResource("g2_portal")]
+transform = Transform3D(0.29601, 0.00000, -1.20991, -0.00000, 1.00000, -0.00000, -0.95519, 0.00000, -0.37495, -326.7626, 12.5466, -71.2855)
+metadata/coliziune = "none"
+
 [node name="g2perete_1" parent="DecorManual/F1_Gura" instance=ExtResource("g2_bay")]
 transform = Transform3D(0.93923, 0.00000, 0.34329, 0.00000, 1.00000, 0.00000, -0.34329, 0.00000, 0.93923, -216.5395, 13.8704, -186.7381)
 metadata/coliziune = "none"
@@ -849,6 +861,30 @@ shape = SubResource("g2_zid")
 [node name="g2bolta_23" parent="DecorManual/F1_Gura" instance=ExtResource("g2_vault")]
 transform = Transform3D(-0.92640, 0.00000, -0.46953, 0.00000, 1.00000, -0.00000, 0.37654, 0.00000, -1.15518, -255.1032, 13.5492, -156.0512)
 metadata/coliziune = "none"
+
+[node name="g2stalp_1" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-0.04274, 0.00000, -1.35928, 0.00000, 1.00000, 0.00000, 1.35928, 0.00000, -0.04274, -249.2169, 13.5800, -159.4581)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_2" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-0.57046, 0.00000, -1.23452, 0.00000, 1.00000, 0.00000, 1.23452, 0.00000, -0.57046, -253.8455, 13.5800, -171.3919)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_3" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-1.00748, 0.00000, -0.91349, 0.00000, 1.00000, 0.00000, 0.91349, 0.00000, -1.00748, -252.9462, 13.5800, -158.0117)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_4" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-1.28432, 0.00000, -0.44722, 0.00000, 1.00000, 0.00000, 0.44722, 0.00000, -1.28432, -257.5748, 13.5800, -169.9455)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_5" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-1.35696, 0.00000, 0.09016, 0.00000, 1.00000, 0.00000, -0.09016, 0.00000, -1.35696, -256.6756, 13.5800, -156.5652)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_6" parent="DecorManual/F1_Gura" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(-1.21386, 0.00000, 0.61320, 0.00000, 1.00000, 0.00000, -0.61320, 0.00000, -1.21386, -261.3041, 13.5800, -168.4991)
+metadata/coliziune = "hull"
 
 [node name="g2perete_24" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_tall_niche")]
 transform = Transform3D(0.92860, 0.00000, 0.37108, 0.00000, 1.00000, 0.00000, -0.37108, 0.00000, 0.92860, -267.1753, 13.5180, -173.5420)
@@ -1458,6 +1494,134 @@ metadata/coliziune = "none"
 transform = Transform3D(-0.97144, 0.00000, 0.05499, 0.00000, 0.97300, 0.00000, -0.05499, 0.00000, -0.97144, -303.3529, 12.9464, -121.3826)
 metadata/coliziune = "none"
 
+[node name="g2stalp_7" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.34297, 0.00000, -0.85882, 0.00000, 1.00000, 0.00000, 0.85882, 0.00000, 0.34297, -229.5262, 13.7708, -183.6357)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_8" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.34297, 0.00000, -0.85882, 0.00000, 1.00000, 0.00000, 0.85882, 0.00000, 0.34297, -222.7764, 13.7708, -166.7336)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_9" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32835, 0.00000, -0.86451, 0.00000, 1.00000, 0.00000, 0.86451, 0.00000, 0.32835, -236.2202, 13.7219, -181.0412)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_10" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32835, 0.00000, -0.86451, 0.00000, 1.00000, 0.00000, 0.86451, 0.00000, 0.32835, -229.7582, 13.7219, -164.0270)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_11" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32923, 0.00000, -0.86418, 0.00000, 1.00000, 0.00000, 0.86418, 0.00000, 0.32923, -243.4645, 13.6757, -178.3005)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_12" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32923, 0.00000, -0.86418, 0.00000, 1.00000, 0.00000, 0.86418, 0.00000, 0.32923, -236.9851, 13.6757, -161.2929)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_13" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32934, 0.00000, -0.86413, 0.00000, 1.00000, 0.00000, 0.86413, 0.00000, 0.32934, -252.1084, 13.6170, -174.9634)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_14" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.32934, 0.00000, -0.86413, 0.00000, 1.00000, 0.00000, 0.86413, 0.00000, 0.32934, -245.6267, 13.6170, -157.9567)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_15" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.33012, 0.00000, -0.86384, 0.00000, 1.00000, 0.00000, 0.86384, 0.00000, 0.33012, -257.6751, 13.5772, -172.8784)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_16" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.33012, 0.00000, -0.86384, 0.00000, 1.00000, 0.00000, 0.86384, 0.00000, 0.33012, -251.1781, 13.5772, -155.8776)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_17" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.38294, 0.00000, -0.84176, 0.00000, 1.00000, 0.00000, 0.84176, 0.00000, 0.38294, -266.0122, 13.5130, -169.3562)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_18" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.38294, 0.00000, -0.84176, 0.00000, 1.00000, 0.00000, 0.84176, 0.00000, 0.38294, -258.4758, 13.5130, -152.7898)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_19" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.41900, 0.00000, -0.82440, 0.00000, 1.00000, 0.00000, 0.82440, 0.00000, 0.41900, -274.0700, 13.4420, -165.5794)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_20" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.41900, 0.00000, -0.82440, 0.00000, 1.00000, 0.00000, 0.82440, 0.00000, 0.41900, -265.8238, 13.4420, -149.3547)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_21" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.48343, 0.00000, -0.78835, 0.00000, 1.00000, 0.00000, 0.78835, 0.00000, 0.48343, -279.7710, 13.3872, -162.1748)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_22" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.48343, 0.00000, -0.78835, 0.00000, 1.00000, 0.00000, 0.78835, 0.00000, 0.48343, -270.4332, 13.3872, -146.9471)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_23" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.53817, 0.00000, -0.75204, 0.00000, 1.00000, 0.00000, 0.75204, 0.00000, 0.53817, -287.6754, 13.2976, -156.2654)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_24" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.53817, 0.00000, -0.75204, 0.00000, 1.00000, 0.00000, 0.75204, 0.00000, 0.53817, -278.0005, 13.2976, -142.7458)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_25" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.61509, 0.00000, -0.69055, 0.00000, 1.00000, 0.00000, 0.69055, 0.00000, 0.61509, -293.8885, 13.2185, -150.2816)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_26" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.61509, 0.00000, -0.69055, 0.00000, 1.00000, 0.00000, 0.69055, 0.00000, 0.61509, -283.7967, 13.2185, -138.9515)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_27" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.64323, 0.00000, -0.66441, 0.00000, 1.00000, 0.00000, 0.66441, 0.00000, 0.64323, -299.1732, 13.1458, -144.7906)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_28" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.64323, 0.00000, -0.66441, 0.00000, 1.00000, 0.00000, 0.66441, 0.00000, 0.64323, -289.2560, 13.1458, -134.5468)
+metadata/coliziune = "hull"
+
+[node name="g2nerva_1" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.65594, 0.00000, 1.46482, -0.00000, 1.00000, 0.00000, -0.75482, 0.00000, 1.27293, -306.8287, 13.0910, -143.2822)
+metadata/coliziune = "none"
+
+[node name="g2nerva_2" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.65594, 0.00000, -1.31177, 0.00000, 1.00000, -0.00000, 0.75482, 0.00000, -1.13993, -290.1692, 13.0910, -128.8050)
+metadata/coliziune = "none"
+
+[node name="g2nerva_3" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.91024, 0.00000, 0.92470, -0.00000, 1.00000, 0.00000, -0.41409, 0.00000, 2.03265, -267.7922, 13.5130, -173.2689)
+metadata/coliziune = "none"
+
+[node name="g2nerva_4" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.91024, 0.00000, -0.91826, 0.00000, 1.00000, -0.00000, 0.41409, 0.00000, -2.01848, -256.7344, 13.5130, -148.9621)
+metadata/coliziune = "none"
+
+[node name="g2nerva_5" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.85248, 0.00000, 1.12571, -0.00000, 1.00000, 0.00000, -0.52276, 0.00000, 1.83575, -281.8564, 13.3872, -165.5755)
+metadata/coliziune = "none"
+
+[node name="g2nerva_6" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.85248, 0.00000, -1.06696, 0.00000, 1.00000, -0.00000, 0.52276, 0.00000, -1.73993, -268.7004, 13.3872, -144.1213)
+metadata/coliziune = "none"
+
+[node name="g2nerva_7" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.74673, 0.00000, 1.32620, -0.00000, 1.00000, 0.00000, -0.66513, 0.00000, 1.48892, -296.7998, 13.2185, -153.5501)
+metadata/coliziune = "none"
+
+[node name="g2nerva_8" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.74673, 0.00000, -1.29352, 0.00000, 1.00000, -0.00000, 0.66513, 0.00000, -1.45223, -281.0815, 13.2185, -135.9032)
+metadata/coliziune = "none"
+
+[node name="g2nerva_9" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.62843, 0.00000, 1.53825, -0.00000, 1.00000, 0.00000, -0.77786, 0.00000, 1.24275, -309.9051, 13.0523, -139.9279)
+metadata/coliziune = "none"
+
+[node name="g2nerva_10" parent="DecorManual/F2_Sala1" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.62843, 0.00000, -1.34811, 0.00000, 1.00000, -0.00000, 0.77786, 0.00000, -1.08913, -292.5870, 13.0523, -125.9366)
+metadata/coliziune = "none"
+
 [node name="g2perete_50" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_tall_bay")]
 transform = Transform3D(0.24471, 0.00000, 0.96960, 0.00000, 1.00000, 0.00000, -0.96960, 0.00000, 0.24471, -346.4980, 12.5373, -75.9670)
 metadata/coliziune = "none"
@@ -1996,6 +2160,146 @@ metadata/coliziune = "none"
 
 [node name="g2bolovan_71_2" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_boulder_b")]
 transform = Transform3D(-0.89253, 0.00000, -0.21131, 0.00000, 0.91720, 0.00000, 0.21131, 0.00000, -0.89253, -328.8584, 12.2106, -25.9809)
+metadata/coliziune = "none"
+
+[node name="g2stalp_29" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.67303, 0.00000, -0.21701, 0.00000, 1.00000, 0.00000, 0.21701, 0.00000, 0.67303, -327.2450, 12.2690, -74.4690)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_30" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.65918, 0.00000, -0.25579, 0.00000, 1.00000, 0.00000, 0.25579, 0.00000, 0.65918, -338.8400, 12.2690, -78.5310)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_31" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.67859, 0.00000, -0.19900, 0.00000, 1.00000, 0.00000, 0.19900, 0.00000, 0.67859, -327.8800, 12.2410, -70.7940)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_32" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.67251, 0.00000, -0.21860, 0.00000, 1.00000, 0.00000, 0.21860, 0.00000, 0.67251, -340.6350, 12.2410, -74.7060)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_33" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.68357, 0.00000, -0.18107, 0.00000, 1.00000, 0.00000, 0.18107, 0.00000, 0.68357, -328.6780, 12.2120, -67.1190)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_34" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.67849, 0.00000, -0.19935, 0.00000, 1.00000, 0.00000, 0.19935, 0.00000, 0.67849, -342.0360, 12.2120, -70.8810)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_35" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69170, 0.00000, -0.14656, 0.00000, 1.00000, 0.00000, 0.14656, 0.00000, 0.69170, -329.5410, 12.1830, -63.6130)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_36" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69885, 0.00000, -0.10759, 0.00000, 1.00000, 0.00000, 0.10759, 0.00000, 0.69885, -330.1690, 12.1560, -60.2980)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_37" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70222, 0.00000, -0.08343, 0.00000, 1.00000, 0.00000, 0.08343, 0.00000, 0.70222, -330.5190, 12.1280, -56.8490)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_38" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70369, 0.00000, -0.06937, 0.00000, 1.00000, 0.00000, 0.06937, 0.00000, 0.70369, -330.7860, 12.1020, -53.2480)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_39" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70538, 0.00000, -0.04970, 0.00000, 1.00000, 0.00000, 0.04970, 0.00000, 0.70538, -330.9610, 12.0750, -49.6810)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_40" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70479, 0.00000, -0.05714, 0.00000, 1.00000, 0.00000, 0.05714, 0.00000, 0.70479, -345.9310, 12.0750, -50.8190)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_41" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70700, 0.00000, -0.01345, 0.00000, 1.00000, 0.00000, 0.01345, 0.00000, 0.70700, -330.9360, 12.0480, -46.3320)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_42" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70688, 0.00000, -0.01745, 0.00000, 1.00000, 0.00000, 0.01745, 0.00000, 0.70688, -346.3390, 12.0480, -46.6680)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_43" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70688, 0.00000, 0.01933, 0.00000, 1.00000, 0.00000, -0.01933, 0.00000, 0.70688, -330.7350, 12.0220, -42.9850)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_44" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70679, 0.00000, 0.02292, 0.00000, 1.00000, 0.00000, -0.02292, 0.00000, 0.70679, -346.4740, 12.0220, -42.5150)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_45" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70620, 0.00000, 0.03699, 0.00000, 1.00000, 0.00000, -0.03699, 0.00000, 0.70620, -330.4780, 11.9980, -39.4330)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_46" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70603, 0.00000, 0.03993, 0.00000, 1.00000, 0.00000, -0.03993, 0.00000, 0.70603, -346.3880, 11.9980, -38.5670)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_47" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70541, 0.00000, 0.04987, 0.00000, 1.00000, 0.00000, -0.04987, 0.00000, 0.70541, -330.2320, 11.9730, -35.8390)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_48" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70502, 0.00000, 0.05512, 0.00000, 1.00000, 0.00000, -0.05512, 0.00000, 0.70502, -346.1860, 11.9730, -34.6610)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_49" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70360, 0.00000, 0.07032, 0.00000, 1.00000, 0.00000, -0.07032, 0.00000, 0.70360, -329.9140, 11.9490, -32.3840)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_50" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70192, 0.00000, 0.08586, 0.00000, 1.00000, 0.00000, -0.08586, 0.00000, 0.70192, -345.8150, 11.9490, -30.6160)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_51" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.70012, 0.00000, 0.09963, 0.00000, 1.00000, 0.00000, -0.09963, 0.00000, 0.70012, -329.4410, 11.9260, -28.9580)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_52" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69834, 0.00000, 0.11119, 0.00000, 1.00000, 0.00000, -0.11119, 0.00000, 0.69834, -345.2560, 11.9260, -26.5420)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_53" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69791, 0.00000, 0.11389, 0.00000, 1.00000, 0.00000, -0.11389, 0.00000, 0.69791, -328.8330, 11.9040, -25.2940)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_54" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69781, 0.00000, 0.11474, 0.00000, 1.00000, 0.00000, -0.11474, 0.00000, 0.69781, -344.6220, 11.9040, -22.7060)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_55" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69775, 0.00000, 0.11496, 0.00000, 1.00000, 0.00000, -0.11496, 0.00000, 0.69775, -328.2220, 11.8810, -21.5550)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_56" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69755, 0.00000, 0.11610, 0.00000, 1.00000, 0.00000, -0.11610, 0.00000, 0.69755, -344.0070, 11.8810, -18.9450)
+metadata/coliziune = "hull"
+
+[node name="g2stalp_57" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_pillar_hall")]
+transform = Transform3D(0.69632, 0.00000, 0.12337, 0.00000, 1.00000, 0.00000, -0.12337, 0.00000, 0.69632, -343.3810, 11.8590, -15.1470)
+metadata/coliziune = "hull"
+
+[node name="g2nerva_11" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.14321, 0.00000, 1.85413, -0.00000, 1.00000, 0.00000, -0.98969, 0.00000, -0.26830, -348.6815, 12.2342, -27.4891)
+metadata/coliziune = "none"
+
+[node name="g2nerva_12" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.14321, 0.00000, -1.78852, 0.00000, 1.00000, -0.00000, 0.98969, 0.00000, 0.25881, -326.8256, 12.2342, -30.6518)
+metadata/coliziune = "none"
+
+[node name="g2nerva_13" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.29601, 0.00000, 2.01368, -0.00000, 1.00000, 0.00000, -0.95519, 0.00000, 0.62403, -346.1041, 12.5466, -77.2793)
+metadata/coliziune = "none"
+
+[node name="g2nerva_14" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.29601, 0.00000, -1.74410, 0.00000, 1.00000, -0.00000, 0.95519, 0.00000, -0.54049, -323.5574, 12.5466, -70.2922)
+metadata/coliziune = "none"
+
+[node name="g2nerva_15" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(-0.04968, 0.00000, 1.82905, -0.00000, 1.00000, 0.00000, -0.99877, 0.00000, -0.09097, -349.4661, 12.3048, -39.5539)
+metadata/coliziune = "none"
+
+[node name="g2nerva_16" parent="DecorManual/F4_Sala2" instance=ExtResource("g2_rib_hall")]
+transform = Transform3D(0.04968, 0.00000, -1.72204, 0.00000, 1.00000, -0.00000, 0.99877, 0.00000, 0.08565, -328.1595, 12.3048, -40.6136)
 metadata/coliziune = "none"
 
 [node name="g2perete_72" parent="DecorManual/F5_Ocol" instance=ExtResource("g2_niche")]

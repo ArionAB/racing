@@ -1,0 +1,23 @@
+{
+	"id": "engine_car_mid",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:23:54+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Small sporty hatchback four cylinder petrol engine held at medium RPM under load, raspy exhaust note, onboard recording, perfectly constant RPM, no revving, no gear shifts, steady, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "engine_car.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "d93285c4764664fd11f6cf358fb811b98f6746a445848ed5b2fbc3b82f4da125",
+	"octeti": 121669,
+	"varf_db": -5.3
+}

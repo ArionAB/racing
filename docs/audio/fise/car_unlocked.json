@@ -1,0 +1,24 @@
+{
+	"id": "car_unlocked",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:11+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Reward jingle for unlocking a new car in a racing game, played by a real band, a rising electric guitar flourish with a drum hit and a shimmering cymbal, triumphant, ends on a bright chord, no voices.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.4,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "mut:ui_masina_castigata",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "c6c650df23f708bc90056e01ef5c527edc3e62dd6e0d303b7563884afcefa651",
+	"octeti": 73394,
+	"varf_db": -0.5
+}

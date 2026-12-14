@@ -484,7 +484,7 @@ func _tick(g: Dictionary, delta: float) -> void:
 
 	if airborne and not bool(g["up"]):
 		g["up"] = true
-		AudioManager.play_sfx(&"avalanche_hit", 0.85)
+		AudioManager.play_sfx(&"geyser_burst")
 	elif not airborne:
 		g["up"] = false
 

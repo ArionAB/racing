@@ -29,6 +29,10 @@ extends Resource
 ## 2.6 (autobuz). Verifica orice retunare cu:
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeRace.tscn -- --mode=bump
 @export var mass_factor: float = 1.0
+## Vocea de motor: cheia unei bucle din `AudioManager.SFX`. `engine_car` = motor de
+## masina mica sport (implicit), `engine_kart` = motor de kart, pentru masinile mici
+## si usoare. Doar sunet: nu atinge condusul.
+@export var engine_voice: StringName = &"engine_car"
 ## Plafonul pe iarba/nisip, ca FRACTIE din viteza maxima — identitate off-road
 ## (pasul 0 din docs/cariera/mod_cariera.md): buggy-ul pierde mai putin pe iarba
 ## decat restul, deci scurtaturile prin off-road sunt ale lui. Sub 0 =

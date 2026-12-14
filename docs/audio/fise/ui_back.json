@@ -1,0 +1,24 @@
+{
+	"id": "ui_back",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:49:43+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One short click of a car dashboard button being released, slightly lower and duller than a press, a single soft click, dry and close. High quality realistic recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "6",
+	"pentru": "mut:ui_buton",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "a35ec24d2ba211f85c6d75e5156ce72f74c5b712c926ccc4bd048db34b2302f4",
+	"octeti": 13208,
+	"varf_db": -2.6
+}

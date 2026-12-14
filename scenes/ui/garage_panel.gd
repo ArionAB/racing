@@ -567,6 +567,7 @@ func _build_card_strip() -> void:
 		var card := Button.new()
 		card.custom_minimum_size = CARD_SIZE
 		card.pressed.connect(func() -> void: _show(index))
+		card.set_meta(UiSounds.META, &"ui_select")
 		row.add_child(card)
 		_cards.append(card)
 

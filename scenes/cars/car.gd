@@ -954,6 +954,8 @@ const NO_COLOR := Color(0, 0, 0, 0)
 func apply_data(new_data: CarData, color_override: Color = NO_COLOR,
 		driver_override: PackedScene = null) -> void:
 	data = new_data
+	if _audio != null:
+		_audio.set_engine_voice(data.engine_voice)
 	car_name = data.display_name
 	max_speed = data.max_speed
 	acceleration = data.acceleration
@@ -2102,7 +2104,7 @@ func scorch() -> void:
 		return
 	crush(0.0, 1.0, Vector3(1.4, 0.35, 1.3), 0.0)
 	if is_player:
-		AudioManager.play_sfx(&"avalanche_hit", 1.15)
+		AudioManager.play_sfx(&"lava_burn")
 	respawn(12.0)
 	velocity = Vector3.ZERO
 	_prev_velocity = velocity
@@ -2139,7 +2141,7 @@ func ignite(seconds: float, factor: float, keep_speed: float) -> void:
 	_forced_boost = 0.0
 	turbo_charge = 0.0
 	if is_player:
-		AudioManager.play_sfx(&"avalanche_hit", 1.05)
+		AudioManager.play_sfx(&"lava_burn", 1.08)
 	ignited.emit(self, seconds)
 	# Semnalul de strivire ramane cel care zguduie camera (race.gd il asculta
 	# deja). Severitate moderata: te-a lovit un jet, nu ti-a cazut muntele.

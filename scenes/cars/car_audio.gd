@@ -6,7 +6,9 @@ extends Node
 ## de hazard NU sunt aici (le face celalalt constructor de audio).
 ##
 ## CE SE AUDE
-##   - MOTOR: un tiuit electric de jucarie (RC), nu un V8. Cinci trepte inventate
+##   - MOTOR: o inregistrare de motor adevarat, in bucla (dec 2026; pana atunci un
+##     tiuit sintetizat). Vocea o alege masina (`CarData.engine_voice`): motor de
+##     masina mica sport sau de kart. Cinci trepte inventate
 ##     din viteza: turatia urca in treapta, CADE la schimbare (cu o scurta taiere de
 ##     cuplu) si urca iar. Sarcina (gaz) face tiuitul mai tare si il acopera cu un
 ##     zumzet de angrenaje; la ridicarea piciorului ramane doar tiuitul, mai moale.
@@ -28,6 +30,9 @@ extends Node
 ## WOOD: scandurile unei punti de lemn, doar unde pista o cere (`Track.is_wood_deck_voice_at`;
 ## San Francisco, pontonul). Pe celelalte piste nu apare niciodata.
 enum Surface { NONE, GRASS, GRAVEL, WATER, WOOD }
+
+## Vocea de motor a unei masini fara date (sonde) sau cu o cheie gresita.
+const DEFAULT_ENGINE_VOICE := &"engine_car"
 
 @export_group("Motor: trepte")
 ## Fractia din `max_speed` la care urca treapta 1->2, 2->3, ... (cinci trepte).
@@ -162,6 +167,8 @@ var override_surface: int = -1
 var rng := RandomNumberGenerator.new()
 
 # --- Playere (create la nevoie) ---
+## Vocea de motor in uz (cheie din `AudioManager.SFX`), vezi `set_engine_voice`.
+var engine_voice: StringName = &""
 var whine: AudioStreamPlayer3D
 var whirr: AudioStreamPlayer3D
 var squeal: AudioStreamPlayer3D
@@ -193,10 +200,24 @@ var _grass_track: Track = null
 func setup(owner_car: Car) -> void:
 	car = owner_car
 	rng.randomize()
-	whine = _make_3d(&"engine_whine", &"Engine", -20.0, 60.0)
+	whine = _make_3d_stream(null, &"Engine", -20.0, 60.0)
 	whine.pitch_scale = whine_pitch.x
-	whine.play()
+	set_engine_voice(car.data.engine_voice if car.data != null else DEFAULT_ENGINE_VOICE)
 	car.boost_started.connect(_on_boost_started)
+
+
+## Schimba vocea de motor (la `Car.apply_data`: masina poate primi datele dupa ce
+## si-a creat vocile). O cheie necunoscuta cade pe vocea implicita, nu pe liniste.
+func set_engine_voice(voice: StringName) -> void:
+	var snd := AudioManager.stream(voice)
+	if snd == null:
+		voice = DEFAULT_ENGINE_VOICE
+		snd = AudioManager.stream(voice)
+	engine_voice = voice
+	if whine == null or (whine.stream == snd and whine.playing):
+		return
+	whine.stream = snd
+	whine.play()
 
 
 ## Un tick pe cadru de fizica. `on_road`/`loose` vin din `Car._update_effects`

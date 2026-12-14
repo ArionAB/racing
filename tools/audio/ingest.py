@@ -180,6 +180,11 @@ def main() -> None:
                          "niveluri, piste) si i se schimba doar sursa si licenta; nivelul nou se potriveste "
                          "cu al celui vechi (varful la una-lovitura, media la bucle), ca mixul din joc sa "
                          "ramana un punct de plecare valabil")
+    ap.add_argument("--nivel-ca", default="",
+                    help="fisier din assets/audio/ cu al carui nivel se potriveste cel nou (un sunet cu "
+                         "nume nou care ia locul altuia: motorul)")
+    ap.add_argument("--cod", default="de cablat", help="unde e redat in cod, pentru catalog")
+    ap.add_argument("--bus", default="", help="bus-ul din joc trecut in catalog (implicit SFX / Music)")
     ap.add_argument("--lungime-exacta", type=float, default=0.0,
                     help="bucla legata de un ceas din joc: fara taiere si fara cusatura, lungimea fortata "
                          "la atatea secunde, cu stingeri de 5 ms la capete")
@@ -230,6 +235,11 @@ def main() -> None:
     varf_vechi = medie_veche = None
     if args.inlocuieste and iesire.is_file():
         varf_vechi, medie_veche = _varf_db(iesire), _medie_db(iesire)
+    if args.nivel_ca:
+        reper = args.dir_iesire / args.nivel_ca
+        if not reper.is_file():
+            sys.exit(f"--nivel-ca: nu exista {reper}")
+        varf_vechi, medie_veche = _varf_db(reper), _medie_db(reper)
 
     with tempfile.TemporaryDirectory() as tmp_nume:
         tmp = Path(tmp_nume)
@@ -289,9 +299,9 @@ def main() -> None:
     piste = [p.strip() for p in args.piste.split(",") if p.strip()]
     rand = {
         "fisier": iesire.name, "cat": args.cat, "bucla": bucla,
-        "bus": "Music" if args.tip == "muzica" else "SFX",
+        "bus": args.bus or ("Music" if args.tip == "muzica" else "SFX"),
         "db": [args.db_joc, args.db_joc], "pitch": [1, 1], "piste": piste,
-        "unde": args.unde, "cod": "de cablat", "sursa": sursa, "licenta": licenta,
+        "unde": args.unde, "cod": args.cod, "sursa": sursa, "licenta": licenta,
     }
     if vechi is not None:
         if bool(vechi["bucla"]) != bucla:

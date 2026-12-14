@@ -64,9 +64,6 @@ Pentru cele doua excepții vezi [Datoria tehnica](#datorie-tehnica-doua-fisiere-
 
 | Fisier | Rol | Sursa | Licenta |
 |---|---|---|---|
-| `engine_loop.wav` | bucla de motor veche (inlocuita pe masini de `engine_whine`/`engine_whirr`; din dec 2026 nu mai e incarcata de `AudioManager`, fisierul a ramas) | `generate_sfx.gd` | proprietate proiect |
-| `engine_whine.wav` | motor de jucarie, stratul tiuit (bucla 0.5 s, 330 Hz; jucator si AI) | `generate_sfx_car.gd` | proprietate proiect |
-| `avalanche_rumble.wav` | avalansa: huruit (bucla) / impact | `generate_sfx.gd` | proprietate proiect |
 | `daruma_toc.wav` / `daruma_slide.wav` | daruma-otoshi (Kyoto) | `generate_sfx.gd` | proprietate proiect |
 
 **Muzica: nicio piesa inca, dar locul ei exista** (dec 2026). Bus `Music` cu
@@ -166,6 +163,30 @@ Aduse cu `tools/audio/ingest.py`; fisa fiecaruia (prompt, model, plan, data) sta
 | `wall_hit.wav` | Corpul loviturii de perete (bufnitura de sub straturile de impact). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wall_hit.json (candidat wall_hit_v4) |
 | `wave_wash.wav` | Valul peste dig: volumul urmeaza cat din drum acopera. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wave_wash.json (candidat wave_wash_v1) |
 | `wind_loop.wav` | Vantul de viteza: mut sub o treime din viteza maxima, urca spre plafon, se umfla putin in trena altei masini. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/wind_loop.json (candidat wind_speed_v1) |
+| `engine_car.wav` | Motorul de masina mica sport: vocea implicita a masinilor. Inaltimea urmeaza cele cinci trepte de viteza. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/engine_car.json (candidat engine_car_mid_v2) |
+| `engine_kart.wav` | Motorul de kart: vocea masinilor mici si usoare (Buggy, Tuk-tuk). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-10 | plan Creator, folosire comerciala; fisa: docs/audio/fise/engine_kart.json (candidat engine_kart_mid_v4) |
+| `ui_click.wav` | Orice buton de meniu apasat. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ui_click.json (candidat ui_click_v4) |
+| `ui_back.wav` | Butoanele de intoarcere si de inchidere (BACK, CLOSE, QUIT). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ui_back.json (candidat ui_back_v3) |
+| `ui_select.wav` | Schimbarea unei alegeri: sageti de selector, masina, pista, nivel, limba. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ui_select.json (candidat ui_select_v4) |
+| `ui_pause.wav` | Intrarea in pauza, in cursa. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ui_pause.json (candidat ui_pause_v4) |
+| `ui_step_ok.wav` | Tur ghidat: gestul cerut a reusit, indiciul trece la urmatorul. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/ui_step_ok.json (candidat ui_step_ok_v1) |
+| `lap_chime.wav` | Jucatorul a terminat un tur (nu ultimul, nu penultimul). | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/lap_chime.json (candidat lap_chime_v3) |
+| `final_lap.wav` | Jucatorul incepe ultimul tur: clopotul de circuit. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/final_lap.json (candidat final_lap_v1) |
+| `finish_sting.wav` | Jucatorul trece linia de finis. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/finish_sting.json (candidat finish_sting_v3) |
+| `respawn_pop.wav` | Masina jucatorului e repusa pe pista. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/respawn_pop.json (candidat respawn_pop_v3) |
+| `car_unlocked.wav` | Bannerul de masina castigata in cariera. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/car_unlocked.json (candidat car_unlocked_v1) |
+| `desert_bed.wav` | Fondul de desert de la Monument Valley, toata cursa. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/desert_bed.json (candidat amb_monument_valley_v3) |
+| `haboob_roar.wav` | Vuietul furtunii de nisip (haboob), dupa distanta pana la front. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/haboob_roar.json (candidat haboob_roar_v2) |
+| `horse_neigh.wav` | Ai lovit un cal de pe traversare. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/horse_neigh.json (candidat horse_neigh_v4) |
+| `raven_caw.wav` | Corbi, rar, din cateva locuri de pe traseu. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/raven_caw.json (candidat raven_caw_v1) |
+| `lava_burn.wav` | Masina atinge lava si ia foc. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/lava_burn.json (candidat lava_burn_v3) |
+| `geyser_burst.wav` | Gheizerul de foc tasneste. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/geyser_burst.json (candidat geyser_burst_v4) |
+| `eruption_boom.wav` | Bubuitul eruptiei vulcanului. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/eruption_boom.json (candidat eruption_boom_v3) |
+| `music_menu.ogg` | Muzica meniurilor. | ElevenLabs Music API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/music_menu.json (candidat muzica_meniu_v1) |
+| `music_results.ogg` | Muzica ecranului de rezultate si a podiumului. | ElevenLabs Music API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/music_results.json (candidat muzica_rezultate_v3) |
+| `music_monument_valley_1.ogg` | Muzica de cursa la Monument Valley, prima din doua piese trase la intamplare. | ElevenLabs Music API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/music_monument_valley_1.json (candidat muzica_monument_valley_v1) |
+| `music_monument_valley_2.ogg` | Muzica de cursa la Monument Valley, a doua piesa. | ElevenLabs Music API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/music_monument_valley_2.json (candidat muzica_monument_valley_v2) |
+| `avalanche_rumble.wav` | Huruitul avalansei, de la avertisment pana a trecut masa. E singurul avertisment. | ElevenLabs Sound Effects API (generat cu AI), 2026-12-13 | plan Creator, folosire comerciala; fisa: docs/audio/fise/avalanche_rumble.json (candidat avalanche_rumble_v1) |
 
 ## Regula de licenta
 

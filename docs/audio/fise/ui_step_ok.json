@@ -1,0 +1,24 @@
+{
+	"id": "ui_step_ok",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:49:52+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Short positive confirmation chime from a modern racing game interface, two clean ascending bell-like notes, polished, no reverb tail, no voices.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "9",
+	"pentru": "mut:ui_tutorial",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "254e857199b33e0d0f29ccb1aced97d6331c0478fb1f67aeb1d1497f749ecd43",
+	"octeti": 20732,
+	"varf_db": -5.5
+}

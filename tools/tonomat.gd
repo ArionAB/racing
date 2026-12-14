@@ -90,6 +90,8 @@ var _status: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Butoanele tonomatului nu clicaie: aici se asculta altceva.
+	AudioManager.ui.enabled = false
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
 	for i in VOICES:

@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 ## in realitate cand bubuie muntele) si coloana de cenusa din crater. Tremurul
 ## de ecran NU e aici: e feedback de jucator si il leaga race.gd de semnal.
 func _boom() -> void:
-	AudioManager.play_sfx(&"avalanche_hit", 0.55)
+	AudioManager.play_sfx(&"eruption_boom", 1.0, -2.0)
 	if column_position != Vector3.ZERO:
 		if _column == null:
 			_column = _build_column()

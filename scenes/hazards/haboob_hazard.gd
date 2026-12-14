@@ -517,7 +517,7 @@ func _start_roar() -> void:
 	var manager := get_node_or_null(^"/root/AudioManager")
 	if manager == null or _audio == null:
 		return
-	var stream: AudioStream = manager.call("stream", &"typhoon_roar")
+	var stream: AudioStream = manager.call("stream", &"haboob_roar")
 	if stream != null:
 		_audio.stream = stream
 		_audio.volume_db = -80.0

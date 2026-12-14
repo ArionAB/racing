@@ -1,0 +1,23 @@
+{
+	"id": "eruption_boom",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:25+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A volcanic eruption heard from nearby, a single deep explosive boom with a short rumbling tail. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "avalanche_hit.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "26e0840bfa709452b24d5b86d35e7970fead41a7fc8a4e916962093bec279a92",
+	"octeti": 49571,
+	"varf_db": -0.9
+}

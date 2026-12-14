@@ -177,11 +177,28 @@ def expand_plan(anchors, nominal, step, slot_fn, min2=None):
         # inguste raman un singur plan — fatete mari (runda 2)
         n = max(2 if (min2 is not None and span > min2) else 1,
                 int(round(span / step)))
+        # Runda 3: cate un rand la EDGE_W de fiecare margine de banda, ca
+        # gradientul de ton sa stea intr-o fasie ingusta, iar mijlocul benzii
+        # sa ramana tonul ei curat (fara ele trecerea lua toata banda).
+        # (fractie, numitor): randurile vechi isi pastreaza jitter-ul (0.25/n),
+        # cele de margine stau fix (numitor mare = jitter neglijabil)
+        fr = [(i / n, float(n)) for i in range(1, n)]
+        if span > 2.6 * EDGE_W:
+            if anchors[j][0] == "bnd":
+                fr.append((EDGE_W / span, 1000.0))
+            if anchors[j + 1][0] == "bnd":
+                fr.append((1.0 - EDGE_W / span, 1000.0))
+        fr.sort()
+        keep = []
+        for f in fr:
+            if not keep or f[0] - keep[-1][0] > 0.35 * EDGE_W / span:
+                keep.append(f)
+        m = len(keep) + 1
         lo = len(plan)
         plan.append(anchors[j])
-        for i in range(1, n):
-            plan.append(("mid", lo, lo + n, i, n))
-        slots += [slot_fn(j)] * n
+        for f, den in keep:
+            plan.append(("mid", lo, lo + m, f * den, den))
+        slots += [slot_fn(j)] * m
     plan.append(anchors[-1])
     assert len(slots) == len(plan) - 1
     return plan, slots
@@ -763,9 +780,53 @@ def cave_grad(y):
 # dispareau. Banda inchisa se inchide inca 20% aici, nu printr-un slot nou.
 BAND_VALUE = {DARK: 0.68, ACCENT: 0.70}
 
+# --- Runda 3: TREI tonuri cu trecere moale (cererea dezvoltatorului, 14 dec
+# 2026: „la noi doua nuante foarte evidentiate, trecere prea brusca; in
+# referinta cel putin 3 nuante, ca un gradient"). Benzile nu mai schimba
+# SLOTUL pe fateta (muchie dura de nuanta), ci stau toate pe LIGHT, iar
+# tonul e in vertex color PE VARF: varful de pe o margine de banda ia media
+# celor doua tonuri, cel din mijlocul benzii tonul ei — interpolarea pe
+# triunghi face gradientul. Tonurile sunt tinte PERCEPUTE fata de #955F28 si
+# se scriu ridicate la 2.2: Godot citeste vertex color-ul liniar (0.5 se
+# vede ~0.73). Plaja totala e cam cea de dinainte (inchisa ~0.67-0.73),
+# doar ca acum are un ton la mijloc si nu mai are trepte.
+def _lin(r, g, b):
+    return (r ** 2.2, g ** 2.2, b ** 2.2)
+
+
+T_LIGHT = (1.0, 1.0, 1.0)              # portocaliu cald (slotul ca atare)
+T_MID = _lin(0.88, 0.80, 0.77)         # teracota
+T_DARK = _lin(0.64, 0.53, 0.52)        # brun-roscat
+T_ACCENT = _lin(0.96, 0.76, 0.74)      # rugina (cat RUST fata de LIGHT)
+# Deschisul domina (ca in referinta), mijlociul face trecerea, inchisul e
+# dunga; prima runda (mijlociu peste tot) iesea tulbure.
+BAND_TONES = [T_DARK, T_LIGHT, T_MID, T_LIGHT, T_ACCENT, T_DARK, T_LIGHT, T_MID,
+              T_LIGHT, T_DARK, T_LIGHT, T_MID, T_LIGHT, T_DARK, T_LIGHT]
+assert len(BAND_TONES) == len(BOUNDS) + 1
+BAND_SLOT_SET = (DARK, LIGHT, ACCENT)
+EDGE_TOL = 0.012
+EDGE_W = 0.18
+
+
+def band_tone(x, y, accent=True):
+    """Tonul (r, g, b) al varfului: media pe margine, tonul benzii altfel.
+    Fara `accent`, banda de rugina ia tonul inchis (accentul ramane rar: doar
+    pe fatetele care l-au avut si ca slot)."""
+    tones = BAND_TONES if accent else \
+        [T_DARK if t is T_ACCENT else t for t in BAND_TONES]
+    i = 0
+    for k in range(len(BOUNDS)):
+        by = bound_y(k, x)
+        if abs(y - by) < EDGE_TOL:
+            a, b = tones[k], tones[k + 1]
+            return tuple((a[j] + b[j]) * 0.5 for j in range(3))
+        if by < y:
+            i = k + 1
+    return tones[i]
+
 
 def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
-                  origin=None, band_value=None):
+                  origin=None, band_value=None, tones=False):
     """UV pe centrul slotului, fatete dure, AO pe varf * gradient * tenta pe
     fateta (domeniu CORNER). `extra(poly)` -> multiplicator per fateta."""
     me = obj.data
@@ -775,7 +836,10 @@ def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
     attr = me.attributes["slot"]
     uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
     for poly in me.polygons:
-        u = slot_u(int(attr.data[poly.index].value))
+        sl0 = int(attr.data[poly.index].value)
+        if tones and sl0 in BAND_SLOT_SET:
+            sl0 = LIGHT
+        u = slot_u(sl0)
         for li in poly.loop_indices:
             uv.data[li].uv = (u, 0.5)
     me.materials.clear()
@@ -798,16 +862,23 @@ def finish_facets(obj, ao, grad=None, tint=0.08, seed=1, extra=None,
         if key not in tints:
             tints[key] = (1.0 - 2.0 * tint) + rand() * 2.0 * tint  # 0.92 +- 8%
         m = tints[key]
-        if band_value:
-            m *= band_value.get(int(attr.data[poly.index].value), 1.0)
+        sl = int(attr.data[poly.index].value)
+        toned = tones and sl in BAND_SLOT_SET
+        if band_value and not toned:
+            m *= band_value.get(sl, 1.0)
         if extra is not None:
             m *= extra(poly)
         for li in poly.loop_indices:
             vi = me.loops[li].vertex_index
-            g = grad(me.vertices[vi].co.z) if grad else 1.0
+            co = me.vertices[vi].co
+            g = grad(co.z) if grad else 1.0
             c = max(0.06, min(1.0, vals[vi] * g * m))
             lo, hi = min(lo, c), max(hi, c)
-            ca.data[li].color = (c, c, c, 1.0)
+            if toned:
+                t = band_tone(co.x, co.z, sl == ACCENT)   # Blender z = Y joc
+                ca.data[li].color = (c * t[0], c * t[1], c * t[2], 1.0)
+            else:
+                ca.data[li].color = (c, c, c, 1.0)
     me.color_attributes.active_color_index = 0
     me.color_attributes.render_color_index = 0
     me.attributes.remove(me.attributes["slot"])
@@ -846,7 +917,7 @@ def emit(obj, fname, stats):
 # perete plin
 wall, _ = build_wall("Cave_Wall_Bay", BAY_COLS, 1201, BAY_ACCENT)
 emit(wall, "cave_wall_bay.glb", finish_facets(wall, AO_WALL, cave_grad, seed=11,
-                                                     band_value=BAND_VALUE))
+                                                     band_value=BAND_VALUE, tones=True))
 
 # perete cu nisa
 wall_n, zf_n = build_wall("Cave_Wall_Niche", NICHE_COLS, 1307)
@@ -868,17 +939,17 @@ def niche_dark(poly):
 
 emit(wall_n, "cave_wall_niche.glb",
      finish_facets(wall_n, AO_WALL, cave_grad, seed=13, extra=niche_dark,
-                   band_value=BAND_VALUE))
+                   band_value=BAND_VALUE, tones=True))
 
 # bolta
 vault = build_vault()
 emit(vault, "cave_vault_haunch.glb", finish_facets(vault, AO_WALL, cave_grad, seed=17,
-                                                         band_value=BAND_VALUE))
+                                                         band_value=BAND_VALUE, tones=True))
 
 # bloc
 block = build_block()
 emit(block, "cave_wall_block.glb", finish_facets(block, AO_WALL, cave_grad, seed=19,
-                                                         band_value=BAND_VALUE))
+                                                         band_value=BAND_VALUE, tones=True))
 
 # bolovani
 for (tag, ln, sd) in (("a", 0.5, 501), ("b", 0.9, 902), ("c", 1.3, 1303)):

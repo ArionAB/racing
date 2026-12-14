@@ -20,6 +20,8 @@ extends Node
 ## bus-ul `SFX`, deci volumul din setari se aplica.
 
 const META := &"ui_sound"
+## Semnul ca butonul e deja legat (vezi `_on_node_added`).
+const HOOKED := &"_ui_sound_hooked"
 ## Textele (msgid englezesc) care fac dintr-un buton unul de intoarcere.
 const BACK_TEXTS: PackedStringArray = ["BACK", "CLOSE", "QUIT", "CANCEL", "NOT NOW", "SKIP"]
 const VOICES := 3
@@ -49,13 +51,15 @@ func _ready() -> void:
 
 func _on_node_added(node: Node) -> void:
 	var button := node as BaseButton
-	if button == null:
+	# Un buton scos din arbore si pus la loc (o foaie care se redeschide) intra iar pe
+	# aici: se leaga o singura data.
+	if button == null or button.has_meta(HOOKED):
 		return
+	button.set_meta(HOOKED, true)
 	if button is OptionButton:
 		(button as OptionButton).item_selected.connect(_on_item_selected.bind(button))
 		return
-	if not button.pressed.is_connected(_on_pressed):
-		button.pressed.connect(_on_pressed.bind(button))
+	button.pressed.connect(_on_pressed.bind(button))
 
 
 func _on_item_selected(_index: int, button: BaseButton) -> void:

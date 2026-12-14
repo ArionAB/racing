@@ -180,6 +180,13 @@ func _interface() -> void:
 	option.item_selected.emit(1)
 	_check(ui.fired.size() == before + 1 and _last_ui() == &"ui_select",
 		"un OptionButton suna la alegere (%s)" % _last_ui())
+	# Scos din arbore si pus la loc: tot un singur sunet per apasare.
+	box.remove_child(plain)
+	box.add_child(plain)
+	before = ui.fired.size()
+	plain.pressed.emit()
+	_check(ui.fired.size() == before + (0 if _sab == "interfata" else 1),
+		"un buton readus in arbore suna o singura data (%d)" % (ui.fired.size() - before))
 	box.queue_free()
 	await _frames(1)
 	if _sab == "interfata":

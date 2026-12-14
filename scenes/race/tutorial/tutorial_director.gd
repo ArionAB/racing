@@ -155,6 +155,7 @@ func tick(delta: float) -> void:
 		&"turbo":
 			sub = _tick_turbo()
 	if progress >= 1.0:
+		AudioManager.ui.play(&"ui_step_ok")
 		_set_step(_step_i + 1)
 		sub = ""
 	_refresh_overlay(sub)

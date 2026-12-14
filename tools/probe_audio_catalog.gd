@@ -116,7 +116,7 @@ func _registry(catalog: Dictionary, rows: Array) -> void:
 	var lib: MusicLibrary = AudioManager.music.library if AudioManager.music != null else null
 	if lib != null:
 		var pieces: Array = [lib.menu, lib.results, lib.race_default]
-		pieces.append_array(lib.race_by_track.values())
+		pieces.append_array(lib.all_streams())
 		for piece: Variant in pieces:
 			if piece is AudioStream:
 				in_music[(piece as AudioStream).resource_path.get_file()] = true

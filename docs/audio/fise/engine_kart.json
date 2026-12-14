@@ -1,0 +1,23 @@
+{
+	"id": "engine_kart_mid",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:23:38+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Racing go-kart engine running at medium RPM under load, small single cylinder petrol engine, onboard recording close to the engine, perfectly constant RPM, no revving, no gear shifts, steady, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "engine_kart.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "309ba6d350b8b05ba258a9910325079c0a361501a6cb00bf504f634cb59d12dc",
+	"octeti": 121669,
+	"varf_db": -2.3
+}

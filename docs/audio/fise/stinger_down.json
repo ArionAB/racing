@@ -1,0 +1,23 @@
+{
+	"id": "stinger_down",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:32+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Short soft falling two note sting from a modern arcade racing game, played when the player loses a position, slightly disappointed but not harsh, clean, no reverb tail, no voices.",
+		"duration_seconds": 0.6,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "stinger_down.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "0f27465996786dc8af705fdba6a0eb440d317d7c8f3c10eb51b91b5dd546e817",
+	"octeti": 15716,
+	"varf_db": -11.6
+}

@@ -33,6 +33,9 @@ import datetime
 import hashlib
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -44,6 +47,7 @@ MODEL_SFX = "eleven_text_to_sound_v3"  # v2 se scoate la 1 mar 2027
 MODEL_MUZICA = "music_v2"  # v1 se scoate la 31 ian 2027
 CREDITE_PE_SECUNDA_SFX = 40
 IESIRE_IMPLICITA = "D:/GameDev/audio_candidati"
+PLANURI_192 = ("creator", "pro", "scale", "business", "enterprise")
 
 
 def _citeste_lista(cale: Path) -> dict:
@@ -92,7 +96,8 @@ def _cerere(s: dict, prompt: str, format_iesire: str) -> tuple[str, dict]:
     return f"{API}/v1/music?{q}", corp
 
 
-def _trimite(url: str, corp: dict, cheie: str) -> bytes:
+def _trimite(url: str, corp: dict, cheie: str) -> tuple[bytes, str]:
+    """(audio, creditele arse dupa antetul `character-cost`, "" daca API-ul nu-l trimite)."""
     cerere = urllib.request.Request(
         url,
         data=json.dumps(corp).encode("utf-8"),
@@ -101,12 +106,41 @@ def _trimite(url: str, corp: dict, cheie: str) -> bytes:
     )
     try:
         with urllib.request.urlopen(cerere, timeout=600) as raspuns:
-            return raspuns.read()
+            return raspuns.read(), raspuns.headers.get("character-cost", "")
     except urllib.error.HTTPError as e:
         detaliu = e.read().decode("utf-8", "replace")[:600]
         sys.exit(f"API a raspuns {e.code}: {detaliu}")
     except urllib.error.URLError as e:
         sys.exit(f"Nu ajung la API: {e.reason}")
+
+
+def _varf_db(fisier: Path) -> float | None:
+    """Varful fisierului, in dBFS (ffmpeg volumedetect); None fara ffmpeg."""
+    if shutil.which("ffmpeg") is None:
+        return None
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(fisier), "-af", "volumedetect",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    m = re.search(r"max_volume: (-?[0-9.]+) dB", r.stderr)
+    return float(m.group(1)) if m else None
+
+
+def _completeaza_varf(iesire: Path) -> int:
+    """Scrie `varf_db` in fisele care nu-l au. Candidatii vin la niveluri foarte diferite (un
+    vant la -29 dBFS, un impact la -1): tonomatul ii aduce pe toti la acelasi varf dupa campul
+    asta, altfel un candidat bun dar incet pierde pe nedrept."""
+    scrise = 0
+    for fisa_cale in sorted(iesire.glob("*/*.json")):
+        fisa = json.loads(fisa_cale.read_text(encoding="utf-8"))
+        if "varf_db" in fisa:
+            continue
+        audio = [c for c in fisa_cale.parent.glob(fisa_cale.stem + ".*") if c.suffix != ".json"]
+        varf = _varf_db(audio[0]) if audio else None
+        if varf is None:
+            continue
+        fisa["varf_db"] = varf
+        fisa_cale.write_text(json.dumps(fisa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+        scrise += 1
+    return scrise
 
 
 def main() -> None:
@@ -116,7 +150,8 @@ def main() -> None:
     ap.add_argument("--variante", type=int, default=0, help="cate variante per sunet (peste cea din lista)")
     ap.add_argument("--iesire", default=os.environ.get("AUDIO_CANDIDATI", IESIRE_IMPLICITA),
                     help="folderul candidatilor, in afara repo-ului")
-    ap.add_argument("--format", default="mp3_44100_128", help="output_format al API-ului")
+    ap.add_argument("--format", default="", help="output_format al API-ului (implicit dupa plan: "
+                    "mp3_44100_192 de la Creator in sus, altfel mp3_44100_128)")
     ap.add_argument("--trimite", action="store_true", help="chiar cheama API-ul (costa credite)")
     ap.add_argument("--plan", default="", help="planul ElevenLabs activ (Starter, Creator, Pro), trecut in fisa")
     args = ap.parse_args()
@@ -137,6 +172,9 @@ def main() -> None:
         if args.plan.strip().lower() in ("", "free", "gratuit"):
             sys.exit("--trimite cere --plan cu numele planului PLATIT: pe planul gratuit "
                      "nu exista drept de folosire comerciala.")
+    if not args.format:
+        # MP3 la 192 kbps cere planul Creator; WAV/PCM la 44,1 kHz cer Pro.
+        args.format = "mp3_44100_192" if args.plan.strip().lower() in PLANURI_192 else "mp3_44100_128"
     ext = "wav" if args.format.startswith("wav") else "pcm" if args.format.startswith("pcm") \
         else "opus" if args.format.startswith("opus") else "mp3"
 
@@ -147,7 +185,10 @@ def main() -> None:
         if doar and s["id"] not in doar:
             continue
         n = args.variante or int(s.get("variante", 3))
-        for v in range(1, n + 1):
+        # `prima_varianta`: o runda noua de variante (prompt rescris) continua numerotarea, ca
+        # verdictele date pe runda veche sa nu se lipeasca de fisiere noi cu acelasi nume
+        prima = int(s.get("prima_varianta", 1))
+        for v in range(prima, prima + n):
             fisier = iesire / s["id"] / f"{s['id']}_v{v}.{ext}"
             if fisier.exists():
                 continue
@@ -165,13 +206,15 @@ def main() -> None:
           f"{minute_muzica:.1f} minute de muzica (costul muzicii e pe pagina de preturi).")
     if not args.trimite:
         print("Nimic trimis. Adauga --trimite --plan <plan> ca sa generezi.")
+        if iesire.is_dir():
+            print(f"Varf masurat la {_completeaza_varf(iesire)} fise care nu-l aveau.")
         return
 
     for s, v, fisier in de_facut:
         prompt = _prompt(lista, s)
         url, corp = _cerere(s, prompt, args.format)
         print(f"-> {fisier.name} ...", end=" ", flush=True)
-        audio = _trimite(url, corp, cheie)
+        audio, cost = _trimite(url, corp, cheie)
         fisier.parent.mkdir(parents=True, exist_ok=True)
         fisier.write_bytes(audio)
         fisa = {
@@ -185,6 +228,7 @@ def main() -> None:
             "endpoint": url.split("?")[0],
             "output_format": args.format,
             "cerere": corp,
+            "credite": cost,
             "pentru": s.get("pentru", ""),
             "lista": str(args.lista).replace("\\", "/"),
             "sha256": hashlib.sha256(audio).hexdigest(),
@@ -192,7 +236,8 @@ def main() -> None:
         }
         fisier.with_suffix(".json").write_text(
             json.dumps(fisa, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
-        print(f"{len(audio) / 1024:.0f} KB")
+        print(f"{len(audio) / 1024:.0f} KB" + (f", {cost} credite" if cost else ""))
+    print(f"Varf masurat la {_completeaza_varf(iesire)} fise.")
     print("Gata. Asculta-i in tools/Tonomat.tscn, apoi adu-l pe cel ales cu tools/audio/ingest.py.")
 
 

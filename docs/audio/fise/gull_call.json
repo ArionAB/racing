@@ -1,0 +1,23 @@
+{
+	"id": "gull_call",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:57+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A seagull calling by the bay, two or three cries, close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "gull_call.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "ba2dce8f5743221bafa80c252a3d292c73871d5f56f4139f7dcee3b7e0364a91",
+	"octeti": 37032,
+	"varf_db": -3.2
+}

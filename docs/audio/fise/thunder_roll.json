@@ -1,0 +1,23 @@
+{
+	"id": "thunder_roll",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:41+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Distant thunder, one long low rolling rumble fading away, no rain. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "thunder_roll.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "d46ce323add84315026652cd7f1acbe39693c65f42dfb9e49afa802aebbd120a",
+	"octeti": 97845,
+	"varf_db": -13.3
+}

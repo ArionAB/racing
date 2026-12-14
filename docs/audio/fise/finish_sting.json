@@ -1,0 +1,24 @@
+{
+	"id": "finish_sting",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:05+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Short triumphant race finish sting played by a real rock band with a brass section, a punchy guitar chord, drum fill and brass hit, ends cleanly on a bright final chord, no voices.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.4,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "mut:cursa_finis",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "9c92c7d6ea39c74c1461bbed2b5c2d6d620e7fc00e75dc9708e014baf7b60479",
+	"octeti": 73394,
+	"varf_db": -1.2
+}

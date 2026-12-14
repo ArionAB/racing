@@ -1,0 +1,23 @@
+{
+	"id": "bump",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:49+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One dull low thump of two cars bumping together at low speed, a single short body impact, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "bump.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "4d683c403800b29647f91dc141d1320e1d9481d33e9914157705711e0bcb714b",
+	"octeti": 13208,
+	"varf_db": -1.1
+}

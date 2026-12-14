@@ -1,0 +1,24 @@
+{
+	"id": "haboob_roar",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:30+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A huge sandstorm wall approaching, deep rumbling wind roar with gritty sand blasting, heavy and threatening, continuous, constant level, no voices, no music, seamless loop.",
+		"duration_seconds": 12.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "132",
+	"pentru": "mut:haz_haboob",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "10e35d4bfe3a1f414c1e5f779c4de2c3d0407f11fad9c93adb2061478c2838ce",
+	"octeti": 289688,
+	"varf_db": -1.8
+}

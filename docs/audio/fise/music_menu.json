@@ -1,0 +1,23 @@
+{
+	"id": "muzica_meniu",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:50+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/music",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Laid-back confident menu theme for an arcade racing game: clean funky electric guitar riff, warm electric piano, round bass guitar, tight drum kit, light percussion, medium tempo around 105 BPM, sunny and cool, the anticipation before a race. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"music_length_ms": 75000,
+		"force_instrumental": true,
+		"model_id": "music_v2"
+	},
+	"credite": "",
+	"pentru": "muzica de meniu",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "e5f699a4aeae198696ce6c59b1db4efd48d100644958368de479ba8c6ca7ecbf",
+	"octeti": 1801239,
+	"varf_db": -0.7
+}

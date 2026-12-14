@@ -1,0 +1,23 @@
+{
+	"id": "hazard_bus_hit",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:38+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A bus hitting a metal car at low speed, a single deep heavy metal bang with a short rattle of body panels, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "hazard_bus_hit.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "6233fde7857d91884a54370e54949c208067988418fe64c5dab85715418be4a0",
+	"octeti": 20732,
+	"varf_db": -1.2
+}

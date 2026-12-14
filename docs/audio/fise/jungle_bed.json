@@ -1,0 +1,23 @@
+{
+	"id": "jungle_bed",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:33+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Dense tropical jungle ambience in Cambodia, cicadas, insects and distant birds, humid and alive, constant level, no rain, no voices, no music, seamless loop.",
+		"duration_seconds": 22.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "jungle_bed.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "68de6cf1b4f4275a60d9c5b79f0dc7bf4ce2851a75b7d9a276e34c253d42209a",
+	"octeti": 529806,
+	"varf_db": -28.1
+}

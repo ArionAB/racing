@@ -1,0 +1,23 @@
+{
+	"id": "rain_leaves",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:35+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Steady tropical rain falling on broad jungle leaves, constant even rainfall, no thunder, no wind gusts, no voices, no music, seamless loop.",
+		"duration_seconds": 12.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "rain_leaves.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "b3907fc167bdabb8f52adc60c576cbc50cd0a477587945aca0277c1826a1c52a",
+	"octeti": 289688,
+	"varf_db": -19.7
+}

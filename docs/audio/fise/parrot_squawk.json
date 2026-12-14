@@ -1,0 +1,23 @@
+{
+	"id": "parrot_squawk",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:49:04+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A wild parrot squawking, two or three loud squawks, close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.2,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "parrot_squawk.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "ffe368a5b50db1755258e4a83eac4e9d60c7f5bb1a62eae85f0d0a86aa72780e",
+	"octeti": 30136,
+	"varf_db": -2.6
+}

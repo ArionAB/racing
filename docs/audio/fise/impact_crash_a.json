@@ -1,0 +1,23 @@
+{
+	"id": "impact_crash",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:40+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One hard car crash into a concrete barrier, a single heavy slam with crunching metal and plastic and a short rattle of loose parts, no glass shatter, no explosion, no tire screech, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "impact_crash_a.wav, impact_crash_b.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "b3546e551e4806c8fe3f3be8a0c6adecb9daf28ed678478973134a324917654b",
+	"octeti": 25747,
+	"varf_db": -1.3
+}

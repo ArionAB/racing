@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="MusicLibrary" format=3]
 
 [ext_resource type="Script" path="res://scenes/audio/music_library.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_menu.ogg" id="2_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_results.ogg" id="3_results"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_monument_valley_1.ogg" id="4_mv1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_monument_valley_2.ogg" id="5_mv2"]
 
 [resource]
 script = ExtResource("1")
+menu = ExtResource("2_menu")
+results = ExtResource("3_results")
+race_by_track = {
+"Track19": [ExtResource("4_mv1"), ExtResource("5_mv2")]
+}

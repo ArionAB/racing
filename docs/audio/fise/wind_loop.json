@@ -1,0 +1,23 @@
+{
+	"id": "wind_speed",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:24:45+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Wind rushing past an open top car at high speed, smooth full bodied air noise, no gusts, no whistling, no flapping, constant level, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 8.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "wind_loop.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "b76fdee92862b9f0d796101dc810f1f547bb8c1d2046b378e39dbba3348a44c8",
+	"octeti": 193767,
+	"varf_db": -21.0
+}

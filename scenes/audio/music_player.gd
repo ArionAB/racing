@@ -19,6 +19,8 @@ const VOICES: int = 2
 @export var duck_rate: float = 36.0
 
 var library: MusicLibrary
+## Ultima piesa trasa (vezi `_pick`).
+var _last_pick: AudioStream
 
 var _voices: Array[AudioStreamPlayer] = []
 var _gain: Array[float] = []
@@ -52,15 +54,19 @@ func _ready() -> void:
 func play(slot: StringName, track_key: String = "", fade: float = -1.0) -> bool:
 	_slot = slot
 	_key = track_key
-	var snd: AudioStream = library.stream_for(slot, track_key) if library != null else null
-	if snd == null:
+	var pool: Array[AudioStream] = []
+	if library != null:
+		pool = library.pool_for(slot, track_key)
+	if pool.is_empty():
 		_fade_out_all(fade)
 		return false
 	var rate := 1.0 / maxf(fade if fade >= 0.0 else fade_s, 0.01)
 	var now := _voices[_active]
-	if now.stream == snd and now.playing and _target[_active] > 0.0:
+	# o piesa a locului canta deja: ramane ea, nu se trage alta la mijlocul cursei
+	if pool.has(now.stream) and now.playing and _target[_active] > 0.0:
 		_base_db[_active] = library.db_for(slot)
 		return true
+	var snd := _pick(pool)
 	_loop(snd)
 	_target[_active] = 0.0
 	_rate[_active] = rate
@@ -74,6 +80,19 @@ func play(slot: StringName, track_key: String = "", fade: float = -1.0) -> bool:
 	next.volume_db = -80.0
 	next.play()
 	return true
+
+
+## Una din piesele locului, la intamplare, dar nu cea trasa data trecuta: la RETRY sau la
+## cursa urmatoare pe aceeasi pista se aude cealalta.
+func _pick(pool: Array[AudioStream]) -> AudioStream:
+	var choices: Array[AudioStream] = []
+	for snd in pool:
+		if snd != _last_pick:
+			choices.append(snd)
+	if choices.is_empty():
+		choices = pool
+	_last_pick = choices[randi() % choices.size()]
+	return _last_pick
 
 
 ## Stinge muzica. Locul cerut se uita: un `play` ulterior porneste de la zero.

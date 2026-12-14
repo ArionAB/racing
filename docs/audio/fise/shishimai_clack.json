@@ -1,0 +1,23 @@
+{
+	"id": "shishimai_clack",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:10+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One sharp clack of a wooden lion dance mask snapping its jaw shut, a single dry wooden clap, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "shishimai_clack.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "8747c90011838e9446660009b7adb8b9f6df4cebbbb7ea85432e0c3586ec0123",
+	"octeti": 13208,
+	"varf_db": -1.3
+}

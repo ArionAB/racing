@@ -294,6 +294,7 @@ func _setup_race() -> void:
 		camera.snap_behind()
 		camera.add_trauma(0.22)
 		hud.recovery_fade_out()
+		AudioManager.play_event(&"respawn_pop")
 		hud.flash_message(respawn_flash_text(_bonus_note_on_respawn))
 		_bonus_note_on_respawn = false)
 	# Tranzitia de dinaintea repunerii (#495): ecranul se intuneca cat clipeste
@@ -802,6 +803,11 @@ func _on_player_lap(laps: int) -> void:
 			hud.flash_message(tr("NEW LAP RECORD! %s") % _fmt_ms(lap_ms))
 			AudioManager.play_sfx(&"drift_level", 1.5)
 		lap_completed.emit(laps, lap_ms)
+	# Linia trecuta se aude: clopotul de circuit cand incepe ultimul tur, un semnal
+	# scurt la celelalte. Finisul are fanfara lui (vezi _finish_race).
+	if laps < GameState.total_laps:
+		AudioManager.play_event(&"final_lap" if laps == GameState.total_laps - 1
+			else &"lap_chime")
 	_lap_start_ms = now
 	if laps >= GameState.total_laps and state != State.FINISHED:
 		_finish_race()
@@ -931,6 +937,7 @@ func _finish_race() -> void:
 		AudioManager.play_sfx(&"drift_level", 1.5)
 	else:
 		hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position))
+	AudioManager.play_event(&"finish_sting")
 	get_tree().create_timer(1.5, false).timeout.connect(_reveal_results)
 	race_finished.emit(player.race_position, _player_race_ms)
 
@@ -1125,6 +1132,8 @@ func _show_results() -> void:
 		view.primary = "FINAL STANDINGS" if GameState.champ_is_last_round() \
 			else "NEXT RACE"
 	hud.show_results(view)
+	if not String(view.get("banner", "")).is_empty():
+		AudioManager.play_event(&"car_unlocked")
 	_frame_podium()
 	# Marimile panourilor se asaza abia dupa un cadru.
 	_frame_podium.call_deferred()

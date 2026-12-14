@@ -1,0 +1,23 @@
+{
+	"id": "rock_impact",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:39+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A large boulder slamming down onto a road, a single heavy stone thud with a short scatter of gravel, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "rock_impact.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "b5fb3e9bca903ab31f2e6ca1e377e67c86c5ab5289bf6775e93a78fc5bc7834d",
+	"octeti": 20732,
+	"varf_db": -1.3
+}

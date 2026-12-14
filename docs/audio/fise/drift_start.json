@@ -1,0 +1,23 @@
+{
+	"id": "drift_start",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:08+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One very short sharp tire chirp as car tires break loose on dry asphalt, a single quick squeal, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "drift_start.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "c82ccbf00170d2f987f1c5d1c77674f231cc245006c25e3a48c0a362d9d2b2e2",
+	"octeti": 13208,
+	"varf_db": -0.1
+}

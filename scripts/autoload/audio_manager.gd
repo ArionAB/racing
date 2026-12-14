@@ -9,7 +9,10 @@ const SFX: Dictionary = {
 	# de jucarie in doua straturi, sisaitul de derapaj pe sol afanat, rularea pe
 	# suprafete, bordura, vantul si cele trei momente ale turbo-ului. Bucle,
 	# exceptand clickul si sisaitul de la capat — vezi lista din _ready.
-	&"engine_whine": preload("res://assets/audio/engine_whine.wav"),
+	# Vocile de motor inregistrate (dec 2026, in locul tiuitului sintetizat): masina
+	# mica sport (implicita) si kart (masinile mici). `CarData.engine_voice` alege.
+	&"engine_car": preload("res://assets/audio/engine_car.wav"),
+	&"engine_kart": preload("res://assets/audio/engine_kart.wav"),
 	&"engine_whirr": preload("res://assets/audio/engine_whirr.wav"),
 	&"skid_gravel": preload("res://assets/audio/skid_gravel.wav"),
 	&"roll_grass": preload("res://assets/audio/roll_grass.wav"),
@@ -100,6 +103,27 @@ const SFX: Dictionary = {
 	&"gull_call": preload("res://assets/audio/gull_call.wav"),
 	&"sea_lion_bark": preload("res://assets/audio/sea_lion_bark.wav"),
 	&"parrot_squawk": preload("res://assets/audio/parrot_squawk.wav"),
+	# Monument Valley (Track19): fondul de desert (bucla, AmbienceBed), corbii
+	# (AmbienceCalls) si vuietul propriu al furtunii de nisip (bucla, HaboobHazard).
+	# Nechezatul calului sta in EVENT_SFX, fiindca `hazard_contact` cauta acolo.
+	&"desert_bed": preload("res://assets/audio/desert_bed.wav"),
+	&"raven_caw": preload("res://assets/audio/raven_caw.wav"),
+	&"haboob_roar": preload("res://assets/audio/haboob_roar.wav"),
+	# Stromboli: sunete proprii in locul bufniturii avalansei redate la alt pitch.
+	&"lava_burn": preload("res://assets/audio/lava_burn.wav"),
+	&"geyser_burst": preload("res://assets/audio/geyser_burst.wav"),
+	&"eruption_boom": preload("res://assets/audio/eruption_boom.wav"),
+	# Interfata (UiSounds) si evenimentele de cursa care erau mute.
+	&"ui_click": preload("res://assets/audio/ui_click.wav"),
+	&"ui_back": preload("res://assets/audio/ui_back.wav"),
+	&"ui_select": preload("res://assets/audio/ui_select.wav"),
+	&"ui_pause": preload("res://assets/audio/ui_pause.wav"),
+	&"ui_step_ok": preload("res://assets/audio/ui_step_ok.wav"),
+	&"lap_chime": preload("res://assets/audio/lap_chime.wav"),
+	&"final_lap": preload("res://assets/audio/final_lap.wav"),
+	&"finish_sting": preload("res://assets/audio/finish_sting.wav"),
+	&"respawn_pop": preload("res://assets/audio/respawn_pop.wav"),
+	&"car_unlocked": preload("res://assets/audio/car_unlocked.wav"),
 }
 
 ## Fluxul brut al unui sunet, pentru cine si-l reda singur.
@@ -141,6 +165,8 @@ var _one_shots: Dictionary = {}
 const MUSIC_LIBRARY_PATH := "res://scenes/audio/music_library.tres"
 ## Redarea muzicii (treceri, pauza). Sondele ii citesc starea prin `music.info()`.
 var music: MusicPlayer
+## Sunetele interfetei: se leaga singure de orice buton (vezi UiSounds).
+var ui: UiSounds
 
 func _ready() -> void:
 	_create_bus(&"SFX")
@@ -151,13 +177,17 @@ func _ready() -> void:
 	if ResourceLoader.exists(MUSIC_LIBRARY_PATH):
 		music.library = load(MUSIC_LIBRARY_PATH) as MusicLibrary
 	add_child(music)
+	ui = UiSounds.new()
+	add_child(ui)
 	for loop_stream: AudioStream in [SKID_LOOP, SFX[&"typhoon_roar"],
 			SFX[&"wave_wash"], SFX[&"avalanche_rumble"], SFX[&"shishimai_music"],
-			SFX[&"gion_bayashi"], SFX[&"gion_wheels"]]:
+			SFX[&"gion_bayashi"], SFX[&"gion_wheels"],
+			SFX[&"haboob_roar"], SFX[&"desert_bed"]]:
 		loop_whole(loop_stream)
 	# Buclele vocilor de masina (CarAudio). Lista separata de cea de sus, ca doua
 	# ramuri care adauga bucle sa nu se calce pe aceleasi randuri.
-	for car_loop: StringName in [&"engine_whine", &"engine_whirr", &"skid_gravel",
+	for car_loop: StringName in [&"engine_car", &"engine_kart",
+			&"engine_whirr", &"skid_gravel",
 			&"roll_grass", &"roll_gravel", &"roll_water", &"kerb_rattle",
 			&"wind_loop", &"turbo_whoosh", &"jungle_bed", &"rain_leaves",
 			&"cable_hum", &"plank_rattle"]:
@@ -257,6 +287,8 @@ const EVENT_SFX: Dictionary = {
 	&"hazard_bus_hit": preload("res://assets/audio/hazard_bus_hit.wav"),
 	# Trambita elefantului la contact (HazardMarker.contact_sfx, Angkor).
 	&"elephant_trumpet": preload("res://assets/audio/elephant_trumpet.wav"),
+	# Nechezatul calului lovit pe traversare (Monument Valley), la fel.
+	&"horse_neigh": preload("res://assets/audio/horse_neigh.wav"),
 	&"prop_knock_a": preload("res://assets/audio/prop_knock_a.wav"),
 	&"prop_knock_b": preload("res://assets/audio/prop_knock_b.wav"),
 }
@@ -324,6 +356,9 @@ const POOL3D_SIZE: int = 4
 
 @export_group("Stinger")
 @export var stinger_db: float = -8.0
+## Semnalele de cursa (dB), vezi `play_event`; ce lipseste ia -6.
+@export var event_levels: Dictionary = {&"lap_chime": -8.0, &"final_lap": -6.0,
+	&"finish_sting": -5.0, &"respawn_pop": -8.0, &"car_unlocked": -5.0}
 
 @export_group("Hazarde si decor")
 @export var hazard_db: float = -5.0
@@ -657,6 +692,13 @@ func play_stinger(new_pos: int, old_pos: int) -> void:
 		return
 	_play_2d(&"stinger_up" if new_pos < old_pos else &"stinger_down", 1.0,
 		stinger_db, 0.0)
+
+
+## Un semnal de cursa pentru jucator (tur terminat, ultimul tur, finis, repunere,
+## masina castigata): 2D, fara zgomot de pitch (sunt note, nu zgomote), la nivelul
+## din `event_levels`.
+func play_event(sfx_name: StringName) -> void:
+	_play_2d(sfx_name, 1.0, float(event_levels.get(sfx_name, -6.0)), 0.0)
 
 
 ## Contactul unui hazard mobil cu o masina, din hazard (ghiontul). Pozitional, cu

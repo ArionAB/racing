@@ -1,0 +1,23 @@
+{
+	"id": "engine_whirr",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:24:07+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Transmission whine of a race car gearbox with straight cut gears at constant speed, smooth mechanical high pitched whine, onboard recording, no engine roar, steady, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "engine_whirr.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "3b5dcdccaf2bf0bd9669508fd5a98fde6365bf7f80bf4dc91181ceb527ae95db",
+	"octeti": 121669,
+	"varf_db": -8.0
+}

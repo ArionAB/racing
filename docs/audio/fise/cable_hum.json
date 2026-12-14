@@ -1,0 +1,23 @@
+{
+	"id": "cable_hum",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:50+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A steel cable running in a slot under the street for a San Francisco cable car, continuous low humming and metallic rattling clatter, constant speed, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 6.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "cable_hum.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "ee685bf443fb2d3599f2fa99a648dc4bed896232a223cfc9c72b1a4c841e4b23",
+	"octeti": 145492,
+	"varf_db": -6.4
+}

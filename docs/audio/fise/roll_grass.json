@@ -1,0 +1,23 @@
+{
+	"id": "roll_grass",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:24:34+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Car tires rolling at speed over rough grass and soft dirt, continuous soft rustling and low rumbling, recorded near the wheel, constant speed, no engine, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "roll_grass.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "50b92287cc791cefb02ec5a68fdf1b912dc1475e81fa715272bca8bc0f7acf9f",
+	"octeti": 121669,
+	"varf_db": -8.4
+}

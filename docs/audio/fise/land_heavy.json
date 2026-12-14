@@ -1,0 +1,23 @@
+{
+	"id": "land_heavy",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:26:06+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A car landing hard after a big jump, a single heavy slam of the suspension bottoming out with a chassis rattle, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.9,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "land_heavy.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "3c67f24461e92b308eabbbdb93ff85ef30a5b0e07f4881b5bc20ef5340a90578",
+	"octeti": 22612,
+	"varf_db": -1.6
+}

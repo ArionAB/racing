@@ -1,0 +1,23 @@
+{
+	"id": "ice_crack",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:29+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Thick lake ice cracking under weight, a single sharp deep crack with a short pinging echo across the frozen lake. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "ice_crack.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "b3727b57acd0a48328cd4e79ec64d80b8bbb655c52bed2dada106a300d71b267",
+	"octeti": 20732,
+	"varf_db": -3.1
+}

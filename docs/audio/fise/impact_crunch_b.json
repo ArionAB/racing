@@ -1,0 +1,23 @@
+{
+	"id": "impact_crunch",
+	"varianta": 11,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:44:01+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One medium hit of a metal car against a concrete wall, a single solid thud with a short crunch of bending sheet metal, all metal, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.6,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "impact_crunch_a.wav, impact_crunch_b.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "85d59a149e459e7e68854db25223424cddfe1ecb0691ece5fbddf0f5341fc51b",
+	"octeti": 15716,
+	"varf_db": -0.4
+}

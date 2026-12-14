@@ -1,0 +1,23 @@
+{
+	"id": "gion_bayashi",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:18+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Gion festival music from Kyoto, slow hypnotic rhythm of a small brass kane bell with a taiko drum and a bamboo flute, real acoustic instruments, no voices, seamless loop.",
+		"duration_seconds": 6.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "gion_bayashi.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "89ed300e74c307f45042b79e1709d7ea995cf383a35800a6264a0215e23cd941",
+	"octeti": 145492,
+	"varf_db": -1.8
+}

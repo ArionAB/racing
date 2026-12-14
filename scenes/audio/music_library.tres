@@ -13,3 +13,4 @@ results = ExtResource("3_results")
 race_by_track = {
 "Track19": [ExtResource("4_mv1"), ExtResource("5_mv2")]
 }
+race_db = -8.0

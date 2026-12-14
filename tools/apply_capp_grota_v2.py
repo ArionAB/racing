@@ -16,7 +16,11 @@ ROOT = Path(__file__).resolve().parent.parent
 TSCN = ROOT / "scenes/tracks/Track13.tscn"
 NODES = ROOT / "tools/_capp_grota_v2_nodes.txt"
 MOVES = ROOT / "tools/_capp_grota_v2_moves.txt"
+DROPS = ROOT / "tools/_capp_grota_v2_drop.txt"
 GROUP = 'parent="DecorManual/F3_Gat"'
+# Runda 4: si gura, salile, ocolul. Nodurile g2* din toate se refac la fiecare
+# rulare; piesele vechi din ele se scot doar dupa lista generatorului (DROPS).
+GROUPS = ("F1_Gura", "F2_Sala1", "F3_Gat", "F4_Sala2", "F5_Ocol")
 DROP = ("peretegat", "poalagat", "grohotisgat", "nisaAdanca", "lumanareNisa",
         "buiandrugRoata", "g2")
 RES = {
@@ -24,6 +28,8 @@ RES = {
     "vault": "cave_vault_haunch", "boulder_a": "cave_boulder_a",
     "boulder_b": "cave_boulder_b", "boulder_c": "cave_boulder_c",
     "pot": "cave_pot", "lintel": "cave_timber_lintel",
+    "tall_bay": "cave_wall_tall_bay", "tall_niche": "cave_wall_tall_niche",
+    "vault_hall": "cave_vault_hall",
 }
 
 
@@ -36,17 +42,35 @@ def blocks(text: str) -> list[str]:
 def main() -> int:
     text = TSCN.read_text(encoding="utf-8")
     bl = blocks(text)
+    drop_list = set()
+    if DROPS.exists():
+        for line in DROPS.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                g, nm = line.split()
+                drop_list.add((g, nm))
+    dropped_paths = set()
     out: list[str] = []
     dropped = 0
     last_group = -1
     for b in bl:
         head = b.split("\n", 1)[0]
         m = re.match(r'\[node name="([^"]+)"', head)
-        if m and 'parent="DecorManual/F3_Gat/g2' in head:
+        pm = re.search(r'parent="([^"]+)"', head)
+        parent = pm.group(1) if pm else ""
+        if m and any(parent.startswith(f"DecorManual/{g}/g2") for g in GROUPS):
             continue  # copiii corpurilor de coliziune generate (g2zid_*/g2forma)
+        if m and parent in dropped_paths:
+            continue  # copiii unei piese scoase
         if m and GROUP in head and m.group(1).startswith(DROP):
             dropped += 1
+            dropped_paths.add(f"{parent}/{m.group(1)}")
             continue
+        if m and parent.startswith("DecorManual/F") and parent.count("/") == 1:
+            g = parent.split("/")[1]
+            if g in GROUPS and (m.group(1).startswith("g2") or (g, m.group(1)) in drop_list):
+                dropped += 1
+                dropped_paths.add(f"{parent}/{m.group(1)}")
+                continue
         if head.startswith('[ext_resource') and 'id="g2_' in head:
             continue
         out.append(b)
@@ -73,14 +97,14 @@ def main() -> int:
     if first_sub is None:
         first_sub = max(i for i, b in enumerate(out) if b.startswith("[ext_resource")) + 1
     out.insert(first_sub, box)
-    last_group = max(i for i, b in enumerate(out)
-                     if b.startswith("[node") and GROUP in b.split("\n", 1)[0])
-    if last_ext < last_group:
-        pass
+    # Nodurile noi la coada (parintii F4/F5 sunt declarati dupa F3), inaintea
+    # eventualelor [connection]/[editable].
     new_nodes = NODES.read_text(encoding="utf-8").strip("\n") + "\n\n"
-    g = out[last_group]
-    out[last_group] = g if g.endswith("\n\n") else g.rstrip("\n") + "\n\n"
-    out.insert(last_group + 1, new_nodes)
+    tail_i = next((i for i, b in enumerate(out)
+                   if b.startswith("[connection") or b.startswith("[editable")), len(out))
+    prev = out[tail_i - 1]
+    out[tail_i - 1] = prev if prev.endswith("\n\n") else prev.rstrip("\n") + "\n\n"
+    out.insert(tail_i, new_nodes)
     text2 = "".join(out)
     # Tortele mutate: doar originea transformarii.
     moved = 0
@@ -88,9 +112,9 @@ def main() -> int:
         for line in MOVES.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            name, x, y, z = line.split()
-            pat = re.compile(r'(\[node name="%s" [^\n]*\]\ntransform = Transform3D\(((?:[-0-9.e]+, ){9}))[-0-9.e]+, [-0-9.e]+, [-0-9.e]+\)'
-                             % re.escape(name))
+            grp, name, x, y, z = line.split()
+            pat = re.compile(r'(\[node name="%s" [^\n]*parent="DecorManual/%s"[^\n]*\]\ntransform = Transform3D\(((?:[-0-9.e]+, ){9}))[-0-9.e]+, [-0-9.e]+, [-0-9.e]+\)'
+                             % (re.escape(name), re.escape(grp)))
             text2, k = pat.subn(lambda mm: f"{mm.group(1)}{x}, {y}, {z})", text2)
             moved += k
     TSCN.write_text(text2, encoding="utf-8", newline="\n")

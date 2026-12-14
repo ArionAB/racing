@@ -44,6 +44,9 @@ OUT = "cappadocia/grota/"
 PERIOD = 4.0          # modulul de perete; unda benzilor se repeta exact la 4 m
 HALF = 2.15           # 2.0 + 0.15 suprapunere pe fiecare parte
 WALL_Y0, WALL_Y1 = -1.0, 5.2
+WALL_TOP = [WALL_Y1]          # mutabil: build_wall(..., y1=) il seteaza
+WALL_Y1_TALL = 11.4           # peretele salilor: doua etaje de tub
+VAULT_DY_HALL = 6.2           # bolta salii = bolta tubului ridicata cu atat
 WALL_BACK = -2.0
 
 LIGHT = SAND_SHADOW   # 2  #955F28 banda deschisa, portocaliu cald
@@ -62,17 +65,24 @@ TIMBER_END = LOG_DARK        # 28
 # Nicio margine nu sta la mai putin de 0.16 m de capetele pieselor (-1.0, 0.0,
 # 4.0, 4.6, 5.2) ca toate coloanele unei piese sa aiba aceleasi randuri.
 BOUNDS = [-0.55, 0.40, 1.15, 2.30, 2.62, 3.35, 4.25, 4.95, 5.85, 6.55,
-          7.15, 7.70, 8.20, 8.65]
+          7.15, 7.70, 8.20, 8.65,
+          # salile (runda 4): peretele inalt (-1..11.4) si bolta salii (baza
+          # 10.8, creasta 15.2). Toate peste 9.15: piesele tubului (bolta pana
+          # la 9.0) raman neschimbate. Niciuna la <0.16 de 10.8 / 11.4 / 15.05.
+          9.35, 10.00, 10.55, 11.75, 12.40, 13.00, 13.55, 14.05, 14.50]
 BAND_SLOTS = [DARK, LIGHT, DARK, LIGHT, ACCENT, DARK, LIGHT, DARK, LIGHT, DARK,
-              LIGHT, DARK, LIGHT, DARK, LIGHT]
+              LIGHT, DARK, LIGHT, DARK, LIGHT,
+              DARK, LIGHT, DARK, LIGHT, DARK, LIGHT, DARK, LIGHT, DARK]
 assert len(BAND_SLOTS) == len(BOUNDS) + 1
 WAVE_A1, WAVE_A2 = 0.10, 0.05      # amplitudine totala ~0.15 m (brief §2)
 WAVE_MAX = WAVE_A1 + WAVE_A2
 # fazele vecine difera putin, ca benzile sa nu se strangă una in alta; banda de
 # accent (marginile 3 si 4) are aceeasi faza sus si jos: o panglica de grosime
 # constanta
-PH1 = [0.0, 0.5, 0.9, 1.3, 1.3, 1.8, 2.3, 2.7, 3.2, 3.6, 4.1, 4.5, 5.0, 5.4]
-PH2 = [1.0, 1.6, 2.1, 2.5, 2.5, 3.1, 3.5, 4.2, 4.6, 5.2, 5.7, 6.1, 0.4, 0.9]
+PH1 = [0.0, 0.5, 0.9, 1.3, 1.3, 1.8, 2.3, 2.7, 3.2, 3.6, 4.1, 4.5, 5.0, 5.4,
+       5.9, 0.3, 0.8, 1.2, 1.7, 2.2, 2.6, 3.1, 3.5]
+PH2 = [1.0, 1.6, 2.1, 2.5, 2.5, 3.1, 3.5, 4.2, 4.6, 5.2, 5.7, 6.1, 0.4, 0.9,
+       1.5, 2.0, 2.6, 3.0, 3.6, 4.1, 4.7, 5.1, 5.8]
 
 
 def wave(k, x):
@@ -108,7 +118,8 @@ def band_pos(x, y):
 # referinta. O valoare per margine, deci aceeasi la orice coloana si la orice
 # modul: continuitatea intre vecini ramane.
 LEDGE = [0.00, 0.10, -0.06, 0.12, 0.12, -0.08, 0.09, -0.05, 0.06, 0.0, 0.0,
-         0.0, 0.0, 0.0]
+         0.0, 0.0, 0.0,
+         0.08, -0.05, 0.10, -0.06, 0.07, 0.0, 0.0, 0.0, 0.0]
 
 
 def ledge_at(x, y):
@@ -247,14 +258,15 @@ def wall_col_z(zmid, x, y):
     banda, mai puternica pe stalp decat in retragere.
     """
     d = zmid - Z_REST
+    top = WALL_TOP[0]           # 5.2 la peretele tubului, 11.4 la cel inalt
     if d >= 0.0:
-        a = 1.0 - smooth((y - 3.5) / (WALL_Y1 - 3.5))
+        a = 1.0 - smooth((y - (top - 1.7)) / 1.7)
     else:
-        a = 1.0 - smooth((y - 3.3) / 1.0)
+        a = 1.0 - smooth((y - (top - 1.9)) / 1.0)
     foot = 0.08 * (1.0 - smooth((y - 0.25) / 0.35))
     mass = max(0.25, min(1.0, d))
     roll = 0.15 * mass * math.sin(math.pi * band_pos(x, y)) \
-        * (1.0 - smooth((y - 4.3) / 0.8))
+        * (1.0 - smooth((y - (top - 0.9)) / 0.8))
     ledge = ledge_at(x, y) * max(0.0, min(1.0, d)) * a
     return Z_REST + d * a + foot + roll + ledge
 
@@ -378,10 +390,11 @@ NICHE_W, NICHE_SILL, NICHE_TOP, NICHE_DEPTH = 1.9, 0.55, 2.7, 1.1
 BAY_ACCENT = {1, 2}
 
 
-def build_wall(name, cols, seed, accent=None):
+def build_wall(name, cols, seed, accent=None, y1=WALL_Y1):
+    WALL_TOP[0] = y1
     b = Builder()
     rand = _lcg(seed)
-    face_slab(b, cols, WALL_Y0, WALL_Y1, wall_col_z, WALL_BACK, rand,
+    face_slab(b, cols, WALL_Y0, y1, wall_col_z, WALL_BACK, rand,
               edge_x=HALF, tuck=TUCK, accent_cols=accent, top_rest=True)
     triangulate(b)
     return b.to_object(name), make_zfun(cols, wall_col_z)
@@ -512,7 +525,20 @@ def vault_s_at_y(tab, y_target):
     return lerp(s[lo], s[hi], t)
 
 
-def build_vault(seed=31):
+def build_vault(seed=31, dy=0.0, name="Cave_Vault_Haunch"):
+    """Bolta tubului; cu `dy` aceeasi bolta ridicata (bolta salii), cu benzile
+    tot pe cota absoluta, deci continuate din peretele inalt."""
+    global VAULT_P, VAULT_EXT
+    saved = (VAULT_P, VAULT_EXT)
+    VAULT_P = [(z, y + dy) for z, y in VAULT_P]
+    VAULT_EXT = (VAULT_EXT[0], VAULT_EXT[1] + dy)
+    try:
+        return _build_vault(seed, name)
+    finally:
+        VAULT_P, VAULT_EXT = saved
+
+
+def _build_vault(seed, name):
     """Jumatate de bolta: fata de jos fatetata, cu benzile pe cota absoluta Y.
 
     Fara nise si fara detaliu fin: generatorul o scaleaza pe Z (semideschideri
@@ -619,7 +645,7 @@ def build_vault(seed=31):
     for f in closing:
         f[b.slot] = DARK
     triangulate(b)
-    return b.to_object("Cave_Vault_Haunch")
+    return b.to_object(name)
 
 
 def build_block(seed=77):
@@ -801,7 +827,9 @@ T_ACCENT = _lin(0.96, 0.76, 0.74)      # rugina (cat RUST fata de LIGHT)
 # Deschisul domina (ca in referinta), mijlociul face trecerea, inchisul e
 # dunga; prima runda (mijlociu peste tot) iesea tulbure.
 BAND_TONES = [T_DARK, T_LIGHT, T_MID, T_LIGHT, T_ACCENT, T_DARK, T_LIGHT, T_MID,
-              T_LIGHT, T_DARK, T_LIGHT, T_MID, T_LIGHT, T_DARK, T_LIGHT]
+              T_LIGHT, T_DARK, T_LIGHT, T_MID, T_LIGHT, T_DARK, T_LIGHT,
+              T_MID, T_LIGHT, T_DARK, T_LIGHT, T_MID, T_LIGHT, T_DARK, T_MID,
+              T_LIGHT]
 assert len(BAND_TONES) == len(BOUNDS) + 1
 BAND_SLOT_SET = (DARK, LIGHT, ACCENT)
 EDGE_TOL = 0.012
@@ -966,6 +994,40 @@ emit(pot, "cave_pot.glb", finish(pot, bevel=0.0, ao=AO_POT, origin="base",
 beam = build_lintel()
 emit(beam, "cave_timber_lintel.glb", finish(beam, bevel=0.03, ao=AO_BEAM,
                                             origin="base", smooth_angle=None))
+
+# --- Salile si gura (runda 4): perete inalt + bolta ridicata ---------------
+# Aceleasi functii, deci aceleasi benzi pe cota absoluta: peretele inalt urca
+# pana la 11.4, bolta salii porneste de la 10.8 (sub el) cu creasta la 15.2.
+wall_t, _ = build_wall("Cave_Wall_Tall_Bay", BAY_COLS, 2201, BAY_ACCENT,
+                       y1=WALL_Y1_TALL)
+emit(wall_t, "cave_wall_tall_bay.glb",
+     finish_facets(wall_t, AO_WALL, cave_grad, seed=21, band_value=BAND_VALUE,
+                   tones=True))
+wall_tn, zf_tn = build_wall("Cave_Wall_Tall_Niche", NICHE_COLS, 2307,
+                            y1=WALL_Y1_TALL)
+cutter_t, z_ref_t, _zb_t = build_niche_cutter(zf_tn)
+boolean_cut(wall_tn, cutter_t)
+
+
+def niche_dark_t(poly):
+    c = poly.center
+    x, y, z = c.x, c.z, -c.y
+    if abs(x) > _r or y < NICHE_SILL - 0.02 or y > NICHE_TOP + 0.02:
+        return 1.0
+    if z > zf_tn(x, y) - 0.04:
+        return 1.0
+    d = max(0.0, min(1.0, (z_ref_t - z) / NICHE_DEPTH))
+    return 0.80 - 0.50 * d
+
+
+emit(wall_tn, "cave_wall_tall_niche.glb",
+     finish_facets(wall_tn, AO_WALL, cave_grad, seed=23, extra=niche_dark_t,
+                   band_value=BAND_VALUE, tones=True))
+WALL_TOP[0] = WALL_Y1
+vault_h = build_vault(seed=37, dy=VAULT_DY_HALL, name="Cave_Vault_Hall")
+emit(vault_h, "cave_vault_hall.glb",
+     finish_facets(vault_h, AO_WALL, cave_grad, seed=29, band_value=BAND_VALUE,
+                   tones=True))
 
 print()
 for (fname, tris, kb, ax, ay, az, lo, hi) in results:

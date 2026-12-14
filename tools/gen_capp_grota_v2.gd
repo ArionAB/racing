@@ -88,7 +88,61 @@ const RES := {
 	"boulder_c": "res://assets/models/cappadocia/grota/cave_boulder_c.glb",
 	"pot": "res://assets/models/cappadocia/grota/cave_pot.glb",
 	"lintel": "res://assets/models/cappadocia/grota/cave_timber_lintel.glb",
+	"tall_bay": "res://assets/models/cappadocia/grota/cave_wall_tall_bay.glb",
+	"tall_niche": "res://assets/models/cappadocia/grota/cave_wall_tall_niche.glb",
+	"vault_hall": "res://assets/models/cappadocia/grota/cave_vault_hall.glb",
 }
+
+## Runda 4 (14 dec 2026, cererea dezvoltatorului: „pune si in partile din grota
+## unde lipseste"): gura, salile si ocolul, pe linia peretilor VECHI masurata de
+## `measure_capp_grota_lines.gd` (`_capp_grota_v2_lines.json`): varful stalpilor
+## noi sta unde era fata peretelui vechi, deci spatiul de condus ramane acelasi.
+##   kind "tube": peretele de 5.2 m + bolta tubului (creasta 9.0);
+##   kind "hall": peretele inalt (11.4) + bolta salii (creasta 15.2), sub
+##                tavanele vechi (16-19 m), peste coloane si arcade.
+## `drop`: prefixele pieselor vechi scoase DOAR unde un modul nou le acopera
+## (pe aceeasi parte, in dreptul lui, la/in spatele fetei); grohotisul de pe
+## acostament se scoate pe toata lungimea acoperita. Ce sta in goluri (intrarea
+## ocolului, iesirea afara) ramane, ca sa nu se deschida gauri in munte.
+## `keep_clear`: piese de care modulele nu se apropie (portalul gurii).
+const LINES := "res://tools/_capp_grota_v2_lines.json"
+const DROP_OUT := "res://tools/_capp_grota_v2_drop.txt"
+const ZONES2 := [
+	# head: primele esantioane raman vechi — fatada gurii, vazuta de afara,
+	# e facuta din lespezile vechi; fara ele tubul nou statea in camp ca o
+	# teava (captura 0.652).
+	# head_drop: in fatada pastrata se scot totusi poala si grohotisul de jos:
+	# fara continuarea lor (scoasa de modulele noi) capatul poalei din exteriorul
+	# virajului statea in fata masinilor (ProbeRace, 20 de ture intai: 2
+	# ejectari in `poalagura_799`, pe main 0).
+	{"group": "F1_Gura", "kind": "tube", "win": 2, "head": 4,
+		"head_drop": ["poalagura", "grohotisgura"],
+		"drop": ["peretegura", "poalagura", "grohotisgura", "firidaGura", "nisaGura",
+			"lumanareGura"],
+		# doar portalul (arcada + tocul + intrarea); coloanele si soclurile
+		# raman in fata peretelui nou, ca in sali
+		"keep_clear": ["gura", "arcgura", "tocGura"]},
+	{"group": "F2_Sala1", "kind": "hall", "win": 2,
+		"drop": ["peretes1", "grohotiss1", "alcovas1"], "keep_clear": []},
+	{"group": "F4_Sala2", "kind": "hall", "win": 2,
+		"drop": ["peretes2", "grohotiss2", "nisas2", "nisalums2", "alcovas2"],
+		"keep_clear": []},
+	{"group": "F5_Ocol", "kind": "tube", "win": 1,
+		"drop": ["pereteocol", "grohotisocol"], "keep_clear": ["usapinch"]},
+]
+## Linia masurata e valida intre atat (altfel e gol: intersectie, iesire).
+const LINE_MIN: float = 5.0
+const LINE_MAX: float = 14.5
+## Raza in jurul pieselor `keep_clear` in care nu se pune modul.
+const KEEP_CLEAR_R: float = 3.0
+## Grohotisul (lespezi turtite pe acostament) are prefixul asta.
+const DEBRIS := "grohotis"
+## Decorul mic care, ramas in spatele fetei noi, s-ar vedea prin piatra.
+const HIDE_IF_INSIDE := ["lumanare", "sfesnic"]
+
+
+func zones_seed(g: String) -> int:
+	return absi(hash(g)) % 97 + 3
 
 
 func _hash(a: int, b: int, c: int) -> float:
@@ -126,6 +180,26 @@ func _ready() -> void:
 			slots.append((ch as Node3D).global_position)
 		if (nm.begins_with("torta") or nm.begins_with("foc")) and ch is Node3D:
 			torches.append(ch as Node3D)
+
+	var emit_g := func(group: String, nm: String, key: String, pos: Vector3,
+			basis: Basis, col: String) -> void:
+		lines.append('[node name="%s" parent="DecorManual/%s" instance=ExtResource("g2_%s")]'
+			% [nm, group, key])
+		lines.append("transform = Transform3D(%.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.4f, %.4f, %.4f)" % [
+			basis.x.x, basis.y.x, basis.z.x, basis.x.y, basis.y.y, basis.z.y,
+			basis.x.z, basis.y.z, basis.z.z, pos.x, pos.y, pos.z])
+		if col != "":
+			lines.append('metadata/coliziune = "%s"' % col)
+		lines.append("")
+	var emit_body_g := func(group: String, nm: String, pos: Vector3, basis: Basis) -> void:
+		lines.append('[node name="%s" type="StaticBody3D" parent="DecorManual/%s"]' % [nm, group])
+		lines.append("transform = Transform3D(%.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.5f, %.4f, %.4f, %.4f)" % [
+			basis.x.x, basis.y.x, basis.z.x, basis.x.y, basis.y.y, basis.z.y,
+			basis.x.z, basis.y.z, basis.z.z, pos.x, pos.y, pos.z])
+		lines.append("")
+		lines.append('[node name="g2forma" type="CollisionShape3D" parent="DecorManual/%s/%s"]' % [group, nm])
+		lines.append('shape = SubResource("g2_zid")')
+		lines.append("")
 
 	var emit := func(nm: String, key: String, pos: Vector3, basis: Basis,
 			col: String = "") -> void:
@@ -363,7 +437,269 @@ func _ready() -> void:
 			var c: Vector3 = d["c"]
 			var dir := Vector3(tp.x - c.x, 0.0, tp.z - c.z).normalized()
 			var np := Vector3(c.x, tp.y, c.z) + dir * (face - TORCH_MIN_GAP)
-			moves.append("%s %.4f %.4f %.4f" % [t.name, np.x, np.y, np.z])
+			moves.append("%s %s %.4f %.4f %.4f" % [GROUP, t.name, np.x, np.y, np.z])
+
+	# --- Runda 4: gura, salile, ocolul -------------------------------------
+	var drops := PackedStringArray()
+	var lj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LINES))
+	var zone_mods := 0
+	for z: Dictionary in ZONES2:
+		var zg: String = z["group"]
+		var zl: Dictionary = lj[zg]
+		var ri: int = int(zl["route"])
+		var rr = track.routes[ri]
+		var zn: int = int(zl["n"])
+		var zi0: int = int(zl["i0"])
+		var hall: bool = z["kind"] == "hall"
+		var zdm := track.get_node("DecorManual/" + zg)
+		var zframe := func(i: int) -> Dictionary:
+			var ii := clampi(i, 0, rr.baked.size() - 1)
+			var c: Vector3 = rr.baked[ii]
+			var fw: Vector3 = (rr.baked[mini(ii + 1, rr.baked.size() - 1)]
+				- rr.baked[maxi(ii - 1, 0)])
+			fw.y = 0.0
+			fw = fw.normalized()
+			var hw: float = float(rr.half_width) if ri > 0 else track.width_at(float(ii) / float(zn))
+			return {"c": c, "fw": fw, "side": Vector3(fw.z, 0.0, -fw.x), "hw": hw}
+		# Piesele de care nu ne apropiem.
+		var clear_pts: Array[Vector3] = []
+		for ch in zdm.get_children():
+			if not ch is Node3D:
+				continue
+			var nm := String(ch.name)
+			for kp: String in z["keep_clear"]:
+				if nm.begins_with(kp):
+					clear_pts.append((ch as Node3D).global_position)
+		# Alte rute (coridorul lor ramane liber), ca la F3.
+		var zother: Array = []
+		for k in track.routes.size():
+			if k != ri:
+				zother.append(track.routes[k])
+		var in_other := func(pts_test: Array) -> bool:
+			for orr in zother:
+				var lim: float = float(orr.half_width) + ROUTE_CLEAR
+				for q: Vector3 in orr.baked:
+					for pt: Vector3 in pts_test:
+						if Vector2(q.x - pt.x, q.z - pt.z).length() < lim:
+							return true
+			return false
+		var covered := {}       # "sgn:i" -> fata (distanta varfurilor de la ax)
+		for sgn: float in [-1.0, 1.0]:
+			var raw: Array = (zl["sides"][str(int(sgn))] as Array).duplicate()
+			var m := raw.size()
+			for k in mini(int(z.get("head", 0)), m):
+				raw[k] = -1.0
+			var win: int = int(z["win"])
+			# Mediana pe fereastra (lespezile vechi erau decalate), apoi medie.
+			var med: Array = []
+			for k in m:
+				var v := float(raw[k])
+				if v < LINE_MIN or v > LINE_MAX:
+					med.append(-1.0)
+					continue
+				var vals: Array[float] = []
+				for q in range(maxi(0, k - win), mini(m, k + win + 1)):
+					var u := float(raw[q])
+					if u >= LINE_MIN and u <= LINE_MAX:
+						vals.append(u)
+				vals.sort()
+				med.append(vals[vals.size() / 2])
+			var dline: Array = []
+			for k in m:
+				if float(med[k]) < 0.0:
+					dline.append(-1.0)
+					continue
+				var acc := 0.0
+				var cnt := 0
+				for q in range(maxi(0, k - 1), mini(m, k + 2)):
+					if float(med[q]) > 0.0:
+						acc += float(med[q])
+						cnt += 1
+				dline.append(acc / float(cnt))
+			# Rulari continue de esantioane valide -> cate un sir de module.
+			var k0 := 0
+			while k0 < m:
+				if float(dline[k0]) < 0.0:
+					k0 += 1
+					continue
+				var k1 := k0
+				while k1 + 1 < m and float(dline[k1 + 1]) > 0.0:
+					k1 += 1
+				var pts: Array[Vector3] = []
+				var frs: Array[Dictionary] = []
+				var cum: Array[float] = []
+				for k in range(k0, k1 + 1):
+					var d0: Dictionary = zframe.call(zi0 + k)
+					d0["face"] = float(dline[k])
+					d0["k"] = k
+					var p0: Vector3 = (d0["c"] as Vector3) \
+						+ (d0["side"] as Vector3) * (float(dline[k]) + FACE_BULGE) * sgn
+					if not pts.is_empty():
+						var q: Vector3 = pts[pts.size() - 1]
+						cum.append(cum[cum.size() - 1] + Vector2(p0.x - q.x, p0.z - q.z).length())
+					else:
+						cum.append(0.0)
+					pts.append(p0)
+					frs.append(d0)
+				var run0 := k0
+				k0 = k1 + 1
+				if pts.size() < 2:
+					continue
+				var total: float = cum[cum.size() - 1]
+				var nb := maxi(1, int(round(total / BAY_LEN)))
+				var step := total / float(nb)
+				var seg := 0
+				var last_niche := -10
+				for kb in nb:
+					var sv := step * (float(kb) + 0.5)
+					while seg < cum.size() - 2 and cum[seg + 1] < sv:
+						seg += 1
+					var t := clampf((sv - cum[seg]) / maxf(cum[seg + 1] - cum[seg], 1e-4), 0.0, 1.0)
+					var p: Vector3 = pts[seg].lerp(pts[seg + 1], t)
+					var tang: Vector3 = pts[seg + 1] - pts[seg]
+					tang.y = 0.0
+					var fwv: Vector3 = tang.normalized()
+					var sidev := Vector3(fwv.z, 0.0, -fwv.x)
+					var face: float = lerpf(float(frs[seg]["face"]), float(frs[seg + 1]["face"]), t)
+					var hw: float = lerpf(float(frs[seg]["hw"]), float(frs[seg + 1]["hw"]), t)
+					var foot: float = face + FACE_BULGE
+					var bidx := 1000 * zones_seed(zg) + int(sgn) * 300 + kb + k0 * 7
+					var near := false
+					for cp: Vector3 in clear_pts:
+						if Vector2(cp.x - p.x, cp.z - p.z).length() < KEEP_CLEAR_R:
+							near = true
+					if near:
+						continue
+					var tow: Vector3 = -sidev * sgn
+					if in_other.call([p, p + fwv * 2.15, p - fwv * 2.15, p + tow * FACE_BULGE]):
+						continue
+					var zf: Vector3 = -sidev * sgn
+					var xf: Vector3 = fwv * sgn
+					var jit := (_hash(bidx, int(sgn), 1) - 0.5) * deg_to_rad(6.0)
+					var b := Basis(xf, Vector3.UP, zf).rotated(Vector3.UP, jit)
+					var niche := kb - last_niche >= 2 \
+						and _hash(bidx, int(sgn), 2) < 1.0 / float(NICHE_EVERY)
+					if niche:
+						last_niche = kb
+					zone_mods += 1
+					var tag := "%d" % zone_mods
+					var wkey := ("tall_niche" if niche else "tall_bay") if hall \
+						else ("niche" if niche else "bay")
+					emit_g.call(zg, "g2perete_" + tag, wkey, p, b, "none")
+					emit_body_g.call(zg, "g2zid_" + tag,
+						p + zf * (FACE_BULGE - ZID_SIZE.z * 0.5)
+						+ Vector3.UP * (ZID_SIZE.y * 0.5 - 1.0), Basis(xf, Vector3.UP, zf))
+					# La intrarea in tub (dupa fatada veche pastrata) capatul primei
+					# cutii sta in calea traficului: deflector rotit spre exterior, ca
+					# la gura F3 (ProbeRace: o ejectare la 0.657 cu 39 m/s).
+					if kb == 0 and int(z.get("head", 0)) > 0 and run0 == int(z["head"]):
+						var up_end: Vector3 = p - fwv * (BAY_LEN * 0.5)
+						var ddir: Vector3 = (-fwv * cos(DEFLECT_ANGLE) - zf * sin(DEFLECT_ANGLE)).normalized()
+						var dn: Vector3 = ddir.cross(Vector3.UP)
+						var dx := ddir
+						if dn.dot(zf) < 0.0:
+							dx = -ddir
+							dn = dx.cross(Vector3.UP)
+						emit_body_g.call(zg, "g2zid_gura_" + tag,
+							up_end + ddir * (ZID_SIZE.x * 0.5 - 0.3) + dn * (FACE_BULGE - ZID_SIZE.z * 0.5)
+							+ Vector3.UP * (ZID_SIZE.y * 0.5 - 1.0), Basis(dx, Vector3.UP, dn))
+					var vb := Basis(b.x, b.y, b.z * (foot / VAULT_REF_SPAN))
+					emit_g.call(zg, "g2bolta_" + tag, "vault_hall" if hall else "vault", p, vb, "none")
+					if niche:
+						emit_g.call(zg, "g2ulcior_" + tag, "pot",
+							p + b.y * NICHE_SILL_Y + b.z * NICHE_SILL_Z,
+							Basis(Vector3.UP, _hash(bidx, int(sgn), 3) * TAU), "none")
+					# Bolovani pe acostament, intre fata si marginea drumului.
+					var avail := foot - hw
+					var nbo := 1 + int(_hash(bidx, int(sgn), 4) * 2.99)
+					for kk in nbo:
+						var hk := _hash(bidx * 7 + kk, int(sgn), 5)
+						var hz := _hash(bidx * 7 + kk, int(sgn), 6)
+						var key := "boulder_c" if kk == 0 else ("boulder_b" if hk > 0.5 else "boulder_a")
+						var rad := {"boulder_a": 0.25, "boulder_b": 0.45, "boulder_c": 0.65}[key] as float
+						var zmax := avail - 0.5 - rad
+						if zmax < 0.45 + rad * 0.5:
+							continue
+						var zz := 0.45 + rad * 0.6 + (zmax - 0.45 - rad * 0.6) * hz if kk > 0 \
+							else 0.45 + rad * 0.5
+						var bp: Vector3 = p + b.x * ((hk - 0.5) * (BAY_LEN - 0.8)) + b.z * zz
+						var bb := Basis(Vector3.UP, _hash(bidx, kk, 7) * TAU) \
+							.scaled(Vector3.ONE * (0.85 + 0.3 * _hash(bidx, kk, 8)))
+						emit_g.call(zg, "g2bolovan_%s_%d" % [tag, kk], key, bp, bb, "none")
+					# Ce acopera modulul: esantioanele de linie la <= 2.6 m de el.
+					for fr: Dictionary in frs:
+						var fp: Vector3 = (fr["c"] as Vector3) \
+							+ (fr["side"] as Vector3) * (float(fr["face"]) + FACE_BULGE) * sgn
+						if Vector2(fp.x - p.x, fp.z - p.z).length() <= 2.6:
+							covered["%d:%d" % [int(sgn), zi0 + int(fr["k"])]] = float(fr["face"])
+		# Piesele vechi: scoase doar unde sunt acoperite. Grohotisul oriunde
+		# pe portiunea acoperita; restul doar la/in spatele fetei (-1 m).
+		var before := drops.size()
+		for ch in zdm.get_children():
+			if not ch is Node3D:
+				continue
+			var nm := String(ch.name)
+			if nm.ends_with("_col") or nm.ends_with("_bump"):
+				continue
+			var droppable := false
+			for dp: String in z["drop"]:
+				if nm.begins_with(dp):
+					droppable = true
+			var hide_inside := false
+			for hp: String in HIDE_IF_INSIDE:
+				if nm.begins_with(hp):
+					hide_inside = true
+			var torch := nm.begins_with("torta") or nm.begins_with("foc") \
+				or nm.begins_with("flacara")
+			if not (droppable or hide_inside or torch):
+				continue
+			var gp := (ch as Node3D).global_position
+			var bi := -1
+			var bd := INF
+			for i in range(maxi(0, zi0 - 3), mini(rr.baked.size(), zi0 + (zl["ceil"] as Array).size() + 3)):
+				var dd := Vector2(rr.baked[i].x - gp.x, rr.baked[i].z - gp.z).length()
+				if dd < bd:
+					bd = dd
+					bi = i
+			# Piesa e mai aproape de alta ruta: nu e a zonei asteia.
+			var other_closer := false
+			for orr in zother:
+				for q: Vector3 in orr.baked:
+					if Vector2(q.x - gp.x, q.z - gp.z).length() < bd - 0.5:
+						other_closer = true
+						break
+			if other_closer or bi < 0:
+				continue
+			var fd: Dictionary = zframe.call(bi)
+			var lat: float = (gp - (fd["c"] as Vector3)).dot(fd["side"] as Vector3)
+			var sg := 1 if lat >= 0.0 else -1
+			var key2 := "%d:%d" % [sg, bi]
+			var in_head := bi - zi0 < int(z.get("head", 0)) + 1
+			var head_drop := false
+			for hp2: String in z.get("head_drop", []):
+				if nm.begins_with(hp2):
+					head_drop = true
+			if in_head and head_drop:
+				drops.append("%s %s" % [zg, nm])
+				continue
+			if not covered.has(key2):
+				continue
+			var face2: float = covered[key2]
+			if torch:
+				if absf(lat) > face2 - TORCH_MIN_GAP:
+					var c2: Vector3 = fd["c"]
+					var dir := Vector3(gp.x - c2.x, 0.0, gp.z - c2.z).normalized()
+					var np := Vector3(c2.x, gp.y, c2.z) + dir * (face2 - TORCH_MIN_GAP)
+					moves.append("%s %s %.4f %.4f %.4f" % [zg, nm, np.x, np.y, np.z])
+				continue
+			if (droppable and (nm.begins_with(DEBRIS) or absf(lat) >= face2 - 1.0)) \
+					or (hide_inside and absf(lat) > face2 - 0.3):
+				drops.append("%s %s" % [zg, nm])
+		print("  %s: %d piese vechi scoase" % [zg, drops.size() - before])
+
+	var fd2 := FileAccess.open(DROP_OUT, FileAccess.WRITE)
+	fd2.store_string("\n".join(drops))
+	fd2.close()
 
 	var fa := FileAccess.open(OUT, FileAccess.WRITE)
 	fa.store_string("\n".join(lines))
@@ -371,5 +707,6 @@ func _ready() -> void:
 	var fm := FileAccess.open("res://tools/_capp_grota_v2_moves.txt", FileAccess.WRITE)
 	fm.store_string("\n".join(moves))
 	fm.close()
-	print("grota v2: %d module, %d torte mutate -> %s" % [counter, moves.size(), OUT])
+	print("grota v2: F3 %d module, zone %d module, %d torte mutate, %d scoase -> %s"
+		% [counter, zone_mods, moves.size(), drops.size(), OUT])
 	get_tree().quit()

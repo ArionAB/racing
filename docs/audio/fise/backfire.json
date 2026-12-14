@@ -1,0 +1,23 @@
+{
+	"id": "backfire",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:05+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One single exhaust backfire pop from a race car lifting off the throttle, a short sharp crackle, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "backfire.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "07942a71e1dde4cf05ccf4169fa293b70a5ff525c7fc094cc64e13e1840029bf",
+	"octeti": 13208,
+	"varf_db": -1.1
+}

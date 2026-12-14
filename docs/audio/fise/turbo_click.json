@@ -1,0 +1,23 @@
+{
+	"id": "turbo_click",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:20+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One short solenoid valve click followed by a tiny hiss of gas, a nitrous valve opening on a race car, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "turbo_click.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "47bf71306ba32bb39cab645b64809de8dc955002a14f5ac34acf74daa05aa5d5",
+	"octeti": 13208,
+	"varf_db": -6.9
+}

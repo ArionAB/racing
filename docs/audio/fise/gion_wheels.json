@@ -1,0 +1,23 @@
+{
+	"id": "gion_wheels",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:48:19+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "The huge wooden wheels of a heavy festival float creaking and groaning as it rolls slowly over stone, continuous, constant speed, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "gion_wheels.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "b4fd044448d8c7f4c64bd8c0781678df166f73e2b0596f7cd45943ef83aefb5e",
+	"octeti": 121669,
+	"varf_db": -9.8
+}

@@ -1,0 +1,24 @@
+{
+	"id": "lap_chime",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:49:57+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Lap completed signal from a modern arcade racing game, a bright quick two note ascending chime, polished and clean, short, no voices.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "11",
+	"pentru": "mut:cursa_tur",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "5fbb9db973644dd5fb3a6e15fde4a6e55dacb156d5134b06cbe119ea45952127",
+	"octeti": 25747,
+	"varf_db": -0.9
+}

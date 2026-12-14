@@ -1,0 +1,23 @@
+{
+	"id": "turbo_whoosh",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:00+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Nitrous boost burning on a race car, continuous powerful jet-like hissing roar with a bright flame rush, constant level, no engine, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 5.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "turbo_whoosh.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "e380f5d0cbe366ebd5029fa76a7e9c998d58fe32962f9d31fb37a86f65276c1e",
+	"octeti": 121669,
+	"varf_db": -4.4
+}

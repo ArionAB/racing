@@ -1,0 +1,24 @@
+{
+	"id": "amb_monument_valley",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:25+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Wide open desert ambience, steady dry wind over sandstone cliffs, faint hiss of blowing dust, calm and spacious, constant level, no voices, no music, seamless loop.",
+		"duration_seconds": 22.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "242",
+	"pentru": "mut:amb_monument_valley",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "9ffb7aa4d03fc58e75dd00f8b896cc999de32a7e885f117626e6c5920b8e9798",
+	"octeti": 529806,
+	"varf_db": -20.5
+}

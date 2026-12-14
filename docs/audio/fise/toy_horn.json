@@ -1,0 +1,23 @@
+{
+	"id": "toy_horn",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:26:19+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One short beep of a small car horn, a single quick friendly honk, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.6,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "toy_horn.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "b3e44a04ad7ae176488b0287cef35fd255da503dad073fa5d2f2f01b1830c11f",
+	"octeti": 15716,
+	"varf_db": -1.3
+}

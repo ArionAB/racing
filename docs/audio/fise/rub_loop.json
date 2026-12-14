@@ -1,0 +1,23 @@
+{
+	"id": "rub_car",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:24:59+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Two race cars rubbing door to door while moving, continuous scraping and rattling of body panels pressed together, even and constant, no engine, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "rub_loop.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "674c830c36267122f697fb89852318a88f653f97cc0dbc819460f649720d9e6c",
+	"octeti": 97845,
+	"varf_db": -7.3
+}

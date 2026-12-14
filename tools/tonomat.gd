@@ -37,11 +37,20 @@ const VERDICTS_SOUND: Array = [["pastrez", "1  PASTREZ"], ["inlocuiesc", "2  INL
 const VERDICTS_MUTE: Array = [["vreau", "1  VREAU SUNET"], ["las_mut", "2  LAS MUT"]]
 const VERDICTS_CANDIDATE: Array = [["ales", "1  IL ALEG"], ["respins", "2  RESPINS"]]
 const CANDIDATES_DEFAULT := "D:/GameDev/audio_candidati"
+## Cat dureaza un sens al baleiajului de inaltime (s).
+const SWEEP_S := 4.0
 const MARKS: Dictionary = {"": "[   ]", "pastrez": "[ok ]", "inlocuiesc": "[ X ]",
 	"reglat": "[ ~ ]", "vreau": "[ + ]", "las_mut": "[ - ]", "ales": "[>>>]", "respins": "[no ]"}
 const VERDICT_NAMES: Dictionary = {"pastrez": "PASTREZ", "inlocuiesc": "INLOCUIESC",
 	"reglat": "DE REGLAT", "vreau": "VREAU SUNET", "las_mut": "LAS MUT", "ales": "IL ALEG",
 	"respins": "RESPINS"}
+## Sursa sunetelor VECHI (sintetizate din cod). Dezvoltatorul le inlocuieste pe toate cu sunete
+## generate (13 dec 2026), deci tonomatul arata la fiecare cat de departe e inlocuirea.
+const OLD_SOURCE := "tools/generate_sfx"
+const STATE_TAGS: Dictionary = {"ai": "ELEVENLABS", "ales": "VECHI -> AI ales",
+	"neales": "VECHI -> AI de ales", "fara": "VECHI -> fara candidat"}
+const STATE_COLORS: Dictionary = {"ai": Color(0.55, 0.95, 0.6), "ales": Color(0.6, 0.85, 1.0),
+	"neales": Color(1.0, 0.85, 0.45), "fara": Color(0.62, 0.62, 0.66)}
 const VOICES: int = 8
 
 var _categories: Array = []
@@ -55,8 +64,13 @@ var _player: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
 ## Creste la fiecare Stop: secventele in curs se opresc singure cand il vad schimbat.
 var _gen: int = 0
+## Baleiajul in curs (vezi `_play_sweep`) si ultimul nivel la care a fost ascultat un candidat.
+var _sweep: Tween
+var _last_level: int = 1
 ## Streamurile candidatilor, incarcate de pe disc la prima ascultare (cale -> AudioStream).
 var _candidate_streams: Dictionary = {}
+## Candidatii fiecarui sunet sau loc mut: cheia randului -> indici in `_rows`.
+var _cands_for: Dictionary = {}
 
 var _list: ItemList
 var _cat_filter: OptionButton
@@ -76,6 +90,8 @@ var _status: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Butoanele tonomatului nu clicaie: aici se asculta altceva.
+	AudioManager.ui.enabled = false
 	_player = AudioStreamPlayer.new()
 	add_child(_player)
 	for i in VOICES:
@@ -121,6 +137,12 @@ func _capture(path: String) -> void:
 		_rows.size(), _player.playing, _title.text, _player.volume_db, _player.pitch_scale,
 		_player.bus, wav.loop_end if wav != null else -1,
 		roundi(wav.get_length() * wav.mix_rate) if wav != null else -1])
+	if OS.get_cmdline_user_args().has("--baleiaj"):
+		_play_sweep()
+		await get_tree().create_timer(1.0).timeout
+		print("CAPTURA: baleiaj dupa 1 s: canta %s, inaltime %.2f, %.1f dB, bucla %s" % [
+			_player.playing, _player.pitch_scale, _player.volume_db,
+			(_player.stream as AudioStreamMP3).loop if _player.stream is AudioStreamMP3 else false])
 	# dus-intors pe verdict: scris pe disc, citit inapoi, sters
 	var key := String(_rows[_current]["key"])
 	var before := _verdict_of(_rows[_current])
@@ -173,9 +195,10 @@ func _load_candidates() -> void:
 	var ids := DirAccess.get_directories_at(root)
 	ids.sort()
 	for id_dir in ids:
-		var files := DirAccess.get_files_at(root.path_join(id_dir))
-		files.sort()
-		for f in files:
+		var files: Array = Array(DirAccess.get_files_at(root.path_join(id_dir)))
+		# ordine naturala: v2 inaintea lui v10
+		files.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+		for f: String in files:
 			if not (f.get_extension().to_lower() in ["mp3", "wav", "ogg"]):
 				continue
 			var path := root.path_join(id_dir).path_join(f)
@@ -188,6 +211,44 @@ func _load_candidates() -> void:
 			_rows.append({"key": "candidat:%s/%s" % [id_dir, f], "tip": "candidat",
 				"cat": "candidati", "nume": f.get_basename(), "piste": [],
 				"data": {"cale": path, "id": String(id_dir), "fisa": sheet}})
+			# ce inlocuieste: fisierele din `pentru` (sau un loc mut), altfel sunetul cu numele id-ului
+			var targets: PackedStringArray = []
+			for part in String(sheet.get("pentru", "")).split(",", false):
+				targets.append(part.strip_edges())
+			if targets.is_empty():
+				targets.append(String(id_dir) + ".wav")
+			for t in targets:
+				if not _cands_for.has(t):
+					_cands_for[t] = []
+				(_cands_for[t] as Array).append(_rows.size() - 1)
+
+
+## Unde a ajuns inlocuirea unui sunet sau umplerea unui loc mut: "ai" = fisierul din joc vine deja
+## din ElevenLabs, "ales" = are un candidat ales, "neales" = are candidati dar niciunul ales,
+## "fara" = n-are niciun candidat.
+func _replacement_state(row: Dictionary) -> String:
+	var d: Dictionary = row["data"]
+	if String(row["tip"]) == "sunet" and not String(d["sursa"]).begins_with(OLD_SOURCE):
+		return "ai"
+	var cands: Array = _cands_for.get(String(row["key"]), [])
+	if cands.is_empty():
+		return "fara"
+	for i: int in cands:
+		if _verdict_of(_rows[i]) == "ales":
+			return "ales"
+	return "neales"
+
+
+## Candidatii unui sunet, pe scurt: cei alesi pe nume, altfel cati sunt.
+func _replacement_text(row: Dictionary) -> String:
+	var cands: Array = _cands_for.get(String(row["key"]), [])
+	var chosen: PackedStringArray = []
+	for i: int in cands:
+		if _verdict_of(_rows[i]) == "ales":
+			chosen.append(String(_rows[i]["nume"]))
+	if not chosen.is_empty():
+		return "AI ales: " + ", ".join(chosen)
+	return "niciun candidat AI" if cands.is_empty() else "%d candidati AI, niciunul ales" % cands.size()
 
 
 func _candidate_stream(path: String) -> AudioStream:
@@ -217,10 +278,11 @@ func _load_triere() -> void:
 func _save_triere() -> void:
 	var path_abs := ProjectSettings.globalize_path(TRIERE_PATH)
 	DirAccess.make_dir_recursive_absolute(path_abs.get_base_dir())
+	# Se pastreaza si cheile fara rand in sesiunea asta: verdictul pe un candidat nu are voie sa
+	# dispara fiindca tonomatul a fost deschis o data fara folderul candidatilor.
 	var kept: Dictionary = {}
-	for row in _rows:
-		var key := String(row["key"])
-		var e: Dictionary = _triere.get(key, {})
+	for key: String in _triere:
+		var e: Dictionary = _triere[key]
 		if String(e.get("verdict", "")) != "" or String(e.get("nota", "")) != "":
 			kept[key] = {"verdict": String(e.get("verdict", "")), "nota": String(e.get("nota", ""))}
 	var out := {
@@ -297,7 +359,9 @@ func _build_ui() -> void:
 	_verdict_filter = OptionButton.new()
 	for pair: Array in [["", "Orice verdict"], ["-", "Netriate"], ["pastrez", "PASTREZ"],
 			["inlocuiesc", "INLOCUIESC"], ["reglat", "DE REGLAT"], ["vreau", "VREAU SUNET"],
-			["las_mut", "LAS MUT"], ["ales", "IL ALEG"], ["respins", "RESPINS"]]:
+			["las_mut", "LAS MUT"], ["ales", "IL ALEG"], ["respins", "RESPINS"],
+			["~fara", "VECHI: fara candidat AI"], ["~neales", "VECHI: AI de ales"],
+			["~ales", "VECHI: AI ales"], ["~ai", "Deja din ElevenLabs"]]:
 		_verdict_filter.add_item(String(pair[1]))
 		_verdict_filter.set_item_metadata(_verdict_filter.item_count - 1, String(pair[0]))
 	_verdict_filter.item_selected.connect(_on_filter)
@@ -387,6 +451,10 @@ func _row_label(row: Dictionary) -> String:
 		if snd != null:
 			text += "   %.2f s%s" % [snd.get_length(),
 				"  (bucla)" if bool((row["data"] as Dictionary)["bucla"]) else ""]
+		text += "    %s" % STATE_TAGS[_replacement_state(row)]
+	elif String(row["tip"]) == "mut":
+		if _cands_for.has(String(row["key"])):
+			text += "    -> %s" % _replacement_text(row)
 	elif String(row["tip"]) == "candidat":
 		text = "%s  AI: %s" % [MARKS.get(_verdict_of(row), "[   ]"), row["nume"]]
 	return text
@@ -405,28 +473,30 @@ func _refill() -> void:
 		if track != "" and not (row["piste"] as Array).has(track):
 			continue
 		var v := _verdict_of(row)
-		if (verdict == "-" and v != "") or (verdict != "" and verdict != "-" and v != verdict):
+		if verdict.begins_with("~"):
+			# filtrele de stare: cat de departe e inlocuirea sunetelor vechi
+			if String(row["tip"]) != "sunet" or _replacement_state(row) != verdict.trim_prefix("~"):
+				continue
+		elif (verdict == "-" and v != "") or (verdict != "" and verdict != "-" and v != verdict):
 			continue
 		_shown.append(i)
 		_list.add_item(_row_label(row))
+		if String(row["tip"]) == "sunet":
+			_list.set_item_custom_fg_color(_list.item_count - 1, STATE_COLORS[_replacement_state(row)])
 	_update_progress()
 
 
+## Numaratoarea de sus: cate din sunetele jocului vin deja din ElevenLabs si unde stau celelalte.
 func _update_progress() -> void:
-	var done := 0
-	var replace := 0
+	var counts := {"ai": 0, "ales": 0, "neales": 0, "fara": 0}
 	var total := 0
 	for row in _rows:
 		if String(row["tip"]) != "sunet":
 			continue
 		total += 1
-		var v := _verdict_of(row)
-		if v != "":
-			done += 1
-		if v == "inlocuiesc":
-			replace += 1
-	_progress.text = "Triate %d din %d sunete · de inlocuit %d · in lista %d" % [
-		done, total, replace, _shown.size()]
+		counts[_replacement_state(row)] += 1
+	_progress.text = "%d sunete: din ElevenLabs %d · vechi cu AI ales %d · cu AI de ales %d · fara candidat %d · in lista %d" % [
+		total, counts["ai"], counts["ales"], counts["neales"], counts["fara"], _shown.size()]
 
 
 func _on_filter(_i: int) -> void:
@@ -469,7 +539,9 @@ func _show(row_index: int) -> void:
 			"BUCLA (se opreste cu Stop)" if bool(d["bucla"]) else "o data",
 			d["bus"], _range_text(db), _range_text(pitch),
 			"nicio pista" if tracks.is_empty() else ", ".join(PackedStringArray(tracks))]
-		_code.text = "Cod: %s      Generat de: %s · %s" % [d["cod"], d["sursa"], d["licenta"]]
+		_code.text = "%s  ·  %s\nCod: %s      Generat de: %s · %s" % [
+			"DIN ELEVENLABS" if _replacement_state(row) == "ai" else "SUNET VECHI, sintetizat din cod",
+			_replacement_text(row), d["cod"], d["sursa"], d["licenta"]]
 		_button("B  Brut (fisierul)", _play_raw, _play_box)
 		for i in LEVELS.size():
 			_button("%s  Ca in joc: %s" % ["ZXC"[i], String((LEVELS[i] as Array)[0]).to_lower()],
@@ -494,9 +566,19 @@ func _show(row_index: int) -> void:
 			sheet.get("plan", "?"), String(sheet.get("data", "?")).left(10)]
 		_where.text = String(request.get("text", request.get("prompt", "(candidatul n-are fisa)")))
 		_code.text = String(d["cale"])
-		_button("Enter  Asculta candidatul", _play_level.bind(1), _play_box)
-		if _current_file_for(String(d["id"])) != "":
-			_button("B  Asculta ce e acum in joc", _play_raw, _play_box)
+		var target := _target_of(d)
+		if target.is_empty():
+			_button("Enter  Asculta candidatul", _play_level.bind(1), _play_box)
+		else:
+			# Candidatul se judeca la nivelul si inaltimea la care l-ar reda JOCUL: o bucla de
+			# motor care suna bine bruta poate suna intinsa la 0,62x sau la 1,95x.
+			for i in LEVELS.size():
+				_button("%s  Candidat, ca in joc: %s" % ["ZXC"[i],
+					String((LEVELS[i] as Array)[0]).to_lower()], _play_level.bind(i), _play_box)
+			_button("B  Ce e ACUM in joc (%s)" % target["fisier"], _play_raw, _play_box)
+			if _sweepable(target):
+				_button("S  Baleiaj incet-tare", _play_sweep, _play_box)
+				_button("D  Baleiaj: ce e acum", _play_sweep.bind(true), _play_box)
 	else:
 		var tracks: Array = d.get("piste", [])
 		_meta.text = "MUT ACUM: nu exista niciun sunet aici.%s" % (
@@ -521,12 +603,52 @@ func _verdict_set(tip: String) -> Array:
 	return VERDICTS_SOUND
 
 
-## Fisierul din joc cu acelasi id ca un candidat (ce ar inlocui), sau "".
-func _current_file_for(id: String) -> String:
-	for row in _rows:
-		if String(row["tip"]) == "sunet" and String(row["nume"]) == id:
-			return String(row["key"])
-	return ""
+## Randul de catalog al sunetului pe care l-ar inlocui un candidat: primul fisier din `pentru`
+## al fisei (lista de prompturi il numeste), altfel sunetul cu acelasi nume ca id-ul. {} cand
+## candidatul e pentru un loc mut (n-are cu ce sa fie comparat).
+func _target_of(d: Dictionary) -> Dictionary:
+	var names: PackedStringArray = []
+	for part in String((d["fisa"] as Dictionary).get("pentru", "")).split(",", false):
+		names.append(part.strip_edges())
+	names.append(String(d["id"]) + ".wav")
+	for n in names:
+		for row in _rows:
+			if String(row["tip"]) == "sunet" and String(row["key"]) == n:
+				return row["data"]
+	return {}
+
+
+## O bucla careia jocul ii misca inaltimea sau volumul (motor, vant, scrasnet, rulare).
+func _sweepable(target: Dictionary) -> bool:
+	var db: Array = target["db"]
+	var pitch: Array = target["pitch"]
+	return bool(target["bucla"]) and (not is_equal_approx(float(db[0]), float(db[1]))
+		or not is_equal_approx(float(pitch[0]), float(pitch[1])))
+
+
+## Cat se ridica un candidat ca varful lui sa ajunga la -1 dBFS, ca dupa ingest.py. Candidatii
+## vin la niveluri foarte diferite (un vant la -24 dBFS, un impact la -1); fara asta, cel incet
+## pierde pe nedrept. `varf_db` e scris in fisa de tools/audio/genereaza.py.
+func _candidate_gain(d: Dictionary) -> float:
+	var sheet: Dictionary = d["fisa"]
+	if not sheet.has("varf_db"):
+		return 0.0
+	return clampf(-1.0 - float(sheet["varf_db"]), 0.0, 30.0)
+
+
+## Streamul unui candidat, pus sau nu in bucla.
+func _candidate_looped(d: Dictionary, loop: bool) -> AudioStream:
+	var snd := _candidate_stream(String(d["cale"]))
+	if snd is AudioStreamMP3:
+		(snd as AudioStreamMP3).loop = loop
+	elif snd is AudioStreamOggVorbis:
+		(snd as AudioStreamOggVorbis).loop = loop
+	elif snd is AudioStreamWAV:
+		if loop:
+			AudioManager.loop_whole(snd)
+		else:
+			(snd as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	return snd
 
 
 func _range_text(pair: Array) -> String:
@@ -581,6 +703,9 @@ func _on_note_changed(text: String) -> void:
 
 func _stop_all() -> void:
 	_gen += 1
+	if _sweep != null:
+		_sweep.kill()
+		_sweep = null
 	_player.stop()
 	for v in _voices:
 		v.stop()
@@ -616,12 +741,17 @@ func _play_raw() -> void:
 	if _current < 0:
 		return
 	if String(_rows[_current]["tip"]) == "candidat":
-		# langa un candidat, „brut" = sunetul din joc pe care l-ar inlocui
-		var now_file := _current_file_for(String((_rows[_current]["data"] as Dictionary)["id"]))
-		if now_file != "":
+		# langa un candidat, B = sunetul din joc pe care l-ar inlocui, la ACELASI nivel la care
+		# a fost ascultat ultima oara candidatul (altfel comparatia e intre doua lucruri diferite)
+		var target := _target_of(_rows[_current]["data"])
+		if not target.is_empty():
 			_stop_all()
-			_start(_player, _stream_of(now_file), -6.0, 1.0, &"SFX")
-			_status.text = "%s: ce e ACUM in joc (-6 dB)" % now_file
+			var t := float((LEVELS[_last_level] as Array)[1])
+			var db := lerpf(float((target["db"] as Array)[0]), float((target["db"] as Array)[1]), t)
+			var pitch := lerpf(float((target["pitch"] as Array)[0]), float((target["pitch"] as Array)[1]), t)
+			_start(_player, _stream_of(String(target["fisier"])), db, pitch, StringName(String(target["bus"])))
+			_status.text = "%s: ce e ACUM in joc, %s — %.1f dB, inaltime %.2f" % [target["fisier"],
+				String((LEVELS[_last_level] as Array)[0]).to_lower(), db, pitch]
 		return
 	if String(_rows[_current]["tip"]) != "sunet":
 		return
@@ -641,13 +771,22 @@ func _play_level(level: int) -> void:
 		return
 	_stop_all()
 	if tip == "candidat":
-		var snd := _candidate_stream(String(d["cale"]))
 		var request: Dictionary = (d["fisa"] as Dictionary).get("cerere", {})
-		if snd is AudioStreamMP3:
-			(snd as AudioStreamMP3).loop = bool(request.get("loop", false))
-		_start(_player, snd, -6.0, 1.0,
-			&"Music" if String((d["fisa"] as Dictionary).get("tip", "")) == "muzica" else &"SFX")
-		_status.text = "%s: candidat, -6 dB (neprelucrat: ingest.py il taie si il egalizeaza)" % row["nume"]
+		var target := _target_of(d)
+		if target.is_empty():
+			_start(_player, _candidate_looped(d, bool(request.get("loop", false))),
+				-6.0 + _candidate_gain(d), 1.0,
+				&"Music" if String((d["fisa"] as Dictionary).get("tip", "")) == "muzica" else &"SFX")
+			_status.text = "%s: candidat, -6 dB (neprelucrat: ingest.py il taie si il egalizeaza)" % row["nume"]
+			return
+		_last_level = level
+		var lt := float((LEVELS[level] as Array)[1])
+		var cdb := lerpf(float((target["db"] as Array)[0]), float((target["db"] as Array)[1]), lt)
+		var cpitch := lerpf(float((target["pitch"] as Array)[0]), float((target["pitch"] as Array)[1]), lt)
+		_start(_player, _candidate_looped(d, bool(target["bucla"])), cdb + _candidate_gain(d), cpitch,
+			StringName(String(target["bus"])))
+		_status.text = "%s: candidat ca in joc, %s — %.1f dB, inaltime %.2f (nivelul e al sunetului vechi; se regleaza la aducerea in joc)" % [
+			row["nume"], String((LEVELS[level] as Array)[0]).to_lower(), cdb, cpitch]
 		return
 	var level_name := String((LEVELS[level] as Array)[0]).to_lower()
 	if tip == "sunet":
@@ -681,6 +820,32 @@ func _play_level(level: int) -> void:
 			_status.text = "%s" % d["nume"]
 
 
+## Baleiajul: bucla urca de la capatul „incet" la cel „tare" al jocului si inapoi, la nesfarsit.
+## E testul unei bucle de motor: se aude daca tine pe toata plaja, nu doar la mijloc.
+## `current` = sunetul de acum din joc in locul candidatului (aceeasi miscare, de comparat).
+func _play_sweep(current: bool = false) -> void:
+	if _current < 0 or String(_rows[_current]["tip"]) != "candidat":
+		return
+	var d: Dictionary = _rows[_current]["data"]
+	var target := _target_of(d)
+	if target.is_empty() or not _sweepable(target):
+		return
+	_stop_all()
+	var db: Array = target["db"]
+	var pitch: Array = target["pitch"]
+	var snd := _stream_of(String(target["fisier"])) if current else _candidate_looped(d, true)
+	var gain := 0.0 if current else _candidate_gain(d)
+	_start(_player, snd, float(db[0]) + gain, float(pitch[0]), StringName(String(target["bus"])))
+	_sweep = create_tween().set_loops()
+	_sweep.tween_property(_player, ^"pitch_scale", float(pitch[1]), SWEEP_S)
+	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[1]) + gain, SWEEP_S)
+	_sweep.tween_property(_player, ^"pitch_scale", float(pitch[0]), SWEEP_S)
+	_sweep.parallel().tween_property(_player, ^"volume_db", float(db[0]) + gain, SWEEP_S)
+	_status.text = "%s: baleiaj, inaltime %s, %s dB, %.0f s pe sens" % [
+		target["fisier"] if current else _rows[_current]["nume"], _range_text(pitch),
+		_range_text(db), SWEEP_S]
+
+
 ## Un pas de secventa: [nume, dB, inaltime, pornire_s] sau, pentru o bucla,
 ## [nume, dB, inaltime, pornire_s, durata_s].
 func _step_later(gen: int, step: Array, voice: AudioStreamPlayer) -> void:
@@ -710,6 +875,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_play_level(1)
 		KEY_C:
 			_play_level(2)
+		KEY_S:
+			_play_sweep()
+		KEY_D:
+			_play_sweep(true)
 		KEY_BACKSPACE:
 			_stop_all()
 		KEY_1, KEY_2, KEY_3:

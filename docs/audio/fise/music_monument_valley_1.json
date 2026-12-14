@@ -1,0 +1,23 @@
+{
+	"id": "muzica_monument_valley",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:51:14+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/music",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Upbeat desert western surf-rock racing theme: twangy baritone guitar riff, galloping drums, tambourine, harmonica accents, slide guitar, around 150 BPM, driving, adventurous road-trip energy. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"music_length_ms": 90000,
+		"force_instrumental": true,
+		"model_id": "music_v2"
+	},
+	"credite": "",
+	"pentru": "muzica de cursa, Monument Valley",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "b1d478f6213c369d3d9a59f8fc83c5367a97cb880e373a0090f9c1622d59088b",
+	"octeti": 2161102,
+	"varf_db": -0.0
+}

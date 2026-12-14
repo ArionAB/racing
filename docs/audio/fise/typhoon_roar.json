@@ -1,0 +1,23 @@
+{
+	"id": "typhoon_roar",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:58+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A violent typhoon waterspout over the sea, deep howling storm wind with roaring water spray, heavy and threatening, continuous, constant level, no voices, no music, seamless loop.",
+		"duration_seconds": 10.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "typhoon_roar.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "db9198fe6f741a76847c24b586da9be0dfd38d6855f9e62f43da978d8993751c",
+	"octeti": 241414,
+	"varf_db": -0.6
+}

@@ -1,0 +1,23 @@
+{
+	"id": "crossing_bell",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:46:52+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One single strike of a railroad crossing warning bell, a bright metallic ding with a short ring, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "crossing_bell.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "ca8c7be0f3a131a0fca7e4efcb26652542d7850e0f710493a1fad2158b0a2b27",
+	"octeti": 13208,
+	"varf_db": -0.3
+}

@@ -1,0 +1,24 @@
+{
+	"id": "horse_neigh",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:37+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A horse neighs once, outdoors in an open dry desert, clear and close. High quality realistic recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "22",
+	"pentru": "mut:haz_animale",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "cee04f0d772c70c3bc85b7b6818d74e679d429c6c6695688efd776e9c88a80ea",
+	"octeti": 49571,
+	"varf_db": -7.3
+}

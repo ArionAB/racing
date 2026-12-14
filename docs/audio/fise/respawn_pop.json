@@ -1,0 +1,24 @@
+{
+	"id": "respawn_pop",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:50:08+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A quick soft whoosh of air ending in a light thump of a car being set down on its wheels, short, dry and close. High quality realistic recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "9",
+	"pentru": "mut:cursa_repunere",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "0e763ea726a72a81ae1cd1554052a5af12dc34186f14510f42f81c0fc413ec00",
+	"octeti": 20732,
+	"varf_db": -4.3
+}

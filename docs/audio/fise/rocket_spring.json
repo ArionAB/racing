@@ -1,0 +1,23 @@
+{
+	"id": "rocket_spring",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:26:35+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A race car launching hard off the start line, a single short burst of wheelspin chirp and a fast whoosh forward, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.9,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "rocket_spring.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "11afa444b3dae401a83fea0031c46b14420edb760f7e7fc067224b45200aa75d",
+	"octeti": 22612,
+	"varf_db": -1.1
+}

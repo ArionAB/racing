@@ -47,6 +47,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/monumentvalley/vehicles/pickup_old.glb" id="s_pickup_old"]
 [ext_resource type="PackedScene" path="res://assets/models/monumentvalley/vehicles/tour_truck.glb" id="s_tour_truck"]
 [ext_resource type="Script" path="res://scenes/props/telegraph_wires.gd" id="tw_wires"]
+[ext_resource type="Script" path="res://scenes/hazards/ambience_bed.gd" id="snd_bed"]
+[ext_resource type="Script" path="res://scenes/hazards/ambience_calls.gd" id="snd_calls"]
+[ext_resource type="AudioStream" path="res://assets/audio/desert_bed.wav" id="snd_desert"]
 
 [sub_resource type="BoxShape3D" id="Box_cornisa"]
 size = Vector3(130.0, 12.0, 270.0)
@@ -210,6 +213,7 @@ model_node = "Pose_Walk"
 face_travel = true
 motion = 1
 sweep_speed = 2.0
+contact_sfx = &"horse_neigh"
 
 [node name="CalC2" type="Marker3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300.000, 0.014, 230.130)
@@ -220,6 +224,7 @@ model_node = "Pose_Walk"
 face_travel = true
 motion = 1
 sweep_speed = 2.0
+contact_sfx = &"horse_neigh"
 
 [node name="CalG1" type="Marker3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.214, 0.222, 76.269)
@@ -230,6 +235,7 @@ model_node = "Pose_Walk"
 face_travel = true
 motion = 1
 sweep_speed = 2.0
+contact_sfx = &"horse_neigh"
 
 [node name="CalG2" type="Marker3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.595, 0.210, 75.457)
@@ -240,6 +246,7 @@ model_node = "Pose_Walk"
 face_travel = true
 motion = 1
 sweep_speed = 2.0
+contact_sfx = &"horse_neigh"
 
 [node name="VartejG" type="Node3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.00, 1.00, 125.00)
@@ -8372,3 +8379,20 @@ transform = Transform3D(-0.874951, 0.000000, -0.666679, 0.000000, 1.100000, 0.00
 [node name="gIenupar304" parent="DecorManual/ZonaGospodarie" instance=ExtResource("s_juniper")]
 transform = Transform3D(0.269821, 0.000000, -1.066394, 0.000000, 1.100000, 0.000000, 1.066394, 0.000000, 0.269821, 463.000000, 5.432220, 58.000000)
 
+
+[node name="Sunet" type="Node" parent="."]
+
+[node name="Desert" type="Node" parent="Sunet"]
+script = ExtResource("snd_bed")
+bed_stream = ExtResource("snd_desert")
+bed_db = -18.0
+fade_seconds = 2.0
+
+[node name="Corbi" type="Node" parent="Sunet"]
+script = ExtResource("snd_calls")
+spot_pos = PackedVector3Array(301.000, 14.000, 48.000, 300.000, 9.000, 384.000, -2.000, 14.000, 449.000, -179.000, 18.000, 269.000, -32.000, 8.000, -40.000)
+spot_sfx = Array[StringName]([&"raven_caw", &"raven_caw", &"raven_caw", &"raven_caw", &"raven_caw"])
+spot_radius = PackedFloat32Array(70.0, 70.0, 70.0, 70.0, 70.0)
+spot_gap = PackedVector2Array(9.0, 18.0, 10.0, 20.0, 9.0, 18.0, 11.0, 21.0, 10.0, 19.0)
+spot_db = PackedFloat32Array(-11.0, -11.0, -11.0, -11.0, -11.0)
+scatter_m = 10.0

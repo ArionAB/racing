@@ -116,6 +116,8 @@ func _ready() -> void:
 	_pause_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_style_hud_button(_pause_button, 16)
 	_pause_button.pressed.connect(_open_pause)
+	# Sunetul pauzei il da `_open_pause` (se aude si la pauza din tastatura).
+	_pause_button.set_meta(UiSounds.META, &"")
 	root.add_child(_pause_button)
 
 	_build_pause_panel(root)
@@ -156,6 +158,8 @@ func _ready() -> void:
 	_respawn_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_respawn_button.position += Vector2(0, 76.0 + Minimap.MAP_SIZE + 12.0)
 	_respawn_button.pressed.connect(func() -> void: respawn_requested.emit())
+	# Mut: sunetul lui e repunerea insasi, nu un click de meniu in mijlocul cursei.
+	_respawn_button.set_meta(UiSounds.META, &"")
 	root.add_child(_respawn_button)
 
 	# Voalul de abur. Adaugat INAINTE de countdown/mesaje ca sa ramana sub ele.
@@ -635,6 +639,7 @@ func _open_pause() -> void:
 		return
 	get_tree().paused = true
 	AudioManager.duck_music(true)
+	AudioManager.ui.play(&"ui_pause")
 	GameState.reset_touch() # altfel virajul "ramane apasat" peste pauza
 	_touch.visible = false
 	_pause_button.visible = false

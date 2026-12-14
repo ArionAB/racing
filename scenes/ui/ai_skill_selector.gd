@@ -145,6 +145,7 @@ func _make_button(level: int, group: ButtonGroup) -> Button:
 	b.text = AiSkill.LEVEL_NAMES[level]
 	b.toggle_mode = true
 	b.button_group = group
+	b.set_meta(UiSounds.META, &"ui_select")
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = BUTTON_SIZE
 	b.add_theme_font_size_override("font_size", 22)

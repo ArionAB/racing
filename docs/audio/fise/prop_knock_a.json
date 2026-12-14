@@ -1,0 +1,23 @@
+{
+	"id": "prop_knock_a",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:51+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One knock of a small wooden crate being hit and tipping over, a single hollow wooden knock, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "prop_knock_a.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "fada28d20b78c20c7fc2adf9e562a8fcb0be4dbd2cd7bfd04d2151120c3a667c",
+	"octeti": 13208,
+	"varf_db": -0.6
+}

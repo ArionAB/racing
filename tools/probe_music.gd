@@ -2,7 +2,7 @@ extends Node
 ## SONDA MUZICII: bus-ul si sliderul, redarea (MusicPlayer), cablajul in joc.
 ##
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeMusic.tscn
-##       [-- --sabotaj=volum|pista|trecere|pauza|cablaj]
+##       [-- --sabotaj=volum|pista|trecere|pauza|alternanta|cablaj]
 ##
 ## 1. VOLUM. Bus-ul `Music` exista si trimite in Master; `GameState.music_volume` il misca
 ##    prin AudioManager.apply_volumes, se salveaza si se reciteste; panoul de setari are
@@ -10,7 +10,8 @@ extends Node
 ## 2. REDARE (un MusicPlayer al sondei, cu piese de proba generate aici): fiecare loc isi
 ##    canta piesa la nivelul lui, in bucla; aceeasi piesa ceruta iar nu reporneste; intre
 ##    doua piese e o trecere dupa care canta doar cea noua; pista cu piesa ei o primeste,
-##    celelalte pe cea implicita; un loc gol inseamna liniste; in pauza muzica ramane si
+##    celelalte pe cea implicita; o pista cu DOUA piese le alterneaza de la o cursa la alta
+##    si nu schimba piesa la mijlocul cursei; un loc gol inseamna liniste; in pauza muzica ramane si
 ##    coboara, chiar cu arborele oprit.
 ## 3. CABLAJ (scenele reale, cu biblioteca inlocuita de cea de proba): meniul cere piesa de
 ##    meniu; cursa incepe in liniste, cere piesa pistei la GO, coboara in pauza si trece pe
@@ -175,6 +176,29 @@ func _playback() -> void:
 	mp.play(&"race", "Track07")
 	await _frames(fade_frames)
 	_check(mp.info()["stream"] == _c, "pista fara piesa proprie: cea implicita")
+
+	# doua piese pe pista: fiecare cursa trage alta decat cea de dinainte
+	var e := _tone(660.0)
+	mp.library.race_by_track["Track20"] = [_d, _d] if _sab == "alternanta" else [_d, e]
+	var heard: Array[AudioStream] = []
+	var repeats := 0
+	var switched_mid_race := false
+	for n in 6:
+		mp.stop(0.0)
+		await _frames(3)
+		mp.play(&"race", "Track20", 0.0)
+		await _frames(3)
+		var piece: AudioStream = mp.info()["stream"]
+		if not heard.is_empty() and heard[-1] == piece:
+			repeats += 1
+		heard.append(piece)
+		mp.play(&"race", "Track20", 0.0)
+		await _frames(3)
+		if mp.info()["stream"] != piece:
+			switched_mid_race = true
+	_check(heard.has(_d) and heard.has(e) and repeats == 0,
+		"doua piese pe pista: 6 curse le alterneaza (repetari la rand %d)" % repeats)
+	_check(not switched_mid_race, "piesa nu se schimba la mijlocul cursei")
 
 	has = mp.play(&"results")
 	await _frames(fade_frames)

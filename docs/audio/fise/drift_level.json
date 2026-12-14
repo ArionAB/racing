@@ -1,0 +1,23 @@
+{
+	"id": "bar_full",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-10T20:25:16+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "One short bright polished arcade game notification chime, a single clear bell-like ding, positive, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.6,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "drift_level.wav",
+	"lista": "tools/audio/prompturi/nucleu_masina.json",
+	"sha256": "22f5aef8933bfdc526857eb64eeab1d4210c8ea6a814c294ef2c773de92b0025",
+	"octeti": 15716,
+	"varf_db": -1.6
+}

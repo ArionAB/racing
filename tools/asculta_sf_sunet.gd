@@ -16,6 +16,7 @@ var _only: String = ""
 
 
 func _ready() -> void:
+	AudioManager.ui.enabled = false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--doar="):
 			_only = a.trim_prefix("--doar=")

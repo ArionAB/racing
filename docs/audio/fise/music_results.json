@@ -1,0 +1,23 @@
+{
+	"id": "muzica_rezultate",
+	"varianta": 3,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:51:40+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/music",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Relaxed and satisfied after-race theme: mellow clean electric guitar, warm electric piano, soft shaker, gentle bass guitar, brushed drums, around 90 BPM, warm and content. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"music_length_ms": 40000,
+		"force_instrumental": true,
+		"model_id": "music_v2"
+	},
+	"credite": "",
+	"pentru": "muzica ecranului de rezultate si a podiumului",
+	"lista": "tools/audio/prompturi/felie_monument_valley.json",
+	"sha256": "509308dc5b9aebbfcbf4a320e74b22a68677599d977c1a3f20c0413f035df613",
+	"octeti": 961141,
+	"varf_db": -0.9
+}

@@ -1,0 +1,23 @@
+{
+	"id": "hazard_barrier_hit",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:33+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A heavy moving obstacle shoving a metal car sideways, a single dull heavy thud with a short metal scrape, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 0.8,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "hazard_barrier_hit.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "3da62ab4c303004f2d59afaf0a1652a33d8a240582cf9b3e7f088f50837c77d0",
+	"octeti": 20732,
+	"varf_db": -0.2
+}

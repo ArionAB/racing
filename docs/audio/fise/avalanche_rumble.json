@@ -1,0 +1,23 @@
+{
+	"id": "avalanche_rumble",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-13T14:47:06+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A snow avalanche roaring down a mountain, continuous deep heavy rumble of sliding snow and ice, threatening, constant level, no voices, no music, seamless loop.",
+		"duration_seconds": 8.0,
+		"prompt_influence": 0.4,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"pentru": "avalanche_rumble.wav",
+	"lista": "tools/audio/prompturi/hazarde_ambianta.json",
+	"sha256": "1400d27a0243f0e48337ba91f71eac2697341b5085c5a1f6b920901d2eb096f0",
+	"octeti": 193767,
+	"varf_db": -0.9
+}

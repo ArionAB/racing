@@ -12,7 +12,9 @@ extends Resource
 @export var results: AudioStream
 ## Cursa, pe orice pista care n-are piesa ei.
 @export var race_default: AudioStream
-## Piesa de cursa a unei piste. Cheia e numele scenei fara extensie ("Track19").
+## Piesele de cursa ale unei piste. Cheia e numele scenei fara extensie ("Track19"); valoarea
+## e O piesa sau o LISTA de piese. Cu mai multe, fiecare cursa trage una la intamplare, alta
+## decat cea de dinainte (cererea dezvoltatorului, 14 dec 2026: doua piese pe pista).
 @export var race_by_track: Dictionary = {}
 
 @export_group("Niveluri (dB, sub sliderul de muzica)")
@@ -22,17 +24,46 @@ extends Resource
 @export_range(-40.0, 6.0) var results_db: float = -10.0
 
 
-## Piesa unui loc (&"menu", &"race", &"results"), sau null daca locul e gol.
-func stream_for(slot: StringName, track_key: String = "") -> AudioStream:
+## Toate piesele unui loc (&"menu", &"race", &"results"); gol daca locul n-are niciuna.
+func pool_for(slot: StringName, track_key: String = "") -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
 	match slot:
 		&"menu":
-			return menu
+			if menu != null:
+				out.append(menu)
 		&"results":
-			return results
+			if results != null:
+				out.append(results)
 		&"race":
-			var own: AudioStream = race_by_track.get(track_key)
-			return own if own != null else race_default
-	return null
+			var own: Variant = race_by_track.get(track_key)
+			if own is Array:
+				for piece: Variant in own:
+					if piece is AudioStream:
+						out.append(piece)
+			elif own is AudioStream:
+				out.append(own)
+			if out.is_empty() and race_default != null:
+				out.append(race_default)
+	return out
+
+
+## Prima piesa a unui loc, sau null daca locul e gol.
+func stream_for(slot: StringName, track_key: String = "") -> AudioStream:
+	var pool := pool_for(slot, track_key)
+	return null if pool.is_empty() else pool[0]
+
+
+## Toate piesele din biblioteca, fiecare o data (pentru garda de registru).
+func all_streams() -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	for snd: AudioStream in [menu, results, race_default]:
+		if snd != null and not out.has(snd):
+			out.append(snd)
+	for key: Variant in race_by_track:
+		for snd in pool_for(&"race", String(key)):
+			if not out.has(snd):
+				out.append(snd)
+	return out
 
 
 func db_for(slot: StringName) -> float:

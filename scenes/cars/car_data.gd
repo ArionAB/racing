@@ -86,11 +86,9 @@ extends Resource
 ## aruncat afara la impact (vezi Car._eject). Pe o caroserie inchisa figurina
 ## ar sta ascunsa in interior, deci nu se ataseaza deloc.
 @export var open_cockpit: bool = false
-## GLB-ul figurinei: 7 piese rigide ca noduri separate (vezi Driver.PART_NAMES).
-## E doar IMPLICITUL (AI-ul il foloseste): jucatorul isi alege soferul in garaj,
-## separat de masina (GameState.DRIVER_DATA), si il primeste prin
-## `Car.apply_data(..., driver_override)`.
-@export var driver_model: PackedScene
+## Figurina NU tine de masina: jucatorul isi alege soferul in garaj, iar
+## adversarii primesc soferi trasi la sorti (GameState.DRIVER_DATA,
+## `fill_ai_drivers`), amandoi prin `Car.apply_data(..., driver_override)`.
 ## Unde se aseaza SEZUTUL figurinei, in spatiul masinii (fata = -Z, sus = +Y),
 ## dupa scalarea si rotirea modelului. Cota scaunului, nu a picioarelor.
 @export var driver_seat: Vector3 = Vector3(0.0, 0.6, 0.2)

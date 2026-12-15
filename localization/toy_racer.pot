@@ -697,26 +697,6 @@ msgstr ""
 msgid "Tow Truck"
 msgstr ""
 
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_blue.tres:9
-msgid "Blue"
-msgstr ""
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_red.tres:9
-msgid "Red"
-msgstr ""
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_yellow.tres:9
-msgid "Yellow"
-msgstr ""
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_green.tres:9
-msgid "Green"
-msgstr ""
-
 #. Driver name (garage driver bar): a toy character, one per country.
 #: scenes/cars/data/drivers/driver_cowboy.tres:9
 msgid "Cowboy"

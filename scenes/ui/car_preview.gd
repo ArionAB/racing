@@ -615,7 +615,7 @@ func _build_podium() -> void:
 # ----------------------------------------------------------------- masina
 
 ## Asaza o masina in vitrina. Se poate chema oricat de des — modelul vechi se
-## arunca intai. `driver`: skinul ales in garaj; null = figurina din .tres.
+## arunca intai. `driver`: skinul ales in garaj; null = soferul implicit.
 func show_car(data: CarData, driver: PackedScene = null) -> void:
 	if _model_root != null:
 		_model_root.queue_free()
@@ -638,7 +638,7 @@ func show_car(data: CarData, driver: PackedScene = null) -> void:
 		_model_root.add_child(model)
 		if data.palette_model:
 			Palette.apply_world_material(model)
-		var figure_scene := driver if driver != null else data.driver_model
+		var figure_scene := driver if driver != null else GameState.driver_model(0)
 		if data.open_cockpit and figure_scene != null:
 			_seat_driver(data, figure_scene)
 	else:

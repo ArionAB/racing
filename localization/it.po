@@ -697,26 +697,6 @@ msgstr "Monster"
 msgid "Tow Truck"
 msgstr "Carro attrezzi"
 
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_blue.tres:9
-msgid "Blue"
-msgstr "Blu"
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_red.tres:9
-msgid "Red"
-msgstr "Rosso"
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_yellow.tres:9
-msgid "Yellow"
-msgstr "Giallo"
-
-#. Driver skin name (the colour of the toy figure).
-#: scenes/cars/data/drivers/driver_green.tres:9
-msgid "Green"
-msgstr "Verde"
-
 #. Driver name (garage driver bar): a toy character, one per country.
 #: scenes/cars/data/drivers/driver_cowboy.tres:9
 msgid "Cowboy"

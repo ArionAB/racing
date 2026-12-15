@@ -77,6 +77,10 @@ const V0_CAR_ORDER: Array[StringName] = [
 ]
 ## Ordinea lui `GameState.DRIVER_DATA` in formatul v0. INGHETATA.
 const V0_DRIVER_ORDER: Array[StringName] = [&"blue", &"red", &"yellow", &"green"]
+## Soferi SCOSI din joc (figurinele-placeholder din cutii, 15 dec 2026). Spre
+## deosebire de un id necunoscut, nu raman dormanti: nu se mai intorc, deci un
+## save care ii numeste trece curat pe soferul implicit.
+const RETIRED_DRIVER_IDS: Array[StringName] = [&"blue", &"red", &"yellow", &"green"]
 ## Numele din `TRACK_NAMES` sub care v0 tinea recordurile -> `TrackInfo.id`.
 ## INGHETATA: o redenumire de acum incolo (#673) NU se adauga aici, fiindcă
 ## recordurile noi stau deja pe id. "Alpii" (Track09) a iesit din joc in oct 2026: recordul ramane dormant pe id.

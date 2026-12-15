@@ -4,7 +4,7 @@ extends RefCounted
 ## „un buton de continue si unul de reset"). Un fisier, `world_cup.cfg`, cu
 ## cate o sectiune per cupa SI per nivel AI (`[cup:<WorldCup.id>:<nivel>]`):
 ## Asia Cup pe BRONZE si Asia Cup pe GOLD sunt doua cupe in desfasurare, fiecare
-## cu cursa, punctele, adversarii si masina ei (20 nov 2026, cererea
+## cu cursa, punctele, adversarii (masini si soferi) si masina ei (20 nov 2026, cererea
 ## dezvoltatorului: „sa nu poti juca prima harta pe bronz si apoi sa treci pe
 ## aur"). Nivelul e DOAR in numele sectiunii — o singura sursa; selectorul de
 ## nivel din panou alege ce save arata fiecare cutie.
@@ -37,6 +37,7 @@ extends RefCounted
 ##   next_race=2
 ##   points=[11, 7, 6, 3, 2, 1]
 ##   rivals=["bus", "taxi", "monster", "hotrod", "buggy"]
+##   drivers=["samurai", "cowboy", "luchador", "artist", "centurion"]
 ##   car="muscle"
 ##   [cup:asia_cup:aur]
 ##   next_race=1
@@ -63,6 +64,11 @@ class Entry:
 	var points: Array[int] = []
 	## Indici in `GameState.CAR_DATA`, unul per slot AI.
 	var ai_cars: Array[int] = []
+	## Indici in `GameState.DRIVER_DATA`, unul per slot AI; -1 = sofer
+	## necunoscut. Gol = save de dinainte de soferi (15 dec 2026). Soferii sunt
+	## doar figurina, deci NU invalideaza cupa: ce lipseste se trage din nou la
+	## prima cursa (`GameState.champ_drivers_for_race`).
+	var ai_drivers: Array[int] = []
 	var player_car: int = 0
 	## Index in `AiSkill.LEVEL_PATHS`: nivelul din numele sectiunii.
 	var ai_level: int = 0
@@ -126,7 +132,7 @@ static func levels_in_progress(cup: WorldCup) -> Array[int]:
 ## Scrie cupa, pe nivelul ei, dupa o cursa terminata. False daca n-a scris
 ## (fisier mai nou, nivel necunoscut, eroare de disc).
 static func store(cup: WorldCup, level: int, next_race: int, points: Array[int],
-		ai_cars: Array[int], player_car: int) -> bool:
+		ai_cars: Array[int], player_car: int, ai_drivers: Array[int] = []) -> bool:
 	var section := section_name(cup.id if cup != null else &"", level)
 	if section == "":
 		return false
@@ -138,6 +144,9 @@ static func store(cup: WorldCup, level: int, next_race: int, points: Array[int],
 	var rivals: Array = []
 	for index in ai_cars:
 		rivals.append(String(SaveSchema.id_at(GameState.CAR_DATA, index)))
+	var drivers: Array = []
+	for index in ai_drivers:
+		drivers.append(String(SaveSchema.id_at(GameState.DRIVER_DATA, index)))
 	var plain_points: Array = []
 	plain_points.assign(points)
 	if cfg.has_section(section):
@@ -145,6 +154,8 @@ static func store(cup: WorldCup, level: int, next_race: int, points: Array[int],
 	cfg.set_value(section, "next_race", next_race)
 	cfg.set_value(section, "points", plain_points)
 	cfg.set_value(section, "rivals", rivals)
+	if not drivers.is_empty():
+		cfg.set_value(section, "drivers", drivers)
 	cfg.set_value(section, "car", String(SaveSchema.id_at(GameState.CAR_DATA, player_car)))
 	return cfg.save(path()) == OK
 
@@ -227,6 +238,17 @@ static func _parse(cfg: ConfigFile, cup: WorldCup, level: int) -> Entry:
 		if index < 0:
 			return null
 		entry.ai_cars.append(index)
+	# Soferii adversarilor: ingaduitor. Lista lipsa sau de alta lungime = gol;
+	# un id necunoscut = -1. Amandoua se completeaza la prima cursa.
+	# `has_section_key` intai: un default null inseamna „fara default” pentru
+	# ConfigFile, deci un save vechi ar scrie o eroare in log.
+	var drivers: Variant = cfg.get_value(section, "drivers") \
+		if cfg.has_section_key(section, "drivers") else null
+	if drivers is Array and (drivers as Array).size() == slots - 1:
+		for id: Variant in drivers:
+			var known := typeof(id) == TYPE_STRING or typeof(id) == TYPE_STRING_NAME
+			entry.ai_drivers.append(SaveSchema.index_of(GameState.DRIVER_DATA,
+				StringName(id)) if known else -1)
 	var car: Variant = cfg.get_value(section, "car", null)
 	if typeof(car) != TYPE_STRING and typeof(car) != TYPE_STRING_NAME:
 		return null

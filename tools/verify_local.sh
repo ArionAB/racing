@@ -350,6 +350,11 @@ run_step "World Cup: cupe, adversari unici, puncte, cursa" world_cup.log 'VERDIC
 # invalide = absente, versiunea viitoare neatinsa. Sabotaj pe fiecare contract.
 run_step "World Cup: cupa salvata, CONTINUE, RESET" world_cup_save.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeWorldCupSave.tscn
+# Soferii adversarilor (15 dec 2026): trasi la sorti, distincti, niciodata al
+# jucatorului; in cursa rapida din nou la fiecare cursa, in cupa aceiasi pe
+# toate cursele si prin save. Placeholderii scosi. Sabotaj pe fiecare contract.
+run_step "Soferii adversarilor: tragere, cupa, placeholderi scosi" ai_drivers.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeAiDrivers.tscn
 # Nivelurile AI (#682), partea ieftina: profilul implicit = AI-ul de dinainte
 # camp cu camp (pe el stau liniile de baza ale ProbeRace si ale carierei),
 # firul GameState -> Race -> fiecare AIController (cariera ramane implicita),

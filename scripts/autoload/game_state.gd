@@ -36,15 +36,13 @@ const CAR_DATA_TUKTUK: CarData = preload("res://scenes/cars/data/tuktuk.tres")
 
 ## Soferii: skinurile figurinei, alese in garaj SEPARAT de masina (decizia
 ## dezvoltatorului, 17 oct 2026). Un skin nou = un .tres nou aici. Primul e
-## implicitul — albastrul, ca pana acum pe masina implicita (Muscle). Perechea
-## din `CarData.driver_model` ramane doar pentru AI.
+## implicitul jucatorului. Adversarii primesc soferi trasi la sorti din aceeasi
+## lista (`fill_ai_drivers`), niciodata al jucatorului.
+## Cele patru figurine-placeholder din cutii (blue/red/yellow/green) au fost
+## scoase pe 15 dec 2026, la cererea dezvoltatorului; un save care le mai
+## numeste cade pe implicit (`SaveSchema.RETIRED_DRIVER_IDS`).
 const DRIVER_DATA: Array[Resource] = [
-	preload("res://scenes/cars/data/drivers/driver_blue.tres"),
-	preload("res://scenes/cars/data/drivers/driver_red.tres"),
-	preload("res://scenes/cars/data/drivers/driver_yellow.tres"),
-	preload("res://scenes/cars/data/drivers/driver_green.tres"),
-	# Soferii v2 (nov 2026): figurine rotunjite, cate una per tara. Se adauga
-	# DUPA cele patru culori — ordinea lor e inghetata in SaveSchema.
+	# Soferii v2 (nov 2026): figurine rotunjite, cate una per tara.
 	preload("res://scenes/cars/data/drivers/driver_cowboy.tres"),
 	preload("res://scenes/cars/data/drivers/driver_samurai.tres"),
 	preload("res://scenes/cars/data/drivers/driver_bavarian.tres"),
@@ -292,7 +290,7 @@ var track_scene_override: String = ""
 # Selectii (masina si soferul alese se persista).
 var selected_car: int = 0
 ## Index in DRIVER_DATA. Se aplica DOAR masinii jucatorului, pe orice caroserie
-## deschisa; AI-ul isi tine figurina din .tres.
+## deschisa; adversarii primesc soferi trasi la sorti (`fill_ai_drivers`).
 var selected_driver: int = 0
 var selected_track: int = 0
 ## Nivelul adversarilor ales in QUICK RACE / WORLD CUP (index in
@@ -307,7 +305,14 @@ var menu_open_panel: StringName = &""
 
 ## Figurina aleasa in garaj, gata de dat lui `Car.apply_data` ca override.
 func selected_driver_model() -> PackedScene:
-	return (DRIVER_DATA[selected_driver] as DriverData).model
+	return driver_model(selected_driver)
+
+
+## Figurina soferului `index` din DRIVER_DATA; in afara listei, implicitul.
+static func driver_model(index: int) -> PackedScene:
+	if index < 0 or index >= DRIVER_DATA.size():
+		index = 0
+	return (DRIVER_DATA[index] as DriverData).model
 
 # Campionat (WORLD CUP): cursele cupei, punctaj cumulat per "slot"
 # (0 = jucatorul, 1.. = AI). In memorie cat se joaca; dupa fiecare cursa
@@ -323,6 +328,12 @@ var champ_cup: WorldCup
 ## trasi la `start_championship`. Raman aceleasi de la o cursa la alta, ca
 ## punctele de pe slot sa fie ale aceleiasi masini.
 var champ_ai_cars: Array[int] = []
+## Soferii adversarilor pe toata cupa: indici in DRIVER_DATA, unul per slot AI,
+## trasi la `start_championship` si scrisi in save-ul cupei (cererea
+## dezvoltatorului, 15 dec 2026: soferul tras pe o masina ramane al ei cat tine
+## cupa). Gol sau incomplet (save de dinainte) = se completeaza la prima cursa,
+## vezi `champ_drivers_for_race`.
+var champ_ai_drivers: Array[int] = []
 ## Un slot per masina din cursa; se dimensioneaza din `ai_count`, nu cu o lista
 ## scrisa de mana — altfel adaugarea unui adversar iese in afara tabloului.
 ## Se reface la fiecare `start_championship`; valoarea de aici e doar ca tabloul
@@ -841,6 +852,7 @@ func start_championship(cup: WorldCup = champ_cup) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	champ_ai_cars = draw_ai_lineup(selected_car, ai_count, rng)
+	champ_ai_drivers = fill_ai_drivers([], selected_driver, ai_count, rng)
 	race_ai_level = ai_level
 	selected_track = cup.track_index(0)
 	start_race()
@@ -862,6 +874,7 @@ func continue_championship(cup: WorldCup, level: int) -> bool:
 	champ_round = entry.next_race
 	champ_points = entry.points
 	champ_ai_cars = entry.ai_cars
+	champ_ai_drivers = entry.ai_drivers
 	race_ai_level = entry.ai_level
 	if selected_car != entry.player_car:
 		selected_car = entry.player_car
@@ -883,7 +896,7 @@ func champ_save_progress() -> void:
 		WorldCupSave.erase(champ_cup.id, race_ai_level)
 	else:
 		WorldCupSave.store(champ_cup, race_ai_level, champ_round + 1, champ_points,
-			champ_ai_cars, selected_car)
+			champ_ai_cars, selected_car, champ_ai_drivers)
 
 
 ## Masinile adversarilor pentru o cupa noua: `count` indici din CAR_DATA, in
@@ -893,21 +906,67 @@ func champ_save_progress() -> void:
 ## dubluri); cu 10 masini si 5 adversari nu se intampla.
 static func draw_ai_lineup(player_car: int, count: int,
 		rng: RandomNumberGenerator) -> Array[int]:
+	var pool := _shuffled_pool(CAR_DATA.size(), [player_car], rng)
+	var lineup: Array[int] = []
+	for k in count:
+		lineup.append(pool[k % pool.size()])
+	return lineup
+
+
+## Soferii adversarilor: `count` indici din DRIVER_DATA, unul per slot AI.
+## Un slot din `keep` ramane cum e daca e un sofer valid, nu e al jucatorului
+## si nu l-a luat deja alt slot; restul se trag la sorti din soferii ramasi.
+## Cu `keep` gol = o tragere noua (QUICK RACE, cariera, cupa noua). Cu soferii
+## cupei = aceiasi soferi, iar doar slotul pe care jucatorul si-a ales intre
+## timp acelasi sofer primeste altul. Fara dubluri cat timp ajung soferii
+## (12 skinuri, 5 adversari); abia peste se reiau.
+static func fill_ai_drivers(keep: Array[int], player_driver: int, count: int,
+		rng: RandomNumberGenerator) -> Array[int]:
+	var out: Array[int] = []
+	var taken: Array[int] = [player_driver]
+	for k in count:
+		var d: int = keep[k] if k < keep.size() else -1
+		if d < 0 or d >= DRIVER_DATA.size() or taken.has(d):
+			d = -1
+		else:
+			taken.append(d)
+		out.append(d)
+	var pool := _shuffled_pool(DRIVER_DATA.size(), taken, rng)
+	if pool.is_empty(): # mai multi adversari decat soferi: se reiau toti
+		pool = _shuffled_pool(DRIVER_DATA.size(), [player_driver], rng)
+	if pool.is_empty():
+		pool = [0]
+	var next := 0
+	for k in count:
+		if out[k] < 0:
+			out[k] = pool[next % pool.size()]
+			next += 1
+	return out
+
+
+## Soferii pentru cursa de cupa care porneste: cei ai cupei, completati sau
+## reparati (save vechi fara soferi, ori jucatorul a ales intre timp soferul
+## unui adversar). Ce iese se tine minte, ca save-ul de dupa cursa sa-l scrie.
+func champ_drivers_for_race(rng: RandomNumberGenerator) -> Array[int]:
+	champ_ai_drivers = fill_ai_drivers(champ_ai_drivers, selected_driver,
+		ai_count, rng)
+	return champ_ai_drivers
+
+
+## Indicii 0..`size`-1 fara `exclude`, amestecati. Fisher-Yates cu rng-ul
+## primit (nu `shuffle()`, care foloseste seed-ul global): sonda trage cu seed
+## fix si poate repeta o extragere.
+static func _shuffled_pool(size: int, exclude: Array, rng: RandomNumberGenerator) -> Array[int]:
 	var pool: Array[int] = []
-	for i in CAR_DATA.size():
-		if i != player_car:
+	for i in size:
+		if not exclude.has(i):
 			pool.append(i)
-	# Fisher-Yates cu rng-ul primit (nu `shuffle()`, care foloseste seed-ul
-	# global): sonda trage cu seed fix si poate repeta o extragere.
 	for i in range(pool.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp := pool[i]
 		pool[i] = pool[j]
 		pool[j] = tmp
-	var lineup: Array[int] = []
-	for k in count:
-		lineup.append(pool[k % pool.size()])
-	return lineup
+	return pool
 
 
 func champ_rounds() -> int:
@@ -991,7 +1050,8 @@ func load_settings() -> void:
 	selected_car = maxi(0, selected_car)
 	var driver_id := StringName(cfg.get_value("game", "driver", ""))
 	selected_driver = SaveSchema.index_of(DRIVER_DATA, driver_id)
-	_dormant_driver = driver_id if selected_driver < 0 else &""
+	_dormant_driver = driver_id if selected_driver < 0 \
+		and not SaveSchema.RETIRED_DRIVER_IDS.has(driver_id) else &""
 	selected_driver = maxi(0, selected_driver)
 	# Limitele sunt cele ale sliderelor din SettingsPanel: un fisier de setari
 	# stricat de mana n-are voie sa scoata camera in alta galaxie.

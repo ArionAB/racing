@@ -1,0 +1,24 @@
+{
+	"id": "turbo_ambulance",
+	"varianta": 5,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:08:28+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "An ambulance racing at full speed: a fast electronic siren yelping continuously over a turbo diesel van engine at full throttle with a bright turbo whistle, steady at full power. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "44",
+	"pentru": "turbo_ambulance.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "4fcda6779f16adc6f332c53d451c19a23a1b6ed537563944dbf1ba6d27f27c99",
+	"octeti": 97845,
+	"varf_db": -1.3
+}

@@ -23,6 +23,19 @@ const SFX: Dictionary = {
 	&"turbo_click": preload("res://assets/audio/turbo_click.wav"),
 	&"turbo_whoosh": preload("res://assets/audio/turbo_whoosh.wav"),
 	&"turbo_release": preload("res://assets/audio/turbo_release.wav"),
+	# Turbo-ul FIECAREI masini (`CarData.turbo_voice`, dec 2026): aprinderea si arderea ei
+	# intr-o una-lovitura, in locul perechii comune `boost` + `turbo_whoosh`. Nu sunt bucle.
+	&"turbo_taxi": preload("res://assets/audio/turbo_taxi.wav"),
+	&"turbo_buggy": preload("res://assets/audio/turbo_buggy.wav"),
+	&"turbo_bus": preload("res://assets/audio/turbo_bus.wav"),
+	&"turbo_firetruck": preload("res://assets/audio/turbo_firetruck.wav"),
+	&"turbo_ambulance": preload("res://assets/audio/turbo_ambulance.wav"),
+	&"turbo_hotrod": preload("res://assets/audio/turbo_hotrod.wav"),
+	&"turbo_monster": preload("res://assets/audio/turbo_monster.wav"),
+	&"turbo_muscle": preload("res://assets/audio/turbo_muscle.wav"),
+	&"turbo_police_sports": preload("res://assets/audio/turbo_police_sports.wav"),
+	&"turbo_tow_truck": preload("res://assets/audio/turbo_tow_truck.wav"),
+	&"turbo_tuktuk": preload("res://assets/audio/turbo_tuktuk.wav"),
 	# Rocket start (RocketStartAudio): clichetul cheii cat tii TURBO in numaratoare
 	# si arcul tras care se descarca la GO. Una-lovituri, nu bucle.
 	&"rocket_ratchet": preload("res://assets/audio/rocket_ratchet.wav"),

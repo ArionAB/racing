@@ -1,0 +1,24 @@
+{
+	"id": "turbo_monster",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:06:07+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A monster truck with a supercharged methanol V8 at full throttle: a violent bark, then a thunderous deep roar with a loud mechanical supercharger blower whine on top. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "turbo_monster.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "b19299ec97016cd5ba516d36570b21e9483cc9c81eba03124b20b0a23cfd3c95",
+	"octeti": 73394,
+	"varf_db": -1.3
+}

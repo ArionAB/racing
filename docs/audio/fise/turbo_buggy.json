@@ -1,0 +1,24 @@
+{
+	"id": "turbo_buggy",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:05:50+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A racing kart two-stroke engine hitting its powerband: a sudden crisp crackle, then a clean piercing high-revving exhaust scream, tight and metallic. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "turbo_buggy.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "3cdaaaebd24fc397026f840bdd4f3b396e23b2683f70514855faef2c888b9099",
+	"octeti": 73394,
+	"varf_db": -7.2
+}

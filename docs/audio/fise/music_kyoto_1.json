@@ -1,0 +1,27 @@
+{
+	"id": "muzica_kyoto",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:34+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Japanese festival rock racing theme: fast shamisen riffs, thundering taiko drums, shakuhachi flute phrases and koto runs over a driving rock band with electric guitar and bass, around 160 BPM, bold, elegant and fierce. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "J1QyDuqbYUXUZn33cXSa",
+	"generation_id": "rOknMr9iee1Vhm7Aze1N",
+	"pentru": "muzica de cursa, Kyoto",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "a2df184ef7f15cfa02c812c8cbf2e4c1ff4e6bf0ddab6580f89738bc402b97e3",
+	"octeti": 2178322,
+	"varf_db": -0.2
+}

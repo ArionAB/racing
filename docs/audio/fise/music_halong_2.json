@@ -1,0 +1,27 @@
+{
+	"id": "muzica_halong",
+	"varianta": 2,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:55+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Vietnamese-flavoured tropical funk-rock racing theme: gliding dan bau melody, sparkling dan tranh zither, bamboo flute, groovy bass guitar, wah guitar and crisp drums with hand percussion, around 135 BPM, misty, flowing and adventurous. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "juhBbB6vlOoTjz0ZAzTO",
+	"generation_id": "oiT5E5Il9ZVnlCuZwx18",
+	"pentru": "muzica de cursa, Ha Long",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "40d58536e066f50484e60df44993b0868428cf49eb9231dd71d63b09e991df52",
+	"octeti": 2178322,
+	"varf_db": -0.2
+}

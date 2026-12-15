@@ -1,0 +1,27 @@
+{
+	"id": "muzica_stromboli",
+	"varianta": 2,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:06+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Fiery southern Italian tarantella turned hard rock racing theme: frantic mandolin tremolo, tambourine and frame drum, accordion stabs, distorted electric guitar riffs and pounding drums, around 170 BPM, hot, dark and explosive. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "GfJConaPMVfLp0qvvZ6G",
+	"generation_id": "QqR6VQhUs97J62PTFsjm",
+	"pentru": "muzica de cursa, Stromboli",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "9cf04c131900911deb5e1368313fd8bbe0cdc278b4b6f99fdd31da4428ee15d9",
+	"octeti": 2178322,
+	"varf_db": 0.0
+}

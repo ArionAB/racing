@@ -13,6 +13,7 @@ max_speed = 34.5
 acceleration = 14.5
 grip = 8.0
 mass_factor = 2.2
+turbo_voice = &"turbo_tow_truck"
 spring_freq = 2.0
 damping_ratio = 0.55
 suspension_rest = 0.4

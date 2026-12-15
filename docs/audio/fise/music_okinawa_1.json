@@ -1,0 +1,27 @@
+{
+	"id": "muzica_okinawa",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:54+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Sunny Okinawan island surf-rock racing theme: bright sanshin riff, upbeat ska-style offbeat guitar, bouncing bass guitar, lively drum kit and hand percussion, short brass hits, around 150 BPM, breezy, carefree and fast. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "dvUDpDfhwDjtrSfhlzhf",
+	"generation_id": "5lKUiJzzcpjVYKynPYca",
+	"pentru": "muzica de cursa, Okinawa",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "3678baa65f9b791757179152982217b5b49ad7984951b41d42fa8e324c1edd1c",
+	"octeti": 2178322,
+	"varf_db": -0.0
+}

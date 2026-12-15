@@ -1,0 +1,27 @@
+{
+	"id": "muzica_chongqing",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:07+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Neon night-city funk racing theme: expressive erhu lead melody and fast guzheng runs over slap bass, tight punchy drums, clavinet and analog synth stabs, around 125 BPM, slick, urban and propulsive. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "7mssfZpFK0VXp0cU4KRo",
+	"generation_id": "fpHiuQPt5DELoM3iPxwZ",
+	"pentru": "muzica de cursa, Chongqing",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "ea0a5a831bec71730708f9ff0010b0779fff71fa420c90a5acb10a1fd48d0aa1",
+	"octeti": 2178322,
+	"varf_db": -0.1
+}

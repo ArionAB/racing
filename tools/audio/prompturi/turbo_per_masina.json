@@ -1,0 +1,29 @@
+{
+	"_despre": "TURBO-UL FIECAREI MASINI (cererea dezvoltatorului, 15 dec 2026: «un SFX unic per masina pe turbo»). Citita de tools/audio/genereaza.py. Un sunet per masina, una-lovitura de 3 s: aprinderea si arderea intr-un singur fisier, cu identitatea vehiculului (dieselul greu al autobuzului, flacara hot rod-ului, sirena scurta a politiei). In joc tine locul perechii comune `boost` + `turbo_whoosh` (vezi `CarData.turbo_voice` si scenes/cars/car_audio.gd); clickul de la apasare si sisaitul de la capat raman comune. De ce una-lovitura si nu bucla: sufletul unui turbo e URCAREA (fluieratul care creste, flacara care izbucneste), iar o urcare nu se poate pune in bucla; arderea tine cel mult 2,2 s (`Car.turbo_burn_time`), deci 3 s o acopera. Fiecare prompt cere ca sunetul sa TINA la intensitate plina pana la capat: jocul il stinge singur cand ridici degetul. Regulile din nucleu_masina.json raman: INREGISTRARI REALE, masinile sunt din metal, nimic de jucarie. RUNDA A DOUA (taxi, ambulanta, muscle, tractare; `prima_varianta` 4, 4 s): prima runda cerea «o pocnitura, apoi urletul» si modelul a dat pocnitura si o coada care se stinge, masurat la 20-30 dB sub varf dupa o jumatate de secunda; promptul nou cere doar arderea tinuta. `pentru` = fisierul din assets/audio/ (tonomatul il reda la nivelul lui; alta varianta aleasa acolo se aduce cu adu_alese.py).",
+	"stil_sfx": "Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+	"stil_muzica": "",
+	"sunete": [
+		{"id": "turbo_taxi", "tip": "sfx", "secunde": 4, "variante": 3, "prima_varianta": 4, "influenta": 0.5, "pentru": "turbo_taxi.wav",
+			"prompt": "Nitrous oxide spraying into a four-cylinder sedan engine at full throttle: a hard continuous engine scream with a loud rushing hiss of gas, steady at full power."},
+		{"id": "turbo_buggy", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_buggy.wav",
+			"prompt": "A racing kart two-stroke engine hitting its powerband: a sudden crisp crackle, then a clean piercing high-revving exhaust scream, tight and metallic."},
+		{"id": "turbo_bus", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_bus.wav",
+			"prompt": "A city bus diesel engine at full boost: a short pneumatic air hiss, then a huge turbocharger spooling up with a deep rising turbine whistle over a heavy growling diesel roar."},
+		{"id": "turbo_firetruck", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_firetruck.wav",
+			"prompt": "A fire engine charging forward: one short powerful blast of a truck air horn, then a massive diesel engine roaring at full throttle with a loud turbo whistle."},
+		{"id": "turbo_ambulance", "tip": "sfx", "secunde": 4, "variante": 3, "prima_varianta": 4, "influenta": 0.5, "pentru": "turbo_ambulance.wav",
+			"prompt": "An ambulance racing at full speed: a fast electronic siren yelping continuously over a turbo diesel van engine at full throttle with a bright turbo whistle, steady at full power."},
+		{"id": "turbo_hotrod", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_hotrod.wav",
+			"prompt": "A hot rod with open exhaust headers: a loud burst of flame shooting from the exhaust pipes, then a raw uncorked V8 roar with sharp crackling pops and rumbling fire."},
+		{"id": "turbo_monster", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_monster.wav",
+			"prompt": "A monster truck with a supercharged methanol V8 at full throttle: a violent bark, then a thunderous deep roar with a loud mechanical supercharger blower whine on top."},
+		{"id": "turbo_muscle", "tip": "sfx", "secunde": 4, "variante": 3, "prima_varianta": 4, "influenta": 0.5, "pentru": "turbo_muscle.wav",
+			"prompt": "A big-block V8 muscle car at wide open throttle: a thick deep bellowing exhaust roar with a howling four-barrel carburetor induction, continuous and steady at full power, constant RPM."},
+		{"id": "turbo_police_sports", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_police_sports.wav",
+			"prompt": "A twin-turbo police sports car launching: one short police siren whoop, then a fast high-pitched turbine spool rising into a smooth jet-like whistle over a tight high-revving engine."},
+		{"id": "turbo_tow_truck", "tip": "sfx", "secunde": 4, "variante": 3, "prima_varianta": 4, "influenta": 0.5, "pentru": "turbo_tow_truck.wav",
+			"prompt": "An old diesel tow truck at full throttle: loud clattering diesel knock with a sharp screaming turbo whistle and a barking straight-pipe exhaust, continuous and steady at full power."},
+		{"id": "turbo_tuktuk", "tip": "sfx", "secunde": 3, "variante": 3, "influenta": 0.5, "pentru": "turbo_tuktuk.wav",
+			"prompt": "A small auto rickshaw two-stroke engine suddenly over-revving: a raspy popping snarl, then a frantic buzzing high-pitched scream with a rattling thin metal exhaust."}
+	]
+}

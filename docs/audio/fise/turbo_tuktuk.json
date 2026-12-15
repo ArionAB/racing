@@ -1,0 +1,24 @@
+{
+	"id": "turbo_tuktuk",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:06:21+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A small auto rickshaw two-stroke engine suddenly over-revving: a raspy popping snarl, then a frantic buzzing high-pitched scream with a rattling thin metal exhaust. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "turbo_tuktuk.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "a07b91b2c03f7e1fecc5661d53357d6fbf6fec0140c35ebde7644c0dd3286b55",
+	"octeti": 73394,
+	"varf_db": -3.4
+}

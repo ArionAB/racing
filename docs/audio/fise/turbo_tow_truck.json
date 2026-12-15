@@ -1,0 +1,24 @@
+{
+	"id": "turbo_tow_truck",
+	"varianta": 6,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:08:38+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "An old diesel tow truck at full throttle: loud clattering diesel knock with a sharp screaming turbo whistle and a barking straight-pipe exhaust, continuous and steady at full power. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "44",
+	"pentru": "turbo_tow_truck.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "e4b5bc3781213984a965e2d6dc949f59a58553b95c3feddf6d13b10057be57fb",
+	"octeti": 97845,
+	"varf_db": -3.7
+}

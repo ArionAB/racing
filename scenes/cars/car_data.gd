@@ -33,6 +33,12 @@ extends Resource
 ## masina mica sport (implicit), `engine_kart` = motor de kart, pentru masinile mici
 ## si usoare. Doar sunet: nu atinge condusul.
 @export var engine_voice: StringName = &"engine_car"
+## Vocea de turbo: cheia unei una-lovituri din `AudioManager.SFX` (`turbo_taxi`,
+## `turbo_bus`...) — aprinderea si arderea masinii ASTEIA intr-un singur sunet, in locul
+## perechii comune `boost` + `turbo_whoosh` (cererea dezvoltatorului, 15 dec 2026: un
+## sunet de turbo unic per masina). Gol sau necunoscut = perechea comuna. Doar sunet:
+## nu atinge condusul.
+@export var turbo_voice: StringName = &""
 ## Plafonul pe iarba/nisip, ca FRACTIE din viteza maxima — identitate off-road
 ## (pasul 0 din docs/cariera/mod_cariera.md): buggy-ul pierde mai putin pe iarba
 ## decat restul, deci scurtaturile prin off-road sunt ale lui. Sub 0 =

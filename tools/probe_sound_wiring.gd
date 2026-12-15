@@ -7,7 +7,8 @@ extends Node
 ## 1. REGISTRU. Fiecare nume nou se rezolva in `AudioManager`; buclele (motoarele, fondul
 ##    de desert, vuietul furtunii) sunt bucle pe tot fisierul, restul una-lovituri; fiecare
 ##    masina din garaj are o voce de motor care exista, iar cele mici au kartul; biblioteca
-##    de muzica are meniul, rezultatele si DOUA piese diferite pentru Monument Valley.
+##    de muzica are meniul, rezultatele si DOUA piese diferite pentru fiecare pista de
+##    lansare, niciuna impartita intre piste.
 ## 2. INTERFATA. Un buton oarecare intrat in arbore clicaie fara sa ceara nimic; BACK (dupa
 ##    text sau dupa numele nodului) are sunetul de intoarcere; un comutator pe cel de
 ##    alegere; un buton marcat mut tace; un `OptionButton` suna la alegere.
@@ -120,6 +121,23 @@ func _registry() -> void:
 	var pool: Array = lib.pool_for(&"race", "Track19") if lib != null else []
 	_check(pool.size() == 2 and pool[0] != pool[1] and pool[0] != null and pool[1] != null,
 		"Monument Valley are doua piese diferite (%d)" % pool.size())
+	# Fiecare pista de lansare are doua piese ale ei (dec 2026); bancurile de test
+	# (indicii 0-1) raman fara muzica.
+	var no_pair := PackedStringArray()
+	var owner_of: Dictionary = {}
+	var shared := PackedStringArray()
+	for i in range(2, GameState.TRACK_SCENES.size()):
+		var key := GameState.TRACK_SCENES[i].get_file().get_basename()
+		var own: Array = lib.pool_for(&"race", key) if lib != null else []
+		if own.size() != 2 or own[0] == null or own[0] == own[1]:
+			no_pair.append(GameState.TRACK_NAMES[i])
+		for piece: AudioStream in own:
+			if owner_of.has(piece) and owner_of[piece] != key:
+				shared.append(GameState.TRACK_NAMES[i])
+			owner_of[piece] = key
+	_check(no_pair.is_empty(), "fiecare din cele %d piste de lansare are doua piese diferite (%s)"
+		% [GameState.TRACK_SCENES.size() - 2, ", ".join(no_pair)])
+	_check(shared.is_empty(), "nicio piesa nu canta pe doua piste (%s)" % ", ".join(shared))
 
 
 # --------------------------------------------------------------- 2. interfata

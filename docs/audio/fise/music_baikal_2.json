@@ -1,0 +1,27 @@
+{
+	"id": "muzica_baikal",
+	"varianta": 2,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:05+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Fast driving Russian folk-rock racing theme in a minor key: rapid tremolo balalaika lead, accordion, punchy electric bass and a hard-hitting drum kit, around 160 BPM, icy, bold and galloping. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "QZ9PjVuLdJFWHNC7TAGM",
+	"generation_id": "REgpPswSjmXpapIwtmFa",
+	"pentru": "muzica de cursa, Baikal",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "8766d6b183df6ced59b503d5fea8b3a21ecf12cd5d6567a56be0a02c245c02e1",
+	"octeti": 2178322,
+	"varf_db": -0.8
+}

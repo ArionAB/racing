@@ -1,0 +1,27 @@
+{
+	"id": "muzica_jodhpur",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:33+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Rajasthani brass-band funk racing theme: pounding dhol and tabla, sitar and sarangi riffs, a loud festive Indian wedding brass section, funky bass guitar and drum kit, around 140 BPM, colourful, festive and unstoppable. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "T8rCzxViQPfi7w3e1hQH",
+	"generation_id": "M1122CpUuQpE0oNhlxZZ",
+	"pentru": "muzica de cursa, Jodhpur",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "46d12c2193301a62d36b923322e6b8f7df2f4b8e8aa194d4daf9136f720ce949",
+	"octeti": 2178322,
+	"varf_db": 0.0
+}

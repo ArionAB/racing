@@ -1,0 +1,24 @@
+{
+	"id": "turbo_hotrod",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:06:04+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A hot rod with open exhaust headers: a loud burst of flame shooting from the exhaust pipes, then a raw uncorked V8 roar with sharp crackling pops and rumbling fire. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 3.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "33",
+	"pentru": "turbo_hotrod.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "2b16c9850aca02a97c6e10c44a545cb7a90dae02c01a919e130b37002944a90f",
+	"octeti": 73394,
+	"varf_db": -19.0
+}

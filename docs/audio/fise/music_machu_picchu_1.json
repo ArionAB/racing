@@ -1,0 +1,27 @@
+{
+	"id": "muzica_machu_picchu",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:29+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Andean folk-rock racing theme: fast charango strumming, quena flute and panpipe melodies, deep bombo drum, driving bass guitar, drum kit and electric guitar, around 150 BPM, soaring, proud and adventurous. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "2LnBC4PubTQYAbnoFn4E",
+	"generation_id": "92G7nNa1C4vlawSOK830",
+	"pentru": "muzica de cursa, Machu Picchu",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "99edb314012eccd33da0853e5dbc4e6cd9b1a5f6fe107a556728dfdd8836c541",
+	"octeti": 2178322,
+	"varf_db": -0.0
+}

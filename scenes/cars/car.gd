@@ -952,6 +952,7 @@ func apply_data(new_data: CarData, color_override: Color = NO_COLOR,
 	data = new_data
 	if _audio != null:
 		_audio.set_engine_voice(data.engine_voice)
+		_audio.set_turbo_voice(data.turbo_voice)
 	car_name = data.display_name
 	max_speed = data.max_speed
 	acceleration = data.acceleration
@@ -1996,7 +1997,9 @@ func _start_boost() -> void:
 	velocity += Vector3(forward.x, 0.0, forward.z).normalized() * 4.0
 	_punch_scale(Vector3(0.85, 0.9, 1.2))
 	boost_started.emit(self)
-	if is_player:
+	# O masina cu vocea ei de turbo isi aduce singura aprinderea (CarAudio): `boost`,
+	# pocnitura comuna, ar acoperi-o.
+	if is_player and not (_audio != null and _audio.has_turbo_voice()):
 		AudioManager.play_sfx(&"boost")
 
 func grant_turbo(amount: float) -> void:

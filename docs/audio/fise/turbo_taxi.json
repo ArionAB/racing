@@ -1,0 +1,24 @@
+{
+	"id": "turbo_taxi",
+	"varianta": 4,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:08:23+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Nitrous oxide spraying into a four-cylinder sedan engine at full throttle: a hard continuous engine scream with a loud rushing hiss of gas, steady at full power. Starts instantly with no silence, reaches full intensity within half a second and holds it to the very end without fading out. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 4.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "44",
+	"pentru": "turbo_taxi.wav",
+	"lista": "tools/audio/prompturi/turbo_per_masina.json",
+	"sha256": "27422288e0a24bfbf8ce3969673e05d5e2b28810d04efa99074721b3c65f2b85",
+	"octeti": 97845,
+	"varf_db": -0.7
+}

@@ -20,6 +20,9 @@ extends Node
 ##     (doar unde pista cere `wood_deck_voice`), cross-fade dupa
 ##     suprafata, volum dupa viteza; zdranganeala de bordura.
 ##   - TURBO (doar jucatorul): click la apasare, suvoi cat arde, sisait la capat.
+##     Fiecare masina are VOCEA EI de turbo (`CarData.turbo_voice`, dec 2026): o
+##     una-lovitura cu aprinderea si arderea ei, in locul suvoiului comun si al lui
+##     `boost`. Clickul si sisaitul raman comune.
 ##   - VANT (doar jucatorul): creste cu viteza, aproape mut sub jumatate din max.
 ##
 ## Totul trece prin bus-urile existente: `Engine` pentru motor, `SFX` pentru rest
@@ -128,6 +131,10 @@ const DEFAULT_ENGINE_VOICE := &"engine_car"
 @export var whoosh_pitch: Vector2 = Vector2(0.90, 1.25)
 ## Cat trebuie sa fi ars turbo-ul (s) ca sa auzi sisaitul de la capat.
 @export var release_min_burn: float = 0.25
+## Vocea de turbo a masinii (`CarData.turbo_voice`): nivelul ei (dB) si in cat timp (s)
+## se stinge cand ridici degetul inainte sa se termine sunetul.
+@export var turbo_voice_db: float = -8.0
+@export var turbo_voice_fade: float = 0.18
 ## Vantul: fractia din max_speed la care incepe sa se aude si la care e plin;
 ## volumul (dB) la mut si la plin.
 @export var wind_start_frac: float = 0.30
@@ -152,6 +159,8 @@ var loose_blend: float = 0.0
 ## Contoare pentru sonde: rateuri redate, clickuri/sisaituri de turbo.
 var pops_fired: int = 0
 var turbo_clicks: int = 0
+## De cate ori a pornit vocea de turbo a masinii (sonde).
+var turbo_voice_plays: int = 0
 var release_hisses: int = 0
 ## Suprafata sub roti in ultimul tick.
 var surface: Surface = Surface.NONE
@@ -169,6 +178,11 @@ var rng := RandomNumberGenerator.new()
 # --- Playere (create la nevoie) ---
 ## Vocea de motor in uz (cheie din `AudioManager.SFX`), vezi `set_engine_voice`.
 var engine_voice: StringName = &""
+## Vocea de turbo in uz (cheie din `AudioManager.SFX`); goala = perechea comuna
+## `boost` + `turbo_whoosh`. Vezi `set_turbo_voice`.
+var turbo_voice: StringName = &""
+## Playerul vocii de turbo (2D, doar la jucator), vezi `_ensure_player_layers`.
+var turbo_player: AudioStreamPlayer
 var whine: AudioStreamPlayer3D
 var whirr: AudioStreamPlayer3D
 var squeal: AudioStreamPlayer3D
@@ -191,6 +205,7 @@ var _roll_w: Dictionary = {Surface.GRASS: 0.0, Surface.GRAVEL: 0.0, Surface.WATE
 var _kerb_w: float = 0.0
 var _wind_gain: float = 0.0
 var _whoosh_fade: float = 0.0
+var _voice_fade: float = 0.0
 var _was_boosting: bool = false
 var _boost_time: float = 0.0
 var _grass_cache: int = -1 # -1 necalculat, 0 nisip/piatra, 1 iarba
@@ -203,6 +218,7 @@ func setup(owner_car: Car) -> void:
 	whine = _make_3d_stream(null, &"Engine", -20.0, 60.0)
 	whine.pitch_scale = whine_pitch.x
 	set_engine_voice(car.data.engine_voice if car.data != null else DEFAULT_ENGINE_VOICE)
+	set_turbo_voice(car.data.turbo_voice if car.data != null else &"")
 	car.boost_started.connect(_on_boost_started)
 
 
@@ -218,6 +234,20 @@ func set_engine_voice(voice: StringName) -> void:
 		return
 	whine.stream = snd
 	whine.play()
+
+
+## Schimba vocea de turbo (la `Car.apply_data`, ca la motor). O cheie goala sau
+## necunoscuta inseamna perechea comuna `boost` + `turbo_whoosh`, nu liniste.
+func set_turbo_voice(voice: StringName) -> void:
+	turbo_voice = voice if AudioManager.stream(voice) != null else &""
+	if turbo_player != null:
+		turbo_player.stop()
+		turbo_player.stream = AudioManager.stream(turbo_voice) if turbo_voice != &"" else null
+
+
+## Masina are sunetul ei de turbo (altfel se aude perechea comuna).
+func has_turbo_voice() -> bool:
+	return turbo_voice != &""
 
 
 ## Un tick pe cadru de fizica. `on_road`/`loose` vin din `Car._update_effects`
@@ -512,6 +542,14 @@ func _on_boost_started(_c: Car) -> void:
 		return
 	turbo_clicks += 1
 	AudioManager.play_sfx(&"turbo_click", 1.0, -10.0)
+	if not has_turbo_voice():
+		return
+	# Vocea masinii: aprinderea si arderea ei, de la capat la fiecare pornire.
+	_ensure_player_layers()
+	turbo_voice_plays += 1
+	_voice_fade = 1.0
+	turbo_player.volume_db = turbo_voice_db
+	turbo_player.play()
 
 
 func _update_turbo(dt: float, speed: float) -> void:
@@ -524,8 +562,12 @@ func _update_turbo(dt: float, speed: float) -> void:
 			AudioManager.play_sfx(&"turbo_release", 1.0, -8.0)
 		_boost_time = 0.0
 	_was_boosting = boosting
-	var k := 12.0 if boosting else 7.0
-	_whoosh_fade = lerpf(_whoosh_fade, 1.0 if boosting else 0.0, 1.0 - exp(-k * dt))
+	# Cat canta vocea masinii, suvoiul comun tace. Il lasam sa preia doar daca arderea
+	# tine mai mult decat sunetul (bara reumpluta din mers): fara el ar ramane liniste.
+	var voiced := _update_turbo_voice(dt, boosting)
+	var whoosh_on := boosting and not voiced
+	var k := 12.0 if whoosh_on else 7.0
+	_whoosh_fade = lerpf(_whoosh_fade, 1.0 if whoosh_on else 0.0, 1.0 - exp(-k * dt))
 	if _whoosh_fade < 0.01:
 		if whoosh.playing:
 			whoosh.stop()
@@ -535,6 +577,21 @@ func _update_turbo(dt: float, speed: float) -> void:
 	whoosh.volume_db = whoosh_db + linear_to_db(_whoosh_fade)
 	whoosh.pitch_scale = lerpf(whoosh_pitch.x, whoosh_pitch.y,
 		clampf(speed / maxf(car.max_speed * 1.2, 1.0), 0.0, 1.0))
+
+
+## Stinge vocea de turbo cand arderea s-a terminat inaintea sunetului. Intoarce true
+## cat vocea se aude.
+func _update_turbo_voice(dt: float, boosting: bool) -> bool:
+	if turbo_player == null or not turbo_player.playing:
+		return false
+	if boosting:
+		return true
+	_voice_fade = move_toward(_voice_fade, 0.0, dt / maxf(turbo_voice_fade, 0.01))
+	if _voice_fade <= 0.0:
+		turbo_player.stop()
+		return false
+	turbo_player.volume_db = turbo_voice_db + linear_to_db(_voice_fade)
+	return true
 
 
 # ------------------------------------------------------------------ unelte
@@ -549,6 +606,7 @@ func _ensure_player_layers() -> void:
 	# Vantul si suvoiul sunt in capul jucatorului, nu in lume: playere 2D.
 	wind = _make_2d(&"wind_loop", &"SFX", wind_db.x)
 	whoosh = _make_2d(&"turbo_whoosh", &"SFX", whoosh_db)
+	turbo_player = _make_2d(turbo_voice, &"SFX", turbo_voice_db)
 
 
 func _make_3d(stream_name: StringName, bus: StringName, db: float,

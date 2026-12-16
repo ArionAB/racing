@@ -7,7 +7,8 @@ extends Node
 ## 1. REGISTRU. Fiecare nume nou se rezolva in `AudioManager`; buclele (motoarele, fondul
 ##    de desert, vuietul furtunii) sunt bucle pe tot fisierul, restul una-lovituri; fiecare
 ##    masina din garaj are o voce de motor care exista, iar cele mici au kartul; biblioteca
-##    de muzica are meniul, rezultatele si DOUA piese diferite pentru Monument Valley.
+##    de muzica are meniul, rezultatele si DOUA piese diferite pentru fiecare pista de
+##    lansare, niciuna impartita intre piste.
 ## 2. INTERFATA. Un buton oarecare intrat in arbore clicaie fara sa ceara nimic; BACK (dupa
 ##    text sau dupa numele nodului) are sunetul de intoarcere; un comutator pe cel de
 ##    alegere; un buton marcat mut tace; un `OptionButton` suna la alegere.
@@ -15,6 +16,7 @@ extends Node
 ##    pista are fondul de desert pornit si corbii; furtuna are vuietul ei; caii necheaza la
 ##    contact; turul terminat, ultimul tur, finisul si repunerea se aud, fiecare cu sunetul
 ##    lui; pauza se aude, iar un sunet de interfata nu ingheata cu arborele oprit.
+##    La GO canta una din piesele pistei, la un nivel care nu o ingroapa sub motor.
 ##
 ## Headless ruleaza pe driverul audio „dummy": se verifica STAREA playerelor si jurnalele,
 ## nu cum suna. Exit 1 la orice PICAT. Fiecare `--sabotaj` trebuie sa pice.
@@ -119,6 +121,23 @@ func _registry() -> void:
 	var pool: Array = lib.pool_for(&"race", "Track19") if lib != null else []
 	_check(pool.size() == 2 and pool[0] != pool[1] and pool[0] != null and pool[1] != null,
 		"Monument Valley are doua piese diferite (%d)" % pool.size())
+	# Fiecare pista de lansare are doua piese ale ei (dec 2026); bancurile de test
+	# (indicii 0-1) raman fara muzica.
+	var no_pair := PackedStringArray()
+	var owner_of: Dictionary = {}
+	var shared := PackedStringArray()
+	for i in range(2, GameState.TRACK_SCENES.size()):
+		var key := GameState.TRACK_SCENES[i].get_file().get_basename()
+		var own: Array = lib.pool_for(&"race", key) if lib != null else []
+		if own.size() != 2 or own[0] == null or own[0] == own[1]:
+			no_pair.append(GameState.TRACK_NAMES[i])
+		for piece: AudioStream in own:
+			if owner_of.has(piece) and owner_of[piece] != key:
+				shared.append(GameState.TRACK_NAMES[i])
+			owner_of[piece] = key
+	_check(no_pair.is_empty(), "fiecare din cele %d piste de lansare are doua piese diferite (%s)"
+		% [GameState.TRACK_SCENES.size() - 2, ", ".join(no_pair)])
+	_check(shared.is_empty(), "nicio piesa nu canta pe doua piste (%s)" % ", ".join(shared))
 
 
 # --------------------------------------------------------------- 2. interfata
@@ -215,6 +234,9 @@ func _race() -> void:
 	GameState.total_laps = 2 if _sab == "tur" else 3
 	GameState.ai_count = 0
 	GameState.selected_track = TrackInfo.index_of_id(&"monument_valley")
+	var real_library: MusicLibrary = AudioManager.music.library
+	if _sab == "biblioteca":
+		AudioManager.music.library = MusicLibrary.new()
 	var race: Race = (load("res://scenes/race/Race.tscn") as PackedScene).instantiate()
 	add_child(race)
 	await _frames(10)
@@ -225,6 +247,16 @@ func _race() -> void:
 	_check(race.state == Race.State.RUNNING, "cursa a pornit")
 	if race.state != Race.State.RUNNING:
 		return
+
+	# Muzica pistei, din biblioteca reala
+	await _frames(int(AudioManager.music.fade_s / STEP) + 6)
+	var lib: MusicLibrary = AudioManager.music.library
+	var mi := AudioManager.music.info()
+	var pieces: Array = lib.pool_for(&"race", "Track19") if lib != null else []
+	_check(bool(mi["playing"]) and pieces.has(mi["stream"]),
+		"la GO canta una din piesele pistei (%s)" % mi["slot"])
+	_check(float(mi["db"]) >= -10.0,
+		"piesa de cursa nu e ingropata sub motor (%.1f dB, minim -10)" % float(mi["db"]))
 
 	# Motorul
 	var player := race.player
@@ -329,3 +361,4 @@ func _race() -> void:
 	race.queue_free()
 	await _frames(2)
 	AudioManager.stop_music(0.0)
+	AudioManager.music.library = real_library

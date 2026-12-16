@@ -12,6 +12,7 @@ max_speed = 35.5
 acceleration = 16.5
 grip = 7.0
 mass_factor = 1.2
+turbo_voice = &"turbo_hotrod"
 spring_freq = 2.6
 damping_ratio = 0.6
 suspension_rest = 0.3

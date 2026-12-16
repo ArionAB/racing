@@ -12,6 +12,7 @@ max_speed = 34.5
 acceleration = 15.5
 grip = 8.0
 mass_factor = 1.6
+turbo_voice = &"turbo_monster"
 offroad_speed_factor = 0.75
 center_of_mass_y = -0.1
 spring_freq = 1.6

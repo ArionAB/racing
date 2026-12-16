@@ -11,6 +11,7 @@ color = Color(0.95, 0.8, 0.15, 1)
 max_speed = 35.0
 grip = 9.0
 mass_factor = 1.15
+turbo_voice = &"turbo_taxi"
 spring_freq = 2.4
 damping_ratio = 0.55
 suspension_rest = 0.35

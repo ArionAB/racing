@@ -1,0 +1,27 @@
+{
+	"id": "muzica_cappadocia",
+	"varianta": 2,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:09+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "Anatolian psychedelic rock racing theme: electric saz riff, fuzz guitar, darbuka and a driving drum kit, groovy bass guitar and vintage organ, around 135 BPM, hypnotic, dusty and adventurous, a 1970s Turkish psych-funk groove. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "bs6fPuEaUoTOS5z9OQIB",
+	"generation_id": "jIioqHcPQIUN0wi0narD",
+	"pentru": "muzica de cursa, Cappadocia",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "0c568a49e58387f6b73232edfd9308166c76d56d83dab7ec454bb9117b855924",
+	"octeti": 2178322,
+	"varf_db": -0.1
+}

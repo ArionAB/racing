@@ -12,6 +12,7 @@ max_speed = 34.5
 acceleration = 17.0
 grip = 9.5
 mass_factor = 0.9
+turbo_voice = &"turbo_police_sports"
 spring_freq = 3.0
 damping_ratio = 0.7
 suspension_rest = 0.28

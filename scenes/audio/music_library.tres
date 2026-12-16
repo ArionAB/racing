@@ -5,11 +5,57 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music_results.ogg" id="3_results"]
 [ext_resource type="AudioStream" path="res://assets/audio/music_monument_valley_1.ogg" id="4_mv1"]
 [ext_resource type="AudioStream" path="res://assets/audio/music_monument_valley_2.ogg" id="5_mv2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_baikal_1.ogg" id="6_baikal1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_baikal_2.ogg" id="7_baikal2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_stromboli_1.ogg" id="8_stromboli1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_stromboli_2.ogg" id="9_stromboli2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_chongqing_1.ogg" id="10_chongqing1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_chongqing_2.ogg" id="11_chongqing2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_cappadocia_1.ogg" id="12_cappadocia1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_cappadocia_2.ogg" id="13_cappadocia2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_serengeti_1.ogg" id="14_serengeti1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_serengeti_2.ogg" id="15_serengeti2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_machu_picchu_1.ogg" id="16_machu_picchu1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_machu_picchu_2.ogg" id="17_machu_picchu2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_fiordland_1.ogg" id="18_fiordland1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_fiordland_2.ogg" id="19_fiordland2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_jodhpur_1.ogg" id="20_jodhpur1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_jodhpur_2.ogg" id="21_jodhpur2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_kyoto_1.ogg" id="22_kyoto1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_kyoto_2.ogg" id="23_kyoto2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_okinawa_1.ogg" id="24_okinawa1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_okinawa_2.ogg" id="25_okinawa2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_transfagarasan_1.ogg" id="26_transfagarasan1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_transfagarasan_2.ogg" id="27_transfagarasan2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_halong_1.ogg" id="28_halong1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_halong_2.ogg" id="29_halong2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_carrara_1.ogg" id="30_carrara1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_carrara_2.ogg" id="31_carrara2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_angkor_1.ogg" id="32_angkor1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_angkor_2.ogg" id="33_angkor2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_san_francisco_1.ogg" id="34_san_francisco1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_san_francisco_2.ogg" id="35_san_francisco2"]
 
 [resource]
 script = ExtResource("1")
 menu = ExtResource("2_menu")
 results = ExtResource("3_results")
 race_by_track = {
-"Track19": [ExtResource("4_mv1"), ExtResource("5_mv2")]
+"Track10": [ExtResource("6_baikal1"), ExtResource("7_baikal2")],
+"Track11": [ExtResource("8_stromboli1"), ExtResource("9_stromboli2")],
+"Track12": [ExtResource("10_chongqing1"), ExtResource("11_chongqing2")],
+"Track13": [ExtResource("12_cappadocia1"), ExtResource("13_cappadocia2")],
+"Track14": [ExtResource("14_serengeti1"), ExtResource("15_serengeti2")],
+"Track15": [ExtResource("16_machu_picchu1"), ExtResource("17_machu_picchu2")],
+"Track16": [ExtResource("18_fiordland1"), ExtResource("19_fiordland2")],
+"Track17": [ExtResource("20_jodhpur1"), ExtResource("21_jodhpur2")],
+"Track18": [ExtResource("22_kyoto1"), ExtResource("23_kyoto2")],
+"Track19": [ExtResource("4_mv1"), ExtResource("5_mv2")],
+"Track20": [ExtResource("24_okinawa1"), ExtResource("25_okinawa2")],
+"Track21": [ExtResource("26_transfagarasan1"), ExtResource("27_transfagarasan2")],
+"Track22": [ExtResource("28_halong1"), ExtResource("29_halong2")],
+"Track23": [ExtResource("30_carrara1"), ExtResource("31_carrara2")],
+"Track24": [ExtResource("32_angkor1"), ExtResource("33_angkor2")],
+"Track25": [ExtResource("34_san_francisco1"), ExtResource("35_san_francisco2")]
 }
+race_db = -8.0

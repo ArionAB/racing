@@ -1,0 +1,27 @@
+{
+	"id": "muzica_san_francisco",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:58+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "1970s car-chase funk racing theme: wah-wah guitar, Rhodes electric piano, walking funk bass, a big horn section, congas and crisp jazzy drums, around 130 BPM, cool, tense and swaggering. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "5tvMPWO1XhntqzyG4j2R",
+	"generation_id": "0L6Uc0ZcPuxHL9eNotpb",
+	"pentru": "muzica de cursa, San Francisco",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "6bcf907b423dde05d1601053fa11ec86d97732884d74f75cffa4beb74da638db",
+	"octeti": 2178322,
+	"varf_db": -0.1
+}

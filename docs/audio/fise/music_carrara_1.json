@@ -1,0 +1,27 @@
+{
+	"id": "muzica_carrara",
+	"varianta": 1,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:56+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "1960s Italian chase-movie funk racing theme: Hammond organ, fuzz bass, wah-wah guitar, harpsichord flourishes, punchy brass stabs and tight swinging drums with bongos, around 145 BPM, stylish, cheeky and fast. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "78QYNQa8HOb790uLWL3f",
+	"generation_id": "Ep7gwYf9UVWVaZhW4LKj",
+	"pentru": "muzica de cursa, Carrara",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "19db08c07e2425ed84d011e993f8e08d7e912d3f92f132a75233c1b064820052",
+	"octeti": 2178322,
+	"varf_db": -0.0
+}

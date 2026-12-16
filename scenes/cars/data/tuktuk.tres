@@ -13,6 +13,7 @@ acceleration = 7.0
 grip = 6.5
 mass_factor = 0.34
 engine_voice = &"engine_kart"
+turbo_voice = &"turbo_tuktuk"
 center_of_mass_y = -0.02
 spring_freq = 2.6
 damping_ratio = 0.55

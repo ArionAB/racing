@@ -1,0 +1,27 @@
+{
+	"id": "muzica_angkor",
+	"varianta": 2,
+	"tip": "muzica",
+	"unealta": "ElevenLabs Music (conectorul MCP, ElevenCreative)",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-15T18:03:57+02:00",
+	"endpoint": "MCP creative_generate_in_flow (node_type music)",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"prompt": "1960s Cambodian psychedelic rock racing theme: twangy surf guitar, swirling combo organ, tro fiddle melody, deep gongs and hand drums over a driving garage-rock rhythm section, around 140 BPM, mysterious, humid and exciting. Instrumental only, no vocals. Played by a real band on real instruments, professional studio production. Steady energy from start to end so it can loop, for an arcade racing game.",
+		"duration_seconds": 90,
+		"instrumental": true,
+		"lyrics_type": "instrumental",
+		"model_id": "eleven_music_v2"
+	},
+	"credite": "674.85",
+	"flow_id": "WNrGPZK19eJnNJ4PmEuO",
+	"session_id": "Yr9c0R26NhhTwFwtXao8",
+	"generation_id": "nEZLqbETLPKyqfA2YNi1",
+	"pentru": "muzica de cursa, Angkor",
+	"lista": "tools/audio/prompturi/muzica_piste.json",
+	"sha256": "5ef1585bbbbc87574a4de5e1d8df569a6276f8fd3c3898086b254cda2b7fe285",
+	"octeti": 2178322,
+	"varf_db": -0.4
+}

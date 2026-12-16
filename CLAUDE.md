@@ -191,8 +191,8 @@ pur plus haosul fizic, nu proiectilele.
   Swagman, Centurion, Footballer, Flamenco, Luchador, Cricketer — arhetipuri
   afectuoase (costum și meserie, niciodată trăsături ale feței), în stil de
   figurină de vinil rotunjită, după foi de concept
-  (`docs/asset_briefs/img/drivers/`). Se aleg în GARAGE, pe bara DRIVER, lângă
-  cele patru culori vechi; toate deschise, fără reguli de deblocare. Tot 7
+  (`docs/asset_briefs/img/drivers/`). Se aleg în GARAGE, pe bara DRIVER;
+  toate deschise, fără reguli de deblocare. Tot 7
   piese rigide (`driver.gd`, `toy_ragdoll.gd` neschimbate): jocul citește
   articulațiile din GLB, deci scheletul v2 are proporțiile din foi. Corpul comun
   e `tools/blender/toy_driver_v2_parts.py`; un șofer nou = un
@@ -201,8 +201,16 @@ pur plus haosul fizic, nu proiectilele.
   al celor 10 mașini (`tools/blender/probe_driver_fit.py`: `--envelope` măsoară
   spațiul din jurul capului, `--fit` cere „fits all cars at rest”; în mișcare
   orice șofer, și cel vechi, intră 10–40 cm în mașină). Contractul și capcanele:
-  `docs/asset_briefs/soferi_v2_constructor.md`. Figurina veche, din cutii,
-  rămâne pe mașinile AI și ca implicită.
+  `docs/asset_briefs/soferi_v2_constructor.md`.
+  - **Adversarii primesc șoferi trași la sorți** (15 dec 2026, cererea
+    dezvoltatorului): distincți, niciodată al jucătorului. În QUICK RACE și în
+    carieră se trag din nou la fiecare cursă; în WORLD CUP se trag la startul
+    cupei și rămân pe mașina lor până la final, prin save (`drivers` în
+    `world_cup.cfg`). Dacă jucătorul își ia între timp șoferul unui adversar,
+    doar acel slot primește altul. Figurina nu mai ține de mașină
+    (`CarData.driver_model` scos); cele patru figurine-placeholder din cutii
+    (blue/red/yellow/green) au ieșit din joc — un save care le numește trece
+    pe implicit (`SaveSchema.RETIRED_DRIVER_IDS`). Garda: `ProbeAiDrivers`.
 - **Bonusul carierei „NO RETRY”** ✔ (19 nov 2026, în locul provocărilor per
   pistă, scoase): +1 pe orice pistă dacă termini cursa fără să fii aruncat
   (`Car.ejected`) și fără un RESET cerut care a pornit o repunere. Izbiturile,

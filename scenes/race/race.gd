@@ -341,6 +341,7 @@ func _spawn_cars() -> void:
 	# Turul ghidat e singur pe pista: indiciile cer atentie, nu depasiri.
 	var count := (0 if GameState.tutorial_run else GameState.ai_count) + 1
 	var spawns := track.spawn_transforms(count)
+	var ai_drivers := _ai_drivers(count - 1)
 	for i in count:
 		var car := CAR_SCENE.instantiate() as Car
 		car.track = track
@@ -371,7 +372,8 @@ func _spawn_cars() -> void:
 				lineup = GameState.champ_ai_cars
 			var data_idx: int = lineup[(i - 1) % lineup.size()]
 			car.apply_data(GameState.CAR_DATA[data_idx] as CarData,
-				AI_COLORS[(i - 1) % AI_COLORS.size()])
+				AI_COLORS[(i - 1) % AI_COLORS.size()],
+				GameState.driver_model(ai_drivers[i - 1]))
 			var ai := AIController.new()
 			# Nivelul ales in QUICK RACE / WORLD CUP (#682); implicit altfel.
 			ai.skill = AiSkill.for_race()
@@ -392,6 +394,19 @@ func _spawn_cars() -> void:
 			"laps": 0,
 			"finish_t": -1.0,
 		})
+
+## Soferii adversarilor, unul per slot AI, niciodata al jucatorului (cererea
+## dezvoltatorului, 15 dec 2026). In QUICK RACE si in cariera se trag din nou la
+## fiecare cursa; in WORLD CUP sunt ai cupei (`GameState.champ_ai_drivers`) si
+## raman aceiasi pe toate cursele ei. Zarul are rng-ul LUI: `_rng` da si
+## `speed_scale` / rocket start-ul AI-ului, iar o tragere in plus i-ar muta
+## secventa — soferul e doar figurina, nu are voie sa schimbe cursa.
+func _ai_drivers(n: int) -> Array[int]:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	if GameState.champ_active:
+		return GameState.champ_drivers_for_race(rng)
+	return GameState.fill_ai_drivers([], GameState.selected_driver, n, rng)
 
 ## Tuk-tuk-urile (Jodhpur, brief §3): `Track.traffic_count` corpuri `Car`
 ## reale, cu `TrafficController`, distribuite UNIFORM pe bucla principala

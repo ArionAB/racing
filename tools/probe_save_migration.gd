@@ -167,6 +167,10 @@ func _driver_id() -> String:
 	return String((GameState.DRIVER_DATA[GameState.selected_driver] as DriverData).id)
 
 
+func _default_driver_id() -> String:
+	return String((GameState.DRIVER_DATA[0] as DriverData).id)
+
+
 func _v0_settings(car: int, driver: int) -> String:
 	return ("[input]\n\nsteer_sensitivity=1.3\nhaptics=false\n\n[audio]\n\n"
 		+ "sfx_volume=0.7\nengine_volume=0.2\n\n[game]\n\nselected_car=%d\n"
@@ -216,9 +220,11 @@ func _check_settings_migration() -> void:
 		GameState.load_settings()
 		_expect(_car_id() == V0_CARS[i], "selected_car=%d (v0) -> %s, nu %s"
 			% [i, V0_CARS[i], _car_id()])
-		_expect(_driver_id() == V0_DRIVERS[i % V0_DRIVERS.size()],
-			"selected_driver=%d (v0) -> %s, nu %s" % [i % V0_DRIVERS.size(),
-			V0_DRIVERS[i % V0_DRIVERS.size()], _driver_id()])
+		# Cele patru figurine v0 au iesit din joc (15 dec 2026): migrarea le
+		# traduce tot pe id, iar loader-ul le trece pe soferul implicit.
+		_expect(_driver_id() == _default_driver_id(),
+			"selected_driver=%d (v0, %s, scos) -> %s, nu %s" % [i % V0_DRIVERS.size(),
+			V0_DRIVERS[i % V0_DRIVERS.size()], _default_driver_id(), _driver_id()])
 		_expect(_bytes(bak) == fixture.to_utf8_buffer(),
 			"masina %d: copia .bak-v0 lipseste sau nu e fisierul vechi neatins" % i)
 		var cfg := _cfg(path)
@@ -249,13 +255,13 @@ func _check_settings_migration() -> void:
 		"fisierul migrat nu mai e vazut ca versiunea curenta")
 	# Round-trip prin save.
 	GameState.selected_car = SaveSchema.index_of(GameState.CAR_DATA, &"buggy")
-	GameState.selected_driver = SaveSchema.index_of(GameState.DRIVER_DATA, &"green")
+	GameState.selected_driver = SaveSchema.index_of(GameState.DRIVER_DATA, &"samurai")
 	GameState.save_settings()
 	GameState.selected_car = 0
 	GameState.selected_driver = 0
 	GameState.load_settings()
-	_expect(_car_id() == "buggy" and _driver_id() == "green",
-		"save + load: %s/%s in loc de buggy/green" % [_car_id(), _driver_id()])
+	_expect(_car_id() == "buggy" and _driver_id() == "samurai",
+		"save + load: %s/%s in loc de buggy/samurai" % [_car_id(), _driver_id()])
 	_rm(bak)
 
 

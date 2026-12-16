@@ -251,7 +251,7 @@ func _run_checks(panel: GaragePanel) -> void:
 		if meshes == 0:
 			_fails.append("%s: vitrina n-are niciun MeshInstance3D" % \
 				data.display_name)
-		if data.open_cockpit and data.driver_model != null:
+		if data.open_cockpit:
 			# Soferul se verifica pe NUMELE pieselor (Driver.PART_NAMES), nu
 			# pe numarul total de mesh-uri. Masurat: fiecare caroserie are
 			# exact 7 mesh-uri si figurina tot 7, deci un prag pe total ar fi

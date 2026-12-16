@@ -2,7 +2,7 @@ class_name DriverData
 extends Resource
 ## Un SKIN de sofer: figurina + numele din garaj, ca resursa (.tres).
 ## Soferul se alege separat de masina (garaj, randul DRIVER), deci nu mai e
-## legat de `CarData.driver_model` — acela ramane doar implicitul pentru AI.
+## legat de masina. Adversarii primesc soferi trasi la sorti din aceeasi lista.
 ## Un skin nou = un .tres nou in GameState.DRIVER_DATA, zero modificari in cod.
 
 ## Cheia STABILA a skinului: soferul ales se salveaza in `settings.cfg` pe ea,

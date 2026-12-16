@@ -71,7 +71,7 @@ func _check(ok: bool, what: String) -> void:
 func _open_data() -> CarData:
 	for d in GameState.CAR_DATA:
 		var cd := d as CarData
-		if cd.open_cockpit and cd.driver_model != null:
+		if cd.open_cockpit:
 			return cd
 	return null
 

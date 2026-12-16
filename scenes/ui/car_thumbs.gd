@@ -1,7 +1,7 @@
 class_name CarThumbs
 extends Node
 ## Pozele masinilor de pe cartonasele garajului, randate din ACELASI model ca
-## vitrina (CarData.model + figurina implicita), nu desenate de mana. O masina
+## vitrina (CarData.model + soferul ales in garaj), nu desenate de mana. O masina
 ## noua (un .tres nou in GameState.CAR_DATA) isi primeste singura poza —
 ## CLAUDE.md, „continut nou = fisier nou, zero modificari in cod". Si nu exista
 ## imagini de proveniență neclara in build (#714).
@@ -30,9 +30,15 @@ var _cam: Camera3D
 var _running := false
 
 
-## Poza deja randata pentru masina `id`, sau null.
+## Poza deja randata pentru masina `id`, cu soferul ales acum, sau null.
 static func cached(id: StringName) -> Texture2D:
-	return _cache.get(id) as Texture2D
+	return _cache.get(_key(id)) as Texture2D
+
+
+## Cheia din cache: masina SI soferul de pe scaun. Alt sofer ales in garaj =
+## alta poza, randata la urmatoarea intrare; cea veche ramane, daca revii la el.
+static func _key(id: StringName) -> String:
+	return "%s|%d" % [id, GameState.selected_driver]
 
 
 ## Randeaza pozele care lipsesc din cache, pe rand, si anunta fiecare poza.
@@ -50,8 +56,11 @@ func render_missing(first: StringName = &"") -> void:
 			order.append(i)
 	for i in order:
 		var data := GameState.CAR_DATA[i] as CarData
-		if _cache.has(data.id):
-			thumb_ready.emit(i, _cache[data.id])
+		# Cheia se ia INAINTE de randare: soferul se poate schimba in cele
+		# doua cadre de asteptare, iar poza e cu cel de acum.
+		var key := _key(data.id)
+		if _cache.has(key):
+			thumb_ready.emit(i, _cache[key])
 			continue
 		_stage_car(data)
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -62,7 +71,7 @@ func render_missing(first: StringName = &"") -> void:
 			continue
 		img.generate_mipmaps()
 		var tex := ImageTexture.create_from_image(img)
-		_cache[data.id] = tex
+		_cache[key] = tex
 		thumb_ready.emit(i, tex)
 	_vp.queue_free()
 	_vp = null
@@ -122,8 +131,8 @@ func _stage_car(data: CarData) -> void:
 		_stage.add_child(model)
 		if data.palette_model:
 			Palette.apply_world_material(model)
-		if data.open_cockpit and data.driver_model != null:
-			var figure := data.driver_model.instantiate() as Node3D
+		if data.open_cockpit:
+			var figure := GameState.selected_driver_model().instantiate() as Node3D
 			_stage.add_child(figure)
 			figure.position = data.driver_seat
 			Palette.apply_world_material(figure)

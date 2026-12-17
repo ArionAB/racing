@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/vehicles/taxi_tin_albedo.jpg" id="1_albedo"]
+
+[resource]
+resource_name = "TaxiTin"
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.15
+roughness = 0.9

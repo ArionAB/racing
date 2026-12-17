@@ -21,7 +21,9 @@ Textura NU sta in GLB: scriptul o scoate din sursa, o repara prin proiectie
 `taxi_tin_decals.py`, vezi `tripo_paint.py`) si o scrie alaturi, ca
 vehicles/taxi_tin_albedo.jpg. Materialul jocului e
 vehicles/taxi_tin_paint.tres, legat de „TaxiTin" in taxi_tin.glb.import —
-acolo se regleaza finisajul, nu aici.
+acolo se regleaza finisajul, nu aici. Sursa texturii ramane 2K (pe ea se
+proiecteaza decalurile), dar jocul o incarca la 1K: `process/size_limit=1024`
+in taxi_tin_albedo.jpg.import.
 
 Masina e latita cu WIDEN fata de sursa: conceptul e un roadster ingust, iar
 in joc amprenta (`CarData.body_width`) e a taxiului.

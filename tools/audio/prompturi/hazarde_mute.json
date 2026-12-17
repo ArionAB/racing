@@ -1,0 +1,221 @@
+{
+	"_despre": "Lista de generat pentru HAZARDELE MUTE marcate «vreau» de dezvoltator in tonomat (17 dec 2026): animalele cu sunet propriu, fumarola, valul si tromba, vaca din ulicioara, macaraua, telecabina, podul rotativ, balonul si arzatorul, hipopotamul, vartejul, podul de franghie, mareea, pontonul, excavatorul, trenul care loveste. Citita de tools/audio/genereaza.py. `pentru` leaga intrarea de locul mut din tools/audio/catalog.json. Aceleasi reguli ca la celelalte liste: inregistrari adevarate, nimic de jucarie; masinile sunt din metal. Poarta de alee de la Jodhpur n-are intrare: sunt doi stalpi ficsi, fara niciun eveniment propriu (lovitura in ei e impactul obisnuit). Buclele sunt pentru hazardele care se aud cat esti langa ele; restul sunt lovituri sau telegrafe, o data per eveniment.",
+	"stil_sfx": "High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+	"stil_muzica": "",
+	"sunete": [
+		{
+			"id": "cow_moo",
+			"tip": "sfx",
+			"secunde": 1.5,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_animale",
+			"prompt": "A cow moos once, loud, annoyed and close, outdoors."
+		},
+		{
+			"id": "llama_call",
+			"tip": "sfx",
+			"secunde": 1.5,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_animale",
+			"prompt": "A llama makes one loud startled alarm call, a short nasal braying cry, close, outdoors in the mountains."
+		},
+		{
+			"id": "bear_growl",
+			"tip": "sfx",
+			"secunde": 1.5,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_animale",
+			"prompt": "A brown bear growls once, a short deep angry roar, loud and close."
+		},
+		{
+			"id": "elephant_african",
+			"tip": "sfx",
+			"secunde": 1.8,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_animale",
+			"prompt": "An African bush elephant trumpeting once, a harsh angry blast with a low rumble underneath, loud and close, open savanna."
+		},
+		{
+			"id": "junk_hull",
+			"tip": "sfx",
+			"secunde": 1.2,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_animale",
+			"prompt": "A metal car hitting the hull of a big wooden sailing boat, one deep hollow wooden boom with creaking timbers and a short slosh of water, dry and close."
+		},
+		{
+			"id": "fumarole_burst",
+			"tip": "sfx",
+			"secunde": 2.5,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_stromboli",
+			"prompt": "A volcanic steam vent bursting open in the rock, a sudden loud jet of pressurised steam hissing out for two seconds and dying down."
+		},
+		{
+			"id": "wave_hit",
+			"tip": "sfx",
+			"secunde": 1.5,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_val_tromba",
+			"prompt": "A big sea wave slamming into the side of a metal car, one heavy crash of water with a dull metal thump and a short burst of spray."
+		},
+		{
+			"id": "spout_lift",
+			"tip": "sfx",
+			"secunde": 2.0,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_val_tromba",
+			"prompt": "A waterspout tearing a car off the road, a sudden violent rising rush of wind and water spray sucking upward, fast and frightening, short."
+		},
+		{
+			"id": "zebu_moo",
+			"tip": "sfx",
+			"secunde": 2.0,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_jodhpur",
+			"prompt": "A zebu cow with a brass bell around its neck lows once, a deep lazy moo with the bell clanking twice, close, in a narrow stone alley."
+		},
+		{
+			"id": "crane_motor",
+			"tip": "sfx",
+			"secunde": 6,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_chongqing",
+			"prompt": "A tower construction crane slewing, continuous electric motor whine with slow steel creaking and a heavy load swaying on its cables, constant level, seamless loop."
+		},
+		{
+			"id": "crane_hit",
+			"tip": "sfx",
+			"secunde": 1.0,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_chongqing",
+			"prompt": "A concrete slab hanging from a crane swinging into a metal car, one heavy stony thud with a metal crunch and rattling chains, dry and close."
+		},
+		{
+			"id": "cableway_hum",
+			"tip": "sfx",
+			"secunde": 6,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_chongqing",
+			"prompt": "An aerial cable car gondola travelling on its steel cable, continuous electric hum with pulley wheels rolling and softly rattling, constant level, seamless loop."
+		},
+		{
+			"id": "cableway_dock",
+			"tip": "sfx",
+			"secunde": 1.0,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_chongqing",
+			"prompt": "A cable car gondola locking into its station, one heavy metal clunk followed by a latch snapping shut, dry and close."
+		},
+		{
+			"id": "span_turn",
+			"tip": "sfx",
+			"secunde": 6,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_chongqing",
+			"prompt": "A massive steel swing bridge slowly rotating on its pivot, continuous deep grinding of gears and groaning steel, heavy machinery, constant level, seamless loop."
+		},
+		{
+			"id": "burner_blast",
+			"tip": "sfx",
+			"secunde": 2.5,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_cappadocia",
+			"prompt": "A hot air balloon propane burner firing one long blast, a loud roaring jet of flame that starts instantly and lasts two seconds, close."
+		},
+		{
+			"id": "basket_hit",
+			"tip": "sfx",
+			"secunde": 1.0,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_cappadocia",
+			"prompt": "A metal car hitting the big wicker basket of a hot air balloon, one creaking woven crunch with a dull thud and ropes straining, dry and close."
+		},
+		{
+			"id": "hippo_surface",
+			"tip": "sfx",
+			"secunde": 2.0,
+			"variante": 3,
+			"influenta": 0.6,
+			"pentru": "mut:haz_serengeti",
+			"prompt": "A hippopotamus surfacing in a river, a sudden burst of water followed by its deep honking grunt, loud and close."
+		},
+		{
+			"id": "dust_devil",
+			"tip": "sfx",
+			"secunde": 6,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_serengeti",
+			"prompt": "A dust devil whirlwind on a dry plain, continuous fast swirling wind with gritty sand and small debris hissing around, close, constant level, seamless loop."
+		},
+		{
+			"id": "rope_bridge",
+			"tip": "sfx",
+			"secunde": 5,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_machu_picchu",
+			"prompt": "A heavy load crossing a swaying rope suspension bridge, continuous creaking of thick straining ropes and rattling wooden planks, no engine, constant level, seamless loop."
+		},
+		{
+			"id": "tide_flow",
+			"tip": "sfx",
+			"secunde": 8,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_ha_long",
+			"prompt": "Sea tide flowing in over a low stone causeway, continuous steady rushing and lapping of shallow water, calm but strong, constant level, seamless loop."
+		},
+		{
+			"id": "pontoon_roll",
+			"tip": "sfx",
+			"secunde": 5,
+			"bucla": true,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_ha_long",
+			"prompt": "Car tires rolling over a floating pontoon bridge made of hollow drums and wooden decking, continuous hollow knocking with water sloshing underneath, no engine, constant speed, seamless loop."
+		},
+		{
+			"id": "excavator_arm",
+			"tip": "sfx",
+			"secunde": 2.5,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_carrara",
+			"prompt": "A hydraulic excavator swinging its arm down, a diesel engine revving with a rising hydraulic whine, ending in a heavy steel bucket clanking onto stone."
+		},
+		{
+			"id": "train_hit",
+			"tip": "sfx",
+			"secunde": 1.2,
+			"variante": 3,
+			"influenta": 0.5,
+			"pentru": "mut:haz_tren_lovit",
+			"prompt": "A locomotive slamming into a metal car at speed, one huge heavy steel impact with crunching metal and a short screech, dry and close."
+		}
+	]
+}

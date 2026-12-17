@@ -19,8 +19,8 @@ extends Resource
 
 @export_group("Niveluri (dB, sub sliderul de muzica)")
 ## Muzica sta SUB efecte: in cursa motorul si impacturile sunt informatie, piesa e fond.
-## Valorile din joc sunt in `music_library.tres`. Cu -15 dB (implicitul de aici), piesa de
-## cursa ajungea cu ~9 dB sub motorul inregistrat si nu se auzea pe telefon (14 dec 2026).
+## Piesa de cursa sta la -15 dB: decizia dezvoltatorului (17 dec 2026), dupa o incercare
+## la -8 dB (14 dec, ca sa nu fie ingropata sub motorul inregistrat). Se regleaza de aici.
 @export_range(-40.0, 6.0) var menu_db: float = -10.0
 @export_range(-40.0, 6.0) var race_db: float = -15.0
 @export_range(-40.0, 6.0) var results_db: float = -10.0

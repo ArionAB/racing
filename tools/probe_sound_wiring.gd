@@ -16,7 +16,7 @@ extends Node
 ##    pista are fondul de desert pornit si corbii; furtuna are vuietul ei; caii necheaza la
 ##    contact; turul terminat, ultimul tur, finisul si repunerea se aud, fiecare cu sunetul
 ##    lui; pauza se aude, iar un sunet de interfata nu ingheata cu arborele oprit.
-##    La GO canta una din piesele pistei, la un nivel care nu o ingroapa sub motor.
+##    La GO canta una din piesele pistei, la nivelul scris in biblioteca.
 ##
 ## Headless ruleaza pe driverul audio „dummy": se verifica STAREA playerelor si jurnalele,
 ## nu cum suna. Exit 1 la orice PICAT. Fiecare `--sabotaj` trebuie sa pice.
@@ -255,8 +255,10 @@ func _race() -> void:
 	var pieces: Array = lib.pool_for(&"race", "Track19") if lib != null else []
 	_check(bool(mi["playing"]) and pieces.has(mi["stream"]),
 		"la GO canta una din piesele pistei (%s)" % mi["slot"])
-	_check(float(mi["db"]) >= -10.0,
-		"piesa de cursa nu e ingropata sub motor (%.1f dB, minim -10)" % float(mi["db"]))
+	# Nivelul e al dezvoltatorului (17 dec 2026: -15 dB, nu -8); aici se pazeste doar ca
+	# valoarea din biblioteca ajunge la player, nu cat e ea.
+	_check(lib != null and absf(float(mi["db"]) - lib.race_db) < 0.2,
+		"piesa de cursa canta la nivelul din biblioteca (%.1f dB)" % float(mi["db"]))
 
 	# Motorul
 	var player := race.player

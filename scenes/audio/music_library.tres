@@ -58,4 +58,3 @@ race_by_track = {
 "Track24": [ExtResource("32_angkor1"), ExtResource("33_angkor2")],
 "Track25": [ExtResource("34_san_francisco1"), ExtResource("35_san_francisco2")]
 }
-race_db = -8.0

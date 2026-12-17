@@ -201,9 +201,93 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:muzica_angkor/muzica_angkor_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_angkor/muzica_angkor_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_baikal/muzica_baikal_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_baikal/muzica_baikal_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_cappadocia/muzica_cappadocia_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_cappadocia/muzica_cappadocia_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_carrara/muzica_carrara_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_carrara/muzica_carrara_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_chongqing/muzica_chongqing_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_chongqing/muzica_chongqing_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_fiordland/muzica_fiordland_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_fiordland/muzica_fiordland_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_halong/muzica_halong_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_halong/muzica_halong_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_jodhpur/muzica_jodhpur_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_jodhpur/muzica_jodhpur_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_kyoto/muzica_kyoto_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_kyoto/muzica_kyoto_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_machu_picchu/muzica_machu_picchu_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_machu_picchu/muzica_machu_picchu_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:muzica_meniu/muzica_meniu_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
+		},
+		"candidat:muzica_meniu/muzica_meniu_v3.mp3": {
+			"nota": "as vrea sa mai vad o varianta in care muzica de meniu este upbeat",
+			"verdict": "respins"
 		},
 		"candidat:muzica_monument_valley/muzica_monument_valley_v1.mp3": {
 			"nota": "",
@@ -213,7 +297,47 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:muzica_okinawa/muzica_okinawa_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_okinawa/muzica_okinawa_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:muzica_rezultate/muzica_rezultate_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_san_francisco/muzica_san_francisco_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_san_francisco/muzica_san_francisco_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_serengeti/muzica_serengeti_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_serengeti/muzica_serengeti_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_stromboli/muzica_stromboli_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_stromboli/muzica_stromboli_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_transfagarasan/muzica_transfagarasan_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:muzica_transfagarasan/muzica_transfagarasan_v2.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -426,6 +550,50 @@
 			"verdict": "vreau"
 		},
 		"mut:cursa_ultimul_tur": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_animale": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_cappadocia": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_carrara": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_chongqing": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_ha_long": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_jodhpur": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_machu_picchu": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_serengeti": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_stromboli": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_tren_lovit": {
+			"nota": "",
+			"verdict": "vreau"
+		},
+		"mut:haz_val_tromba": {
 			"nota": "",
 			"verdict": "vreau"
 		},

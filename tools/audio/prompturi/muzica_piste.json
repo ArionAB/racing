@@ -32,6 +32,9 @@
 		{"id": "muzica_angkor", "tip": "muzica", "secunde": 90, "variante": 2, "scena": "Track24", "pentru": "muzica de cursa, Angkor",
 			"prompt": "1960s Cambodian psychedelic rock racing theme: twangy surf guitar, swirling combo organ, tro fiddle melody, deep gongs and hand drums over a driving garage-rock rhythm section, around 140 BPM, mysterious, humid and exciting."},
 		{"id": "muzica_san_francisco", "tip": "muzica", "secunde": 90, "variante": 2, "scena": "Track25", "pentru": "muzica de cursa, San Francisco",
-			"prompt": "1970s car-chase funk racing theme: wah-wah guitar, Rhodes electric piano, walking funk bass, a big horn section, congas and crisp jazzy drums, around 130 BPM, cool, tense and swaggering."}
+			"prompt": "1970s car-chase funk racing theme: wah-wah guitar, Rhodes electric piano, walking funk bass, a big horn section, congas and crisp jazzy drums, around 130 BPM, cool, tense and swaggering."},
+		{"id": "muzica_meniu_upbeat", "tip": "muzica", "secunde": 75, "variante": 2, "pentru": "muzica de meniu",
+			"_nota": "Cererea dezvoltatorului din tonomat, 17 dec 2026 (nota de la muzica_meniu_v3, respinsa): o varianta de meniu upbeat. Aceeasi reteta prin conector, 562 de credite pe piesa.",
+			"prompt": "Upbeat, energetic menu theme for an arcade racing game: driving funk-rock groove around 126 BPM, punchy slap bass, bright rhythm guitar stabs, a catchy brass section hook, tight drum kit with handclaps and tambourine, feel-good and exciting, makes you want to start a race right now."}
 	]
 }

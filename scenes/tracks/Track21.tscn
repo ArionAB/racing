@@ -298,6 +298,7 @@ follow_ground = true
 motion = 1
 sweep_speed = 1.2
 ai_yields = true
+contact_sfx = &"bear_growl"
 
 [node name="UrsDupaCascada" type="Marker3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -145.70, 8.21, -291.12)
@@ -311,6 +312,7 @@ follow_ground = true
 motion = 1
 sweep_speed = 1.2
 ai_yields = true
+contact_sfx = &"bear_growl"
 
 [node name="SemaforTunel" type="Node3D" parent="Hazarduri" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(0.98387, 0, 0.17889, 0, 1.0, 0, -0.17889, 0, 0.98387, 220.624, 42.185, -96.551)

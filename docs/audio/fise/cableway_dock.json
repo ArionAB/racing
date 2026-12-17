@@ -1,0 +1,24 @@
+{
+	"id": "cableway_dock",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:34+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A cable car gondola locking into its station, one heavy metal clunk followed by a latch snapping shut, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "11",
+	"pentru": "mut:haz_chongqing",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "d8598bedc40ef28e86a86fac87b21062f468b4e0643f8ce476bcd3b86fab07f7",
+	"octeti": 25747,
+	"varf_db": -1.2
+}

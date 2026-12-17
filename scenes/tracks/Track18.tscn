@@ -1441,6 +1441,7 @@ model = ExtResource("12_gion_glb")
 [node name="Kogarashi" type="Node3D" parent="Hazarduri"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.150, 11.750, 243.150)
 script = ExtResource("16_devil")
+devil_sfx = &""
 amplitude = Vector2(17.56, 0)
 frequency = Vector2(0.04, 0.0213)
 path_yaw_deg = -96.4

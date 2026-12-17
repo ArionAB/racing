@@ -80,6 +80,16 @@ const GUST_LEN: float = 2.2
 ## Scara PANZEI, separat de a cosului — vezi nota din `_build_models`.
 @export_range(0.2, 4.0, 0.05) var envelope_scale: float = 1.0
 
+@export_group("Sunet")
+## Pufaitul arzatorului, o data pe ciclu, cand se APRINDE flacara: e telegraful
+## pentru ureche, deci vine odata cu cel pentru ochi, nu cu suflul. Gol = mut
+## (asa il sting inspectorul si sabotajul sondei).
+@export var burner_sfx: StringName = &"burner_blast"
+@export_range(-40.0, 6.0, 0.5) var burner_db: float = -6.0
+## Peste distanta asta de ascultator nu se cere sunetul: arzatorul suna la fiecare
+## ciclu oriunde ar fi jucatorul, si n-are voie sa ia pool-ul de langa masina.
+@export_range(10.0, 300.0, 5.0) var burner_range_m: float = 90.0
+
 var _area: Area3D
 var _flame: MeshInstance3D
 var _gust: Node3D
@@ -87,6 +97,8 @@ var _gust_t: Array[float] = []
 var _time: float = 0.0
 var _started: bool = false
 var _blowing: bool = false
+## Flacara ardea la pasul trecut? Sunetul cere FRONTUL aprinderii, nu starea.
+var _was_lit: bool = false
 
 
 func _ready() -> void:
@@ -200,6 +212,9 @@ func _physics_process(delta: float) -> void:
 	var t := fposmod(_time, period)
 	var lit := t < telegraph + blow
 	_blowing = t >= telegraph and t < telegraph + blow
+	if lit and not _was_lit:
+		_speak()
+	_was_lit = lit
 	if _gust != null:
 		_gust.visible = lit
 		if lit:
@@ -224,6 +239,13 @@ func _physics_process(delta: float) -> void:
 			continue
 		# ACCELERATIE, nu impuls: aceeasi pentru orice masa (vezi antetul).
 		car.apply_central_force(dir * accel * car.mass)
+
+
+## Pufaitul, la flacara (acolo e arzatorul), nu la nodul de pe fundul cosului.
+## Prin `HazardVoice`, nu prin autoload: pista se incarca si cu `--script`.
+func _speak() -> void:
+	var at := _flame.global_position if _flame != null else global_position
+	HazardVoice.play_at(self, burner_sfx, at, burner_db, 1.0, 2, burner_range_m)
 
 
 # ---------------------------------------------------------------- pentru sonde

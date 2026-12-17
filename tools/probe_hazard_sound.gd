@@ -16,15 +16,31 @@ extends Node
 ##   3. `contact_sfx = &""` tace hazardul (nicio intrare hazard_*), fizica ramane;
 ##   4. autobuzul din spate: cel putin un `hazard_bus_hit`, pozitional, la masina;
 ##   5. pauza globala `hazard_interval_s`: doua contacte la mai putin de 0,12 s da
-##      un singur sunet, iar in afara razei de 60 m nu suna.
+##      un singur sunet, iar in afara razei de 60 m nu suna;
+##   6. animalele pistelor au vocea lor (dec 2026): markerii din scenele de pista poarta
+##      `contact_sfx`-ul animalului (elefantii si vitele din Serengeti, lamele de la Machu
+##      Picchu, ursii de pe Transfagarasan), numele exista in `EVENT_SFX`, iar o bariera
+##      reala cu un asemenea nume scoate sunetul animalului in locul bufniturii comune.
+##      Tot aici: vartejul de frunze de la Kyoto ramane mut (bucla clasei e de praf).
 ##
 ## Ruleaza CA SCENA:
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeHazardSound.tscn
+##       [-- --off=animale]     sabotaj: markerii cititi ca si cum n-ar avea `contact_sfx`
 
 const ImpactSoundScript := preload("res://scenes/race/impact_sound.gd")
 const STEP: float = 1.0 / 60.0
 
+## Animalele-hazard ale pistelor: scena, markerii, sunetul de contact asteptat.
+const TRACK_ANIMALS: Array = [
+	["res://scenes/tracks/Track14.tscn", ["G_Elefant1", "G_Elefant2"], &"elephant_african"],
+	["res://scenes/tracks/Track14.tscn",
+		["E_Ankole1", "E_Ankole2", "E_Ankole3", "E_Ankole4", "E_Ankole5"], &"cow_moo"],
+	["res://scenes/tracks/Track15.tscn", ["Lama1", "Lama2", "Lama3", "Lama4"], &"llama_call"],
+	["res://scenes/tracks/Track21.tscn", ["Urs", "UrsDupaCascada"], &"bear_growl"],
+]
+
 var _failed: bool = false
+var _sab: String = ""
 var _cam: Camera3D
 var _db_player: float = 0.0
 
@@ -54,6 +70,11 @@ func _ready() -> void:
 	print("")
 	print("=== Hazarde mobile: sunet de contact ===")
 	# Ceas simulat: pauzele se masoara in timpul jocului, nu in cel real.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--off="):
+			_sab = a.trim_prefix("--off=")
+	if _sab != "":
+		print("SABOTAJ: ", _sab)
 	AudioManager.clock = func() -> float: return 20000.0 + float(Engine.get_physics_frames()) * STEP
 	add_child(_ground())
 	_cam = Camera3D.new()
@@ -65,6 +86,7 @@ func _ready() -> void:
 	await _test_barrier(true, &"", "contact_sfx gol")
 	await _test_bus()
 	_test_rate_and_range()
+	await _test_track_animals()
 	AudioManager.clock = func() -> float: return Time.get_ticks_msec() * 0.001
 	print("")
 	print("VERDICT: ", "PROBLEMA" if _failed else "OK")
@@ -214,3 +236,56 @@ func _test_rate_and_range() -> void:
 	var unknown := AudioManager.hazard_contact(&"nu_exista", Vector3.ZERO, true)
 	_check(not unknown, "un nume necunoscut nu suna")
 	AudioManager.clock = func() -> float: return Time.get_ticks_msec() * 0.001
+
+
+## `contact_sfx` al fiecarui nod din scena, citit din `SceneState` (fara instantiere: o
+## pista intreaga construita doar ca sa-i citim un camp ar costa zeci de secunde).
+func _contact_sfx_by_node(scene_path: String, prop: StringName = &"contact_sfx") -> Dictionary:
+	var out: Dictionary = {}
+	var scene := load(scene_path) as PackedScene
+	if scene == null:
+		return out
+	var st := scene.get_state()
+	for i in st.get_node_count():
+		for p in st.get_node_property_count(i):
+			if st.get_node_property_name(i, p) == prop and _sab != "animale":
+				out[String(st.get_node_name(i))] = StringName(st.get_node_property_value(i, p))
+	return out
+
+
+func _test_track_animals() -> void:
+	print("")
+	print("-- animalele pistelor: vocea lor la contact --")
+	# Ceasul simulat din nou (testul de pauza l-a lasat pe cel real), si PESTE ultimul timp
+	# folosit acolo: altfel pauza globala de hazard ar fi inca „in curs" si n-ar suna nimic.
+	AudioManager.clock = func() -> float: return 200000.0 + float(Engine.get_physics_frames()) * STEP
+	var cache: Dictionary = {}
+	var names: Array[StringName] = []
+	for row: Array in TRACK_ANIMALS:
+		var path := String(row[0])
+		if not cache.has(path):
+			cache[path] = _contact_sfx_by_node(path)
+		var by_node: Dictionary = cache[path]
+		var want: StringName = row[2]
+		var wrong: Array = (row[1] as Array).filter(func(n: String) -> bool:
+			return by_node.get(n, &"") != want)
+		_check(wrong.is_empty(), "%s: %d markeri cu contact_sfx = %s%s" % [
+			path.get_file().get_basename(), (row[1] as Array).size(), want,
+			"" if wrong.is_empty() else " (fara: %s)" % ", ".join(wrong)])
+		_check(AudioManager.EVENT_SFX.has(want), "%s exista in EVENT_SFX" % want)
+		if not names.has(want):
+			names.append(want)
+	_check(names.size() == 4, "patru voci diferite, cate una per animal")
+	# O bariera reala cu numele unui animal: suna animalul, nu bufnitura comuna.
+	var r := await _barrier_run(true, &"bear_growl")
+	var growls: Array = (r["log"] as Array).filter(func(e: Dictionary) -> bool:
+		return e["name"] == &"bear_growl")
+	_check(not growls.is_empty() and (r["hits"] as Array).is_empty(),
+		"bariera cu contact_sfx = bear_growl: maraitul x%d, bufnitura comuna x%d"
+		% [growls.size(), (r["hits"] as Array).size()])
+	_check(growls.all(func(e: Dictionary) -> bool: return e["positional"]), "maraitul e pozitional")
+	# Aceeasi clasa (DustDevilHazard) e si vartejul de FRUNZE de la Kyoto: acolo ramane mut,
+	# fiindca bucla e de praf si nisip. Cheia trebuie sa existe in scena, cu valoarea goala.
+	var kyoto := _contact_sfx_by_node("res://scenes/tracks/Track18.tscn", &"devil_sfx")
+	_check(kyoto.has("Kogarashi") and kyoto["Kogarashi"] == &"",
+		"Kyoto: vartejul de frunze ramane mut (devil_sfx gol in scena)")

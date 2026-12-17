@@ -112,9 +112,21 @@ const HIPPO_SLOT_REMAP := {
 ## Cota de repaus a varfului spinarii, sub apa (negativ = ingropat).
 @export_range(-3.0, 0.0, 0.05) var rest_top: float = -0.3
 
+@export_group("Sunet")
+## Pufnitul si valul spinarii care iese, o data pe ciclu, in clipa in care incepe
+## URCAREA (dupa bule): bulele se vad, iesirea se si aude. Gol = mut (inspector,
+## sabotajul sondei).
+@export var surface_sfx: StringName = &"hippo_surface"
+@export_range(-40.0, 6.0, 0.5) var surface_db: float = -6.0
+## Peste distanta asta de ascultator nu se cere sunetul: trei hipopotami pe ceas
+## suna oriunde ar fi jucatorul si n-au voie sa ia pool-ul de langa masina.
+@export_range(10.0, 300.0, 5.0) var surface_range_m: float = 90.0
+
 var _rest: Vector3
 var _time: float = 0.0
 var _announced: bool = false
+## Spinarea urca la pasul trecut? Sunetul cere FRONTUL urcarii, nu starea.
+var _was_rising: bool = false
 var _mesh: MeshInstance3D
 
 
@@ -285,4 +297,11 @@ func _physics_process(delta: float) -> void:
 			surfacing.emit(self)
 	else:
 		_announced = false
+	var rising := cyc >= telegraph and cyc < telegraph + rise_time
+	if rising and not _was_rising:
+		# La suprafata apei, deasupra spinarii, nu la origine (care e sub albie):
+		# fiecare din cei trei hipopotami se aude din locul lui.
+		HazardVoice.play_at(self, surface_sfx, _rest + Vector3.UP * (rest_top + rise_m),
+			surface_db, 1.0, 2, surface_range_m)
+	_was_rising = rising
 	global_transform = Transform3D(Basis.IDENTITY, _rest + Vector3.UP * lift_at(_time))

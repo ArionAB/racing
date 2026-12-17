@@ -1,0 +1,24 @@
+{
+	"id": "burner_blast",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:41+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A hot air balloon propane burner firing one long blast, a loud roaring jet of flame that starts instantly and lasts two seconds, close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "28",
+	"pentru": "mut:haz_cappadocia",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "363a9401be2f13818bcf13b32a0fb99553344ab9a6381178415ce3cc8d25b9b1",
+	"octeti": 60856,
+	"varf_db": -4.7
+}

@@ -211,9 +211,11 @@ def main() -> None:
                               f"fisa: docs/audio/fise/{args.id}.json (candidat {fisa_cale.stem})")
     vechi = None
     if args.inlocuieste:
-        vechi = _rand_vechi(f"{args.id}.wav")
+        # muzica si ambianta sunt .ogg: cautat ca .wav, randul lor nu se gasea niciodata
+        nume_vechi = f"{args.id}.{'ogg' if args.tip in ('ambianta', 'muzica') else 'wav'}"
+        vechi = _rand_vechi(nume_vechi)
         if vechi is None:
-            sys.exit(f"--inlocuieste: {args.id}.wav n-are rand in catalog")
+            sys.exit(f"--inlocuieste: {nume_vechi} n-are rand in catalog")
         args.cat, args.unde = vechi["cat"], vechi["unde"]
     if not args.fara_registru:
         if not sursa or not licenta:

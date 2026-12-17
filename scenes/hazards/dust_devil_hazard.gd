@@ -66,7 +66,22 @@ signal spun(car: Car)
 ## Tenta coloanei; alpha-ul ei e ignorat (vezi `cone_alpha`).
 @export var cone_color: Color = Color(0.52, 0.44, 0.34, 1.0)
 
+@export_group("Sunet")
+## Vuietul coloanei: bucla pozitionala care merge cu ea, mereu pornita. Vartejul e
+## cinstit fiindca se vede de departe; asa se si aude de departe, si spune incotro
+## rataceste cand nu e in cadru. Gol = mut (inspector, sabotajul sondei).
+@export var devil_sfx: StringName = &"dust_devil"
+@export_range(-40.0, 6.0, 0.5) var devil_db: float = -8.0
+## Distanta (m) pana la care bucla sta la nivelul ei, si cea peste care tace.
+## Coloana are 14 m inaltime pe un camp gol: se aude de la ~70 m, nu din toata harta.
+@export_range(1.0, 60.0, 0.5) var devil_unit_size: float = 10.0
+@export_range(20.0, 300.0, 5.0) var devil_max_distance: float = 75.0
+## Cat de sus pe coloana sta sursa (m): la inaltimea masinii, unde loveste.
+@export_range(0.0, 10.0, 0.1) var devil_voice_height: float = 1.5
+
 var _area: Area3D
+## Bucla vartejului (null fara managerul de sunet in arbore sau cu `devil_sfx` gol).
+var _voice: AudioStreamPlayer3D
 var _cone: MeshInstance3D
 var _dust: CPUParticles3D
 var _debris: CPUParticles3D
@@ -135,6 +150,18 @@ func _ready() -> void:
 	_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_cone)
 	_build_particles()
+	_build_voice()
+
+
+## Bucla e copil al NODULUI, fiindca nodul insusi rataceste (`global_position` in
+## `_physics_process`): sunetul merge cu coloana fara nicio scriere in plus pe cadru.
+func _build_voice() -> void:
+	_voice = HazardVoice.make_loop(self, devil_sfx, devil_db, devil_unit_size,
+		devil_max_distance)
+	if _voice == null:
+		return
+	_voice.position = Vector3.UP * devil_voice_height
+	_voice.play()
 
 
 ## PRAFUL, si de ce conul singur nu ajungea.
@@ -272,3 +299,8 @@ func _physics_process(delta: float) -> void:
 			car.blind(blind_time)
 		spins += 1
 		spun.emit(car)
+
+
+## Playerul buclei, pentru sonde (null cand vartejul e mut).
+func voice() -> AudioStreamPlayer3D:
+	return _voice

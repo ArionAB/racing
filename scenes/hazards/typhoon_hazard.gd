@@ -139,6 +139,21 @@ const SPRAY_COUNT: int = 28
 ## pe luciu, nu pe fund.
 @export var water_y: float = 0.0
 
+@export_group("Sunet")
+## Smucitura din clipa in care tromba ridica o masina, la masina. Gol = mut (asa o
+## stinge inspectorul si sabotajul sondei ProbeHazardVoiceC). Vuietul
+## (`typhoon_roar`) e separat si nu depinde de asta.
+@export var lift_sfx: StringName = &"spout_lift"
+## Nivelul pentru masina jucatorului (dB). Punct de plecare, se regleaza din ureche.
+@export_range(-40.0, 6.0, 0.5) var lift_db: float = -6.0
+## Cat de mai incet suna ridicarea unei masini AI: e a altcuiva, nu trebuie sa
+## acopere ce i se intampla jucatorului.
+@export_range(-24.0, 0.0, 0.5) var lift_ai_offset_db: float = -6.0
+## Peste distanta asta de ureche ridicarea nu se aude deloc (pool-ul 3D are 4
+## playere; o masina AI ridicata la 200 m nu are ce cauta pe unul din ele).
+@export_range(10.0, 300.0, 5.0) var lift_range_m: float = 90.0
+@export_group("")
+
 var _model: Node3D
 var _funnel: Node3D
 var _debris: Node3D
@@ -521,6 +536,13 @@ func _catch(car: Car) -> void:
 	car.velocity.z *= keep
 	car.spin_body(SPIN_CAR * ratio * (1.0 if core > 0.5 else 0.6), LOFT_MAX_TIME)
 	_lofted[car] = 0.0
+	# O data per ridicare: `_catch` ruleaza doar pentru o masina care nu e nici in
+	# aer, nici in pauza, deci nu se repeta cat zboara. Jucatorul primeste si
+	# prioritatea mai mare in pool, ca o ridicare AI sa nu-i fure playerul.
+	var mine := car.is_player
+	HazardVoice.play_at(self, lift_sfx, car.global_position + Vector3.UP * 0.5,
+		lift_db + (0.0 if mine else lift_ai_offset_db), 1.0, 3 if mine else 2,
+		lift_range_m)
 
 
 ## Curentul care tine masina ridicata deasupra asfaltului.

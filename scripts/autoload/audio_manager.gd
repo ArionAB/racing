@@ -126,6 +126,22 @@ const SFX: Dictionary = {
 	&"lava_burn": preload("res://assets/audio/lava_burn.wav"),
 	&"geyser_burst": preload("res://assets/audio/geyser_burst.wav"),
 	&"eruption_boom": preload("res://assets/audio/eruption_boom.wav"),
+	# Hazardele care erau mute (dec 2026, alese de dezvoltator in tonomat). Loviturile si
+	# telegrafele se cer prin `HazardVoice.play_at`; buclele stau pe playere 3D ale
+	# hazardului (`HazardVoice.make_loop`). Sunetele de CONTACT (animalele, prefabricatul
+	# macaralei, cosul balonului) stau in EVENT_SFX, fiindca `hazard_contact` cauta acolo.
+	&"fumarole_burst": preload("res://assets/audio/fumarole_burst.wav"),
+	&"spout_lift": preload("res://assets/audio/spout_lift.wav"),
+	&"cableway_dock": preload("res://assets/audio/cableway_dock.wav"),
+	&"burner_blast": preload("res://assets/audio/burner_blast.wav"),
+	&"hippo_surface": preload("res://assets/audio/hippo_surface.wav"),
+	&"crane_motor": preload("res://assets/audio/crane_motor.wav"),
+	&"cableway_hum": preload("res://assets/audio/cableway_hum.wav"),
+	&"span_turn": preload("res://assets/audio/span_turn.wav"),
+	&"dust_devil": preload("res://assets/audio/dust_devil.wav"),
+	&"rope_bridge": preload("res://assets/audio/rope_bridge.wav"),
+	&"tide_flow": preload("res://assets/audio/tide_flow.wav"),
+	&"pontoon_roll": preload("res://assets/audio/pontoon_roll.wav"),
 	# Interfata (UiSounds) si evenimentele de cursa care erau mute.
 	&"ui_click": preload("res://assets/audio/ui_click.wav"),
 	&"ui_back": preload("res://assets/audio/ui_back.wav"),
@@ -195,7 +211,10 @@ func _ready() -> void:
 	for loop_stream: AudioStream in [SKID_LOOP, SFX[&"typhoon_roar"],
 			SFX[&"wave_wash"], SFX[&"avalanche_rumble"], SFX[&"shishimai_music"],
 			SFX[&"gion_bayashi"], SFX[&"gion_wheels"],
-			SFX[&"haboob_roar"], SFX[&"desert_bed"]]:
+			SFX[&"haboob_roar"], SFX[&"desert_bed"],
+			SFX[&"crane_motor"], SFX[&"cableway_hum"], SFX[&"span_turn"],
+			SFX[&"dust_devil"], SFX[&"rope_bridge"], SFX[&"tide_flow"],
+			SFX[&"pontoon_roll"]]:
 		loop_whole(loop_stream)
 	# Buclele vocilor de masina (CarAudio). Lista separata de cea de sus, ca doua
 	# ramuri care adauga bucle sa nu se calce pe aceleasi randuri.
@@ -302,6 +321,14 @@ const EVENT_SFX: Dictionary = {
 	&"elephant_trumpet": preload("res://assets/audio/elephant_trumpet.wav"),
 	# Nechezatul calului lovit pe traversare (Monument Valley), la fel.
 	&"horse_neigh": preload("res://assets/audio/horse_neigh.wav"),
+	# Animalele celorlalte piste (HazardMarker.contact_sfx) si doua contacte cu obiecte:
+	# prefabricatul macaralei (Chongqing) si cosul balonului (Cappadocia).
+	&"cow_moo": preload("res://assets/audio/cow_moo.wav"),
+	&"llama_call": preload("res://assets/audio/llama_call.wav"),
+	&"bear_growl": preload("res://assets/audio/bear_growl.wav"),
+	&"elephant_african": preload("res://assets/audio/elephant_african.wav"),
+	&"crane_hit": preload("res://assets/audio/crane_hit.wav"),
+	&"basket_hit": preload("res://assets/audio/basket_hit.wav"),
 	&"prop_knock_a": preload("res://assets/audio/prop_knock_a.wav"),
 	&"prop_knock_b": preload("res://assets/audio/prop_knock_b.wav"),
 }

@@ -1,0 +1,24 @@
+{
+	"id": "spout_lift",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:11+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A waterspout tearing a car off the road, a sudden violent rising rush of wind and water spray sucking upward, fast and frightening, short. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "22",
+	"pentru": "mut:haz_val_tromba",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "bb79a912df45d8d8a851cc97a3760c547e90a8d7dd01fb011d67f4e40c96811a",
+	"octeti": 49571,
+	"varf_db": -0.3
+}

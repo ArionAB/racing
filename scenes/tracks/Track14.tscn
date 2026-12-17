@@ -147,6 +147,7 @@ face_travel = true
 follow_ground = true
 motion = 1
 sweep_speed = 3.4
+contact_sfx = &"elephant_african"
 
 [node name="G_Elefant2" type="Marker3D" parent="Hazarduri" unique_id=470032001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.4, 2.4, 2.3)
@@ -161,6 +162,7 @@ face_travel = true
 follow_ground = true
 motion = 1
 sweep_speed = 3.0
+contact_sfx = &"elephant_african"
 
 [node name="H_Kicker" type="Marker3D" parent="Hazarduri" unique_id=1814634134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.15, 0.51, 121.35)
@@ -5586,6 +5588,7 @@ model = ExtResource("s_cow")
 face_travel = true
 follow_ground = true
 motion = 1
+contact_sfx = &"cow_moo"
 
 [node name="E_Ankole2" type="Marker3D" parent="DecorManual/ZoneE_Buza" unique_id=798397543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.61, 45, -166.16)
@@ -5595,6 +5598,7 @@ model = ExtResource("s_cow")
 face_travel = true
 follow_ground = true
 motion = 1
+contact_sfx = &"cow_moo"
 
 [node name="E_Ankole3" type="Marker3D" parent="DecorManual/ZoneE_Buza" unique_id=1920700134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.435, 45, -161.025)
@@ -5604,6 +5608,7 @@ model = ExtResource("s_cow")
 face_travel = true
 follow_ground = true
 motion = 1
+contact_sfx = &"cow_moo"
 
 [node name="E_Ankole4" type="Marker3D" parent="DecorManual/ZoneE_Buza" unique_id=1444856200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.002, 45.002, -155.97)
@@ -5613,6 +5618,7 @@ model = ExtResource("s_cow")
 face_travel = true
 follow_ground = true
 motion = 1
+contact_sfx = &"cow_moo"
 
 [node name="E_Ankole5" type="Marker3D" parent="DecorManual/ZoneE_Buza" unique_id=568844162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.671, 44.983, -150.767)
@@ -5622,6 +5628,7 @@ model = ExtResource("s_cow")
 face_travel = true
 follow_ground = true
 motion = 1
+contact_sfx = &"cow_moo"
 
 [node name="E_Lerai106" parent="DecorManual/ZoneE_Buza" unique_id=570213595 instance=ExtResource("s_fever_tree")]
 transform = Transform3D(0.46638155, 0, 0.8565601, 0, 0.9752984, 0, -0.8565601, 0, 0.46638155, 1.1847538, 1.699997, -135.14458)

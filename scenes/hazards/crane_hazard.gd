@@ -119,6 +119,19 @@ const SLAB_TOP_OFFSET: float = -0.06
 ## 60 de ori pe secunda cat sta lipita de prefabricat.
 @export_range(0.05, 3.0, 0.05) var hit_cooldown: float = 0.5
 
+@export_group("Sunet")
+## Motorul macaralei: bucla pozitionala care canta tot timpul, fiindca brațul se
+## roteste tot timpul. Sta pe SARCINA, nu pe turn: turnul e la 26 m de axa pe
+## Track12, iar sarcina e cea care trece peste drum, deci ea e ce trebuie auzit
+## venind. Gol = mut (inspector, sabotajul sondei).
+@export var crane_motor_sfx: StringName = &"crane_motor"
+@export_range(-40.0, 6.0, 0.5) var crane_motor_db: float = -8.0
+@export_range(1.0, 60.0, 0.5) var crane_motor_unit_size: float = 12.0
+@export_range(10.0, 300.0, 1.0) var crane_motor_max_distance: float = 90.0
+## Contactul prefabricatului cu o masina. Nivelul si raza sunt ale contactului
+## comun (`hazard_contact` din managerul de sunet), ca toate hazardele sa loveasca la fel.
+@export var crane_hit_sfx: StringName = &"crane_hit"
+
 @export_group("Constructie")
 @export var crane_model: PackedScene = null
 @export var slab_model: PackedScene = null
@@ -136,6 +149,7 @@ var _started: bool = false
 var _prev_load: Vector3 = Vector3.ZERO
 var _load_velocity: Vector3 = Vector3.ZERO
 var _cooldown: Dictionary = {}
+var _motor: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -145,6 +159,7 @@ func _ready() -> void:
 	_build_lamp()
 	_apply_cycle(1.0 / 60.0)
 	_prev_load = _load.global_position
+	_build_voice()
 
 
 # ------------------------------------------------------------ constructie
@@ -259,6 +274,22 @@ func _build_load() -> void:
 	azone.position = col.position
 	_area.add_child(azone)
 	_load.add_child(_area)
+
+
+## Motorul, pe corpul sarcinii: se plimba cu ea, deci se aude venind peste drum.
+## Originea corpului e la CARLIG (22 m sus); playerul coboara la capul
+## prefabricatului, unde e si masina cand o prinde. Fara managerul de sunet (modul
+## `--script`) sau cu numele gol, macaraua merge mai departe muta.
+func _build_voice() -> void:
+	if Engine.is_editor_hint() or _load == null:
+		return
+	_motor = HazardVoice.make_loop(_load, crane_motor_sfx, crane_motor_db,
+		crane_motor_unit_size, crane_motor_max_distance)
+	if _motor == null:
+		return
+	var hook_y := load_clearance + SLAB_SIZE.y * model_scale
+	_motor.position = Vector3(0.0, hook_y - JIB_HEIGHT * model_scale, 0.0)
+	_motor.play()
 
 
 ## Lampa de avertizare, pe marginea dinspre turn, la intrarea sub braț.
@@ -397,9 +428,16 @@ func _hit_cars(delta: float) -> void:
 		car.spin_body(spin_rate * (sign if absf(sign) > 0.01 else 1.0),
 			spin_seconds)
 		car.crush(crush_seconds, crush_factor, Vector3(1.2, 0.62, 1.2), 1.0)
+		# O data per lovitura: pauza `hit_cooldown` de mai sus e si pauza sunetului.
+		HazardVoice.contact(self, crane_hit_sfx, car)
 
 
 # ---------------------------------------------------------- pentru sonde
+
+## Playerul motorului (null cand macaraua e muta).
+func motor_voice() -> AudioStreamPlayer3D:
+	return _motor
+
 
 func load_body() -> AnimatableBody3D:
 	return _load

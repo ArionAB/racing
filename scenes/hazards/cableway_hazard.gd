@@ -115,6 +115,22 @@ enum State { BOARDING, UP, UNLOADING, DOWN }
 ## Nota 6: cat poate intarzia plecarea o masina prinsa in pragul usii (s).
 @export_range(0.0, 3.0, 0.05) var door_hold_max: float = 1.0
 
+@export_group("Sunet")
+## Zumzetul cablului: bucla pozitionala pe cabina, doar cat ea merge pe cablu
+## (URCARE, COBORARE). In statie cabina sta, deci tace. Gol = mut.
+@export var cableway_hum_sfx: StringName = &"cableway_hum"
+@export_range(-40.0, 6.0, 0.5) var cableway_hum_db: float = -8.0
+@export_range(1.0, 60.0, 0.5) var cableway_hum_unit_size: float = 12.0
+@export_range(10.0, 300.0, 1.0) var cableway_hum_max_distance: float = 90.0
+## Cat dureaza intrarea si stingerea zumzetului (s): pornirea si oprirea sunt
+## line (smoothstep), deci un sunet taiat brusc ar fi mintit.
+@export_range(0.05, 3.0, 0.05) var cableway_hum_fade: float = 0.4
+## Clanc-ul de andocare: o data la fiecare SOSIRE in statie (sus si jos).
+@export var cableway_dock_sfx: StringName = &"cableway_dock"
+@export_range(-40.0, 6.0, 0.5) var cableway_dock_db: float = -6.0
+## Peste distanta asta de ureche nu se cere (pool-ul 3D are doar 4 playere).
+@export_range(10.0, 300.0, 1.0) var cableway_dock_range: float = 90.0
+
 @export_group("Constructie")
 ## Cabina si turnul: goale = modelele din kitul Chongqing.
 @export var cabin_model: PackedScene = null
@@ -157,6 +173,9 @@ var _aboard: Dictionary = {}
 ## a ramas deschisa peste o masina neimbarcata.
 var _door_hold: float = 0.0
 var _rear_door_pending: bool = false
+var _hum: AudioStreamPlayer3D
+## Castigul liniar al zumzetului (0..1), urmarit spre tinta starii.
+var _hum_gain: float = 0.0
 
 
 func _ready() -> void:
@@ -177,6 +196,7 @@ func _ready() -> void:
 	_place(0.0)
 	_prev_pos = _body.global_position
 	_set_bars(_state)
+	_build_voice()
 
 
 func _find_route() -> Path3D:
@@ -399,6 +419,38 @@ func _add_box(st: SurfaceTool, xf: Transform3D, size: Vector3, slot: int) -> voi
 				st.add_vertex(pts[k])
 
 
+# ---------------------------------------------------------------- sunet
+
+## Zumzetul sta pe corpul cabinei, deci merge cu ea peste golf. Se creeaza o
+## singura data; fara managerul de sunet (modul `--script`) cabina merge muta.
+func _build_voice() -> void:
+	if Engine.is_editor_hint() or _body == null:
+		return
+	_hum = HazardVoice.make_loop(_body, cableway_hum_sfx, cableway_hum_db,
+		cableway_hum_unit_size, cableway_hum_max_distance)
+	if _hum != null:
+		# La rotile de pe cablu, nu sub podea.
+		_hum.position = Vector3(0.0, CABIN_SIZE.y * model_scale, 0.0)
+
+
+## Zumzetul urmeaza starea: plin cat cabina merge pe cablu, stins in statie.
+## Rampa e liniara in castig, cu `cableway_hum_fade` pe toata cursa ei, iar
+## playerul se opreste de tot la zero, ca o bucla tacuta sa nu tina un canal.
+func _tick_hum(delta: float) -> void:
+	if _hum == null:
+		return
+	var moving := _state == State.UP or _state == State.DOWN
+	_hum_gain = move_toward(_hum_gain, 1.0 if moving else 0.0,
+		delta / maxf(cableway_hum_fade, 0.01))
+	if _hum_gain <= 0.0:
+		if _hum.playing:
+			_hum.stop()
+		return
+	_hum.volume_db = cableway_hum_db + linear_to_db(_hum_gain)
+	if not _hum.playing:
+		_hum.play()
+
+
 # ---------------------------------------------------------------- miscare
 
 func _physics_process(delta: float) -> void:
@@ -429,6 +481,7 @@ func _physics_process(delta: float) -> void:
 		_catch_boarding()
 	elif _state == State.UP or _state == State.DOWN:
 		_hold_aboard()
+	_tick_hum(delta)
 
 
 ## Fractia pe traseu la momentul t din ciclu; seteaza si starea.
@@ -472,6 +525,11 @@ func _on_state_changed(from: State, to: State) -> void:
 			_aboard[car] = _body.to_local(car.global_position)
 			boarded.emit(car)
 	elif from == State.UP or from == State.DOWN:
+		# Sosire in statie: un singur clanc, pe frontul starii. Conditia pe `from`
+		# conteaza: primul cadru poate cadea direct in DEBARCARE (dupa `phase`), si
+		# acolo cabina n-a sosit de nicaieri.
+		HazardVoice.play_at(self, cableway_dock_sfx, _body.global_position,
+			cableway_dock_db, 1.0, 2, cableway_dock_range)
 		# Usile se deschid: masina isi afla etajul si pleaca pe roti.
 		for key in _aboard.keys():
 			var car := key as Car
@@ -594,3 +652,8 @@ func station_top() -> Vector3:
 
 func travel_yaw() -> float:
 	return _yaw
+
+
+## Playerul zumzetului (null cand cabina e muta).
+func hum_voice() -> AudioStreamPlayer3D:
+	return _hum

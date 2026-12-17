@@ -1,0 +1,24 @@
+{
+	"id": "fumarole_burst",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:04+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A volcanic steam vent bursting open in the rock, a sudden loud jet of pressurised steam hissing out for two seconds and dying down. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 2.5,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "28",
+	"pentru": "mut:haz_stromboli",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "4ceb8e7ffe23b5eedd55f3c65b67486c682e13c34e0c9f9b5e2cdf0409d17f46",
+	"octeti": 60856,
+	"varf_db": -3.0
+}

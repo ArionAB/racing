@@ -165,8 +165,35 @@ const SWEEP_TRAUMA_RANGE: float = 9.0
 @export_range(0, 31) var envelope_slot: int = 14 # CAR_RED (balon saturat)
 @export_range(0, 31) var tether_slot: int = 10   # RUST_METAL (cablu)
 
+@export_group("Sunet")
+## Bufnitura cosului de rachita cand atinge o masina. E un sunet de CONTACT
+## (lista `EVENT_SFX` a managerului de sunet): nivelul, raza si pauza globala sunt
+## ale lui `hazard_contact`, aceleasi pentru toate hazardele, ca o bariera si
+## un cos sa nu se certe la volum. Gol = mut (inspector, sabotajul sondei).
+@export var basket_sfx: StringName = &"basket_hit"
+## Cat iese zona de contact peste cos, pe fiecare latura (m). Un cadru de maturare
+## e 0.29 m, deci la 0.3 m „a intrat in zona" inseamna „il atinge acum".
+@export_range(0.05, 1.0, 0.05) var contact_margin_m: float = 0.3
+## Pauza per masina intre doua bufnituri (s): masina impinsa de perete tresare
+## in si din zona, si fara pauza ar suna ca un tocator.
+@export_range(0.0, 2.0, 0.05) var contact_gap_s: float = 0.35
+
+## Zona de contact nu sta pe niciun strat: doar asculta, nu o vede nimeni.
+const CONTACT_LAYER: int = 0
+
 var _body: AnimatableBody3D
 var _deck: Area3D
+## Zona de CONTACT a sunetului. Masurat (ProbeHazardVoiceB, sol plat, masina oprita
+## in calea maturarii): masina nu ajunge nici macar un cadru in `_deck` — peretii
+## de 0.28 m prind talpa colizerului ei (+0.25) si o imping inainte ca un plug, la
+## 4-5 m de centrul cosului. Ghiontul din `_shove_cars` nu s-a declansat deloc,
+## deci un sunet legat de el ar fi tacut. Zona asta e cosul plus o margine
+## si doar ASCULTA (`body_entered`, fara strat, fara interogari pe cadru): nu
+## atinge coliziunea, ghiontul sau ancora.
+var _contact: Area3D
+## id-ul masinii -> `_time` la ultima bufnitura. Pe id, nu pe obiect: o masina
+## eliberata ca cheie arunca la cast (vezi nota din `_hold_aboard`).
+var _last_hit: Dictionary = {}
 var _envelope: Node3D
 var _tether: MeshInstance3D
 var _base_y: float = 0.0
@@ -195,6 +222,8 @@ func _ready() -> void:
 	_build_body()
 	_build_envelope()
 	_build_tether()
+	if not Engine.is_editor_hint():
+		_build_contact()
 	_place(Vector3.ZERO)
 	_prev_pos = _body.global_position
 
@@ -246,6 +275,40 @@ func _build_body() -> void:
 	shape.position = Vector3(0.0, DECK_HEIGHT * 0.5, 0.0)
 	_deck.add_child(shape)
 	_body.add_child(_deck)
+
+
+## Zona de contact a sunetului (vezi `CONTACT_LAYER`): copil al cosului, ca sa
+## mearga cu el. Acopera cosul cu peretii lui plus `contact_margin_m`, de la putin
+## sub podea pana la inaltimea zonei de bord — deci include si `_deck`.
+func _build_contact() -> void:
+	_contact = Area3D.new()
+	_contact.name = "Contact"
+	_contact.monitoring = true
+	_contact.monitorable = false
+	_contact.collision_layer = CONTACT_LAYER
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	var m := contact_margin_m
+	box.size = Vector3(BASKET_SIZE.x + 2.0 * m, DECK_HEIGHT + m, BASKET_SIZE.z + 2.0 * m)
+	shape.shape = box
+	shape.position = Vector3(0.0, (DECK_HEIGHT - m) * 0.5, 0.0)
+	_contact.add_child(shape)
+	_body.add_child(_contact)
+	_contact.body_entered.connect(_on_contact)
+
+
+## O masina a atins cosul: bufnitura, la masina. Orice stare — matura peste ea,
+## o masina intra in el cat sta la margine, sau aterizeaza pe podea — fiindca toate
+## sunt ciocniri reale cu rachita.
+func _on_contact(b: Node3D) -> void:
+	var car := b as Car
+	if car == null:
+		return
+	var id := car.get_instance_id()
+	if _time - float(_last_hit.get(id, -INF)) < contact_gap_s:
+		return
+	if HazardVoice.contact(self, basket_sfx, car):
+		_last_hit[id] = _time
 
 
 ## Panza: STA PESTE cos si urca odata cu el, dar NU are coliziune — un balon

@@ -62,6 +62,17 @@ extends Node3D
 ## comportamentul pe care vrem sa-l DEZINVATE jucatorul.
 @export var blind_seconds: float = 0.5
 
+@export_group("Sunet")
+## Pufaitul de la inceputul fiecarei rafale, la gura. Gol = fumarola muta (asa o
+## stinge inspectorul si sabotajul sondei ProbeHazardVoiceC).
+@export var burst_sfx: StringName = &"fumarole_burst"
+## Nivelul pufaitului (dB). Punct de plecare: dezvoltatorul il regleaza din ureche.
+@export_range(-40.0, 6.0, 0.5) var burst_db: float = -6.0
+## Peste distanta asta de ureche nu se cere nimic: fumarola bate pe ceas oriunde
+## ar fi jucatorul, iar pool-ul 3D are doar 4 playere (vezi `HazardVoice.play_at`).
+@export_range(10.0, 300.0, 5.0) var burst_range_m: float = 90.0
+@export_group("")
+
 ## Latimea soselei in dreptul gurii. O pune pista la construire; zona se
 ## intinde pe ea, ca aburul sa acopere banda, nu doar axa.
 var road_width: float = 14.0
@@ -70,6 +81,10 @@ var _zone: Area3D
 var _steam: CPUParticles3D
 var _time: float = 0.0
 var _blowing: bool = false
+## Primul tick doar citeste starea: daca faza pune pornirea in mijlocul unei
+## rafale, aia nu e o rafala care INCEPE, deci n-are pufait. Altfel toate gurile
+## aflate in rafala la incarcare ar pufai deodata, in aceeasi clipa.
+var _primed: bool = false
 
 
 func _ready() -> void:
@@ -161,6 +176,12 @@ func _physics_process(delta: float) -> void:
 	if blowing != _blowing:
 		_blowing = blowing
 		_steam.emitting = blowing
+		# Pe frontul rafalei, nu cat sufla: un pufait per rafala. La primul tick
+		# doar daca rafala chiar incepe acum (faza 0), nu daca am picat in ea.
+		if blowing and (_primed or fmod(_time, period) <= delta):
+			HazardVoice.play_at(self, burst_sfx, global_position, burst_db, 1.0, 2,
+				burst_range_m)
+	_primed = true
 	if not blowing:
 		return
 	for body in _zone.get_overlapping_bodies():

@@ -260,6 +260,18 @@ enum State {
 ## Cat se roteste tronsonul cand se inchide.
 @export_range(15.0, 180.0, 1.0) var closed_angle_deg: float = 90.0
 
+@export_group("Sunet")
+## Mecanismul tronsonului: bucla pozitionala pe tronson, DOAR cat se roteste
+## (cele doua rotatii de `turn_time` din ciclu). Deschis sau inchis sta pe loc,
+## deci tace. Gol = mut.
+@export var span_turn_sfx: StringName = &"span_turn"
+@export_range(-40.0, 6.0, 0.5) var span_turn_db: float = -8.0
+@export_range(1.0, 60.0, 0.5) var span_turn_unit_size: float = 12.0
+@export_range(10.0, 300.0, 1.0) var span_turn_max_distance: float = 90.0
+## Intrarea si stingerea (s): cateva zecimi, cat pornirea si oprirea sa nu
+## pocneasca. Rotatia insasi porneste lin (smoothstep).
+@export_range(0.05, 2.0, 0.05) var span_turn_fade: float = 0.3
+
 # -------------------------------------------------------------- geometrie
 
 @export_group("Pasaj")
@@ -706,6 +718,9 @@ var _time: float = 0.0
 var _started: bool = false
 var _state: State = State.OPEN
 var _gate_hold: float = 0.0
+var _turn_voice: AudioStreamPlayer3D
+## Castigul liniar al buclei de rotatie (0..1).
+var _turn_gain: float = 0.0
 
 
 func _ready() -> void:
@@ -1049,6 +1064,27 @@ func _apply_cycle(delta: float) -> void:
 	_tick_gate(delta, frac)
 	_push_cars()
 	_tick_lamp(t)
+	_tick_turn_voice(delta)
+
+
+## Bucla de rotatie: plina cat tronsonul chiar se intoarce, stinsa altfel. Cu
+## ceasul oprit (`clock_running`, sondele) tronsonul sta pe loc chiar si in
+## mijlocul unei rotatii, deci tace si atunci. Playerul se opreste de tot la
+## zero, ca o bucla tacuta sa nu tina un canal 19 s din 25.
+func _tick_turn_voice(delta: float) -> void:
+	if _turn_voice == null:
+		return
+	var turning := clock_running \
+		and (_state == State.TURNING_SHUT or _state == State.TURNING_OPEN)
+	_turn_gain = move_toward(_turn_gain, 1.0 if turning else 0.0,
+		delta / maxf(span_turn_fade, 0.01))
+	if _turn_gain <= 0.0:
+		if _turn_voice.playing:
+			_turn_voice.stop()
+		return
+	_turn_voice.volume_db = span_turn_db + linear_to_db(_turn_gain)
+	if not _turn_voice.playing:
+		_turn_voice.play()
 
 
 ## Tronsonul e SOLID cat e drum, si nu mai e nimic de cand s-a intors din el.
@@ -1940,6 +1976,13 @@ func _build_span() -> void:
 	_span.sync_to_physics = true
 	add_child(_span)
 	_span.transform = Transform3D(_span_rest_basis(), _at(0.0, 0.0))
+	# Bucla de rotatie pe tronson, la pivot (mecanismul e sub el), un metru peste
+	# tablier. Fara managerul de sunet (modul `--script`) tronsonul merge mut.
+	if not Engine.is_editor_hint():
+		_turn_voice = HazardVoice.make_loop(_span, span_turn_sfx, span_turn_db,
+			span_turn_unit_size, span_turn_max_distance)
+		if _turn_voice != null:
+			_turn_voice.position = Vector3.UP
 	var hw := road_half_width
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -2550,6 +2593,11 @@ func gate_solid() -> bool:
 
 func gate_hold() -> float:
 	return _gate_hold
+
+
+## Playerul buclei de rotatie (null cand tronsonul e mut).
+func turn_voice() -> AudioStreamPlayer3D:
+	return _turn_voice
 
 
 func span_body() -> AnimatableBody3D:

@@ -235,6 +235,26 @@ const SHADER_PATH: String = "res://assets/shaders/pontoon_road.gdshader"
 @export_range(4, 24) var plate_count: int = 12
 @export_range(0.0, 0.5, 0.05) var plate_overlap: float = 0.2
 
+@export_group("Sunet")
+## Duduitul scandurilor pe butoaie sub rotile JUCATORULUI, in spiritul lui
+## `plank_rattle` din CarAudio (volum si ton dupa viteza). Gol = ponton mut (asa
+## il stinge inspectorul si sabotajul sondei ProbeHazardVoiceC).
+##
+## Doar jucatorul: pe Ha Long sunt sapte tronsoane si tot plutonul trece peste
+## ele; sapte bucle AI ar face din drum un zgomot continuu, iar ce trebuie sa
+## spuna sunetul e „TU esti pe apa acum".
+@export var roll_sfx: StringName = &"pontoon_roll"
+## Nivelul buclei (dB) la viteza mica si la viteza mare (x = incet, y = repede).
+## Punct de plecare, se regleaza din ureche.
+@export var roll_db: Vector2 = Vector2(-22.0, -8.0)
+## Tonul buclei la viteza mica si la viteza mare.
+@export var roll_pitch: Vector2 = Vector2(0.85, 1.25)
+## Cat de repede urmareste bucla intrarea/iesirea de pe ponton (1/s). Destul de
+## lent cat trecerea de pe un tronson pe urmatorul sa fie o trecere, nu o pocnitura.
+@export_range(1.0, 40.0, 0.5) var roll_follow: float = 9.0
+@export_range(1.0, 60.0, 0.5) var roll_unit_size: float = 10.0
+@export_range(10.0, 300.0, 5.0) var roll_max_distance: float = 60.0
+
 var _frame: Transform3D = Transform3D.IDENTITY
 var _length: float = 60.0
 var _plates: Array[AnimatableBody3D] = []
@@ -258,6 +278,12 @@ var _sway_target: float = 0.0
 var _pitch_target: float = 0.0
 var _on_deck: Array[Car] = []
 var last_tick_usec: int = 0
+## Bucla rularii (null = mut: fara AudioManager sau `roll_sfx` gol), cat din ea
+## e pornita (0..1) si ultima viteza a jucatorului pe tablier.
+var _roll: AudioStreamPlayer3D
+var _roll_w: float = 0.0
+var _roll_speed: float = 0.0
+var _roll_top: float = 20.0
 static var _deck_material: ShaderMaterial
 
 
@@ -272,6 +298,39 @@ func _ready() -> void:
 	# Atlasul DUPA `_ready` (vezi `deck_material`): cerut aici, randarea nu e
 	# gata si `Palette.world_material()` pica la crearea texturii.
 	_attach_atlas.call_deferred()
+	if not Engine.is_editor_hint():
+		_roll = HazardVoice.make_loop(self, roll_sfx, roll_db.x, roll_unit_size,
+			roll_max_distance)
+
+
+## Bucla merge dupa jucator cat e pe tablier. Semnalul e `_on_deck`, adunat oricum
+## de `_gather_loads` (deci masina in aer sau cazuta sub ponton nu e acolo): nicio
+## interogare in plus. Volum si ton din viteza, ca `CarAudio._update_roll`, iar la
+## iesire bucla se stinge pe loc, unde a ramas.
+func _update_voice(delta: float) -> void:
+	if _roll == null:
+		return
+	var on := false
+	for car in _on_deck:
+		if car.is_player:
+			on = true
+			var v := car.velocity
+			_roll_speed = Vector2(v.x, v.z).length()
+			_roll_top = car.max_speed * 0.6
+			_roll.global_position = car.global_position
+			break
+	_roll_w = lerpf(_roll_w, 1.0 if on else 0.0, 1.0 - exp(-roll_follow * delta))
+	# Aceeasi curba ca `plank_rattle`: plin la 60% din viteza maxima a masinii.
+	var speed_k := smoothstep(1.0, maxf(_roll_top, 2.0), _roll_speed)
+	var amount := _roll_w * (0.15 + 0.85 * speed_k) if _roll_speed > 1.0 else 0.0
+	if amount < 0.01:
+		if _roll.playing:
+			_roll.stop()
+		return
+	_roll.volume_db = lerpf(roll_db.x, roll_db.y, speed_k) + linear_to_db(_roll_w)
+	_roll.pitch_scale = lerpf(roll_pitch.x, roll_pitch.y, speed_k)
+	if not _roll.playing:
+		_roll.play()
 
 
 ## Capetele: copilul „Route" (primul si ultimul punct) sau exporturile.
@@ -525,6 +584,7 @@ func _physics_process(delta: float) -> void:
 	_integrate(delta)
 	_place_plates(delta)
 	_push_shader_params()
+	_update_voice(delta)
 	last_tick_usec = Time.get_ticks_usec() - t0
 
 

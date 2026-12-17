@@ -1,0 +1,24 @@
+{
+	"id": "tide_flow",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:32:06+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "Sea tide flowing in over a low stone causeway, continuous steady rushing and lapping of shallow water, calm but strong, constant level, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 8.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "88",
+	"pentru": "mut:haz_ha_long",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "142ee9e69218d6d650c1a98b8505a737c091e4d2ffaebed58ff0aef5d2c504c4",
+	"octeti": 193767,
+	"varf_db": -7.6
+}

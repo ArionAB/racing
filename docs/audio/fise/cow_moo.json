@@ -1,0 +1,24 @@
+{
+	"id": "cow_moo",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:30:46+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A cow moos once, loud, annoyed and close, outdoors. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "17",
+	"pentru": "mut:haz_animale",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "33a082b9f46f8560ad3cc6385dd58089a9455107940a693d25c980483cb5a8f7",
+	"octeti": 37032,
+	"varf_db": -2.6
+}

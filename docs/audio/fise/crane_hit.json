@@ -1,0 +1,24 @@
+{
+	"id": "crane_hit",
+	"varianta": 3,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:26+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A concrete slab hanging from a crane swinging into a metal car, one heavy stony thud with a metal crunch and rattling chains, dry and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.0,
+		"prompt_influence": 0.5,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "11",
+	"pentru": "mut:haz_chongqing",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "7300624c75ece5f009db2cb613a2e138c51d7cf4824438a4b9d7bdd9fe2bdfb5",
+	"octeti": 25747,
+	"varf_db": -2.6
+}

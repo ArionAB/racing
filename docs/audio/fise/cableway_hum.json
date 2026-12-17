@@ -1,0 +1,24 @@
+{
+	"id": "cableway_hum",
+	"varianta": 2,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:31:30+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "An aerial cable car gondola travelling on its steel cable, continuous electric hum with pulley wheels rolling and softly rattling, constant level, seamless loop. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 6.0,
+		"prompt_influence": 0.5,
+		"loop": true,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "66",
+	"pentru": "mut:haz_chongqing",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "a9072cfefda100bd6ce4f05417641c0b8d78d41d0d5dd7ea35308aec809b110b",
+	"octeti": 145492,
+	"varf_db": -20.9
+}

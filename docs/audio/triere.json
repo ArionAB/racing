@@ -25,11 +25,23 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:basket_hit/basket_hit_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:bear_growl/bear_growl_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:boost/boost_v4.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
 		"candidat:bump/bump_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:burner_blast/burner_blast_v2.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -45,11 +57,31 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:cableway_dock/cableway_dock_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:cableway_hum/cableway_hum_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:car_unlocked/car_unlocked_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
 		"candidat:count_beep/count_beep_v4.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:cow_moo/cow_moo_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:crane_hit/crane_hit_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:crane_motor/crane_motor_v2.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -62,6 +94,14 @@
 			"verdict": "ales"
 		},
 		"candidat:drift_start/drift_start_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:dust_devil/dust_devil_v2.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:elephant_african/elephant_african_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -109,6 +149,10 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:fumarole_burst/fumarole_burst_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:geyser_burst/geyser_burst_v4.mp3": {
 			"nota": "",
 			"verdict": "ales"
@@ -142,6 +186,10 @@
 			"verdict": "ales"
 		},
 		"candidat:hazard_bus_hit/hazard_bus_hit_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:hippo_surface/hippo_surface_v3.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -194,6 +242,10 @@
 			"verdict": "ales"
 		},
 		"candidat:lava_burn/lava_burn_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:llama_call/llama_call_v3.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -289,6 +341,10 @@
 			"nota": "as vrea sa mai vad o varianta in care muzica de meniu este upbeat",
 			"verdict": "respins"
 		},
+		"candidat:muzica_meniu_upbeat/muzica_meniu_upbeat_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:muzica_monument_valley/muzica_monument_valley_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
@@ -349,6 +405,10 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:pontoon_roll/pontoon_roll_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:prop_knock_a/prop_knock_a_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
@@ -401,6 +461,10 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:rope_bridge/rope_bridge_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:rub_car/rub_car_v3.mp3": {
 			"nota": "",
 			"verdict": "ales"
@@ -429,7 +493,15 @@
 			"nota": "",
 			"verdict": "ales"
 		},
+		"candidat:span_turn/span_turn_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
 		"candidat:splash/splash_v3.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:spout_lift/spout_lift_v1.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},
@@ -446,6 +518,10 @@
 			"verdict": "ales"
 		},
 		"candidat:thunder_roll/thunder_roll_v1.mp3": {
+			"nota": "",
+			"verdict": "ales"
+		},
+		"candidat:tide_flow/tide_flow_v3.mp3": {
 			"nota": "",
 			"verdict": "ales"
 		},

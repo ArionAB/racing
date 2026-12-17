@@ -1,0 +1,24 @@
+{
+	"id": "bear_growl",
+	"varianta": 1,
+	"tip": "sfx",
+	"unealta": "ElevenLabs Sound Effects API",
+	"generat_cu_ai": true,
+	"plan": "Creator",
+	"data": "2026-12-17T21:30:55+02:00",
+	"endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+	"output_format": "mp3_44100_192",
+	"cerere": {
+		"text": "A brown bear growls once, a short deep angry roar, loud and close. High quality realistic field recording, clean and isolated, no voices, no music, no background noise.",
+		"duration_seconds": 1.5,
+		"prompt_influence": 0.6,
+		"loop": false,
+		"model_id": "eleven_text_to_sound_v3"
+	},
+	"credite": "17",
+	"pentru": "mut:haz_animale",
+	"lista": "tools/audio/prompturi/hazarde_mute.json",
+	"sha256": "51739c31eee3743b36448a9c19792b0fb835d7808f4871891b0f17d16a6329fd",
+	"octeti": 37032,
+	"varf_db": -1.4
+}

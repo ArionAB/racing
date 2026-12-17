@@ -85,6 +85,17 @@ enum Phase {JOS, URCA, SUS, COBOARA}
 ## de pe uscat (taxi, buggy) si 87% la autobuz, care e oricum mai lent pe dig.
 @export_range(0.3, 1.0, 0.05) var wade_speed_factor: float = 0.7
 
+@export_group("Sunet")
+## Apa care curge peste dig: bucla pozitionala la mijlocul benzii inundate, cu
+## volumul dupa nivelul mareei. Pe uscat (JOS) tace si e oprita; la apa plina
+## canta la `tide_flow_db`. Gol = mut.
+@export var tide_flow_sfx: StringName = &"tide_flow"
+@export_range(-40.0, 6.0, 0.5) var tide_flow_db: float = -8.0
+## Banda are ~160 m, iar sursa e un singur punct la mijlocul ei: raza e mai
+## mare decat la o masinarie, ca apa sa se auda si de la capetele benzii.
+@export_range(1.0, 60.0, 0.5) var tide_flow_unit_size: float = 16.0
+@export_range(10.0, 300.0, 1.0) var tide_flow_max_distance: float = 120.0
+
 signal phase_changed(phase: Phase)
 
 var _time: float = 0.0
@@ -94,6 +105,7 @@ var _film: MeshInstance3D
 ## Foaia a fost reconstruita PE BANDA (`fit_to_route`): mesh-ul are baza la
 ## cota marii (y = 0 local), deci se scaleaza de la baza, nu din centru.
 var _film_on_route: bool = false
+var _flow: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -101,6 +113,14 @@ func _ready() -> void:
 	# Grupul comun de „porti de banda" (Track.branch_is_open). Precedentul e
 	# lava de pe Stromboli si vaca de la Jodhpur, deci grupul se ALATURA.
 	add_to_group(Track.BRANCH_GATE_GROUP)
+	# Vocea apei, o singura data. Copil al hazardului: daca nodul se muta, apa
+	# merge cu el. Fara managerul de sunet (modul `--script`) mareea merge muta.
+	if not Engine.is_editor_hint():
+		_flow = HazardVoice.make_loop(self, tide_flow_sfx, tide_flow_db,
+			tide_flow_unit_size, tide_flow_max_distance)
+		if _flow != null:
+			# Nodul sta pe terasa; sursa la un metru peste ea, in apa.
+			_flow.position = Vector3.UP
 
 
 # ---------------------------------------------------------- contractul WaterHazard
@@ -146,7 +166,22 @@ func _advance(delta: float) -> bool:
 		_phase = ph
 		phase_changed.emit(ph)
 	_update_film()
+	_update_flow()
 	return level > 0.02
+
+
+## Apa se aude cat se vede: acelasi prag ca pelicula (`_update_film`), iar
+## volumul urca si coboara cu nivelul. Pe uscat playerul se opreste de tot.
+func _update_flow() -> void:
+	if _flow == null:
+		return
+	if _level <= 0.02:
+		if _flow.playing:
+			_flow.stop()
+		return
+	_flow.volume_db = tide_flow_db + linear_to_db(_level)
+	if not _flow.playing:
+		_flow.play()
 
 
 ## Pelicula urca si coboara cu apa.
@@ -488,6 +523,11 @@ func tide_level() -> float:
 
 func water_y_offset() -> float:
 	return _level * rise_m
+
+
+## Playerul apei (null cand mareea e muta).
+func flow_voice() -> AudioStreamPlayer3D:
+	return _flow
 
 
 ## Faza la un moment dat, fara sa avansezi ceasul (sonde, capturi).

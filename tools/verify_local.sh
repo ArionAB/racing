@@ -234,7 +234,10 @@ run_step "Aterizare: bufnitura dupa viteza de cadere, strat greu" land_thud.log 
 run_step "Impacturi pozitionale: cine m-a lovit, AI-AI, pool de 4" positional_hits.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbePositionalHits.tscn
 run_step "Claxon de jucarie: ranchiuna, frecare, pauze, raza" horn.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHorn.tscn
 run_step "Stinger de pozitie: urcare, coborare, coalescare, cablaj" stinger.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeStinger.tscn
-run_step "Hazarde mobile: sunet de contact (bariera, autobuz)" hazard_sound.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardSound.tscn
+run_step "Hazarde mobile: sunet de contact (bariera, autobuz, animalele pistelor)" hazard_sound.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardSound.tscn
+run_step "Vocile hazardelor: macara, telecabina, pod rotativ, maree" hazard_voice_a.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardVoiceA.tscn
+run_step "Vocile hazardelor: arzator, cos de balon, hipopotam, vartej" hazard_voice_b.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardVoiceB.tscn
+run_step "Vocile hazardelor: fumarola, tromba, pod de franghie, ponton" hazard_voice_c.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeHazardVoiceC.tscn
 run_step "Decor lovit: sunet de tac, pauza, prioritate" prop_knock.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbePropKnock.tscn
 run_step "Catalogul de sunete: registru, bucle intregi, una-lovituri" audio_catalog.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeAudioCatalog.tscn
 run_step "Muzica: bus si slider, treceri, pista, pauza, cablaj" music.log 'VERDICT:' -- --headless --fixed-fps 60 --path . res://tools/ProbeMusic.tscn

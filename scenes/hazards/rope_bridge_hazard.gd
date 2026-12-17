@@ -159,6 +159,18 @@ const SHADER_PATH: String = "res://assets/shaders/rope_bridge.gdshader"
 @export_range(4, 16) var plate_count: int = 8
 @export_range(0.0, 0.5, 0.05) var plate_overlap: float = 0.2
 
+@export_group("Sunet")
+## Scartaitul franghiilor si al scandurilor, cat e macar o masina pe tablier. Gol =
+## pod mut (asa il stinge inspectorul si sabotajul sondei ProbeHazardVoiceC).
+@export var creak_sfx: StringName = &"rope_bridge"
+## Nivelul buclei (dB) cand canta plin. Punct de plecare, se regleaza din ureche.
+@export_range(-40.0, 6.0, 0.5) var creak_db: float = -8.0
+## Cat dureaza intrarea si iesirea (s): un pod care incepe sa scartaie brusc la
+## prima roata suna a comutator, nu a franghie care se intinde.
+@export_range(0.05, 2.0, 0.05) var creak_fade_s: float = 0.3
+@export_range(1.0, 60.0, 0.5) var creak_unit_size: float = 12.0
+@export_range(10.0, 300.0, 5.0) var creak_max_distance: float = 90.0
+
 var _frame: Transform3D = Transform3D.IDENTITY
 var _length: float = 35.0
 var _plates: Array[AnimatableBody3D] = []
@@ -177,6 +189,10 @@ var _sag_exp: float = 1.0
 ## Masinile de pe tablier in tick-ul curent (Car), pentru sonde.
 var _on_deck: Array[Car] = []
 var last_tick_usec: int = 0
+## Bucla scartaitului (null = mut: fara AudioManager sau `creak_sfx` gol) si
+## castigul ei liniar 0..1, care urca/coboara in `creak_fade_s`.
+var _creak: AudioStreamPlayer3D
+var _creak_gain: float = 0.0
 static var _deck_material: ShaderMaterial
 
 
@@ -189,6 +205,34 @@ func _ready() -> void:
 	_build_towers()
 	_place_plates(0.0)
 	_push_shader_params()
+	_build_voice()
+
+
+## Bucla sta la MIJLOCUL tablierului: acolo se afunda si se leagana podul, iar
+## 34 m de pod incap in `creak_unit_size` cu tot cu capete.
+func _build_voice() -> void:
+	if Engine.is_editor_hint():
+		return
+	_creak = HazardVoice.make_loop(self, creak_sfx, -80.0, creak_unit_size,
+		creak_max_distance)
+	if _creak != null:
+		_creak.position = _frame * Vector3(0.0, -rest_sag, -_length * 0.5)
+
+
+## Semnalul e `_on_deck`, adunat oricum de `_gather_loads` pentru sageata: aceleasi
+## masini care apasa podul il fac sa scartaie, fara nicio interogare in plus.
+func _update_voice(delta: float) -> void:
+	if _creak == null:
+		return
+	var want := 0.0 if _on_deck.is_empty() else 1.0
+	_creak_gain = move_toward(_creak_gain, want, delta / maxf(creak_fade_s, 0.01))
+	if _creak_gain <= 0.0:
+		if _creak.playing:
+			_creak.stop()
+		return
+	_creak.volume_db = creak_db + linear_to_db(_creak_gain)
+	if not _creak.playing:
+		_creak.play()
 
 
 ## Capetele: copilul „Route" (primul si ultimul punct) sau exporturile.
@@ -429,6 +473,7 @@ func _physics_process(delta: float) -> void:
 	_integrate(delta)
 	_place_plates(delta)
 	_push_shader_params()
+	_update_voice(delta)
 	last_tick_usec = Time.get_ticks_usec() - t0
 
 

@@ -163,6 +163,7 @@
 [ext_resource type="Script" path="res://scenes/props/city_fill.gd" id="poih_cityfill"]
 [ext_resource type="Script" path="res://scenes/hazards/timed_gate.gd" id="pv_timed_gate"]
 [ext_resource type="Script" path="res://scenes/hazards/trigger_plate.gd" id="pv_trigger_plate"]
+[ext_resource type="Script" path="res://scenes/hazards/gate_repeater.gd" id="pv_gate_repeater"]
 
 [sub_resource type="Resource" id="MFZ_0"]
 script = ExtResource("mf_zone")
@@ -5129,6 +5130,14 @@ script = ExtResource("pv_trigger_plate")
 route_index = 1
 dist_m = 44.5
 target = NodePath("../UsaTrantita")
+edge_posts = false
 method = &"close_for"
 args = [8.0]
 cooldown_s = 4.0
+
+[node name="RepetitorUsaTrantita" type="Node3D" parent="."]
+script = ExtResource("pv_gate_repeater")
+gate = NodePath("../UsaTrantita")
+fork_dist_m = -16.0
+side = 1.0
+head_height_m = 3.0

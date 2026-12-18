@@ -105,6 +105,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/angkor/plants/water_lily_pads.glb" id="z25_water_lily_pads"]
 [ext_resource type="Script" path="res://scenes/hazards/timed_gate.gd" id="pv_timed_gate"]
 [ext_resource type="Script" path="res://scenes/hazards/trigger_plate.gd" id="pv_trigger_plate"]
+[ext_resource type="Script" path="res://scenes/hazards/gate_repeater.gd" id="pv_gate_repeater"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_macheta"]
 albedo_color = Color(0.72, 0.64, 0.52, 1)
@@ -9210,6 +9211,7 @@ show_mesh = false
 
 [node name="PodulCoborat" type="Node3D" parent="."]
 script = ExtResource("pv_timed_gate")
+show_lamp = false
 branch_index = 1
 mouth_dist_m = 25.0
 default_open = false
@@ -9218,9 +9220,15 @@ post_margin_m = 1.95
 [node name="PlacaPodulCoborat" type="Node3D" parent="."]
 script = ExtResource("pv_trigger_plate")
 route_index = 0
-dist_m = -40.0
+dist_m = -26.0
 fork_of_branch = 1
 target = NodePath("../PodulCoborat")
 method = &"open_for"
 args = [6.0]
 cooldown_s = 4.0
+
+[node name="RepetitorPodulCoborat" type="Node3D" parent="."]
+script = ExtResource("pv_gate_repeater")
+gate = NodePath("../PodulCoborat")
+fork_dist_m = -16.0
+side = 1.0

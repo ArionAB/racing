@@ -141,6 +141,10 @@ enum State {
 ## de pe sosea pana la furca (ProbeGateSite la 1 m: 1,3 s), dar o lampa la
 ## ~7,8 m se vede de la 276 m (9 s, cabina) — semnalul e ce citeste cine decide.
 @export_range(0.0, 6.0, 0.1, "suffix:m") var lamp_mast_m: float = 0.0
+## Lampa de pe stalp. Pe Angkor stalpii stau in trunchiul portii-copac, iar
+## lampa (la ~6,25 m) intra in piatra si in radacini — captura de joc n-o
+## arata deloc; semnalul de acolo e repetitorul de la furca ([GateRepeater]).
+@export var show_lamp: bool = true
 
 ## SABOTAJ DE SONDA, nu de joc (`tools/probe_trigger_gate.gd`; memoria
 ## `garda-circulara-propria-functie`): „orb" coboara peste masini, „tarziu"
@@ -148,6 +152,18 @@ enum State {
 ## turul ghidat, „zona" rasuceste decizia peste masinile din zona de decizie.
 ## Gol = jocul.
 @export var debug_sabotage: StringName = &""
+
+## Semnalul, acelasi pe lampa barierei si pe repetitor ([GateRepeater]):
+## sloturile becurilor (0 = deschis, 1 = rosu) si starile citite de pe ecran.
+## Verdele e REEF_SHALLOW (#54BFB8), nu CACTUS_GREEN (#5B7C34): oliv-ul se
+## pierdea in frunzis, iar turcoazul fata de rosu se desparte si pentru cine
+## nu deosebeste rosu de verde.
+const SIGNAL_SLOTS: Array[int] = [Palette.REEF_SHALLOW, Palette.CAR_RED]
+const SIG_OFF: int = -1
+const SIG_GREEN: int = 0
+const SIG_RED_BLINK: int = 1
+const SIG_RED: int = 2
+const SIG_GREEN_BLINK: int = 3
 
 const POST_W: float = 0.5
 const PANEL_DEPTH: float = 0.3
@@ -171,6 +187,7 @@ var _panel_shape: CollisionShape3D = null
 var _lamp: HazardLamp = null
 var _bar_half: float = 3.5
 var _wall_on: bool = false
+var _frozen: bool = false
 
 
 ## Contratimp de cariera sau tur ghidat: lumea trebuie sa fie aceeasi la
@@ -235,6 +252,29 @@ static func _index_at(r: TrackRoute, dist_m: float) -> int:
 	return maxi(r.dists.size() - 1, 0)
 
 
+## Indicele de pe BUCLA (inchisa) la `metres` metri de `from_idx`, masurati pe
+## polilinie (negativ = inapoi). NU `metres / curve.bake_interval`: pe bucla
+## punctele coapte stau la ~2,0 m (Kyoto 2135 m / 1065, Angkor 2681 m / 1338),
+## nu la `bake_interval` (3 m), deci impartirea punea placa „la 40 m inainte de
+## furca" la 26 m si repetitorul „la 25 m" la 16 m (masurat, runda 2).
+static func loop_index_from(r: TrackRoute, from_idx: int, metres: float) -> int:
+	var n := r.baked.size()
+	if n < 2:
+		return 0
+	var i := ((from_idx % n) + n) % n
+	var step := 1 if metres >= 0.0 else -1
+	var left := absf(metres)
+	for _k in n:
+		var j := ((i + step) % n + n) % n
+		var seg := r.baked[i].distance_to(r.baked[j])
+		if seg >= left:
+			# Cel mai apropiat dintre cele doua capete ale segmentului.
+			return j if seg - left < left else i
+		left -= seg
+		i = j
+	return i
+
+
 func _build() -> void:
 	var post_h := clearance_m + panel_height_m + 0.3
 	var posts := StaticBody3D.new()
@@ -296,12 +336,13 @@ func _build() -> void:
 	_panel_shape.disabled = true
 	wall.add_child(_panel_shape)
 
-	_lamp = HazardLamp.new()
-	_lamp.slots = [Palette.CACTUS_GREEN, Palette.KERB_RED]
-	_lamp.bulb_size = 0.45
-	_lamp.spacing = 0.6
-	_lamp.position = Vector3(-(_bar_half + POST_W * 0.5), lamp_height(), 0.0)
-	_frame.add_child(_lamp)
+	if show_lamp:
+		_lamp = HazardLamp.new()
+		_lamp.slots = SIGNAL_SLOTS
+		_lamp.bulb_size = 0.45
+		_lamp.spacing = 0.6
+		_lamp.position = Vector3(-(_bar_half + POST_W * 0.5), lamp_height(), 0.0)
+		_frame.add_child(_lamp)
 	_set_wall(_state == State.CLOSED or _state == State.WARN_OPEN)
 
 
@@ -415,7 +456,7 @@ func _inert() -> bool:
 # ------------------------------------------------------------- ceasul
 
 func _physics_process(delta: float) -> void:
-	if not _placed:
+	if not _placed or _frozen:
 		return
 	if _inert():
 		if _state != State.OPEN or _drop > 0.0 or _wall_on:
@@ -423,7 +464,7 @@ func _physics_process(delta: float) -> void:
 			_drop = 0.0
 			_set_wall(false)
 			state_changed.emit(_state)
-		_lamp.set_lit(-1)
+		_update_lamp()
 		_apply_visual()
 		return
 	_t += delta
@@ -532,17 +573,68 @@ func _set_wall(on: bool) -> void:
 
 
 func _update_lamp() -> void:
-	var blink_on := fmod(_t, 0.5) < 0.25
+	if _lamp != null:
+		apply_signal(_lamp, signal_state(), signal_blink_on())
+
+
+## Ce arata semnalul ACUM (lampa barierei si repetitorul citesc de aici):
+## verde = deschis pentru decizie, rosu clipind = se inchide (sau, la pod,
+## urmeaza sa se deschida), rosu = inchis, verde clipind = urca / asteapta
+## zona de decizie, stins = inerta.
+func signal_state() -> int:
+	if _inert():
+		return SIG_OFF
 	match _state:
 		State.OPEN, State.WAIT_CLOSE:
 			# WAIT_CLOSE: inca deschis pentru oricine hotaraste acum.
-			_lamp.set_lit(0)
+			return SIG_GREEN
 		State.WARN_CLOSE, State.CLOSING, State.WARN_OPEN:
-			_lamp.blink(1, blink_on)
+			return SIG_RED_BLINK
 		State.CLOSED:
-			_lamp.set_lit(1)
-		State.OPENING, State.WAIT_OPEN:
-			_lamp.blink(0, blink_on)
+			return SIG_RED
+	return SIG_GREEN_BLINK
+
+
+func signal_blink_on() -> bool:
+	return fmod(_t, 0.5) < 0.25
+
+
+## Aprinde o lampa cu sloturile `SIGNAL_SLOTS` dupa un semnal.
+static func apply_signal(lamp: HazardLamp, sig: int, blink_on: bool) -> void:
+	match sig:
+		SIG_GREEN:
+			lamp.set_lit(0)
+		SIG_RED_BLINK:
+			lamp.blink(1, blink_on)
+		SIG_RED:
+			lamp.set_lit(1)
+		SIG_GREEN_BLINK:
+			lamp.blink(0, blink_on)
+		_:
+			lamp.set_lit(-1)
+
+
+## CAPTURA, nu joc (`tools/snapshot.gd --gate-state=`): pune bariera intr-o
+## stare si ii opreste ceasul, ca imaginea sa arate exact starea ceruta.
+## `open` = sus, verde; `warn` = sus, rosu clipind (aprins); `closed` = jos, rosu.
+func debug_pose(kind: StringName) -> void:
+	_frozen = true
+	_t = 0.0
+	match kind:
+		&"closed":
+			_state = State.CLOSED
+			_drop = 1.0
+			_set_wall(true)
+		&"warn":
+			_state = State.WARN_CLOSE
+			_drop = 0.0
+			_set_wall(false)
+		_:
+			_state = State.OPEN
+			_drop = 0.0
+			_set_wall(false)
+	_update_lamp()
+	_apply_visual()
 
 
 func _apply_visual() -> void:

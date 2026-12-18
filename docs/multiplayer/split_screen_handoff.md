@@ -1,7 +1,101 @@
 # Handoff: split-screen local (PC / Steam)
 
 Scris 18 dec 2026, pentru o sesiune nouă de Claude Code. Citește-l întreg înainte
-de primul fișier atins.
+de primul fișier atins. **Adus la zi 19 dec 2026: începe cu secțiunea următoare.**
+
+## Unde s-a oprit lucrul (19 dec 2026)
+
+Dezvoltatorul a oprit sesiunea aici („oprește aici momentan”). **Nu continua cu
+cod nou până nu răspunde** la cele patru întrebări de mai jos: fiecare pas rămas
+depinde de una dintre ele.
+
+**Pașii 1–3 și baza pasului 4 sunt scriși, verificați și în PR-uri deschise.**
+Niciunul nu e în main; `main` nu are nimic din split-screen. PR-urile sunt
+stivuite (toate cu baza `main`, fiecare le conține pe cele dinainte), deci se
+iau în ordinea asta:
+
+| PR | Ramura | Ce aduce | `verify_local.sh` |
+|---|---|---|---|
+| #818 | `feat/gamepad` | condusul cu maneta | OK |
+| #819 | `feat/gamepad-meniuri` | meniurile cu maneta | 107 OK, 2 sonde vechi picate; aduse la zi, rulate singure OK |
+| #821 | `feat/split-humans` | mai mulți oameni în cursă, tastatura împărțită, ecarturi față de câștigător | 110 pași OK |
+| #823 | `feat/split-screen` | ecranul împărțit sus/jos | 111 pași OK (+ un commit doar pe sonda nouă, rulată singură) |
+| #824 | `feat/split-sound` | a doua vedere ascultă lumea | 112 pași OK |
+
+**Nu face merge**: PR-urile le ia dezvoltatorul. Dacă `main` avansează, adu-l în
+ramura din vârf și rulează iar `verify_local.sh` acolo.
+
+Worktree-urile, amândouă importate (`.godot/` la zi), curate, fără nimic
+necomis:
+- `D:/GameDev/wt-gamepad` — pe `feat/split-screen` (b8ddf0cc);
+- `D:/GameDev/wt-split` — pe `feat/split-sound` (vârful stivei). **Lucrul nou
+  pornește de aici**, pe o ramură nouă din `feat/split-sound`.
+
+Godot: `D:/GameDev/Godot_v4.7-stable_win64_console.exe`.
+
+### Cum îl încearcă dezvoltatorul
+
+Nu are manetă: joacă în doi doar pe tastatura împărțită. Meniul de intrare nu
+există, deci pornirea e cu un comutator de probă, apoi QUICK RACE:
+
+```
+D:\GameDev\Godot_v4.7-stable_win64_console.exe --path D:\GameDev\wt-split -- --splitscreen
+```
+
+P1 (sus): WASD, Shift stâng DRIFT, Space TURBO, R RESET. P2 (jos): săgeți,
+Shift drept DRIFT, Ctrl drept TURBO, Backspace RESET. Rulează pe save-ul lui
+real (recordurile lui P1 se scriu).
+
+**Până la 19 dec nu l-a încercat.** Nimic din pașii 1–4 nu a fost atins de un om
+la tastatură sau la manetă: totul e pe evenimente sintetice și capturi din
+fereastră. Primul lui test poate întoarce orice de aici; în special, dacă
+tastatura lui nu raportează partea (stânga / dreapta) a lui Shift și Ctrl,
+DRIFT-ul și TURBO-ul lui P2 nu merg.
+
+### Întrebările rămase la dezvoltator (puse 19 dec, fără răspuns)
+
+1. **Verdictul la tastatură** pe ecranul împărțit: cât de larg vede camera
+   (`SplitScreen.FOV_SCALE`) și cât de mare e HUD-ul într-o jumătate
+   (`SplitScreen.HUD_SCALE`). Amândouă 0,72, alese pe capturi.
+2. **Sunetul în doi, după ureche**: cât de tare e mașina fiecăruia; vântul și
+   turboul se aud acum dublat (câte unul per mașină, nepoziționale).
+3. **Ecranul de intrare (pasul 5)**: pe QUICK RACE de acum, sau după verdictul
+   lui pe #804, care redesenează QUICK RACE. Neînceput tocmai ca să nu fie
+   făcut de două ori.
+4. **Recordurile într-o cursă în doi**: acum le scrie P1, ca la un om. Rămâne
+   așa sau cursele în doi nu scriu recorduri?
+
+### Ce urmează, după răspunsuri
+
+- **Pasul 5** (ecran de intrare, mașină și șofer per om): singurul pas neînceput.
+  Când există, scoate `GameState.debug_split` și comutatorul `--splitscreen`.
+- **Mixul de sunet** (restul pasului 4), după răspunsul 2.
+- **`Environment` per vedere**: cea mai mare lipsă cunoscută a pasului 3 (ceața
+  unui hazard albește și ecranul celuilalt om). Atinge fiecare hazard care ține
+  `_env` / `_base`; de propus, nu de făcut din oficiu.
+- **Pârghiile de performanță**, dacă testul lui arată că trebuie (cifrele sunt la
+  pasul 3; de remăsurat întâi pe mașina liberă).
+
+### Capcane plătite în sesiunea asta
+
+- **Pe Dunele (pista 0, cea implicită a sondelor) un bolovan mobil traversează
+  linia de start.** „Ține gazul și pleacă de pe grilă” ține de clipa apăsării.
+  Sondele despart mașinile cu `car.respawn` la 80 m (`_send_ahead` în
+  `ProbeSplitScreen` / `ProbeSplitSound`).
+- `RenderingServer.frame_post_draw` nu vine niciodată în `--headless`: o sondă
+  care îl așteaptă rămâne agățată. Pentru „după ce s-au mutat camerele”, sonda
+  își pune `process_priority` mare și măsoară în `_process`.
+- Fără fereastră, „fereastra” are 64×64 px: nu compara mărimi de vedere cu cifre.
+- Camera stă la 16–22 m ÎN SPATELE mașinii ei: „camera e mai aproape de omul ei
+  decât de celălalt” e fals când celălalt a rămas în urmă.
+- `ambience_bed.gd` și `ambience_calls.gd` se încarcă și din unelte rulate cu
+  `--script`, unde autoload-urile nu există: acolo `AudioManager` se caută cu
+  `get_node_or_null("/root/AudioManager")`, nu pe nume.
+- O clasă nouă (`class_name`) cere un `--headless --import` înainte ca scripturile
+  care o folosesc să se parseze; tot importul generează `.uid`-ul, care e în git.
+- `ProbeHUD` și `ProbeCameraSolid` nu sunt în `verify_local.sh`; prima se agață
+  fără fereastră, a doua cere `--track=N`.
+- Comutatorul se numește `--splitscreen`, nu `--split`: `ProbePerf` are `--splits=`.
 
 ## Decizia dezvoltatorului
 
@@ -406,7 +500,9 @@ pe evenimente sintetice, iar el poate încerca jocul în doi numai pe tastatura
 
 ## Primul lucru de făcut în sesiunea nouă
 
-1. Citește CLAUDE.md, apoi acest fișier.
-2. Creează worktree-ul (pe C:), ramura `feat/gamepad`.
-3. Începe cu pasul 1. Înainte de cod, pune-i dezvoltatorului decizia 3 (tastele P2),
-   ca maparea de tastatură să fie gândită o singură dată.
+1. Citește CLAUDE.md din `D:/GameDev/wt-split` (cel din `main` nu are secțiunile
+   de split-screen), apoi acest fișier, începând cu „Unde s-a oprit lucrul”.
+2. Verifică starea: `gh pr list --state open`, `git -C D:/GameDev/wt-split status`.
+   Dacă vreun PR din stivă a intrat sau `main` a avansat, adu `main` în vârf.
+3. Întreabă-l pe dezvoltator dacă a încercat jocul în doi și ia-i răspunsurile la
+   cele patru întrebări. Abia apoi cod.

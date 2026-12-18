@@ -237,6 +237,32 @@ pur plus haosul fizic, nu proiectilele.
     arunca bombe fără bubuit; acum așteaptă fereastra în care toate stau.
   - Garda: `ProbeLapEvents` (9 sabotaje). A/B din același build:
     `ProbeRace --event-laps=3 --lap-events=0|1`.
+- **Piste vii: declanșatoare** (dec 2026, pilot pe două piste, **așteaptă
+  verdictul la volan — sensul care rămâne nu e ales**): o placă galbenă pe
+  asfalt (`TriggerPlate`), călcată de orice mașină, mișcă o barieră la gura unei
+  scurtături (`TimedGate`). Kyoto — „ușa trântită": cine intră în tunelul de
+  torii o închide 8 s pentru cei din spate. Angkor — „podul coborât":
+  scurtătura e închisă implicit, iar placa de pe drumul principal o deschide
+  6 s pentru urmăritori. Sensul e `TimedGate.default_open`, nu cod.
+  - **AI-ul nu are cod nou:** bariera intră în `Track.BRANCH_GATE_GROUP`
+    (`shortcut_open()`), ca lava și vaca. E zid, nu pariu.
+  - **Bariera nu se închide peste o mașină și decizia nu se răsucește lângă
+    furcă:** `shortcut_open()` își schimbă valoarea doar cu zona de decizie
+    goală (60 m înainte de furcă). Fără regula asta AI-ul abandona banda la
+    40 m de furcă.
+  - **Bara stă unde banda e deja culoar** (între pereți, într-o poartă de
+    decor), nu la primul punct ieșit de pe asfalt: un stâlp pus în gol, pe
+    colțul tăiat de mașini, a dat 6 ejectări în 16 curse. Locul se măsoară cu
+    `tools/ProbeGateSite.tscn`.
+  - **Jucătorul citește semnalul, nu bara:** `GateRepeater`, un semafor mare
+    fără coliziune la furcă, oglindește starea barierei. Orice barieră nouă
+    primește unul.
+  - Inerte în contratimp și în turul ghidat.
+  - **Deschis:** pe Angkor, cu bariera, AI-ul are mai multe repuneri lângă
+    furcă (11 față de 5 în 24 de curse), cauză nelămurită. Bariera e o barieră
+    rutieră cu dungi pe ambele piste; dacă mecanica rămâne, cere o piele per
+    pistă.
+  - Garda: `ProbeTriggerGate` (9 sabotaje). A/B: `ProbeRace --no-trigger-gate`.
 
 ## Post-MVP (nu implementa fără să fie cerut)
 

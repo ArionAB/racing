@@ -161,6 +161,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/kyoto/vehicles/yakatabune.glb" id="poih_yakatabune"]
 [ext_resource type="Script" path="res://scenes/props/path_mover.gd" id="poih_pathmover"]
 [ext_resource type="Script" path="res://scenes/props/city_fill.gd" id="poih_cityfill"]
+[ext_resource type="Script" path="res://scenes/hazards/timed_gate.gd" id="pv_timed_gate"]
+[ext_resource type="Script" path="res://scenes/hazards/trigger_plate.gd" id="pv_trigger_plate"]
 
 [sub_resource type="Resource" id="MFZ_0"]
 script = ExtResource("mf_zone")
@@ -5114,3 +5116,17 @@ seed_value = 20261018
 exclude_xz = PackedVector3Array(24.2, 131.1, 5.0, 20.5, 171.7, 5.0, 24.4, 112.1, 5.0, 29.9, 87.3, 5.0, 29.1, 152.8, 5.0, 8.4, 182.7, 5.0, 30.6, 185.6, 5.0)
 region_xz = PackedVector2Array(-34.0, 186.0, 31.0, 186.0, 31.0, 80.0, -4.0, 80.0)
 
+[node name="UsaTrantita" type="Node3D" parent="."]
+script = ExtResource("pv_timed_gate")
+branch_index = 1
+mouth_dist_m = 19.5
+default_open = true
+
+[node name="PlacaUsaTrantita" type="Node3D" parent="."]
+script = ExtResource("pv_trigger_plate")
+route_index = 1
+dist_m = 26.0
+target = NodePath("../UsaTrantita")
+method = &"close_for"
+args = [8.0]
+cooldown_s = 4.0

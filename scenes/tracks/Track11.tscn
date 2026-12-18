@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" uid="uid://dtw8m0j8r6au2" path="res://assets/models/stromboli/trees/fig_tree.glb" id="42_k64jy"]
 [ext_resource type="Script" uid="uid://cjap2gpbe7hjs" path="res://scenes/hazards/fireball_geyser.gd" id="43_fireball"]
 [ext_resource type="Script" uid="uid://hean3pv6afrl" path="res://scenes/hazards/fumarole_hazard.gd" id="44_k2q6q"]
+[ext_resource type="Script" path="res://scenes/hazards/lap_event.gd" id="lap_event"]
 
 [sub_resource type="Curve3D" id="Curve3D_stromboli"]
 _data = {
@@ -1200,3 +1201,11 @@ script = ExtResource("8_4m0l7")
 kind = 12
 model = ExtResource("41_hyldl")
 metadata/_custom_type_script = "uid://ccxa8xagvu55q"
+
+[node name="UltimulTurVulcan" type="Node" parent="."]
+script = ExtResource("lap_event")
+target = NodePath("../EruptionCycle")
+property = &"period"
+value = 22.0
+announce = "THE VOLCANO WAKES!"
+shake = 0.45

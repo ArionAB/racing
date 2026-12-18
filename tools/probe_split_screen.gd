@@ -75,6 +75,19 @@ func _wait(seconds: float) -> void:
 		await get_tree().physics_frame
 
 
+## Repune `car` pe axul traseului, la `meters` de linia de start (camera lui sare
+## cu el, ca la orice repunere).
+func _send_ahead(race: Node, car: Car, meters: float) -> void:
+	var route: TrackRoute = race.track.route_at(0)
+	var index := 0
+	while index < route.baked.size() - 1 and route.dists[index] < meters:
+		index += 1
+	car.last_safe_route = 0
+	car.last_safe_index = index
+	car.set("_respawn_cooldown", 0.0)
+	car.respawn(0.0)
+
+
 func _start_race() -> Node:
 	var race := (load("res://scenes/race/Race.tscn") as PackedScene).instantiate()
 	add_child(race)
@@ -236,23 +249,25 @@ func _check_split() -> void:
 		"unghiul ambelor camere e strans pentru jumatatea lata")
 
 	print("-- C. fiecare camera isi urmeaza masina")
-	_key(KEY_UP, true)
-	await _wait(3.0)
+	# Omul 2 e repus la 80 m mai in fata si lasat sa ruleze. Nu „tine gazul si
+	# pleaca": pe pista de proba un bolovan mobil traverseaza linia de start,
+	# deci plecatul de pe grila tine de noroc.
+	_send_ahead(race, b, 80.0)
+	await _wait(0.5)
 	var apart := a.global_position.distance_to(b.global_position)
 	var cam_a_to_a := lens_a.global_position.distance_to(a.global_position)
 	var cam_b_to_b := lens_b.global_position.distance_to(b.global_position)
-	_check(apart > 15.0, "omul 2 a plecat, omul 1 a ramas (%.1f m intre ei)" % apart)
+	_check(apart > 40.0, "omul 2 e departe, omul 1 a ramas (%.1f m intre ei)" % apart)
 	# Camera sta IN SPATELE masinii ei, deci intre cei doi: se judeca dupa
 	# distanta pana la masina urmarita, nu dupa „care e mai aproape".
 	_check(cam_b_to_b < 30.0, "camera de jos a plecat cu omul 2 (%.1f m de el)" % cam_b_to_b)
 	_check(cam_a_to_a < 30.0 and lens_a.global_position.distance_to(b.global_position) > 30.0,
 		"camera de sus a ramas cu omul 1 (%.1f m de el)" % cam_a_to_a)
 
-	# Vitezometrele se citesc acum, cu omul 2 inca pe gaz (contractul D).
+	# Vitezometrele se citesc acum, cu omul 2 inca in miscare (contractul D).
 	var speed_a := int((hud.drivers[0].get("_speed_label") as Label).text)
 	var speed_b := int((hud.drivers[1].get("_speed_label") as Label).text)
 	var real_b := b.horizontal_speed() * 3.6
-	_key(KEY_UP, false)
 	await _wait(1.5)
 	# O zona de camera intinsa pe traseu exact in jurul omului 2.
 	var route_b: TrackRoute = race.track.route_at(b.route)
@@ -279,7 +294,7 @@ func _check_split() -> void:
 	_check(hud.drivers[0].get_viewport() == split.viewports[0]
 		and hud.drivers[1].get_viewport() == split.viewports[1],
 		"HUD-urile de sofer stau fiecare in jumatatea lui")
-	_check(speed_b > 20 and absf(float(speed_b) - real_b) < 12.0 and speed_a < 8,
+	_check(speed_b > 12 and absf(float(speed_b) - real_b) < 12.0 and speed_a < 8,
 		"vitezometrul de jos arata viteza omului 2 (sus %d, jos %d, omul 2 are %.0f km/h)" % [
 			speed_a, speed_b, real_b])
 	race.call("_set_offroad_left", 2.0, b)

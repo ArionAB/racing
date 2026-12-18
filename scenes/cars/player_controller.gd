@@ -9,6 +9,25 @@ extends CarController
 ##     1: mana le netezeste singura, deci trec direct, doar cu zona moarta.
 ## Fara maneta atinsa, comenzile sunt bit cu bit cele de dinainte de gamepad
 ## (ProbeGamepad, contractul E).
+##
+## SURSA comenzilor (`pad`, `keyboard`, `touch`). Implicit omul asculta de
+## oriunde: orice tasta, orice maneta, touch-ul — asa e cu un singur om, iar
+## atunci se citesc actiunile din InputMap, ca inainte. Cu mai multi oameni
+## fiecare primeste sursa LUI (`HumanSeat`): actiunile din InputMap asculta de
+## toate dispozitivele deodata, deci aici se citesc pe dispozitiv, dupa aceleasi
+## legaturi din `project.godot` (un buton remapat ramane remapat pentru toti).
+
+## Orice maneta conectata.
+const ANY_PAD := -1
+## Nicio maneta: omul acesta conduce doar din tastatura.
+const NO_PAD := -2
+
+## Maneta de la care asculta: numarul dispozitivului, ANY_PAD sau NO_PAD.
+var pad: int = ANY_PAD
+## Asculta si tastatura.
+var keyboard: bool = true
+## Asculta si butoanele de pe ecran (`GameState.touch_*`).
+var touch: bool = true
 
 ## Cat dureaza pana volanul ajunge de la 0 la 1 cand apesi (tasta/buton).
 ## Un buton da -1/0/+1: fara netezire, o atingere smuceste masina.
@@ -56,8 +75,7 @@ func get_steer() -> float:
 
 ## Stick-ul stang, cu zona moarta si curba. +1 = stanga, ca la `_raw_steer`.
 func _stick_steer() -> float:
-	var raw := Input.get_action_raw_strength("steer_stick_left") \
-		- Input.get_action_raw_strength("steer_stick_right")
+	var raw := _strength(&"steer_stick_left") - _strength(&"steer_stick_right")
 	var amount := past_deadzone(absf(raw), stick_deadzone)
 	if amount <= 0.0:
 		return 0.0
@@ -73,12 +91,76 @@ static func past_deadzone(raw: float, deadzone: float) -> float:
 
 ## Gazul sau frana: tasta = 1, triggerul = cat e apasat.
 func _pedal(action: StringName) -> float:
-	return past_deadzone(Input.get_action_raw_strength(action), trigger_deadzone)
+	return past_deadzone(_strength(action), trigger_deadzone)
+
+
+## True cand omul asculta de oriunde (un singur om): se citeste InputMap direct.
+func _shared_input() -> bool:
+	return pad == ANY_PAD and keyboard
+
+
+## True daca evenimentul vine de la sursa omului acestuia (RESET, pauza).
+func listens_to(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return keyboard
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		return pad == ANY_PAD or event.device == pad
+	return touch
+
+
+## Cat de apasata e actiunea (0..1), fara zona moarta a actiunii.
+func _strength(action: StringName) -> float:
+	if _shared_input():
+		return Input.get_action_raw_strength(action)
+	return _own_strength(action)
+
+
+func _held(action: StringName) -> bool:
+	if _shared_input():
+		return Input.is_action_pressed(action)
+	return _own_strength(action) >= 0.5
+
+
+## Actiunea citita NUMAI de la sursa omului: legaturile ei din InputMap, luate
+## pe rand si intrebate pe dispozitivul lui.
+func _own_strength(action: StringName) -> float:
+	var best := 0.0
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			if keyboard and _key_down(event as InputEventKey):
+				best = 1.0
+		elif event is InputEventJoypadButton:
+			for id in _pads():
+				if Input.is_joy_button_pressed(id, (event as InputEventJoypadButton).button_index):
+					best = 1.0
+		elif event is InputEventJoypadMotion:
+			var motion := event as InputEventJoypadMotion
+			for id in _pads():
+				var value := Input.get_joy_axis(id, motion.axis)
+				# Legatura spune si SENSUL axei (stick stanga = valori negative).
+				if value * motion.axis_value > 0.0:
+					best = maxf(best, absf(value))
+	return best
+
+
+func _pads() -> Array[int]:
+	if pad >= 0:
+		return [pad]
+	if pad == ANY_PAD:
+		return Input.get_connected_joypads()
+	return []
+
+
+static func _key_down(key: InputEventKey) -> bool:
+	if key.physical_keycode != KEY_NONE:
+		return Input.is_physical_key_pressed(key.physical_keycode)
+	return Input.is_key_pressed(key.keycode)
 
 func _raw_steer() -> float:
 	# get_axis(negativ, pozitiv): steer_left da +1 = viraj stanga.
-	var steer := Input.get_axis("steer_right", "steer_left")
-	if absf(GameState.touch_steer) > 0.0:
+	var steer := Input.get_axis("steer_right", "steer_left") if _shared_input() \
+		else _own_strength(&"steer_left") - _own_strength(&"steer_right")
+	if touch and absf(GameState.touch_steer) > 0.0:
 		# Pe ecran -1 inseamna stanga; in fizica stanga e +1 — inversam.
 		steer = -GameState.touch_steer
 	# Sensibilitatea imblanzeste raspunsul "totul sau nimic" de pe touch.
@@ -95,7 +177,7 @@ func get_throttle() -> float:
 	# (vezi mai jos). Regula bate un trigger apasat pe jumatate: altfel gazul
 	# ar sari de la 10% la 100% in clipa in care ridici degetul de pe trigger.
 	var gas := _pedal("accelerate")
-	if gas > 0.0 and gas < 1.0 and (GameState.touch_turbo or is_drift_pressed()):
+	if gas > 0.0 and gas < 1.0 and (_touch(GameState.touch_turbo) or is_drift_pressed()):
 		return 1.0
 	if gas > 0.0:
 		return gas
@@ -106,13 +188,13 @@ func get_throttle() -> float:
 	# Frana BATE gazul: daca tii amandoua (degetul mare pe granita), vrei sa
 	# incetinesti. `throttle < 0` franeaza cat mergi inainte si devine
 	# marsarier cand aproape ai oprit — o singura comanda pentru amandoua.
-	if GameState.touch_brake:
+	if _touch(GameState.touch_brake):
 		return -1.0
-	if GameState.touch_gas:
+	if _touch(GameState.touch_gas):
 		return 1.0
 	# TURBO implica gaz: altfel ai arde bara stand pe loc, iar TURBO si ^ nu
 	# pot fi tinute simultan cu acelasi deget mare.
-	if GameState.touch_turbo:
+	if _touch(GameState.touch_turbo):
 		return 1.0
 	# DRIFT implica gaz, din acelasi motiv ca TURBO: pe touch toate butoanele
 	# de actiune stau sub degetul mare drept, deci DRIFT nu poate fi tinut
@@ -133,7 +215,12 @@ func get_throttle() -> float:
 	return 0.0
 
 func is_drift_pressed() -> bool:
-	return Input.is_action_pressed("drift") or GameState.touch_drift
+	return _held(&"drift") or _touch(GameState.touch_drift)
 
 func is_turbo_pressed() -> bool:
-	return Input.is_action_pressed("turbo") or GameState.touch_turbo
+	return _held(&"turbo") or _touch(GameState.touch_turbo)
+
+
+## Un buton de pe ecran conteaza doar pentru omul care asculta touch-ul.
+func _touch(flag: bool) -> bool:
+	return touch and flag

@@ -40,7 +40,7 @@ extends Area3D
 ##
 ## [b]Cost zero.[/b] Fara masca de coliziune si fara `monitorable`: zona
 ## raporteaza cine e inauntru, nu opreste si nu imbranceste pe nimeni. Se uita
-## doar dupa masina jucatorului (`is_player`) — camera e una singura, deci un
+## doar dupa masina jucatorului (`has_view`) — camera e una singura, deci un
 ## AI care intra in cavern n-are de ce sa miste cadrul cuiva de pe platou.
 
 ## Semi-dimensiunile zonei (m). Cutia e centrata pe nod, ridicata cu jumatate
@@ -336,7 +336,7 @@ func _player_inside() -> bool:
 		return _player_in_frac_span()
 	for body in get_overlapping_bodies():
 		var car := body as Car
-		if car != null and car.is_player:
+		if car != null and car.has_view:
 			return true
 	return false
 

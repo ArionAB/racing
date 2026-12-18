@@ -170,6 +170,41 @@ Steam și Steam Deck îl cer oricum. Livrabil independent.
   turul și rezultatul lui; inputul unuia nu mișcă mașina celuilalt (sabotaj: același
   dispozitiv pe amândoi → pică).
 
+**Starea (18 dec 2026): scris, pe ramura `feat/split-humans`** (worktree
+`D:/GameDev/wt-split`, stivuită pe `feat/gamepad-meniuri`). Fără tastatura
+împărțită: așteaptă decizia 3.
+
+Făcut:
+- `HumanSeat` + `GameState.human_seats` (gol = un om, ca înainte);
+  `Race.humans`, `player` = `humans[0]`; AI-ul umple grila până la 6;
+- `PlayerController` cu sursă (`pad`, `keyboard`, `touch`): cu sursa lui citește
+  pe dispozitiv (`Input.get_joy_axis` / `is_joy_button_pressed` /
+  `is_physical_key_pressed`), după legăturile din InputMap;
+- `Car.has_view` despărțit de `is_player` (31 de locuri de feedback mutate pe
+  `has_view`; setter-ul lui `is_player` îl pune și pe el, ca sondele vechi și
+  cursa cu un om să rămână neschimbate);
+- start-rachetă, ceas de offroad, RESET (pe dispozitivul omului) și sosire per
+  om; cursa se încheie când au trecut linia toți oamenii;
+- garda `ProbeHumans` (4 contracte, 5 sabotaje).
+
+Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
+- HUD-ul, camera, `ImpactFeel`, `ImpactSound`, `SpeedLines`, mesajele (ROCKET
+  START, FINISH, WRONG WAY, ceasul de offroad pe ecran) sunt ale lui `player`;
+- `has_view` e un bool: la pasul 3 locurile care îl citesc trebuie să știe și
+  CARE vedere (hazardele care albesc ecranul, `camera_zone`, `thunder_birds`,
+  clopotul autobuzului);
+- sloturile fixe: `_progress[0]` (`player_progress_fraction`, citit de
+  `DuskCycle`), `GameState.champ_points[0]`;
+- recordurile de tur și de cursă le scrie doar `player`; ecarturile de pe
+  ecranul de rezultate sunt față de `player` (decizia 5);
+- `_ai_drivers` ferește doar șoferul primului om: un AI poate avea figurina
+  celui de-al doilea;
+- după sosirea lui, mașina unui om rămâne condusă de el până termină și
+  ceilalți (fără pilot automat); ceasul din HUD merge mai departe.
+- Regula „cursa se încheie când termină toți oamenii” e implicitul ales de
+  constructor, nu o decizie a dezvoltatorului (alternativa: un cronometru după
+  primul sosit).
+
 ### Pasul 3: ecranul împărțit
 
 - Două `SubViewport`-uri (în `SubViewportContainer`-uri), **sus/jos** ca implicit

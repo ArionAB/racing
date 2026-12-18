@@ -218,7 +218,7 @@ var bell_player: AudioStreamPlayer3D = null
 ## Cate ori a sunat clopotul, si cand / de unde: {t, dist, closing}. Sondele il citesc.
 var bells_rung: int = 0
 var bell_log: Array[Dictionary] = []
-## Masina pe care o asculta clopotul. Gasita singura (grupul `cars`, `is_player`); o sonda
+## Masina pe care o asculta clopotul. Gasita singura (grupul `cars`, `has_view`); o sonda
 ## o poate da direct.
 var bell_listener: Node3D = null
 var _bell_armed: bool = true
@@ -549,7 +549,7 @@ func _shove_cars(delta: float) -> void:
 			var audio := get_node_or_null(^"/root/AudioManager")
 			if audio != null:
 				audio.hazard_contact(contact_sfx,
-					car.global_position + Vector3.UP * 0.5, car.is_player)
+					car.global_position + Vector3.UP * 0.5, car.has_view)
 
 
 # ------------------------------------------------------------------ clopotul
@@ -583,7 +583,7 @@ func _tick_bell(delta: float) -> void:
 			return
 		_bell_find_left = 1.0
 		for n in get_tree().get_nodes_in_group(&"cars"):
-			if bool(n.get(&"is_player")):
+			if bool(n.get(&"has_view")):
 				bell_listener = n as Node3D
 				break
 		if bell_listener == null:

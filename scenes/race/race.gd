@@ -35,6 +35,11 @@ enum State { COUNTDOWN, RUNNING, FINISHED, LOADING }
 var state: State = State.COUNTDOWN
 var track: Track
 var player: Car
+## Toti oamenii din cursa, in ordinea grilei. `player` e `humans[0]`: omul pe
+## care il urmareste camera si caruia ii vorbeste HUD-ul cat ecranul e unul
+## singur. Logica de cursa (start-racheta, ceas de offroad, RESET, sosire) merge
+## pe fiecare om; cariera, recordurile si bonusul raman ale lui `player`.
+var humans: Array[Car] = []
 var cars: Array[Car] = []
 ## Tuk-tuk-urile (Jodhpur, Track17, brief §3): corpuri `Car` reale, cu
 ## `TrafficController`, dar EXCLUSE din clasament/tururi/`race_finished`/HUD —
@@ -252,6 +257,9 @@ func _setup_race() -> void:
 	haptics.racing = func() -> bool: return state == State.RUNNING
 	add_child(haptics)
 	haptics.setup(player)
+	var pilot := player.controller as PlayerController
+	if pilot != null:
+		haptics.pad = pilot.pad
 	# Sunetul impacturilor, hartaielilor si aterizarilor; vezi ImpactSound.
 	impact_sound = ImpactSoundScript.new()
 	impact_sound.racing = func() -> bool: return state == State.RUNNING
@@ -339,9 +347,15 @@ func _setup_race() -> void:
 
 func _spawn_cars() -> void:
 	# Turul ghidat e singur pe pista: indiciile cer atentie, nu depasiri.
-	var count := (0 if GameState.tutorial_run else GameState.ai_count) + 1
+	var seats := _human_seats()
+	var human_count := seats.size()
+	var ai_count := 0 if GameState.tutorial_run else GameState.ai_count
+	if human_count > 1:
+		# Grila are sase locuri: AI-ul umple ce ramane dupa oameni.
+		ai_count = mini(ai_count, maxi(0, PILOTS.size() - human_count))
+	var count := ai_count + human_count
 	var spawns := track.spawn_transforms(count)
-	var ai_drivers := _ai_drivers(count - 1)
+	var ai_drivers := _ai_drivers(count - human_count)
 	for i in count:
 		var car := CAR_SCENE.instantiate() as Car
 		car.track = track
@@ -353,13 +367,22 @@ func _spawn_cars() -> void:
 		car.last_safe_route = 0
 		car.skid_parent = _skid_parent
 		car.pilot_name = PILOTS[i % PILOTS.size()]
-		if i == 0:
-			player = car
+		if i < human_count:
+			var seat := seats[i]
 			car.is_player = true
+			# Ecranul e inca unul singur: il are primul om (vezi `Car.has_view`).
+			car.has_view = i == 0
+			if i == 0:
+				player = car
+			humans.append(car)
 			# Masina SI soferul vin din garaj, ca doua alegeri separate.
-			car.apply_data(GameState.CAR_DATA[GameState.selected_car] as CarData,
-				Car.NO_COLOR, GameState.selected_driver_model())
-			car.set_controller(PlayerController.new())
+			car.apply_data(GameState.CAR_DATA[seat.car] as CarData,
+				Car.NO_COLOR, GameState.driver_model(seat.driver))
+			var pilot := PlayerController.new()
+			pilot.pad = seat.pad
+			pilot.keyboard = seat.keyboard
+			pilot.touch = seat.touch
+			car.set_controller(pilot)
 		else:
 			# Sondele pot inlocui lineup-ul (`GameState.ai_cars_override`), ca
 			# sa puna toate masinile din garaj pe aceeasi grila: matricea de
@@ -370,10 +393,11 @@ func _spawn_cars() -> void:
 				lineup = GameState.ai_cars_override
 			elif GameState.champ_active and not GameState.champ_ai_cars.is_empty():
 				lineup = GameState.champ_ai_cars
-			var data_idx: int = lineup[(i - 1) % lineup.size()]
+			var ai_slot := i - human_count
+			var data_idx: int = lineup[ai_slot % lineup.size()]
 			car.apply_data(GameState.CAR_DATA[data_idx] as CarData,
-				AI_COLORS[(i - 1) % AI_COLORS.size()],
-				GameState.driver_model(ai_drivers[i - 1]))
+				AI_COLORS[ai_slot % AI_COLORS.size()],
+				GameState.driver_model(ai_drivers[ai_slot]))
 			var ai := AIController.new()
 			# Nivelul ales in QUICK RACE / WORLD CUP (#682); implicit altfel.
 			ai.skill = AiSkill.for_race()
@@ -394,6 +418,21 @@ func _spawn_cars() -> void:
 			"laps": 0,
 			"finish_t": -1.0,
 		})
+
+## Oamenii cursei. Un singur loc — masina si soferul din garaj, orice tasta si
+## orice maneta — oriunde in afara cursei rapide cu `GameState.human_seats`
+## completat: cariera, cupa, contratimpul si turul ghidat sunt pentru un om.
+func _human_seats() -> Array[HumanSeat]:
+	var solo := GameState.human_seats.size() < 2 or GameState.tutorial_run \
+		or GameState.champ_active or Career.active
+	if not solo:
+		return GameState.human_seats
+	var seat := HumanSeat.new()
+	seat.car = GameState.selected_car
+	seat.driver = GameState.selected_driver
+	var only: Array[HumanSeat] = [seat]
+	return only
+
 
 ## Soferii adversarilor, unul per slot AI, niciodata al jucatorului (cererea
 ## dezvoltatorului, 15 dec 2026). In QUICK RACE si in cariera se trag din nou la
@@ -516,15 +555,19 @@ func _go() -> void:
 		car.race_active = true
 		car.on_start_grid = false # se dezgheata fizica; de aici incolo e cursa
 		var hold := float(_drift_hold.get(car, 0.0))
-		if car == player:
-			if not player.turbo_recharge:
-				player.turbo_charge = 1.0
+		if car.is_player:
+			# Fiecare om isi joaca startul lui; mesajul si sunetul sunt ale
+			# ecranului, deci doar pentru cel urmarit.
+			if not car.turbo_recharge:
+				car.turbo_charge = 1.0
 			if hold > rocket_audio.min_hold_s and hold <= rocket_audio.window_s:
 				car.force_boost(1.2)
-				hud.flash_message("ROCKET START!")
-				rocket_audio.on_go(true)
+				if car == player:
+					hud.flash_message("ROCKET START!")
+					rocket_audio.on_go(true)
 			elif hold > rocket_audio.window_s:
-				hud.flash_message("Too early...")
+				if car == player:
+					hud.flash_message("Too early...")
 				car.hold_turbo_until_release()
 		elif _rng.randf() < AIController.rocket_chance_of(car):
 			car.force_boost(0.8)
@@ -568,6 +611,8 @@ func _tick_race(delta: float) -> void:
 				st.finish_t = _race_clock - delta * over
 			if car == player:
 				_on_player_lap(laps)
+			elif car.is_player and car.finished:
+				_on_human_finished(car)
 		# Dupa blocul de sosire: tick-ul in care trece linia nu scrie in urma,
 		# punctul exact il pune `_freeze_gaps`.
 		if car == player and not car.finished:
@@ -585,34 +630,51 @@ const OFFROAD_LIMIT_S: float = 3.0
 ## Retragerea la repunerea data de ceas: aproape de punctul de iesire (care e
 ## ultimul checkpoint pe asfalt), cu cativa metri de elan.
 const OFFROAD_RESPAWN_BACKOFF_M: float = 4.0
-## Secundele ramase; negativ = ceasul nu ruleaza.
+## Secundele ramase jucatorului; negativ = ceasul nu ruleaza.
 var _offroad_left: float = -1.0
+## Ceasurile celorlalti oameni (Car -> secunde). Al jucatorului sta separat,
+## fiindca e si cel aratat pe HUD.
+var _offroad_others: Dictionary = {}
 
 func _tick_offroad_clock(delta: float) -> void:
+	for human in humans:
+		_tick_offroad_for(human, delta)
+
+
+func _tick_offroad_for(car: Car, delta: float) -> void:
 	# Doar la volan uman: ProbeRace pune un AIController pe masina jucatorului,
 	# iar cifrele ei trebuie sa ramana comparabile cu ale celorlalte masini.
-	if not (player.controller is PlayerController) or player.finished \
-			or player.is_recovering() or player.is_ejected:
-		_set_offroad_left(-1.0)
+	if not (car.controller is PlayerController) or car.finished \
+			or car.is_recovering() or car.is_ejected:
+		_set_offroad_left(-1.0, car)
 		return
-	var off := not track.is_on_road(player.road_index, player.global_position,
-		player.route)
+	var off := not track.is_on_road(car.road_index, car.global_position,
+		car.route)
 	if not off:
-		_set_offroad_left(-1.0)
+		_set_offroad_left(-1.0, car)
 		return
-	if _offroad_left < 0.0:
-		_set_offroad_left(OFFROAD_LIMIT_S)
+	var left := _offroad_of(car)
+	if left < 0.0:
+		_set_offroad_left(OFFROAD_LIMIT_S, car)
 		return
 	# In aer ceasul sta: o saritura peste iarba nu e timp pierdut pe iarba, iar
 	# aterizarea pe asfalt il opreste oricum.
-	if player.is_on_floor():
-		_set_offroad_left(_offroad_left - delta)
-	if _offroad_left <= 0.0:
-		_set_offroad_left(-1.0)
-		player.recover(OFFROAD_RESPAWN_BACKOFF_M)
+	if car.is_on_floor():
+		left -= delta
+		_set_offroad_left(left, car)
+	if left <= 0.0:
+		_set_offroad_left(-1.0, car)
+		car.recover(OFFROAD_RESPAWN_BACKOFF_M)
 
 
-func _set_offroad_left(seconds: float) -> void:
+func _offroad_of(car: Car) -> float:
+	return _offroad_left if car == player else float(_offroad_others.get(car, -1.0))
+
+
+func _set_offroad_left(seconds: float, car: Car = null) -> void:
+	if car != null and car != player:
+		_offroad_others[car] = seconds
+		return
 	_offroad_left = seconds
 	hud.set_offroad_clock(seconds)
 
@@ -825,6 +887,23 @@ func _on_player_lap(laps: int) -> void:
 			else &"lap_chime")
 	_lap_start_ms = now
 	if laps >= GameState.total_laps and state != State.FINISHED:
+		_on_human_finished(player)
+
+
+## Un om a trecut linia de sosire. Cursa se incheie cand au trecut-o TOTI
+## oamenii: cu unul singur, pe loc, ca intotdeauna; cu mai multi, cel sosit
+## primul ii asteapta pe ceilalti (masina lui ramane pe pista, condusa de el).
+func _on_human_finished(car: Car) -> void:
+	if car == player and _player_race_ms < 0:
+		_player_race_ms = _clock_ms()
+	for human in humans:
+		if not human.finished:
+			if car == player:
+				_update_positions()
+				hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position))
+				_finish_announced = true
+			return
+	if state != State.FINISHED:
 		_finish_race()
 
 ## Medalia cursei de cariera curente (-1 = nu e cursa de cariera); in cursa
@@ -904,13 +983,20 @@ func _setup_ghost() -> void:
 		_ghost_car.setup(saved)
 		_ghost_car.set_clock_ms(0.0)
 
+## True daca jucatorul si-a primit deja mesajul de sosire, cat ceilalti oameni
+## inca alergau (vezi `_on_human_finished`).
+var _finish_announced: bool = false
+
 func _finish_race() -> void:
 	state = State.FINISHED
 	hud.lock_pause() # dupa sosire nu mai exista RESTART: vezi RaceHUD.lock_pause
 	impact_feel.cancel_hit_stop()
 	position_watch.reset(0)
 	hud.position_popup.hide_now()
-	_player_race_ms = _clock_ms()
+	# Timpul jucatorului e al sosirii LUI, pusa in `_on_human_finished`; aici
+	# ajunge nepus doar la o sosire fortata (sondele cheama direct functia).
+	if _player_race_ms < 0:
+		_player_race_ms = _clock_ms()
 	if _ghost_recorder != null:
 		_ghost_recorder.stop()
 	_race_record_new = not Career.is_time_trial() \
@@ -950,7 +1036,7 @@ func _finish_race() -> void:
 		hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position)
 			+ "\n" + tr("RACE RECORD %s") % _fmt_ms(_player_race_ms))
 		AudioManager.play_sfx(&"drift_level", 1.5)
-	else:
+	elif not _finish_announced:
 		hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position))
 	AudioManager.play_event(&"finish_sting")
 	get_tree().create_timer(1.5, false).timeout.connect(_reveal_results)
@@ -1042,7 +1128,7 @@ func _podium_tags(order: Array, detail_of: Callable) -> Array[Dictionary]:
 
 ## Ecartul unui slot fata de jucator, ca text; pentru jucator, timpul cursei.
 func _gap_text(slot: int) -> String:
-	if cars[slot].is_player:
+	if cars[slot] == player:
 		return _fmt_ms(_player_race_ms) if _player_race_ms >= 0 else ""
 	if slot >= _final_gap_ms.size():
 		return ""
@@ -1300,8 +1386,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventJoypadButton) or state == State.LOADING or podium != null:
 		return
 	if event.is_action_pressed("reset"):
-		_on_respawn_requested()
+		var human := _human_for(event)
+		if human != null:
+			_on_respawn_requested(human)
 		get_viewport().set_input_as_handled()
+
+
+## Omul caruia ii apartine evenimentul (maneta lui, tastatura lui). Cu un singur
+## om, el — orice ar conduce masina (sondele ii pun si un AIController). Cu mai
+## multi, null daca dispozitivul nu e al nimanui.
+func _human_for(event: InputEvent) -> Car:
+	if humans.size() <= 1:
+		return player
+	for human in humans:
+		var pilot := human.controller as PlayerController
+		if pilot != null and pilot.listens_to(event):
+			return human
+	return null
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if state == State.LOADING:
@@ -1316,7 +1417,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# citita de nicaieri — cod mort. Legata prin ACTIUNE, nu prin KEY_R, ca sa
 	# ramana remapabila din setari.
 	if key.is_action_pressed("reset"):
-		_on_respawn_requested()
+		var human := _human_for(key)
+		if human != null:
+			_on_respawn_requested(human)
 		get_viewport().set_input_as_handled()
 		return
 	match key.physical_keycode:
@@ -1348,11 +1451,18 @@ func _swap_player_car(index: int) -> void:
 ## nu costa nimic, iar o apasare peste o repunere deja in curs (automata sau
 ## ceruta) nu e un al doilea „retry". Prima pierdere se anunta pe loc; mesajul
 ## repunerii (dupa `Car.RECOVER_S`) o repeta, ca sa nu o acopere.
-func _on_respawn_requested() -> void:
-	if state != State.RUNNING or player.finished:
+##
+## `car` e omul care a cerut-o; butonul de pe ecran e al jucatorului. Bonusul e
+## doar al lui.
+func _on_respawn_requested(car: Car = null) -> void:
+	if car == null:
+		car = player
+	if state != State.RUNNING or car.finished:
 		return
-	var was_recovering := player.is_recovering()
-	player.recover()
+	var was_recovering := car.is_recovering()
+	car.recover()
+	if car != player:
+		return
 	if _bonus_tracker != null and not was_recovering and player.is_recovering():
 		_bonus_tracker.note_reset()
 		if _take_bonus_announcement():
@@ -1454,6 +1564,9 @@ func _track_title() -> String:
 ## Numele de pe ecran al pilotului: „You" pentru jucator, altfel numele din
 ## PILOTS — amandoua traduse (in japoneza se scriu in katakana).
 func pilot_label(car: Car) -> String:
+	if car.is_player and humans.size() > 1:
+		# P1, P2: la fel in toate limbile.
+		return "P%d" % (humans.find(car) + 1)
 	return tr("You") if car.is_player else tr(car.pilot_name)
 
 

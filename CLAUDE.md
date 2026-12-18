@@ -227,6 +227,33 @@ pur plus haosul fizic, nu proiectilele.
     (ieșirea e pauză → MENU).
   - Garda: `ProbeGamepadMenus` — parcurge meniul real numai cu evenimente de
     manetă (9 contracte, 7 sabotaje).
+- **Mai mulți oameni într-o cursă** ✔ (dec 2026, pasul 2 din split-screen;
+  încă pe un singur ecran, fără meniu — nu se poate juca așa, e fundația).
+  - **`GameState.human_seats`** (`HumanSeat`: mașină, șofer, manetă, tastatură,
+    touch). **Gol = un singur om, ca întotdeauna**; doar cursa rapidă îl citește
+    (cupa, cariera, contratimpul și turul ghidat rămân pentru un om:
+    `Race._human_seats`). Oamenii ocupă primele locuri de pe grilă, AI-ul
+    umple restul până la 6.
+  - **`Race.humans`**, cu `Race.player` = `humans[0]`: omul urmărit de cameră și
+    de HUD. Start-rachetă, ceas de offroad, RESET și sosire merg pe fiecare om;
+    recordurile, cariera și bonusul rămân ale lui `player`.
+  - **`PlayerController` are o sursă** (`pad`, `keyboard`, `touch`). Implicit
+    ascultă de oriunde și citește acțiunile din InputMap, ca înainte. Cu sursa
+    lui, citește **pe dispozitiv**, după aceleași legături din `project.godot`:
+    acțiunile din InputMap ascultă de toate dispozitivele deodată, deci
+    `Input.is_action_pressed` nu poate despărți doi oameni.
+  - **`is_player` s-a despărțit în două.** `Car.is_player` = „e condusă de un
+    om” (logica de cursă, AI-ul, rândurile din rezultate). `Car.has_view` = „o
+    vedere o urmărește”: sunetele „ale tale”, albirea ecranului în ceață,
+    zguduitul camerei, farul real. Cod nou de feedback întreabă `has_view`, nu
+    `is_player`. A pune `is_player` pune și `has_view` (un om = vederea lui);
+    `Race` le desparte la al doilea om.
+  - **Cursa se încheie când au trecut linia toți oamenii**; timpul jucătorului e
+    al sosirii lui. Pe ecran oamenii sunt P1 / P2.
+  - Vibrația merge la maneta omului urmărit (`HapticsFeed.pad`).
+  - Lipsesc: tastatura împărțită (tastele lui P2 sunt decizia dezvoltatorului),
+    ecranul împărțit, HUD-ul și sunetul per om, meniul de intrare.
+  - Garda: `ProbeHumans` (4 contracte, 5 sabotaje).
 - **Tur ghidat la prima pornire** ✔ (nov 2026, #678): invitație în meniu (o
   dată pe sesiune, cât `GameState.tutorial_done` e fals), apoi Monument Valley
   fără adversari, câte un indiciu: viraj → gaz → drift → turbo. Fiecare trece

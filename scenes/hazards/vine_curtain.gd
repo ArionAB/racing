@@ -203,5 +203,5 @@ func _on_body_entered(body: Node3D) -> void:
 	var dir := Vector3(v.x, 0.0, v.z).normalized() * 0.5 + Vector3.UP
 	var k := clampf(inverse_lerp(burst_min_speed, 30.0, speed), 0.2, 1.0)
 	PropDebris.leaf_burst(get_tree(), car.global_position + Vector3.UP * 1.4, dir, k, burst_tint)
-	if car.is_player:
+	if car.has_view:
 		AudioManager.play_sfx_at(&"roll_grass", car.global_position, 1.3, -8.0, 0)

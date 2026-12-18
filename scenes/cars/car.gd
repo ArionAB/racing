@@ -415,7 +415,18 @@ var velocity: Vector3:
 		linear_velocity = value
 var finished: bool = false
 var race_position: int = 1
-var is_player: bool = false
+## Masina e condusa de un OM. La un singur om, masina lui e si cea urmarita
+## de camera, deci a pune `is_player` pune si `has_view`; cu mai multi oameni,
+## `Race` le desparte.
+var is_player: bool = false:
+	set(value):
+		is_player = value
+		has_view = value
+## O VEDERE urmareste masina asta: camera, ecranul si difuzoarele sunt ale ei.
+## De ea asculta tot ce e feedback (sunetele „ale tale", albirea ecranului in
+## ceata, zguduitul camerei, farul real), nu de `is_player`: al doilea om e tot
+## om, dar ecranul nu e al lui.
+var has_view: bool = false
 var speed_scale: float = 1.0 # variatia onesta a AI (0.88..0.97), 1.0 la player
 
 var car_name: String = "?"
@@ -1911,7 +1922,7 @@ func _update_drift(drift_pressed: bool, steer: float, fwd_speed: float,
 			is_drifting = true
 			drift_dir = signf(steer)
 			_drift_time = 0.0
-			if is_player:
+			if has_view:
 				AudioManager.play_sfx(&"drift_start")
 	elif not drift_pressed or fwd_speed < drift_min_speed * 0.55:
 		_end_drift()
@@ -1935,7 +1946,7 @@ func _end_drift() -> void:
 	_snap_dir = drift_dir
 	# Un drift de sub 0.3 s e o atingere de buton, nu o alunecare: fara
 	# ciripit, altfel fiecare tap pocneste.
-	if is_player and _drift_time > 0.3:
+	if has_view and _drift_time > 0.3:
 		AudioManager.play_sfx(&"drift_end")
 	drift_ended.emit(self, _drift_time)
 
@@ -1999,7 +2010,7 @@ func _start_boost() -> void:
 	boost_started.emit(self)
 	# O masina cu vocea ei de turbo isi aduce singura aprinderea (CarAudio): `boost`,
 	# pocnitura comuna, ar acoperi-o.
-	if is_player and not (_audio != null and _audio.has_turbo_voice()):
+	if has_view and not (_audio != null and _audio.has_turbo_voice()):
 		AudioManager.play_sfx(&"boost")
 
 func grant_turbo(amount: float) -> void:
@@ -2102,7 +2113,7 @@ func scorch() -> void:
 	if _respawn_cooldown > 0.0 or track == null or finished:
 		return
 	crush(0.0, 1.0, Vector3(1.4, 0.35, 1.3), 0.0)
-	if is_player:
+	if has_view:
 		AudioManager.play_sfx(&"lava_burn")
 	respawn(12.0)
 	velocity = Vector3.ZERO
@@ -2139,7 +2150,7 @@ func ignite(seconds: float, factor: float, keep_speed: float) -> void:
 	is_boosting = false
 	_forced_boost = 0.0
 	turbo_charge = 0.0
-	if is_player:
+	if has_view:
 		AudioManager.play_sfx(&"lava_burn", 1.08)
 	ignited.emit(self, seconds)
 	# Semnalul de strivire ramane cel care zguduie camera (race.gd il asculta
@@ -2808,7 +2819,7 @@ func _enter_water(level: float) -> void:
 	# Aceeasi cale ca valul de pe dig (WaveSurge): semnalul zguduie camera
 	# jucatorului, ascultatorii isi iau ce vor.
 	splash(lerpf(0.1, 0.55, energy))
-	if is_player:
+	if has_view:
 		AudioManager.play_sfx(&"splash", lerpf(1.2, 0.85, energy))
 
 
@@ -2947,7 +2958,7 @@ func _update_effects(delta: float) -> void:
 		if not loose:
 			_drop_skid_marks(delta, mark)
 	# Ding cand bara de turbo ajunge plina — stii fara sa te uiti in jos.
-	if turbo_charge >= 1.0 and not _turbo_full_latch and is_player:
+	if turbo_charge >= 1.0 and not _turbo_full_latch and has_view:
 		_turbo_full_latch = true
 		AudioManager.play_sfx(&"drift_level", 1.3)
 	elif turbo_charge < 0.95:
@@ -3113,7 +3124,7 @@ func _update_soft_veg(delta: float) -> void:
 		var k := clampf(inverse_lerp(bush_burst_min_speed, 28.0, speed), 0.0, 1.0)
 		# Din varful tufei (0,9 m), nu de la 0,4: de acolo frunzele ieseau sub caroserie, ascunse de ea.
 		if PropDebris.leaf_burst(get_tree(), global_position + Vector3.UP * 0.9,
-				v.normalized() * 0.5 + Vector3.UP, k, tint) and is_player:
+				v.normalized() * 0.5 + Vector3.UP, k, tint) and has_view:
 			# Fosnetul perdelei de liane (vine_curtain.gd): tufa se si aude, nu doar se vede.
 			AudioManager.play_sfx_at(&"roll_grass", global_position, 1.25, lerpf(-12.0, -7.0, k), 0)
 

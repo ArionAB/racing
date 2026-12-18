@@ -173,6 +173,6 @@ func pose(i: int) -> Transform3D:
 
 func _player() -> Node3D:
 	for c in get_tree().get_nodes_in_group(&"cars"):
-		if c.get("is_player") == true:
+		if c.get("has_view") == true:
 			return c as Node3D
 	return null

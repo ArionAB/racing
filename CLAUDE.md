@@ -248,12 +248,25 @@ pur plus haosul fizic, nu proiectilele.
     zguduitul camerei, farul real. Cod nou de feedback întreabă `has_view`, nu
     `is_player`. A pune `is_player` pune și `has_view` (un om = vederea lui);
     `Race` le desparte la al doilea om.
-  - **Cursa se încheie când au trecut linia toți oamenii**; timpul jucătorului e
-    al sosirii lui. Pe ecran oamenii sunt P1 / P2.
+  - **Tastatura împărțită** (tastele alese de dezvoltator, 18 dec 2026):
+    P1 pe WASD, Shift **stâng** = DRIFT, Space = TURBO, R = RESET; P2 pe săgeți,
+    Shift **drept** = DRIFT, Ctrl **drept** = TURBO, Backspace = RESET
+    (`PlayerController.KEYS_P1` / `KEYS_P2`, `HumanSeat.on_keys`). `Input` nu
+    știe care Shift e apăsat — partea tastaturii vine doar în eveniment — deci
+    omul cu taste proprii își urmărește singur tastele (`_keys_down`). Cu un
+    singur om, WASD și săgețile rămân amândouă ale lui.
+  - **Cursa se încheie când au trecut linia toți oamenii** (decizia
+    dezvoltatorului); timpul jucătorului e al sosirii lui. Pe ecran oamenii sunt
+    P1 / P2.
+  - **Cu mai mulți oameni, ecarturile de pe ecranul de rezultate sunt față de
+    câștigător** (decizia dezvoltatorului), nu față de jucător ca la un om:
+    câștigătorul are timpul cursei, ceilalți un plus (`_freeze_gaps_to_winner`;
+    urma ținută de `RaceGaps` e atunci a capului cursei).
   - Vibrația merge la maneta omului urmărit (`HapticsFeed.pad`).
-  - Lipsesc: tastatura împărțită (tastele lui P2 sunt decizia dezvoltatorului),
-    ecranul împărțit, HUD-ul și sunetul per om, meniul de intrare.
-  - Garda: `ProbeHumans` (4 contracte, 5 sabotaje).
+  - **Doi oameni la lansare** (decizia dezvoltatorului); codul nu presupune
+    doi, dar ecranul împărțit se construiește pentru doi.
+  - Lipsesc: ecranul împărțit, HUD-ul și sunetul per om, meniul de intrare.
+  - Garda: `ProbeHumans` (6 contracte, 7 sabotaje).
 - **Tur ghidat la prima pornire** ✔ (nov 2026, #678): invitație în meniu (o
   dată pe sesiune, cât `GameState.tutorial_done` e fals), apoi Monument Valley
   fără adversari, câte un indiciu: viraj → gaz → drift → turbo. Fiecare trece

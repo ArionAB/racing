@@ -28,6 +28,39 @@ var pad: int = ANY_PAD
 var keyboard: bool = true
 ## Asculta si butoanele de pe ecran (`GameState.touch_*`).
 var touch: bool = true
+## Tastele omului, pe tastatura impartita: actiune -> lista de taste, fiecare un
+## `Vector2i(tasta fizica, partea tastaturii)` (vezi KEYS_P1 / KEYS_P2). Gol =
+## toate tastele legate in InputMap (WASD si sagetile deodata), ca la un om.
+var keys: Dictionary = {}
+
+## Tastatura impartita (tastele alese de dezvoltator, 18 dec 2026). Shift si
+## Ctrl exista de doua ori pe tastatura, iar aici partea conteaza: Shift STANG e
+## driftul lui P1, Shift DREPT al lui P2. Sunt taste modificatoare cu rost: o
+## tastatura obisnuita „pierde" a treia sau a patra litera apasata deodata
+## (ghosting), dar modificatoarele trec mereu.
+const KEYS_P1 := {
+	&"accelerate": [Vector2i(KEY_W, KEY_LOCATION_UNSPECIFIED)],
+	&"brake": [Vector2i(KEY_S, KEY_LOCATION_UNSPECIFIED)],
+	&"steer_left": [Vector2i(KEY_A, KEY_LOCATION_UNSPECIFIED)],
+	&"steer_right": [Vector2i(KEY_D, KEY_LOCATION_UNSPECIFIED)],
+	&"drift": [Vector2i(KEY_SHIFT, KEY_LOCATION_LEFT)],
+	&"turbo": [Vector2i(KEY_SPACE, KEY_LOCATION_UNSPECIFIED)],
+	&"reset": [Vector2i(KEY_R, KEY_LOCATION_UNSPECIFIED)],
+}
+const KEYS_P2 := {
+	&"accelerate": [Vector2i(KEY_UP, KEY_LOCATION_UNSPECIFIED)],
+	&"brake": [Vector2i(KEY_DOWN, KEY_LOCATION_UNSPECIFIED)],
+	&"steer_left": [Vector2i(KEY_LEFT, KEY_LOCATION_UNSPECIFIED)],
+	&"steer_right": [Vector2i(KEY_RIGHT, KEY_LOCATION_UNSPECIFIED)],
+	&"drift": [Vector2i(KEY_SHIFT, KEY_LOCATION_RIGHT)],
+	&"turbo": [Vector2i(KEY_CTRL, KEY_LOCATION_RIGHT)],
+	&"reset": [Vector2i(KEY_BACKSPACE, KEY_LOCATION_UNSPECIFIED)],
+}
+
+## Tastele tinute acum, cu partea lor: `Vector2i(tasta fizica, parte)` -> true.
+## `Input` stie doar ca „un Shift" e apasat, nu care; partea vine numai in
+## eveniment, deci omul cu taste proprii si le urmareste singur.
+var _keys_down: Dictionary = {}
 
 ## Cat dureaza pana volanul ajunge de la 0 la 1 cand apesi (tasta/buton).
 ## Un buton da -1/0/+1: fara netezire, o atingere smuceste masina.
@@ -96,13 +129,77 @@ func _pedal(action: StringName) -> float:
 
 ## True cand omul asculta de oriunde (un singur om): se citeste InputMap direct.
 func _shared_input() -> bool:
-	return pad == ANY_PAD and keyboard
+	return pad == ANY_PAD and keyboard and keys.is_empty()
+
+
+func _enter_tree() -> void:
+	# Tastele proprii se urmaresc si in pauza: una ridicata cat jocul sta ar
+	# ramane altfel „apasata" la reluare. (`update` e chemat de masina, nu de
+	# motor, deci controllerul nu conduce in pauza.)
+	if not keys.is_empty():
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _input(event: InputEvent) -> void:
+	if keys.is_empty():
+		return
+	var key := event as InputEventKey
+	if key == null or key.echo:
+		return
+	var id := Vector2i(key.physical_keycode, key.location)
+	if key.pressed:
+		_keys_down[id] = true
+	else:
+		# La ridicare partea poate lipsi: cade orice varianta a tastei.
+		for location in [KEY_LOCATION_UNSPECIFIED, KEY_LOCATION_LEFT, KEY_LOCATION_RIGHT]:
+			if location == key.location or key.location == KEY_LOCATION_UNSPECIFIED:
+				_keys_down.erase(Vector2i(key.physical_keycode, location))
+
+
+func _notification(what: int) -> void:
+	# Fereastra a pierdut focusul: ridicarile nu mai ajung aici.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_keys_down.clear()
+
+
+## True daca tasta `spec` din `keys` e tinuta. Fara parte ceruta, oricare.
+func _spec_down(spec: Vector2i) -> bool:
+	if spec.y != KEY_LOCATION_UNSPECIFIED:
+		return _keys_down.has(spec)
+	return _keys_down.has(spec) or _keys_down.has(Vector2i(spec.x, KEY_LOCATION_LEFT)) \
+		or _keys_down.has(Vector2i(spec.x, KEY_LOCATION_RIGHT))
+
+
+func _spec_matches(spec: Vector2i, key: InputEventKey) -> bool:
+	return key.physical_keycode == spec.x \
+		and (spec.y == KEY_LOCATION_UNSPECIFIED or key.location == spec.y)
+
+
+## True daca evenimentul e RESET-ul omului acestuia: tasta lui, maneta lui.
+func is_reset_event(event: InputEvent) -> bool:
+	if not listens_to(event):
+		return false
+	var key := event as InputEventKey
+	if key != null and not keys.is_empty():
+		if not key.pressed or key.echo:
+			return false
+		for spec: Vector2i in keys.get(&"reset", []):
+			if _spec_matches(spec, key):
+				return true
+		return false
+	return event.is_action_pressed("reset")
 
 
 ## True daca evenimentul vine de la sursa omului acestuia (RESET, pauza).
 func listens_to(event: InputEvent) -> bool:
 	if event is InputEventKey:
-		return keyboard
+		if not keyboard or keys.is_empty():
+			return keyboard
+		for action: StringName in keys:
+			for spec: Vector2i in keys[action]:
+				if _spec_matches(spec, event as InputEventKey):
+					return true
+		return false
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		return pad == ANY_PAD or event.device == pad
 	return touch
@@ -125,9 +222,13 @@ func _held(action: StringName) -> bool:
 ## pe rand si intrebate pe dispozitivul lui.
 func _own_strength(action: StringName) -> float:
 	var best := 0.0
+	if keyboard and not keys.is_empty():
+		for spec: Vector2i in keys.get(action, []):
+			if _spec_down(spec):
+				best = 1.0
 	for event in InputMap.action_get_events(action):
 		if event is InputEventKey:
-			if keyboard and _key_down(event as InputEventKey):
+			if keyboard and keys.is_empty() and _key_down(event as InputEventKey):
 				best = 1.0
 		elif event is InputEventJoypadButton:
 			for id in _pads():

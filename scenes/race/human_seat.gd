@@ -16,6 +16,9 @@ var driver: int = 0
 var pad: int = PlayerController.ANY_PAD
 ## Asculta si tastatura.
 var keyboard: bool = true
+## Tastele lui pe tastatura impartita (`PlayerController.KEYS_P1` / `KEYS_P2`);
+## gol = toate tastele legate.
+var keys: Dictionary = {}
 ## Asculta si butoanele de pe ecran.
 var touch: bool = true
 
@@ -28,4 +31,12 @@ static func make(car_index: int, driver_index: int, pad_id: int, with_keyboard: 
 	seat.pad = pad_id
 	seat.keyboard = with_keyboard
 	seat.touch = with_touch
+	return seat
+
+
+## Un om pe jumatatea lui de tastatura, fara maneta: `scheme` e
+## `PlayerController.KEYS_P1` (WASD) sau `KEYS_P2` (sageti).
+static func on_keys(car_index: int, driver_index: int, scheme: Dictionary) -> HumanSeat:
+	var seat := make(car_index, driver_index, PlayerController.NO_PAD, true)
+	seat.keys = scheme
 	return seat

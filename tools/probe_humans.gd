@@ -15,6 +15,11 @@ extends Node
 ##   D. SOSIREA: cursa NU se incheie cand trece linia primul om, ci cand au
 ##      trecut-o toti; timpul jucatorului e al sosirii lui, nu al ultimului;
 ##      rezultatele ii au pe amandoi, P1 si P2.
+##   E. TASTATURA IMPARTITA: P1 pe WASD + Shift STANG + Space + R, P2 pe sageti
+##      + Shift DREPT + Ctrl DREPT + Backspace; tastele unuia nu misca masina
+##      celuilalt, nici in controller, nici in cursa.
+##   F. ECARTURILE, cu doi oameni, sunt fata de CASTIGATOR: el are timpul
+##      cursei, ceilalti un plus — si cand castigatorul nu e primul om.
 ##
 ## Sosirea se face pe drumul adevarat (`_tick_race`), dar cu distanta scurtata:
 ## progresul omului e pus chiar inaintea liniei si masina o trece cu gazul ei.
@@ -25,8 +30,11 @@ extends Node
 ##   ... -- --sabotaj=dispozitiv  (amandoi oamenii pe aceeasi maneta: pica C)
 ##   ... -- --sabotaj=vedere      (si al doilea om primeste vederea: pica C)
 ##   ... -- --sabotaj=sosire      (cursa stie de un singur om: pica D)
+##   ... -- --sabotaj=taste       (amandoi oamenii pe tastele lui P1: pica E)
+##   ... -- --sabotaj=ecart       (ecarturile raman fata de primul om: pica F)
 
-const SABOTAGES: Array[String] = ["solo", "sursa", "dispozitiv", "vedere", "sosire"]
+const SABOTAGES: Array[String] = ["solo", "sursa", "dispozitiv", "vedere", "sosire",
+	"taste", "ecart"]
 
 var _failed := false
 var _sabotage := ""
@@ -59,10 +67,11 @@ func _button(pad: int, index: JoyButton, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
-func _key(code: Key, pressed: bool) -> void:
+func _key(code: Key, pressed: bool, location: KeyLocation = KEY_LOCATION_UNSPECIFIED) -> void:
 	var ev := InputEventKey.new()
 	ev.physical_keycode = code
 	ev.keycode = code
+	ev.location = location
 	ev.pressed = pressed
 	Input.parse_input_event(ev)
 	Input.flush_buffered_events()
@@ -75,8 +84,12 @@ func _rest() -> void:
 		for b in [JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_DPAD_LEFT,
 				JOY_BUTTON_DPAD_RIGHT]:
 			_button(pad, b, false)
-	for k in [KEY_W, KEY_A, KEY_SHIFT, KEY_SPACE]:
+	for k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_R, KEY_UP, KEY_DOWN, KEY_LEFT,
+			KEY_RIGHT, KEY_BACKSPACE]:
 		_key(k, false)
+	for k in [KEY_SHIFT, KEY_CTRL]:
+		for side in [KEY_LOCATION_LEFT, KEY_LOCATION_RIGHT]:
+			_key(k, false, side)
 	GameState.reset_touch()
 
 
@@ -129,6 +142,10 @@ func _ready() -> void:
 	await _check_solo()
 	_rest()
 	await _check_two()
+	_rest()
+	_check_keys()
+	_rest()
+	await _check_two_keys()
 
 	GameState.human_seats.clear()
 	GameState.steer_sensitivity = sens0
@@ -412,4 +429,173 @@ func _check_two() -> void:
 		if bool(row.get("is_player", false)):
 			mine.append(String(row.get("name", row.get("pilot", "?"))))
 	_check(mine.size() == 2, "rezultatele au doua randuri de om (%s)" % ", ".join(mine))
+	await _drop_race(race)
+
+
+func _keys_controller(scheme: Dictionary) -> PlayerController:
+	var pc := PlayerController.new()
+	pc.pad = PlayerController.NO_PAD
+	pc.keys = scheme
+	pc.touch = false
+	pc.steer_smoothing = false
+	add_child(pc)
+	return pc
+
+
+func _check_keys() -> void:
+	print("-- E. tastatura impartita")
+	var k1 := _keys_controller(PlayerController.KEYS_P1)
+	var k2 := _keys_controller(PlayerController.KEYS_P1 if _sabotage == "taste"
+		else PlayerController.KEYS_P2)
+	_key(KEY_W, true)
+	_key(KEY_A, true)
+	_check(is_equal_approx(k1.get_throttle(), 1.0) and _steer_of(k1) > 0.9
+		and k2.get_throttle() == 0.0 and _steer_of(k2) == 0.0,
+		"W + A: gaz si viraj la P1, nimic la P2 (P1 %.2f, P2 %.2f)" % [
+			k1.get_throttle(), k2.get_throttle()])
+	_key(KEY_W, false)
+	_key(KEY_A, false)
+	_check(k1.get_throttle() == 0.0 and _steer_of(k1) == 0.0, "tastele ridicate: P1 sta")
+	_key(KEY_UP, true)
+	_key(KEY_RIGHT, true)
+	_check(is_equal_approx(k2.get_throttle(), 1.0) and _steer_of(k2) < -0.9
+		and k1.get_throttle() == 0.0 and _steer_of(k1) == 0.0,
+		"sus + dreapta: gaz si viraj la P2, nimic la P1 (P1 %.2f, P2 %.2f)" % [
+			k1.get_throttle(), k2.get_throttle()])
+	_key(KEY_UP, false)
+	_key(KEY_RIGHT, false)
+	_key(KEY_S, true)
+	_key(KEY_DOWN, true)
+	_check(is_equal_approx(k1.get_throttle(), -1.0) and is_equal_approx(k2.get_throttle(), -1.0),
+		"S si jos: fiecare isi franeaza masina")
+	_key(KEY_S, false)
+	_key(KEY_DOWN, false)
+
+	_key(KEY_SHIFT, true, KEY_LOCATION_LEFT)
+	_check(k1.is_drift_pressed() and not k2.is_drift_pressed(),
+		"Shift STANG: DRIFT la P1, nu la P2")
+	_key(KEY_SHIFT, false, KEY_LOCATION_LEFT)
+	_key(KEY_SHIFT, true, KEY_LOCATION_RIGHT)
+	_check(k2.is_drift_pressed() and not k1.is_drift_pressed(),
+		"Shift DREPT: DRIFT la P2, nu la P1")
+	_check(is_equal_approx(k2.get_throttle(), 1.0) and k1.get_throttle() == 0.0,
+		"DRIFT implica gaz numai la omul lui")
+	_key(KEY_SHIFT, false, KEY_LOCATION_RIGHT)
+	_check(not k1.is_drift_pressed() and not k2.is_drift_pressed(), "Shift ridicat: niciun drift")
+	_key(KEY_SPACE, true)
+	_check(k1.is_turbo_pressed() and not k2.is_turbo_pressed(), "Space: TURBO la P1, nu la P2")
+	_key(KEY_SPACE, false)
+	_key(KEY_CTRL, true, KEY_LOCATION_RIGHT)
+	_check(k2.is_turbo_pressed() and not k1.is_turbo_pressed(),
+		"Ctrl DREPT: TURBO la P2, nu la P1")
+	_key(KEY_CTRL, false, KEY_LOCATION_RIGHT)
+	_key(KEY_CTRL, true, KEY_LOCATION_LEFT)
+	_check(not k2.is_turbo_pressed() and not k1.is_turbo_pressed(),
+		"Ctrl STANG nu e al nimanui")
+	_key(KEY_CTRL, false, KEY_LOCATION_LEFT)
+
+	var r := InputEventKey.new()
+	r.physical_keycode = KEY_R
+	r.pressed = true
+	var back := InputEventKey.new()
+	back.physical_keycode = KEY_BACKSPACE
+	back.pressed = true
+	_check(k1.is_reset_event(r) and not k2.is_reset_event(r)
+		and k2.is_reset_event(back) and not k1.is_reset_event(back),
+		"RESET: R e al lui P1, Backspace al lui P2")
+	# O maneta nu misca oamenii de pe tastatura.
+	_axis(0, JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_check(k1.get_throttle() == 0.0 and k2.get_throttle() == 0.0,
+		"maneta nu misca oamenii de pe tastatura")
+	_axis(0, JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	k1.free()
+	k2.free()
+
+
+func _check_two_keys() -> void:
+	print("-- E. doi oameni pe o tastatura, in cursa")
+	var car_a := GameState.selected_car
+	var car_b := (car_a + 1) % GameState.CAR_DATA.size()
+	GameState.human_seats = [HumanSeat.on_keys(car_a, 0, PlayerController.KEYS_P1),
+		HumanSeat.on_keys(car_b, 1, PlayerController.KEYS_P1 if _sabotage == "taste"
+			else PlayerController.KEYS_P2)]
+	GameState.ai_count = 5
+	var race := await _start_race()
+	if race.state != race.State.RUNNING or (race.humans as Array).size() != 2:
+		_check(false, "cursa cu doi oameni pe tastatura n-a pornit")
+		return
+	var a: Car = race.humans[0]
+	var b: Car = race.humans[1]
+	_key(KEY_UP, true)
+	await _wait(0.5)
+	_check(is_equal_approx(b.throttle_input, 1.0) and a.throttle_input == 0.0,
+		"sageata sus: gaz la P2, nu la P1 (P1 %.2f, P2 %.2f)" % [
+			a.throttle_input, b.throttle_input])
+	_key(KEY_UP, false)
+	_key(KEY_W, true)
+	await _wait(0.5)
+	_check(is_equal_approx(a.throttle_input, 1.0) and b.throttle_input == 0.0,
+		"W: gaz la P1, nu la P2 (P1 %.2f, P2 %.2f)" % [a.throttle_input, b.throttle_input])
+	_key(KEY_W, false)
+	_key(KEY_BACKSPACE, true)
+	await get_tree().process_frame
+	_key(KEY_BACKSPACE, false)
+	await get_tree().process_frame
+	_check(b.is_recovering() and not a.is_recovering(), "Backspace: se repune P2, nu P1")
+	var guard := 0
+	while b.is_recovering() and guard < 600:
+		await get_tree().physics_frame
+		guard += 1
+	_key(KEY_R, true)
+	await get_tree().process_frame
+	_key(KEY_R, false)
+	await get_tree().process_frame
+	_check(a.is_recovering() and not b.is_recovering(), "R: se repune P1, nu P2")
+	guard = 0
+	while a.is_recovering() and guard < 600:
+		await get_tree().physics_frame
+		guard += 1
+
+	print("-- F. ecarturile fata de castigator")
+	if _sabotage == "ecart":
+		(race.humans as Array).remove_at(1)
+	var progress: Array = race.get("_progress")
+	# De data asta castiga P2: referinta ecarturilor nu e primul om.
+	progress[1].total = float(GameState.total_laps) - 0.0002
+	_key(KEY_UP, true)
+	guard = 0
+	while not b.finished and guard < 900:
+		await get_tree().physics_frame
+		guard += 1
+	_key(KEY_UP, false)
+	await _wait(1.5)
+	progress[0].total = float(GameState.total_laps) - 0.0002
+	_key(KEY_W, true)
+	guard = 0
+	while not a.finished and guard < 900:
+		await get_tree().physics_frame
+		guard += 1
+	_key(KEY_W, false)
+	await get_tree().physics_frame
+	_check(a.finished and b.finished and race.state == race.State.FINISHED,
+		"amandoi au trecut linia, P2 primul; cursa s-a incheiat")
+	_check(b.race_position == 1 and a.race_position == 2,
+		"P2 e castigatorul (locurile: P1 %d, P2 %d)" % [a.race_position, b.race_position])
+	var gaps: Array = race.get("_final_gap_ms")
+	var estimated: Array = race.get("_final_gap_estimated")
+	var wait_ms := roundi((float(progress[0].finish_t) - float(progress[1].finish_t)) * 1000.0)
+	_check(gaps.size() == race.cars.size() and int(gaps[1]) == 0 and int(gaps[0]) == wait_ms
+		and wait_ms > 1000,
+		"castigatorul are ecart 0, P1 are exact intarzierea lui (+%d ms, masurat %d)" % [
+			wait_ms, int(gaps[0]) if gaps.size() > 0 else -1])
+	var text_a: String = race.call("_gap_text", 0)
+	var text_b: String = race.call("_gap_text", 1)
+	_check(text_a.begins_with("+") and not text_b.begins_with("+")
+		and not text_b.begins_with("-") and text_b != "",
+		"pe ecran: castigatorul cu timpul lui (%s), P1 cu plus (%s)" % [text_b, text_a])
+	var behind_ok := true
+	for slot in range(2, race.cars.size()):
+		if slot >= gaps.size() or int(gaps[slot]) < 0 or not bool(estimated[slot]):
+			behind_ok = false
+	_check(behind_ok, "AI-ul inca pe pista: ecart estimat, niciodata negativ")
 	await _drop_race(race)

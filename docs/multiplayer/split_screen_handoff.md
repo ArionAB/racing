@@ -170,9 +170,9 @@ Steam și Steam Deck îl cer oricum. Livrabil independent.
   turul și rezultatul lui; inputul unuia nu mișcă mașina celuilalt (sabotaj: același
   dispozitiv pe amândoi → pică).
 
-**Starea (18 dec 2026): scris, pe ramura `feat/split-humans`** (worktree
-`D:/GameDev/wt-split`, stivuită pe `feat/gamepad-meniuri`). Fără tastatura
-împărțită: așteaptă decizia 3.
+**Starea (18 dec 2026): făcut, pe ramura `feat/split-humans`** (PR #821,
+worktree `D:/GameDev/wt-split`, stivuită pe `feat/gamepad-meniuri`), cu tot cu
+tastatura împărțită și ecarturile față de câștigător.
 
 Făcut:
 - `HumanSeat` + `GameState.human_seats` (gol = un om, ca înainte);
@@ -185,7 +185,14 @@ Făcut:
   cursa cu un om să rămână neschimbate);
 - start-rachetă, ceas de offroad, RESET (pe dispozitivul omului) și sosire per
   om; cursa se încheie când au trecut linia toți oamenii;
-- garda `ProbeHumans` (4 contracte, 5 sabotaje).
+- tastatura împărțită: `PlayerController.KEYS_P1` / `KEYS_P2`,
+  `HumanSeat.on_keys`. Shift stâng / drept se deosebesc doar prin
+  `InputEventKey.location`, pe care `Input.is_physical_key_pressed` nu îl
+  vede: controllerul cu taste proprii își ține singur tastele apăsate, din
+  `_input` (și în pauză, altfel o tastă ridicată în pauză rămâne „apăsată");
+- cu mai mulți oameni, ecarturile sunt față de câștigător
+  (`_freeze_gaps_to_winner`; `RaceGaps` ține atunci urma capului cursei);
+- garda `ProbeHumans` (6 contracte, 7 sabotaje).
 
 Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
 - HUD-ul, camera, `ImpactFeel`, `ImpactSound`, `SpeedLines`, mesajele (ROCKET
@@ -195,15 +202,14 @@ Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
   clopotul autobuzului);
 - sloturile fixe: `_progress[0]` (`player_progress_fraction`, citit de
   `DuskCycle`), `GameState.champ_points[0]`;
-- recordurile de tur și de cursă le scrie doar `player`; ecarturile de pe
-  ecranul de rezultate sunt față de `player` (decizia 5);
+- recordurile de tur și de cursă le scrie doar `player`;
 - `_ai_drivers` ferește doar șoferul primului om: un AI poate avea figurina
   celui de-al doilea;
 - după sosirea lui, mașina unui om rămâne condusă de el până termină și
   ceilalți (fără pilot automat); ceasul din HUD merge mai departe.
-- Regula „cursa se încheie când termină toți oamenii” e implicitul ales de
-  constructor, nu o decizie a dezvoltatorului (alternativa: un cronometru după
-  primul sosit).
+- Neverificat pe o tastatură adevărată: dacă sistemul nu raportează partea
+  (stânga / dreapta) a lui Shift și Ctrl, DRIFT-ul și TURBO-ul lui P2 nu merg.
+  Pe Windows Godot 4.7 o raportează; de încercat la primul test cu doi oameni.
 
 ### Pasul 3: ecranul împărțit
 
@@ -247,13 +253,21 @@ Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
   (EN sursă; ES, PT-BR, DE, FR, IT, JA; **fără română**). `ProbeLocalization` le
   verifică.
 
-## Decizii de cerut dezvoltatorului (nu le lua singur)
+## Deciziile dezvoltatorului (18 dec 2026)
 
-1. Sus/jos sau stânga/dreapta.
-2. Câți oameni la lansare: 2, sau direct 4 (2×2).
-3. Tastatura împărțită: ce taste are P2 pentru DRIFT / TURBO / RESET.
-4. Sunetul în split (pasul 4).
-5. Ordinea pe ecranul de rezultate: cine e „jucătorul” pentru ecarturi.
+1. Ecranul împărțit: **sus / jos**.
+2. **Doi oameni** la lansare. Patru nu aduc destul: scena s-ar desena de patru
+   ori, fiecare om ar avea un sfert de ecran, și cer patru manete.
+3. Tastatura împărțită: P1 WASD + Shift stâng (DRIFT) + Space (TURBO) + R
+   (RESET); P2 săgeți + Shift drept + Ctrl drept + Backspace.
+4. Cursa se încheie **când au trecut linia amândoi**.
+5. Ecarturile de pe ecranul de rezultate: **față de câștigător**.
+
+Rămâne de cerut: sunetul în split (pasul 4), după ureche.
+
+Dezvoltatorul **nu are manetă** (18 dec 2026): pașii 1–2 sunt verificați doar
+pe evenimente sintetice, iar el poate încerca jocul în doi numai pe tastatura
+împărțită.
 
 ## Reguli de lucru (din memorie, toate s-au plătit)
 

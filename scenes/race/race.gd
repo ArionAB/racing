@@ -381,6 +381,7 @@ func _spawn_cars() -> void:
 			var pilot := PlayerController.new()
 			pilot.pad = seat.pad
 			pilot.keyboard = seat.keyboard
+			pilot.keys = seat.keys
 			pilot.touch = seat.touch
 			car.set_controller(pilot)
 		else:
@@ -615,8 +616,10 @@ func _tick_race(delta: float) -> void:
 				_on_human_finished(car)
 		# Dupa blocul de sosire: tick-ul in care trece linia nu scrie in urma,
 		# punctul exact il pune `_freeze_gaps`.
-		if car == player and not car.finished:
+		if car == player and not car.finished and humans.size() == 1:
 			_gaps.record(float(st.total), _race_clock)
+	if humans.size() > 1 and state == State.RUNNING:
+		_record_front()
 	_update_positions()
 
 ## Ceasul de offroad al jucatorului (#497): iesit de pe carosabil, ai atatea
@@ -1042,10 +1045,58 @@ func _finish_race() -> void:
 	get_tree().create_timer(1.5, false).timeout.connect(_reveal_results)
 	race_finished.emit(player.race_position, _player_race_ms)
 
+## Cu mai multi oameni ecarturile sunt fata de CASTIGATOR (decizia
+## dezvoltatorului, 18 dec 2026), deci urma tinuta e a capului cursei: cel mai
+## mare progres de pe pista, pana trece cineva linia.
+func _record_front() -> void:
+	var front := -1.0
+	for i in cars.size():
+		if cars[i].finished:
+			return
+		front = maxf(front, float(_progress[i].total))
+	_gaps.record(front, _race_clock)
+
+
+## Masina fata de care se dau ecarturile pe ecranul de rezultate: jucatorul la
+## un om, castigatorul cursei la mai multi. Pusa de `_freeze_gaps`.
+var _gap_ref: Car
+## Timpul de cursa al masinii de referinta (ms).
+var _gap_ref_ms: int = -1
+
+## Ecarturile fata de castigator, cu mai multi oameni: exacte pentru cine a
+## trecut linia, estimate pentru cine inca alearga la incheierea cursei (de cat
+## timp a trecut capul cursei prin locul lui).
+func _freeze_gaps_to_winner() -> void:
+	var ref_slot: int = _final_order[0]
+	_gap_ref = cars[ref_slot]
+	var finish_s := float(_progress[ref_slot].finish_t)
+	if finish_s < 0.0:
+		finish_s = _race_clock
+	_gap_ref_ms = int(finish_s * 1000.0)
+	_gaps.close(float(GameState.total_laps), finish_s)
+	_final_gap_ms.clear()
+	_final_gap_estimated.clear()
+	for slot in cars.size():
+		var st := _progress[slot]
+		if slot == ref_slot:
+			_final_gap_ms.append(0)
+			_final_gap_estimated.append(false)
+		elif float(st.finish_t) >= 0.0:
+			_final_gap_ms.append(RaceGaps.finished_ms(float(st.finish_t), finish_s))
+			_final_gap_estimated.append(false)
+		else:
+			_final_gap_ms.append(_gaps.behind_ms(float(st.total), _race_clock))
+			_final_gap_estimated.append(true)
+
+
 ## Ecarturile la sosirea jucatorului, per slot. Cine a trecut linia are
 ## diferenta exacta dintre sosiri; cine inca alearga, ecartul de pe pista (de
 ## cat timp a trecut jucatorul prin locul lui) — estimarea intarzierii lui.
 func _freeze_gaps() -> void:
+	if humans.size() > 1 and not _final_order.is_empty():
+		_freeze_gaps_to_winner()
+		return
+	_gap_ref = player
 	var player_slot := cars.find(player)
 	var finish_s := float(_progress[player_slot].finish_t)
 	if finish_s < 0.0:
@@ -1128,8 +1179,10 @@ func _podium_tags(order: Array, detail_of: Callable) -> Array[Dictionary]:
 
 ## Ecartul unui slot fata de jucator, ca text; pentru jucator, timpul cursei.
 func _gap_text(slot: int) -> String:
-	if cars[slot] == player:
+	if cars[slot] == player and (_gap_ref == null or _gap_ref == player):
 		return _fmt_ms(_player_race_ms) if _player_race_ms >= 0 else ""
+	if cars[slot] == _gap_ref:
+		return _fmt_ms(_gap_ref_ms) if _gap_ref_ms >= 0 else ""
 	if slot >= _final_gap_ms.size():
 		return ""
 	# Doar o ESTIMARE poate lipsi; -1 ms exact e un ecart adevarat.
@@ -1385,22 +1438,21 @@ func _update_positions() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventJoypadButton) or state == State.LOADING or podium != null:
 		return
-	if event.is_action_pressed("reset"):
-		var human := _human_for(event)
-		if human != null:
-			_on_respawn_requested(human)
+	var human := _reset_requester(event)
+	if human != null:
+		_on_respawn_requested(human)
 		get_viewport().set_input_as_handled()
 
 
-## Omul caruia ii apartine evenimentul (maneta lui, tastatura lui). Cu un singur
-## om, el — orice ar conduce masina (sondele ii pun si un AIController). Cu mai
-## multi, null daca dispozitivul nu e al nimanui.
-func _human_for(event: InputEvent) -> Car:
+## Omul care cere RESET cu evenimentul acesta, sau null. Cu un singur om, el —
+## orice ar conduce masina (sondele ii pun si un AIController). Cu mai multi,
+## fiecare are butonul manetei lui sau tasta lui (R la P1, Backspace la P2).
+func _reset_requester(event: InputEvent) -> Car:
 	if humans.size() <= 1:
-		return player
+		return player if event.is_action_pressed("reset") else null
 	for human in humans:
 		var pilot := human.controller as PlayerController
-		if pilot != null and pilot.listens_to(event):
+		if pilot != null and pilot.is_reset_event(event):
 			return human
 	return null
 
@@ -1416,10 +1468,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# Actiunea "reset" (tasta R) exista in project.godot de la inceput dar nu era
 	# citita de nicaieri — cod mort. Legata prin ACTIUNE, nu prin KEY_R, ca sa
 	# ramana remapabila din setari.
-	if key.is_action_pressed("reset"):
-		var human := _human_for(key)
-		if human != null:
-			_on_respawn_requested(human)
+	var human := _reset_requester(key)
+	if human != null:
+		_on_respawn_requested(human)
 		get_viewport().set_input_as_handled()
 		return
 	match key.physical_keycode:

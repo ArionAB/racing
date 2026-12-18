@@ -745,7 +745,7 @@ func _setup_rim() -> void:
 func _setup_trigger_gates(track: Track) -> void:
 	var found: Array[Node] = []
 	for n in track.find_children("*", "", true, false):
-		if n is TimedGate or n is TriggerPlate:
+		if n is TimedGate or n is TriggerPlate or n is GateRepeater:
 			found.append(n)
 	if found.is_empty():
 		return
@@ -754,7 +754,7 @@ func _setup_trigger_gates(track: Track) -> void:
 			n.remove_from_group(Track.BRANCH_GATE_GROUP)
 			n.get_parent().remove_child(n)
 			n.free()
-		print("--no-trigger-gate: %d noduri (bariere + placi) scoase din scena" % found.size())
+		print("--no-trigger-gate: %d noduri (bariere + placi + repetitoare) scoase din scena" % found.size())
 	# Observatorul ruleaza pe ambele brate: in A numara doar maturarea gurii.
 	_gate_watch = preload("res://tools/probe_gate_watch.gd").new()
 	add_child(_gate_watch)

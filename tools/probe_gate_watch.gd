@@ -13,7 +13,11 @@ extends Node
 ##     (bara aprinsa peste o masina) — trebuie sa fie mereu 0;
 ##   - trecerile DINCOLO de bara (ruta benzii, la +5 m dupa ea), adica cine a
 ##     luat chiar scurtatura;
-##   - secundele cu `shortcut_open()` adevarat si cu bara jos.
+##   - secundele cu `shortcut_open()` adevarat si cu bara jos;
+##   - TRECERILE PRIN REPETITOR ([GateRepeater], runda 2): o masina cu centrul
+##     la < 1,5 m (orizontal) de stalp, o data per apropiere. Repetitorul n-are
+##     corp, deci nu izbeste pe nimeni; numarul spune daca sta in linia de
+##     cursa (tinta 0) — un stalp prin care trec masini arata a bug.
 ##
 ## Si, pe AMBELE brate (si cu `--no-trigger-gate`, cand barierele lipsesc),
 ## MATURAREA GURII: la fiecare 2 m pe primii 60 m ai benzii 1, laterala cu semn
@@ -35,6 +39,10 @@ var _passes: Dictionary = {}        # gate id -> treceri
 var _open_s: Dictionary = {}
 var _wall_s: Dictionary = {}
 var _press_by: Dictionary = {}      # plate id -> {pilot: n}
+var _reps: Array[GateRepeater] = []
+var _rep_cross: Dictionary = {}     # repeater id -> treceri prin stalp
+var _rep_in: Dictionary = {}        # "rep:car" -> bool
+const REP_NEAR: float = 1.5
 var _t: float = 0.0
 const SWEEP_FROM: float = 6.0
 const SWEEP_TO: float = 60.0
@@ -66,12 +74,15 @@ func setup(race: Node) -> void:
 			_plates.append(p)
 			_press_by[p.get_instance_id()] = {}
 			p.pressed.connect(_on_pressed.bind(p))
+		elif n is GateRepeater:
+			_reps.append(n as GateRepeater)
+			_rep_cross[n.get_instance_id()] = 0
 	var d := SWEEP_FROM
 	while d <= SWEEP_TO + 0.01:
 		_sw_take[d] = []
 		_sw_other[d] = []
 		d += SWEEP_STEP
-	print("probe_gate_watch: %d bariere, %d placi" % [_gates.size(), _plates.size()])
+	print("probe_gate_watch: %d bariere, %d placi, %d repetitoare" % [_gates.size(), _plates.size(), _reps.size()])
 
 
 func _on_pressed(car: Car, plate: TriggerPlate) -> void:
@@ -86,6 +97,20 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_sweep()
+	for r in _reps:
+		if not r.is_placed():
+			continue
+		var rp := r.pole_position()
+		for car: Car in _race.cars:
+			var key := "%d:%d" % [r.get_instance_id(), car.get_instance_id()]
+			var cp := car.global_position
+			var near := Vector2(cp.x - rp.x, cp.z - rp.z).length() < REP_NEAR \
+				and absf(cp.y - rp.y) < 3.0
+			if near and not bool(_rep_in.get(key, false)):
+				_rep_cross[r.get_instance_id()] = int(_rep_cross[r.get_instance_id()]) + 1
+				print("[repetitor-traversat] t=%5.1fs  %s  %s  v=%4.1f" % [
+					_t, r.name, car.pilot_name, car.linear_velocity.length()])
+			_rep_in[key] = near
 	for g in _gates:
 		if not g.is_placed():
 			continue
@@ -217,3 +242,6 @@ func report() -> void:
 	for p in _plates:
 		var d: Dictionary = _press_by[p.get_instance_id()]
 		print("--- placa %s: %d apasari %s" % [p.name, p.presses, str(d)])
+	for r in _reps:
+		print("--- repetitor %s: %d treceri prin stalp (< %.1f m)" % [r.name,
+			int(_rep_cross[r.get_instance_id()]), REP_NEAR])

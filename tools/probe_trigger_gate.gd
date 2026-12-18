@@ -46,6 +46,14 @@ extends Node
 ##      pe pista reala inainte de regula: 6 ejectari la gura pe Kyoto si 17
 ##      blocaje langa furca pe Angkor, 0 si 2 fara bariera.
 ##                                          sabotaj `zona`: ignora zona
+##   H. REPETITORUL DE LA FURCA OGLINDESTE BARIERA si n-are corp: in fiecare
+##      cadru al unui ciclu intreg (verde, rosu clipind, rosu, inapoi) becul
+##      aprins e cel cerut de `signal_state()` al barierei; sub el nu exista
+##      niciun `CollisionObject3D`; stalpul sta in afara soselei; fiecare pista
+##      pilot are un repetitor legat de bariera ei. (Runda 2: jucatorul nu avea
+##      ce citi — bara din tunelul din Kyoto se vede ~1,3 s.)
+##                                          sabotaj `oglinda`: nu mai urmareste
+##                                          sabotaj `corp`: stalp cu coliziune
 
 const KYOTO := "res://scenes/tracks/Track18.tscn"
 const ANGKOR := "res://scenes/tracks/Track24.tscn"
@@ -61,6 +69,7 @@ const MOUTH_M: float = 19.5
 const SABOTAGES: Dictionary = {
 	"surd": "A", "orb": "B", "tarziu": "C", "inert": "D",
 	"fara_cooldown": "E", "fir": "F", "zona": "G",
+	"oglinda": "H", "corp": "H",
 }
 
 var _sabotage: String = ""
@@ -91,7 +100,7 @@ func _ready() -> void:
 	# lista lui find_children, deja morti.
 	var scene_nodes: Array[Node] = []
 	for n in _track.find_children("*", "", true, false):
-		if n is TimedGate or n is TriggerPlate:
+		if n is TimedGate or n is TriggerPlate or n is GateRepeater:
 			scene_nodes.append(n)
 	for n in scene_nodes:
 		n.remove_from_group(Track.BRANCH_GATE_GROUP)
@@ -119,7 +128,7 @@ func _ready() -> void:
 		get_tree().quit(0 if caught else 1)
 		return
 	await _run("")
-	for c: String in ["A", "B", "C", "D", "E", "F", "G"]:
+	for c: String in ["A", "B", "C", "D", "E", "F", "G", "H"]:
 		if int(_fails.get(c, 0)) > 0:
 			problems.append("contractul %s pica pe rularea curata" % c)
 	print("")
@@ -135,7 +144,7 @@ func _ready() -> void:
 	print("")
 	print("%d verificari pe rularea curata" % _checks)
 	if problems.is_empty() and _checks >= 30:
-		print("VERDICT: OK — placa, bariera, gura libera, ordinea, inert, cooldown, fir, zona de decizie; %d/%d sabotaje prinse" % [SABOTAGES.size(), SABOTAGES.size()])
+		print("VERDICT: OK — placa, bariera, gura libera, ordinea, inert, cooldown, fir, zona de decizie, repetitor; %d/%d sabotaje prinse" % [SABOTAGES.size(), SABOTAGES.size()])
 		get_tree().quit(0)
 	else:
 		if _checks < 30:
@@ -164,6 +173,8 @@ func _run(sab: String) -> void:
 		await _check_cooldown()
 	if clean or SABOTAGES[sab] == "G":
 		await _check_zone()
+	if clean or SABOTAGES[sab] == "H":
+		await _check_repeater()
 	for n in _made:
 		if is_instance_valid(n):
 			n.remove_from_group(Track.BRANCH_GATE_GROUP)
@@ -318,7 +329,7 @@ func _check_plate() -> void:
 	_ok("A", not pod.shortcut_open() and pod.wall_on(), "podul coborat: inchis (si zid) inainte de placa")
 	var main := _track.route_at(0)
 	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
-	var pi := (fork - int(round(40.0 / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	var pi := TimedGate.loop_index_from(main, fork, -40.0)
 	_put(q.plate_transform(), 0, pi)
 	await _frames(3)
 	_park()
@@ -366,7 +377,7 @@ func _check_mouth() -> void:
 	# 3. Masina pe bucla, in fereastra de apropiere dinaintea furcii.
 	var main := _track.route_at(0)
 	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
-	var ai := (fork - int(round(12.0 / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	var ai := TimedGate.loop_index_from(main, fork, -12.0)
 	_put(Transform3D(Basis.IDENTITY, main.baked[ai]), 0, ai)
 	wall = false
 	for _k in int(1.0 / DT):
@@ -505,7 +516,7 @@ func _check_cooldown() -> void:
 func _put_main(m: float) -> void:
 	var main := _track.route_at(0)
 	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
-	var i := (fork + int(round(m / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	var i := TimedGate.loop_index_from(main, fork, m)
 	_put(Transform3D(Basis.IDENTITY, main.baked[i]), 0, i)
 
 
@@ -573,3 +584,82 @@ func _check_zone() -> void:
 	_park()
 	await _frames(2)
 	_ok("G", not pod.shortcut_open(), "podul: zona goala — inchis pentru decizie in 2 cadre")
+
+
+# ------------------------------------------------------------- H. repetitorul
+
+## Becul pe care TREBUIE sa-l arate un semnal (indice in SIGNAL_SLOTS, -1 = stins).
+static func _expected_lit(sig: int, blink_on: bool) -> int:
+	match sig:
+		TimedGate.SIG_GREEN:
+			return 0
+		TimedGate.SIG_RED:
+			return 1
+		TimedGate.SIG_RED_BLINK:
+			return 1 if blink_on else -1
+		TimedGate.SIG_GREEN_BLINK:
+			return 0 if blink_on else -1
+	return -1
+
+
+func _check_repeater() -> void:
+	print("H. repetitorul oglindeste bariera, fara corp")
+	var g := _gate(true)
+	var rep := GateRepeater.new()
+	if _sabotage in ["oglinda", "corp"]:
+		rep.debug_sabotage = StringName(_sabotage)
+	_track.add_child(rep)
+	rep.gate = rep.get_path_to(g)
+	_made.append(rep)
+	await _placed([g, rep])
+	await _frames(2)
+	# Un ciclu intreg de usa trantita: deschis -> avertisment -> jos -> sus.
+	g.close_for(HOLD)
+	var frames := 0
+	var bad := 0
+	var seen := {}
+	for _k in int((WARN + MOVE + HOLD + MOVE + 0.8) / DT):
+		await get_tree().physics_frame
+		# Dupa `physics_frame` bariera n-a avansat inca in cadrul asta, iar
+		# repetitorul a oglindit-o in `_process`-ul cadrului trecut: aceeasi stare.
+		var want := _expected_lit(g.signal_state(), g.signal_blink_on())
+		frames += 1
+		seen[g.signal_state()] = true
+		if rep.lit_index() != want:
+			bad += 1
+	_ok("H", seen.has(TimedGate.SIG_GREEN) and seen.has(TimedGate.SIG_RED_BLINK) \
+			and seen.has(TimedGate.SIG_RED),
+		"ciclul a trecut prin verde, rosu clipind si rosu (%d stari)" % seen.size())
+	_ok("H", bad == 0, "becul repetitorului = becul cerut de bariera in %d/%d cadre" % [frames - bad, frames])
+	# Podul coborat: rosu fix cat e inchis.
+	var pod := _gate(false)
+	var rep2 := GateRepeater.new()
+	if _sabotage in ["oglinda", "corp"]:
+		rep2.debug_sabotage = StringName(_sabotage)
+	_track.add_child(rep2)
+	rep2.gate = rep2.get_path_to(pod)
+	_made.append(rep2)
+	await _placed([pod, rep2])
+	await _frames(3)
+	_ok("H", rep2.lit_index() == 1, "podul inchis: repetitorul arata rosu (bec %d)" % rep2.lit_index())
+	var bodies := rep.find_children("*", "CollisionObject3D", true, false).size()
+	var shapes := rep.find_children("*", "CollisionShape3D", true, false).size()
+	_ok("H", bodies == 0 and shapes == 0,
+		"fara coliziune: %d corpuri, %d forme sub repetitor" % [bodies, shapes])
+	# Stalpul in afara soselei: distanta orizontala la axul buclei > latime + 1 m.
+	var main := _track.route_at(0)
+	var pole := rep.pole_position()
+	var ci := _track.closest_index_global(pole, 0)
+	var flat := Vector2(pole.x - main.baked[ci].x, pole.z - main.baked[ci].z).length()
+	_ok("H", flat > _track.width_at_index(ci) + 1.0,
+		"stalpul la %.1f m de ax, soseaua are %.1f m pe jumatate" % [flat, _track.width_at_index(ci)])
+	# Firul in scenele pilot.
+	for spec: Array in [[KYOTO, "Kyoto"], [ANGKOR, "Angkor"]]:
+		var root := (load(String(spec[0])) as PackedScene).instantiate()
+		var found := false
+		for n in root.find_children("*", "", true, false):
+			if n is GateRepeater:
+				var r := n as GateRepeater
+				found = found or r.get_node_or_null(r.gate) is TimedGate
+		_ok("H", found, "%s: un repetitor legat de bariera din scena" % spec[1])
+		root.free()

@@ -245,6 +245,16 @@ var _angkor: bool = false
 var _sf_watch: Node = null
 ## `--seed-ai-prefs`: preferinta de scurtatura a AI-ului trasa din seed (vezi `_start_race`).
 var _seed_ai_prefs: bool = false
+## `--lap-events=0|1` (Piste vii, dec 2026): comutatorul global al evenimentelor de
+## tur (`GameState.lap_events_enabled`), pentru A/B in ACELASI build. -1 = neatins.
+var _lap_events: int = -1
+## `--event-laps=N`: cursa vazuta de ascultatorii de tur are N tururi („ultimul
+## tur" = N), fara sa se opreasca la sosire (`GameState.lap_events_total_override`),
+## si raportul PER TUR pe primele N tururi (repuneri, banda secundara, timpi). 0 =
+## fara (implicit: nimic nu se schimba in cursa sau in raport).
+var _event_laps: int = 0
+## Cand a pornit fiecare LapEvent (s de cursa), pentru raportul per tur.
+var _lap_event_fired: Array[String] = []
 var _sf: bool = false
 ## `--no-tub`: scoate `ShishiOdoshiHazard` din scena (A/B-ul tubului, Kyoto).
 var _no_tub: bool = false
@@ -466,6 +476,10 @@ func _ready() -> void:
 			_haboob_at = float(arg.trim_prefix("--haboob-at="))
 		elif arg == "--angkor":
 			_angkor = true
+		elif arg.begins_with("--lap-events="):
+			_lap_events = int(arg.trim_prefix("--lap-events="))
+		elif arg.begins_with("--event-laps="):
+			_event_laps = int(arg.trim_prefix("--event-laps="))
 		elif arg == "--seed-ai-prefs":
 			_seed_ai_prefs = true
 		elif arg == "--sf":
@@ -551,6 +565,14 @@ func _start_race() -> void:
 	GameState.selected_track = _track_index
 	GameState.champ_active = false
 	GameState.total_laps = 99 # cursa nu se termina singura; o oprim pe timp
+	if _lap_events >= 0:
+		GameState.lap_events_enabled = _lap_events != 0
+	if _event_laps > 0:
+		GameState.lap_events_total_override = _event_laps
+	if _lap_events >= 0 or _event_laps > 0:
+		print("probe_race: evenimente de tur %s, ultimul tur %s" % [
+			"PORNITE" if GameState.lap_events_enabled else "STINSE",
+			str(_event_laps) if _event_laps > 0 else "niciodata (99)"])
 	GameState.traffic_override = _traffic
 	GameState.ai_cars_override = _ai_cars
 	_bucket_speed.resize(BUCKETS)
@@ -621,6 +643,7 @@ func _start_race() -> void:
 			"lap_t": [], "last_total": 0.0, "last_laps": 0,
 			"jump_armed": false, "jump_ok": 0, "jump_fail": 0, "tub_hits": 0, "daruma_hits": 0, "gion_hits": 0,
 			"jump_v": [], "jump_v_taken": false,
+			"lap_resp": {}, "lap_branch": {},
 		})
 		car.respawned.connect(_on_respawn.bind(i))
 		car.wall_hit.connect(_on_wall.bind(i))
@@ -643,6 +666,12 @@ func _start_race() -> void:
 			car.bumped.connect(_on_bumped.bind(i))
 	_setup_signal_hazards()
 	_setup_kyoto()
+	if _event_laps > 0:
+		for n in _race.track.find_children("*", "LapEvent", true, false):
+			var ev := n as LapEvent
+			ev.fired.connect(func() -> void:
+				_lap_event_fired.append("%s la t=%.1f s (turul %d al masinii 0)" % [
+					ev.name, _elapsed - maxf(_run_t0, 0.0), int(_race._progress[0].laps) + 1]))
 	if _no_haboob or _haboob_at >= 0.0:
 		_setup_haboob.call_deferred()
 	if _no_rim:
@@ -1034,6 +1063,8 @@ func _tick_race(delta: float) -> void:
 			st.branch_s = float(st.branch_s) + delta
 			if int(st.last_route) == 0:
 				st.branch_laps = int(st.branch_laps) + 1
+				var bk := "%d:%d" % [int(_race._progress[i].laps) + 1, car.route]
+				st.lap_branch[bk] = int((st.lap_branch as Dictionary).get(bk, 0)) + 1
 		st.last_route = car.route
 		if car.controller != null and car.controller.get_throttle() < -0.5:
 			st.reverse_s = float(st.reverse_s) + delta
@@ -1331,6 +1362,8 @@ func _print_before(index: int) -> void:
 
 func _on_respawn(car: Car, index: int) -> void:
 	_stats[index].respawns = int(_stats[index].respawns) + 1
+	var rl := int(_race._progress[index].laps) + 1
+	_stats[index].lap_resp[rl] = int((_stats[index].lap_resp as Dictionary).get(rl, 0)) + 1
 	if _jump_near >= 0.0:
 		var fr: float = _race.track.frac_at(car.road_index, car.route)
 		if bool(_stats[index].jump_armed) or (fr >= _jump_near - 0.01 and fr <= _jump_far + 0.02):
@@ -1491,6 +1524,8 @@ func _report_race() -> void:
 	print("--- banda secundara: %d treceri%s" % [branch_total,
 		branch_line if branch_total > 0 else " (nimeni n-a luat-o)"])
 	_report_kyoto(cars)
+	if _event_laps > 0:
+		_report_laps(cars)
 	# Bolovanul de pe buza (Track19): cate masini a strivit (inversare de directie).
 	var rim_nodes := track.find_children("*", "RimBoulderHazard", true, false)
 	if not rim_nodes.is_empty():
@@ -1548,6 +1583,49 @@ func _report_race() -> void:
 			float(b) / float(BUCKETS), float(b + 1) / float(BUCKETS),
 			avg, slow_pct, _bucket_walls[b], bar])
 	_finish()
+
+
+## `--event-laps=N`: cifrele per tur pentru A/B-ul evenimentelor de tur. Liniile
+## `PERTUR` / `PERCURSA` sunt pentru unelte (o linie, chei fixe). Turul unei
+## masini e al EI (repunerea si intrarea pe banda se numara pe turul in care era
+## masina), timpul de tur din `lap_t`.
+func _report_laps(cars: Array[Car]) -> void:
+	print("--- per tur (primele %d): evenimente %s; %s" % [_event_laps,
+		"PORNITE" if GameState.lap_events_enabled else "STINSE",
+		", ".join(_lap_event_fired) if not _lap_event_fired.is_empty() else "niciun LapEvent pornit"])
+	for lap in range(1, _event_laps + 1):
+		var resp := 0
+		var branch := {}
+		var takers := 0
+		var lap_sum := 0.0
+		var lap_n := 0
+		for i in cars.size():
+			var st := _stats[i]
+			resp += int((st.lap_resp as Dictionary).get(lap, 0))
+			var took := false
+			for k: String in (st.lap_branch as Dictionary):
+				if int(k.get_slice(":", 0)) == lap:
+					var r := int(k.get_slice(":", 1))
+					branch[r] = int(branch.get(r, 0)) + int(st.lap_branch[k])
+					took = true
+			if took:
+				takers += 1
+			var lt: Array = st.lap_t
+			if lt.size() >= lap:
+				lap_sum += float(lt[lap - 1]) - (float(lt[lap - 2]) if lap >= 2 else 0.0)
+				lap_n += 1
+		var keys := branch.keys()
+		keys.sort()
+		var br := ""
+		for r in keys:
+			br += "%s%d=%d" % ["" if br == "" else ",", r, int(branch[r])]
+		print("PERTUR lap=%d resp=%d branch_takers=%d branch=%s lap_s_avg=%.2f n=%d" % [
+			lap, resp, takers, br if br != "" else "-", lap_sum / maxf(float(lap_n), 1.0), lap_n])
+	for i in cars.size():
+		var lt: Array = _stats[i].lap_t
+		print("PERCURSA car=%d race_s=%s laps_done=%d resp=%d" % [i,
+			("%.2f" % float(lt[_event_laps - 1])) if lt.size() >= _event_laps else "NA",
+			lt.size(), int(_stats[i].respawns)])
 
 
 ## Kyoto (brief §7 pasul 3): timpi pe tur, saritura C2, banda E', tubul.

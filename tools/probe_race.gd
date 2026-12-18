@@ -643,9 +643,14 @@ func _start_race() -> void:
 			"lap_t": [], "last_total": 0.0, "last_laps": 0,
 			"jump_armed": false, "jump_ok": 0, "jump_fail": 0, "tub_hits": 0, "daruma_hits": 0, "gion_hits": 0,
 			"jump_v": [], "jump_v_taken": false,
-			"lap_resp": {}, "lap_branch": {},
+			"lap_resp": {}, "lap_branch": {}, "lap_bmax": {}, "lap_crush": {},
 		})
 		car.respawned.connect(_on_respawn.bind(i))
+		if _event_laps > 0:
+			# Strivit / ars (bombele de pe Stromboli, bolovani): pe turul masinii.
+			car.crushed.connect(func(_c: Car, _sev: float) -> void:
+				var cl := int(_race._progress[i].laps) + 1
+				_stats[i].lap_crush[cl] = int((_stats[i].lap_crush as Dictionary).get(cl, 0)) + 1)
 		car.wall_hit.connect(_on_wall.bind(i))
 		# Ejectarile soferului (masini deschise): cauza si marimea, ca pragurile
 		# din Car (eject_wall_dv / eject_land_speed) sa se tuneze pe cifre, nu pe
@@ -1065,6 +1070,22 @@ func _tick_race(delta: float) -> void:
 				st.branch_laps = int(st.branch_laps) + 1
 				var bk := "%d:%d" % [int(_race._progress[i].laps) + 1, car.route]
 				st.lap_branch[bk] = int((st.lap_branch as Dictionary).get(bk, 0)) + 1
+				if _event_laps > 0:
+					# Intrarea pe banda, cu starea portii in clipa aceea: o banda
+					# inchisa (lava, maree sus) pe care intra totusi cineva se vede aici.
+					print("[banda] t=%5.1fs  %-18s tur %d  ruta %d  poarta %s  idx %d" % [
+						_elapsed, st.name, int(_race._progress[i].laps) + 1, car.route,
+						"deschisa" if _race.track.branch_is_open(car.route) else "INCHISA",
+						car.road_index])
+			# Cat de departe pe banda a ajuns (0..1): o intrare care se intoarce pe
+			# drumul principal dupa un metru (comutarea pe proximitate laterala,
+			# banda lipita de sosea) nu e o trecere pe scurtatura.
+			if _event_laps > 0:
+				var br_route: TrackRoute = _race.track.route_at(car.route)
+				if br_route != null and br_route.count() > 1:
+					var mk := "%d:%d" % [int(_race._progress[i].laps) + 1, car.route]
+					var fr := float(car.road_index) / float(br_route.count() - 1)
+					st.lap_bmax[mk] = maxf(float((st.lap_bmax as Dictionary).get(mk, 0.0)), fr)
 		st.last_route = car.route
 		if car.controller != null and car.controller.get_throttle() < -0.5:
 			st.reverse_s = float(st.reverse_s) + delta
@@ -1589,6 +1610,10 @@ func _report_race() -> void:
 ## `PERTUR` / `PERCURSA` sunt pentru unelte (o linie, chei fixe). Turul unei
 ## masini e al EI (repunerea si intrarea pe banda se numara pe turul in care era
 ## masina), timpul de tur din `lap_t`.
+## O trecere pe banda secundara numara ca „luata" daca masina a ajuns la atata din
+## lungimea benzii (vezi `lap_bmax`).
+const BRANCH_FULL: float = 0.8
+
 func _report_laps(cars: Array[Car]) -> void:
 	print("--- per tur (primele %d): evenimente %s; %s" % [_event_laps,
 		"PORNITE" if GameState.lap_events_enabled else "STINSE",
@@ -1597,6 +1622,8 @@ func _report_laps(cars: Array[Car]) -> void:
 		var resp := 0
 		var branch := {}
 		var takers := 0
+		var full := 0
+		var crush := 0
 		var lap_sum := 0.0
 		var lap_n := 0
 		for i in cars.size():
@@ -1610,6 +1637,13 @@ func _report_laps(cars: Array[Car]) -> void:
 					took = true
 			if took:
 				takers += 1
+			var went := false
+			for k: String in (st.lap_bmax as Dictionary):
+				if int(k.get_slice(":", 0)) == lap and float(st.lap_bmax[k]) >= BRANCH_FULL:
+					went = true
+			if went:
+				full += 1
+			crush += int((st.lap_crush as Dictionary).get(lap, 0))
 			var lt: Array = st.lap_t
 			if lt.size() >= lap:
 				lap_sum += float(lt[lap - 1]) - (float(lt[lap - 2]) if lap >= 2 else 0.0)
@@ -1619,8 +1653,8 @@ func _report_laps(cars: Array[Car]) -> void:
 		var br := ""
 		for r in keys:
 			br += "%s%d=%d" % ["" if br == "" else ",", r, int(branch[r])]
-		print("PERTUR lap=%d resp=%d branch_takers=%d branch=%s lap_s_avg=%.2f n=%d" % [
-			lap, resp, takers, br if br != "" else "-", lap_sum / maxf(float(lap_n), 1.0), lap_n])
+		print("PERTUR lap=%d resp=%d branch_takers=%d branch_full=%d crush=%d branch=%s lap_s_avg=%.2f n=%d" % [
+			lap, resp, takers, full, crush, br if br != "" else "-", lap_sum / maxf(float(lap_n), 1.0), lap_n])
 	for i in cars.size():
 		var lt: Array = _stats[i].lap_t
 		print("PERCURSA car=%d race_s=%s laps_done=%d resp=%d" % [i,

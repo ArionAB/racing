@@ -1,0 +1,490 @@
+extends Node
+## ProbeTriggerGate — garda declansatoarelor calcate de masini (Piste vii,
+## partea B): `TriggerPlate` pe asfalt + `TimedGate` la gura scurtaturii.
+##
+##   godot --headless --fixed-fps 60 --path . res://tools/ProbeTriggerGate.tscn
+##
+## Sonda isi dovedeste SINGURA ca prinde defectele: dupa rularea curata, reia
+## fiecare contract cu sabotajul lui (memoria `garda-circulara-propria-functie`)
+## si cere ca acel contract sa PICE. Un sabotaj care trece = garda oarba =
+## VERDICT: PROBLEMA. Un singur sabotaj, pentru iterare:
+##   ... -- --sabotaj=NUME   (VERDICT OK si codul 0 daca sabotajul e PRINS, 1 daca nu)
+##
+## Mecanismul se verifica pe Kyoto (scena reala, rutele coapte), cu bariere si
+## placi create de sonda (cele din scena sunt scoase, ca sa nu se amestece) si
+## o masina reala inghetata, mutata de mana. Comportamentul de flota (AI-ul
+## care nu intra in bara inchisa) NU se masoara aici: se masoara pe pista
+## reala cu ProbeRace (`--no-trigger-gate` = bratul fara), memoria
+## `harnas-sintetic-comportament-emergent`.
+##
+## CONTRACTE si sabotajele lor:
+##   A. PLACA APASATA SCHIMBA `shortcut_open()`: pe „usa trantita" o roata pe
+##      placa o face falsa, bara coboara, apoi se redeschide singura; pe
+##      „podul coborat" o face adevarata dupa avertisment + urcare, apoi
+##      podul se inchide la loc.            sabotaj `surd`: placa nu cheama tinta
+##   B. NU SE INCHIDE PESTE O MASINA: cu o masina in gura (pe banda, sub bara),
+##      sau pe bucla in fereastra de apropiere, coliziunea nu se aprinde; dupa
+##      ce pleaca, se inchide; o inchidere temporara fara gura libera renunta
+##      dupa `close_patience_s`.            sabotaj `orb`: bara ignora gura
+##   C. `shortcut_open()` E FALS INAINTE DE ZID: de la primul cadru fals pana la
+##      coliziune trec cel putin warn_s + move_s; in niciun cadru zidul si
+##      „deschis" nu stau impreuna; la deschidere, „deschis" vine abia cu bara
+##      sus de tot.                         sabotaj `tarziu`: fals abia la zid
+##   D. INERTA in contratimpul de cariera si in turul ghidat: ambele sensuri
+##      deschise, fara coliziune, placa moarta, comenzile ignorate.
+##                                          sabotaj `inert`: ignora ambele stari
+##   E. COOLDOWN-UL PLACII: a doua roata in fereastra nu apasa; dupa ea, da.
+##                                          sabotaj `fara_cooldown`
+##   F. FIRUL IN SCENE: Kyoto are „usa trantita" (placa pe banda, dupa bara,
+##      `close_for`), Angkor „podul coborat" (placa pe bucla inainte de furca,
+##      `open_for`); amandoua pe banda 1, singura citita de AI.
+##                                          sabotaj `fir`: metoda placii gresita
+
+const KYOTO := "res://scenes/tracks/Track18.tscn"
+const ANGKOR := "res://scenes/tracks/Track24.tscn"
+const CAR_SCENE := "res://scenes/cars/Car.tscn"
+const DT: float = 1.0 / 60.0
+## Durate scurte in sonda: contractele nu depind de valorile de joc.
+const WARN: float = 1.0
+const OPEN_WARN: float = 0.6
+const MOVE: float = 0.5
+const HOLD: float = 2.0
+const PATIENCE: float = 3.0
+const MOUTH_M: float = 19.5
+const SABOTAGES: Dictionary = {
+	"surd": "A", "orb": "B", "tarziu": "C", "inert": "D",
+	"fara_cooldown": "E", "fir": "F",
+}
+
+var _sabotage: String = ""
+var _only: String = ""
+var _fails: Dictionary = {}   # contract -> numar de verificari picate in rularea curenta
+var _checks: int = 0
+var _track: Track = null
+var _car: Car = null
+var _made: Array[Node] = []
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--sabotaj="):
+			_only = arg.trim_prefix("--sabotaj=")
+	if _only != "" and not SABOTAGES.has(_only):
+		printerr("probe_trigger_gate: sabotaj necunoscut '%s' (stiu: %s)" % [
+			_only, ", ".join(PackedStringArray(SABOTAGES.keys()))])
+		get_tree().quit(2)
+		return
+	await get_tree().process_frame
+	_track = (load(KYOTO) as PackedScene).instantiate() as Track
+	add_child(_track)
+	for _k in 4:
+		await get_tree().process_frame
+	# Barierele si placile din scena ies: sonda le face pe ale ei.
+	# Intai lista, apoi eliberarea: copiii unui nod eliberat sunt si ei in
+	# lista lui find_children, deja morti.
+	var scene_nodes: Array[Node] = []
+	for n in _track.find_children("*", "", true, false):
+		if n is TimedGate or n is TriggerPlate:
+			scene_nodes.append(n)
+	for n in scene_nodes:
+		n.remove_from_group(Track.BRANCH_GATE_GROUP)
+		n.get_parent().remove_child(n)
+		n.free()
+	_car = (load(CAR_SCENE) as PackedScene).instantiate() as Car
+	add_child(_car)
+	_car.apply_data(GameState.CAR_DATA[0])
+	_car.freeze = true
+	await get_tree().physics_frame
+	_park()
+	print("pista: %s, banda 1 de %.1f m, masina %s" % [_track.track_name,
+		_track.route_at(1).length(), _car.data.display_name])
+
+	var problems: Array[String] = []
+	if _only != "":
+		await _run(_only)
+		var letter: String = SABOTAGES[_only]
+		var caught := int(_fails.get(letter, 0)) > 0
+		print("")
+		print("SABOTAJ %s -> contractul %s %s" % [_only, letter,
+			"PICA (prins)" if caught else "TRECE (garda oarba!)"])
+		print("VERDICT: %s" % ("OK — sabotajul e prins" if caught
+			else "PROBLEMA — sabotajul %s nu e prins" % _only))
+		get_tree().quit(0 if caught else 1)
+		return
+	await _run("")
+	for c: String in ["A", "B", "C", "D", "E", "F"]:
+		if int(_fails.get(c, 0)) > 0:
+			problems.append("contractul %s pica pe rularea curata" % c)
+	print("")
+	print("=== sabotaje: fiecare trebuie sa-si pice contractul ===")
+	for sab: String in SABOTAGES.keys():
+		await _run(sab)
+		var letter: String = SABOTAGES[sab]
+		var caught := int(_fails.get(letter, 0)) > 0
+		print("SABOTAJ %-14s -> contractul %s %s" % [sab, letter,
+			"PICA (prins)" if caught else "TRECE (garda oarba!)"])
+		if not caught:
+			problems.append("sabotajul %s nu e prins de contractul %s" % [sab, letter])
+	print("")
+	print("%d verificari pe rularea curata" % _checks)
+	if problems.is_empty() and _checks >= 30:
+		print("VERDICT: OK — placa, bariera, gura libera, ordinea, inert, cooldown, fir; 6/6 sabotaje prinse")
+		get_tree().quit(0)
+	else:
+		if _checks < 30:
+			problems.append("prea putine verificari (%d < 30): o sectiune sarita" % _checks)
+		print("VERDICT: PROBLEMA — %s" % "; ".join(PackedStringArray(problems)))
+		get_tree().quit(1)
+
+
+func _run(sab: String) -> void:
+	_sabotage = sab
+	_fails.clear()
+	var clean := sab == ""
+	if clean:
+		print("=== rularea curata ===")
+	if clean or SABOTAGES[sab] == "F":
+		_check_wiring()
+	if clean or SABOTAGES[sab] == "A":
+		await _check_plate()
+	if clean or SABOTAGES[sab] == "B":
+		await _check_mouth()
+	if clean or SABOTAGES[sab] == "C":
+		await _check_order()
+	if clean or SABOTAGES[sab] == "D":
+		await _check_inert()
+	if clean or SABOTAGES[sab] == "E":
+		await _check_cooldown()
+	for n in _made:
+		if is_instance_valid(n):
+			n.remove_from_group(Track.BRANCH_GATE_GROUP)
+			n.queue_free()
+	_made.clear()
+	_park()
+	await _frames(2)
+
+
+func _ok(contract: String, cond: bool, what: String) -> void:
+	if _sabotage == "":
+		_checks += 1
+		print("  %s %s. %s" % ["ok  " if cond else "PICA", contract, what])
+	if not cond:
+		_fails[contract] = int(_fails.get(contract, 0)) + 1
+
+
+# ------------------------------------------------------------- unelte
+
+func _gate(default_open: bool) -> TimedGate:
+	var g := TimedGate.new()
+	g.branch_index = 1
+	g.mouth_dist_m = MOUTH_M
+	g.default_open = default_open
+	g.warn_s = WARN
+	g.open_warn_s = OPEN_WARN
+	g.move_s = MOVE
+	g.close_patience_s = PATIENCE
+	if _sabotage in ["orb", "tarziu", "inert"]:
+		g.debug_sabotage = StringName(_sabotage)
+	_track.add_child(g)
+	_made.append(g)
+	return g
+
+
+func _plate(target: TimedGate, route: int, dist: float, method: StringName,
+		seconds: float, cooldown: float = 4.0) -> TriggerPlate:
+	var p := TriggerPlate.new()
+	p.route_index = route
+	p.dist_m = dist
+	p.fork_of_branch = 1 if route == 0 else -1
+	p.method = method
+	p.args = [seconds]
+	p.cooldown_s = cooldown
+	if _sabotage in ["surd", "fara_cooldown", "inert"]:
+		p.debug_sabotage = StringName(_sabotage)
+	_track.add_child(p)
+	p.target = p.get_path_to(target)
+	_made.append(p)
+	return p
+
+
+func _frames(n: int) -> void:
+	for _k in n:
+		await get_tree().physics_frame
+
+
+func _sim(seconds: float) -> void:
+	await _frames(int(ceil(seconds / DT)))
+
+
+func _placed(nodes: Array) -> void:
+	for _k in 30:
+		var all := true
+		for n in nodes:
+			all = all and n.is_placed()
+		if all:
+			return
+		await get_tree().process_frame
+
+
+## Masina departe de orice: pe bucla, la jumatate de tur de furca, sub harta.
+func _park() -> void:
+	var main := _track.route_at(0)
+	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
+	_car.route = 0
+	_car.road_index = (fork + main.baked.size() / 2) % main.baked.size()
+	_car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, -400.0, 0.0))
+
+
+## Masina pusa pe un punct, cu ruta si indexul pe care le-ar avea Car.
+func _put(xf: Transform3D, route: int, index: int) -> void:
+	_car.route = route
+	_car.road_index = index
+	_car.global_transform = Transform3D(xf.basis, xf.origin + xf.basis.y * 0.6)
+
+
+func _branch_index_at(dist: float) -> int:
+	return TimedGate._index_at(_track.route_at(1), dist)
+
+
+# ------------------------------------------------------------- F. firul
+
+func _check_wiring() -> void:
+	print("F. firul in scenele pilot")
+	for spec: Array in [[KYOTO, true, &"close_for", "Kyoto"], [ANGKOR, false, &"open_for", "Angkor"]]:
+		var root := (load(String(spec[0])) as PackedScene).instantiate()
+		var gate: TimedGate = null
+		var plate: TriggerPlate = null
+		for n in root.find_children("*", "", true, false):
+			if n is TimedGate:
+				gate = n as TimedGate
+			elif n is TriggerPlate:
+				plate = n as TriggerPlate
+		var label: String = spec[3]
+		_ok("F", gate != null and plate != null, "%s: o bariera si o placa in scena" % label)
+		if gate != null and plate != null:
+			var tgt := plate.get_node_or_null(plate.target)
+			var method: StringName = plate.method
+			if _sabotage == "fir":
+				method = StringName(String(method) + "_x")
+			_ok("F", tgt == gate and gate.has_method(method) and method == spec[2],
+				"%s: placa tinteste bariera cu %s(%s)" % [label, method, str(plate.args)])
+			_ok("F", gate.branch_index == 1, "%s: bariera pe banda 1 (singura citita de AI)" % label)
+			_ok("F", gate.default_open == bool(spec[1]), "%s: %s implicit" % [label,
+				"deschisa" if spec[1] else "inchisa"])
+			if bool(spec[1]):
+				_ok("F", plate.route_index == 1 and plate.dist_m > gate.mouth_dist_m,
+					"%s: placa pe banda, DUPA bara (%.1f m > %.1f m)" % [label, plate.dist_m, gate.mouth_dist_m])
+			else:
+				_ok("F", plate.route_index == 0 and plate.fork_of_branch == 1 and plate.dist_m < 0.0,
+					"%s: placa pe bucla, INAINTE de furca (%.1f m)" % [label, plate.dist_m])
+		root.free()
+
+
+# ------------------------------------------------------------- A. placa
+
+func _check_plate() -> void:
+	print("A. placa apasata schimba shortcut_open()")
+	var usa := _gate(true)
+	var p := _plate(usa, 1, MOUTH_M + 6.5, &"close_for", HOLD)
+	await _placed([usa, p])
+	await _frames(2)
+	_ok("A", usa.shortcut_open(), "usa trantita: deschisa inainte de placa")
+	_put(p.plate_transform(), 1, _branch_index_at(MOUTH_M + 6.5))
+	await _frames(3)
+	_ok("A", p.presses == 1, "o roata pe placa = o apasare (%d)" % p.presses)
+	_ok("A", not usa.shortcut_open(), "usa trantita: scurtatura inchisa pentru decizie imediat dupa apasare")
+	_park()
+	var saw_wall := false
+	for _k in int((WARN + MOVE + 0.5) / DT):
+		await get_tree().physics_frame
+		saw_wall = saw_wall or usa.wall_on()
+	_ok("A", saw_wall, "usa trantita: bara a coborat (coliziune)")
+	await _sim(HOLD + MOVE + 0.3)
+	_ok("A", usa.shortcut_open() and not usa.wall_on(), "usa trantita: redeschisa singura dupa %.1f s" % HOLD)
+
+	var pod := _gate(false)
+	var q := _plate(pod, 0, -40.0, &"open_for", HOLD)
+	await _placed([pod, q])
+	await _frames(2)
+	_ok("A", not pod.shortcut_open() and pod.wall_on(), "podul coborat: inchis (si zid) inainte de placa")
+	var main := _track.route_at(0)
+	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
+	var pi := (fork - int(round(40.0 / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	_put(q.plate_transform(), 0, pi)
+	await _frames(3)
+	_park()
+	_ok("A", q.presses == 1, "o roata pe placa de pe bucla = o apasare (%d)" % q.presses)
+	_ok("A", not pod.shortcut_open(), "podul coborat: inca inchis cat clipeste lampa (liderul nu-l prinde)")
+	await _sim(OPEN_WARN + MOVE + 0.2)
+	_ok("A", pod.shortcut_open() and not pod.wall_on(), "podul coborat: deschis dupa avertisment + urcare")
+	await _sim(HOLD + WARN + MOVE + 0.4)
+	_ok("A", not pod.shortcut_open() and pod.wall_on(), "podul coborat: inchis la loc dupa %.1f s" % HOLD)
+
+
+# ------------------------------------------------------------- B. gura libera
+
+func _check_mouth() -> void:
+	print("B. nu se inchide peste o masina")
+	var g := _gate(true)
+	await _placed([g])
+	await _frames(2)
+	# 1. Masina chiar sub bara, pe banda.
+	_put(g.bar_transform(), 1, _branch_index_at(MOUTH_M))
+	g.close_for(HOLD)
+	var wall := false
+	for _k in int((PATIENCE - 0.3) / DT):
+		await get_tree().physics_frame
+		wall = wall or g.wall_on()
+	_ok("B", not wall and g.state() != TimedGate.State.CLOSED,
+		"masina sub bara: %.1f s de asteptare, coliziunea nu s-a aprins" % (PATIENCE - 0.3))
+	_ok("B", not g.shortcut_open(), "cat asteapta, scurtatura ramane inchisa pentru decizie")
+	await _sim(0.6)
+	_ok("B", g.shortcut_open() and not g.wall_on(),
+		"inchiderea temporara renunta dupa %.1f s fara gura libera (deschisa la loc)" % PATIENCE)
+	# 2. Masina pe banda, intre furca si bara. Bariera noua, cu rabdare
+	# lunga: pasii 2-4 sunt o singura cerere de inchidere.
+	g = _gate(true)
+	g.close_patience_s = 10.0
+	await _placed([g])
+	await _frames(2)
+	_put(Transform3D(Basis.IDENTITY, _track.route_at(1).baked[_branch_index_at(6.0)]), 1, _branch_index_at(6.0))
+	g.close_for(HOLD)
+	wall = false
+	for _k in int((WARN + MOVE + 0.6) / DT):
+		await get_tree().physics_frame
+		wall = wall or g.wall_on()
+	_ok("B", not wall, "masina pe banda intre furca si bara: nu se inchide (%.1f s)" % (WARN + MOVE + 0.6))
+	# 3. Masina pe bucla, in fereastra de apropiere dinaintea furcii.
+	var main := _track.route_at(0)
+	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
+	var ai := (fork - int(round(12.0 / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	_put(Transform3D(Basis.IDENTITY, main.baked[ai]), 0, ai)
+	wall = false
+	for _k in int(1.0 / DT):
+		await get_tree().physics_frame
+		wall = wall or g.wall_on()
+	_ok("B", not wall, "masina pe bucla la 12 m de furca: nu se inchide")
+	# 4. Pleaca: se inchide.
+	_park()
+	var closed := false
+	for _k in int((MOVE + 0.4) / DT):
+		await get_tree().physics_frame
+		closed = closed or g.wall_on()
+	_ok("B", closed, "gura libera: bara coboara in %.1f s" % (MOVE + 0.4))
+
+
+# ------------------------------------------------------------- C. ordinea
+
+func _check_order() -> void:
+	print("C. shortcut_open() fals inainte de zid")
+	var g := _gate(true)
+	await _placed([g])
+	await _frames(2)
+	g.close_for(HOLD)
+	var t := 0.0
+	var t_false := -1.0
+	var t_wall := -1.0
+	var both := 0
+	var early_open := 0
+	var reopened := false
+	while t < WARN + MOVE + HOLD + MOVE + 0.6:
+		if t_false < 0.0 and not g.shortcut_open():
+			t_false = t
+		if t_wall < 0.0 and g.wall_on():
+			t_wall = t
+		if g.wall_on() and g.shortcut_open():
+			both += 1
+		if t_wall >= 0.0 and g.shortcut_open() and g.state() != TimedGate.State.OPEN:
+			early_open += 1
+		reopened = reopened or (t_wall >= 0.0 and g.shortcut_open())
+		await get_tree().physics_frame
+		t += DT
+	var margin := t_wall - t_false
+	_ok("C", t_false == 0.0, "fals din primul cadru al avertismentului")
+	_ok("C", t_wall > 0.0 and margin >= WARN + MOVE - DT * 1.5,
+		"de la „inchis pentru decizie” la zid: %.2f s (cere >= warn %.1f + coborare %.1f)" % [margin, WARN, MOVE])
+	_ok("C", both == 0, "niciun cadru cu zid SI deschis (%d)" % both)
+	_ok("C", reopened and early_open == 0, "la redeschidere, „deschis” vine abia cu bara sus de tot")
+	# Podul: invers.
+	var pod := _gate(false)
+	await _placed([pod])
+	await _frames(2)
+	pod.open_for(HOLD)
+	var both2 := 0
+	var t2 := 0.0
+	while t2 < OPEN_WARN + MOVE + HOLD + WARN + MOVE + 0.5:
+		if pod.wall_on() and pod.shortcut_open():
+			both2 += 1
+		await get_tree().physics_frame
+		t2 += DT
+	_ok("C", both2 == 0 and pod.wall_on(), "podul: niciun cadru cu zid si deschis pe un ciclu intreg (%d)" % both2)
+
+
+# ------------------------------------------------------------- D. inert
+
+func _check_inert() -> void:
+	print("D. inerta in contratimp si in turul ghidat")
+	var was_active := Career.active
+	var was_mode := Career.active_mode
+	var was_tut := GameState.tutorial_run
+	for mode: String in ["contratimp", "tur ghidat"]:
+		if mode == "contratimp":
+			Career.active = true
+			Career.active_mode = Career.Mode.TIME_TRIAL
+		else:
+			Career.active = was_active
+			Career.active_mode = was_mode
+			GameState.tutorial_run = true
+		var usa := _gate(true)
+		var pod := _gate(false)
+		var pu := _plate(usa, 1, MOUTH_M + 6.5, &"close_for", HOLD)
+		var pp := _plate(pod, 0, -40.0, &"open_for", HOLD)
+		await _placed([usa, pod, pu, pp])
+		await _frames(3)
+		_put(pu.plate_transform(), 1, _branch_index_at(MOUTH_M + 6.5))
+		await _frames(3)
+		_put(pp.plate_transform(), 0, 0)
+		await _frames(3)
+		_park()
+		usa.close_for(HOLD)
+		pod.close_for(HOLD)
+		var wall := false
+		var shut := false
+		for _k in int((WARN + MOVE + 0.5) / DT):
+			await get_tree().physics_frame
+			wall = wall or usa.wall_on() or pod.wall_on()
+			shut = shut or not usa.shortcut_open() or not pod.shortcut_open()
+		_ok("D", pu.presses == 0 and pp.presses == 0, "%s: placile moarte (%d/%d apasari)" % [mode, pu.presses, pp.presses])
+		_ok("D", not wall, "%s: nicio coliziune, nici pe podul inchis implicit" % mode)
+		_ok("D", not shut, "%s: ambele deschise tot timpul, comenzile ignorate" % mode)
+		for n: Node in [usa, pod, pu, pp]:
+			n.remove_from_group(Track.BRANCH_GATE_GROUP)
+			n.queue_free()
+			_made.erase(n)
+	Career.active = was_active
+	Career.active_mode = was_mode
+	GameState.tutorial_run = was_tut
+
+
+# ------------------------------------------------------------- E. cooldown
+
+func _check_cooldown() -> void:
+	print("E. cooldown-ul placii")
+	var g := _gate(true)
+	var p := _plate(g, 1, MOUTH_M + 6.5, &"close_for", HOLD, 2.0)
+	await _placed([g, p])
+	await _frames(2)
+	var at := _branch_index_at(MOUTH_M + 6.5)
+	_put(p.plate_transform(), 1, at)
+	await _frames(3)
+	_park()
+	await _sim(0.5)
+	_put(p.plate_transform(), 1, at)
+	await _frames(3)
+	_park()
+	_ok("E", p.presses == 1, "a doua roata la 0,5 s: tot o apasare (%d)" % p.presses)
+	await _sim(2.0)
+	_put(p.plate_transform(), 1, at)
+	await _frames(3)
+	_park()
+	_ok("E", p.presses == 2, "dupa cooldown (2 s): a doua apasare (%d)" % p.presses)

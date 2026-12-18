@@ -367,6 +367,13 @@ run_step "Niveluri AI: profil implicit, fir, ordine, selector" ai_skill_wiring.l
 # cu zarul; nivelurile sunt mereu un pariu (1-5 fete), o data per trecere, iar
 # pe Kyoto zarul chiar se da in cursa reala (hazarde pe ceas + furca).
 run_step "Niveluri AI: zarul de hazard si de scurtatura" ai_dice.log 'VERDICT:' -- 	--headless --fixed-fps 60 --path . res://tools/ProbeAiDice.tscn
+# Piste vii, declansatoarele (dec 2026): placa calcata de masini + bariera la
+# gura scurtaturii (Kyoto: usa trantita, Angkor: podul coborat). Placa schimba
+# shortcut_open(), bara nu coboara peste o masina, decizia AI-ului se inchide
+# inaintea zidului, inerta in contratimp si in turul ghidat, cooldown, firul in
+# scene. Sonda isi ruleaza singura cele sase sabotaje si cere sa fie prinse.
+run_step "Piste vii: placa, bariera, gura libera, sabotaje" trigger_gate.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeTriggerGate.tscn
 # Coroana punctata fara miez (dec 2026, alegerea dezvoltatorului): miezul
 # `*_Core` nu se mai deseneaza in culoare, ramane doar arunca-umbra; pe Low nici
 # padurea nu-l mai pastreaza. Pe Okinawa, Kyoto, Carrara, Angkor + Kyoto pe Low;

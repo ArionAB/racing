@@ -180,6 +180,9 @@ const CLIP_MARGIN: float = 0.45
 ## fara sa tina o referinta la ea (panoul e folosit si din meniu, unde nu exista
 ## nicio cursa).
 const GROUP := &"chase_camera"
+## Factor pe unghiul final al camerei, pentru o vedere mai lata decat ecranul
+## intreg (jumatatea de ecran impartit; vezi SplitScreen.FOV_SCALE). 1 = neatins.
+var view_fov_scale: float = 1.0
 
 var target: Car
 var trauma: float = 0.0
@@ -570,7 +573,7 @@ func _physics_process(delta: float) -> void:
 
 	# FOV: viteza + kick suplimentar cat tine boost-ul.
 	var boost_kick := 6.0 if target.is_boosting else 0.0
-	var fov_target := eff_fov() + fov_speed_kick * speed_frac + boost_kick
+	var fov_target := (eff_fov() + fov_speed_kick * speed_frac + boost_kick) * view_fov_scale
 	# exp, nu delta simplu: altfel viteza de tranzitie depinde de framerate
 	# (pozitia era deja corecta, FOV-ul nu era).
 	_cam.fov = lerpf(_cam.fov, fov_target, 1.0 - exp(-3.0 * delta))
@@ -589,6 +592,11 @@ func _physics_process(delta: float) -> void:
 	var shake := trauma * trauma
 	_cam.h_offset = randf_range(-1.0, 1.0) * MAX_SHAKE * shake
 	_cam.v_offset = randf_range(-1.0, 1.0) * MAX_SHAKE * shake
+
+
+## Camera propriu-zisa (rig-ul o tine copil): ecranul impartit o copiaza.
+func lens() -> Camera3D:
+	return _cam
 
 
 func snap_behind() -> void:

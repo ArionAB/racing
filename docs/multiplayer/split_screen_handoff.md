@@ -194,12 +194,11 @@ Făcut:
   (`_freeze_gaps_to_winner`; `RaceGaps` ține atunci urma capului cursei);
 - garda `ProbeHumans` (6 contracte, 7 sabotaje).
 
-Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
-- HUD-ul, camera, `ImpactFeel`, `ImpactSound`, `SpeedLines`, mesajele (ROCKET
-  START, FINISH, WRONG WAY, ceasul de offroad pe ecran) sunt ale lui `player`;
-- `has_view` e un bool: la pasul 3 locurile care îl citesc trebuie să știe și
-  CARE vedere (hazardele care albesc ecranul, `camera_zone`, `thunder_birds`,
-  clopotul autobuzului);
+Ce rămâne legat de un singur om și trebuie desfăcut la pașii 4–5 (HUD-ul,
+camera, `ImpactFeel`, `SpeedLines` și mesajele s-au desfăcut la pasul 3):
+- `ImpactSound` și tot sunetul ascultă din punctul omului 1;
+- `has_view` e un bool: hazardele care albesc ecranul nu știu CARE vedere
+  (vezi „un singur `Environment`” la pasul 3);
 - sloturile fixe: `_progress[0]` (`player_progress_fraction`, citit de
   `DuskCycle`), `GameState.champ_points[0]`;
 - recordurile de tur și de cursă le scrie doar `player`;
@@ -212,6 +211,78 @@ Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
   Pe Windows Godot 4.7 o raportează; de încercat la primul test cu doi oameni.
 
 ### Pasul 3: ecranul împărțit
+
+**Starea (18 dec 2026): pasul 3 e scris**, pe ramura `feat/split-screen`
+(stivuită peste pasul 2). Se joacă în doi pe o tastatură, de probă, fără meniu:
+
+```
+Godot_v4.7-stable_win64_console.exe --path <repo> -- --splitscreen
+```
+
+apoi QUICK RACE. P1 (sus): WASD, Shift stâng DRIFT, Space TURBO, R RESET.
+P2 (jos): săgeți, Shift drept DRIFT, Ctrl drept TURBO, Backspace RESET. Omul 2
+primește mașina și șoferul de după cele alese în garaj. `--splitscreen=pads`
+pune oamenii pe manetele 0 și 1. Comutatorul e `GameState.debug_split`; dispare
+când există ecranul de intrare (pasul 5).
+
+Ce s-a construit (detaliile de cod sunt în CLAUDE.md, „Ecranul împărțit”):
+`SplitScreen` (două `SubViewport`-uri pe lumea ferestrei, `TextureRect`, nu
+container), camera omului 1 rămasă în fereastră și copiată sus, `RaceView`
+pentru omul 2, HUD cu roluri (`FULL` / `GLOBAL` / `DRIVER`), feedback legat per
+vedere (`Race._wire_feedback`), contrasens / OFF ROAD / săgeata de poziție /
+timpi de tur per om, minimapa cu punctul galben al omului ei, zonele de cameră
+pe camera fiecăruia, hit-stop stins, ieșirea din împărțire la podium. Garda:
+`ProbeSplitScreen` (6 contracte, 8 sabotaje).
+
+**Costul, măsurat** (18 dec 2026, fereastră 1600×900, vsync oprit, 4 s pe grilă
++ 4 s de mers, A/B alternat; mașina era încărcată și de o verificare completă,
+deci cifrele absolute sunt pesimiste — se citește RAPORTUL):
+
+| Pista | un om | doi oameni | desene | triunghiuri |
+|---|---|---|---|---|
+| Okinawa | 71–75 fps | 47–57 fps | 700 → 1.250 | 1,2M → 2,4M |
+| Kyoto | 64–67 fps | 50–53 fps | 800 → 1.430 | 0,75M → 1,5M |
+| Jodhpur | 41–43 fps | 30–35 fps | 1.150 → 2.400 | 1,6M → 3,35M |
+
+Cu mașina liberă, o singură rulare: Kyoto în doi, la 1920×1080, 66–69 fps.
+
+Adică **cam 30–50% în plus pe cadru**, nu dublu: pixelii sunt aceiași (două
+jumătăți), se dublează geometria și desenele. Pârghiile, neatinse încă, în
+ordine: umbra per vedere (distanță, o cascadă), `scaling_3d_scale` pe cele două
+vederi, pragul de LOD (`mesh_lod_threshold`). De remăsurat pe mașina liberă
+înainte de a alege una.
+
+Ce NU e făcut în pasul 3 și trebuie știut:
+- **Un singur `Environment` pentru amândouă vederile.** Ceața și albirea
+  hazardelor (`fog_corridor_hazard`, `haboob_hazard`, `cloud_rise_hazard`) se
+  aplică amândurora când ORICARE om e înăuntru; lumina de peșteră a
+  `CameraZone` se stinge doar când sunt AMÂNDOI înăuntru (ceața de peșteră peste
+  omul rămas afară i-ar lua drumul). Rezolvarea curată: `Environment` propriu
+  pe camera fiecărei vederi (`Camera3D.environment`) și hazarde care scriu în
+  cel al omului lor — atinge fiecare hazard care ține `_env` / `_base`.
+- Ploaia de pe ecran și ștergătoarele (`rain_screen`, `wipers`) sunt pe toată
+  fereastra, după omul 1.
+- Farul real (`car_lights`, `GameState.real_headlight`) se aprinde la ambii
+  oameni: două lumini pe pistele de noapte.
+- Recordurile de tur și de cursă le scrie în continuare omul 1 și într-o cursă
+  în doi (decizie de luat la pasul 5).
+- Cu `has_view` la amândoi, sunetele „ale tale” (vânt, rulare, motor la
+  volumul jucătorului) se aud pentru ambele mașini, iar restul lumii din
+  punctul omului 1. E punctul de plecare pentru pasul 4, nu o decizie.
+- Nimic din vedere nu e etichetat P1 / P2 (se știe după jumătate).
+- Reglajele de calitate (MSAA, scara 3D, pragul de LOD) se copiază de pe
+  fereastră la pornirea cursei: schimbate din SETTINGS în timpul unei curse în
+  doi, ajung la cele două vederi abia la cursa următoare.
+- `FOV_SCALE` și `HUD_SCALE` (0,72 amândouă) sunt alese pe capturi, nu la
+  volan: verdictul e al dezvoltatorului.
+- Neverificat cu un om adevărat la tastatură: totul e pe evenimente sintetice
+  și pe capturi din fereastră (Dunele, Monument Valley, Okinawa).
+
+Văzut în treacăt, NU din split (la fel cu un singur om): în numărătoarea
+inversă, mașinile ținute pe loc (`freeze`) adună viteză în `linear_velocity`
+(15–40 km/h pe vitezometru înainte de GO). De lămurit separat.
+
+Planul inițial al pasului:
 
 - Două `SubViewport`-uri (în `SubViewportContainer`-uri), **sus/jos** ca implicit
   (pentru curse e mai bun decât stânga/dreapta; confirmă cu dezvoltatorul). Al doilea

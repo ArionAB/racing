@@ -102,11 +102,19 @@ func view_aspect() -> float:
 	return size.x / maxf(size.y, 1.0)
 
 
+## Vederile de dupa prima asculta si ele lumea (sunetul 3D), fiecare din camera
+## ei. Prima nu: de la ea asculta deja fereastra, prin camera omului 1.
+func listen(on: bool) -> void:
+	for i in range(1, viewports.size()):
+		viewports[i].audio_listener_enable_3d = on
+
+
 ## Sfarsitul cursei: podiumul si rezultatele sunt pe tot ecranul.
 func end() -> void:
 	if _ended:
 		return
 	_ended = true
+	listen(false)
 	get_viewport().disable_3d = _was_3d_disabled
 	visible = false
 	for view in viewports:

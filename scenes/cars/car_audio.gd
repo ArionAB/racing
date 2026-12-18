@@ -387,7 +387,9 @@ func _play_pop(gain: float) -> void:
 func _near_camera(range_m: float) -> bool:
 	var vp := get_viewport()
 	var cam := vp.get_camera_3d() if vp != null else null
-	return cam != null and cam.global_position.distance_to(car.global_position) <= range_m
+	if cam != null and cam.global_position.distance_to(car.global_position) <= range_m:
+		return true
+	return AudioManager.extra_ear_in_range(car.global_position, range_m)
 
 
 # ---------------------------------------------------------------- derapaj

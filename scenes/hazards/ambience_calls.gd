@@ -57,6 +57,13 @@ func _ready() -> void:
 		_next[i] = _t + rng.randf_range(0.5, 3.0)
 
 
+## Ecranul impartit: si urechea omului 2 conteaza. Autoload-ul se cauta in
+## arbore, nu pe nume (scena de pista se incarca si din unelte `--script`).
+func _extra_ear_near(pos: Vector3, range_m: float) -> bool:
+	var manager := get_node_or_null(^"/root/AudioManager")
+	return manager != null and bool(manager.call(&"extra_ear_in_range", pos, range_m))
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_check_left -= delta
@@ -72,7 +79,7 @@ func _process(delta: float) -> void:
 	var p := e.global_position
 	for i in spot_pos.size():
 		var r := spot_radius[i] if i < spot_radius.size() else 60.0
-		if p.distance_to(spot_pos[i]) > r:
+		if p.distance_to(spot_pos[i]) > r and not _extra_ear_near(spot_pos[i], r):
 			# In afara razei: primul strigat dupa intrare vine dupa o scurta pauza, nu pe loc.
 			_next[i] = maxf(_next[i], _t + rng.randf_range(0.8, 2.5))
 			continue

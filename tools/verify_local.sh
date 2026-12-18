@@ -293,6 +293,10 @@ run_step "Oameni in cursa: sursa pe dispozitiv, doi oameni, sosirea tuturor" hum
 # si HUD-ul fiecarui om, podiumul pe tot ecranul; cu un om, niciun ecran impartit.
 run_step "Ecran impartit: doua vederi, camera si HUD per om, podium intreg" split_screen.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeSplitScreen.tscn
+# Sunetul in doi (split-screen, pasul 4): a doua vedere asculta lumea, iar ce
+# taie jocul dupa distanta tine cont de amandoua urechile.
+run_step "Ecran impartit: a doua ureche (ascultare, raze, podium)" split_sound.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeSplitSound.tscn
 run_step "Turul ghidat: indicii la gest, SKIP, salvare, SETTINGS, layout" tutorial.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTutorial.tscn
 # Fara QUIT pe mobil (#692): Apple respinge aplicatiile cu buton de iesire.

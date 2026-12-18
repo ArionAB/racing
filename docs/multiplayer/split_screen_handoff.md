@@ -303,6 +303,48 @@ Planul inițial al pasului:
 
 ### Pasul 4: sunetul
 
+**Starea (18 dec 2026): baza e scrisă**, pe ramura `feat/split-sound` (stivuită
+peste pasul 3). Mixul rămâne de ales de dezvoltator, după ureche.
+
+Întâi măsurătoarea cerută mai jos, pe Godot 4.7 (un `AudioStreamPlayer3D`, două
+camere pe aceeași lume, vârful citit cu `AudioEffectCapture`):
+
+| Așezare | stânga | dreapta |
+|---|---|---|
+| sursa lângă camera ferestrei; ascultă doar fereastra | 0,33 | 0,60 |
+| la fel, cu fereastra `disable_3d = true` | 0,35 | 0,63 |
+| sursa lângă camera din `SubViewport`, care NU ascultă | 0,00 | 0,00 |
+| la fel, cu `audio_listener_enable_3d = true` pe `SubViewport` | 0,36 | 0,65 |
+| sursa în stânga camerei A și în dreapta camerei B; ascultă doar A | 0,64 | 0,33 |
+| la fel; ascultă doar B | 0,32 | 0,62 |
+| la fel; ascultă amândouă | 0,61 | 0,61 |
+
+Concluzii: (1) implicit ascultă **doar fereastra** — de aceea, până aici, tot
+sunetul era din punctul omului 1; `disable_3d` nu-i ia urechea. (2) O vedere
+poate asculta și ea, cu panoramarea ei. (3) Cu două ascultătoare, pe fiecare
+canal rămâne **cel mai tare dintre ele, nu suma**: un sunet nu se dublează
+când e aproape de amândoi, iar stânga/dreapta se pierde când cei doi îl aud
+din părți opuse.
+
+Ce s-a construit: jumătatea de jos ascultă (`SplitScreen.listen`), iar ce taie
+jocul după distanță înainte să cânte ține cont de amândoi
+(`AudioManager.extra_ears`: `in_range`, `CarAudio._near_camera`,
+`AmbienceBed`, `AmbienceCalls`). Garda: `ProbeSplitSound`.
+
+Ce rămâne, pentru urechea dezvoltatorului:
+- Cu `has_view` la amândoi, straturile „ale tale” (vânt, șuierat, vocea de
+  turbo — playere 2D, nepoziționale) cântă pentru ambele mașini la volumul
+  jucătorului: două vânturi și două turbouri una peste alta. De ascultat dacă
+  trebuie coborâte în doi.
+- Motorul fiecăruia e 3D, pe mașină, la nivelul „player” (fără
+  `ai_engine_offset_db`); fiecare îl aude de la camera lui.
+- `ImpactSound` joacă lovitura „a ta” pentru oricare om.
+- `train_cue` (șuieratul trenului) și `rain_screen` urmăresc tot camera
+  ferestrei (omul 1).
+- Muzica și numărătoarea inversă sunt comune, neschimbate.
+
+Planul inițial al pasului:
+
 - Cu două camere în aceeași lume, verifică întâi cum mixează Godot 4.7 sunetul 3D cu
   mai multe ascultătoare (`AudioListener3D` per viewport). Nu presupune.
 - Varianta simplă, folosită de multe jocuri de curse: motorul fiecărui om centrat și

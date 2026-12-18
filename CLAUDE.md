@@ -303,7 +303,19 @@ pur plus haosul fizic, nu proiectilele.
     albirea hazardelor (culoarul de ceață, haboobul, norii) se aplică
     amândurora când oricare om e înăuntru; lumina de peșteră se stinge doar
     când sunt amândoi înăuntru; ploaia de pe ecran și ștergătoarele sunt ale
-    omului 1. Sunetul e încă din punctul omului 1 (pasul 4).
+    omului 1.
+  - **Sunetul are două urechi** (pasul 4, baza): jumătatea de jos ascultă
+    lumea din camera omului 2 (`SplitScreen.listen`,
+    `Viewport.audio_listener_enable_3d`); pentru omul 1 ascultă fereastra, ca
+    întotdeauna. Godot amestecă singur: pe fiecare canal rămâne **cel mai tare
+    dintre ascultători, nu suma** (măsurat pe 4.7). Ce taie JOCUL după distanță
+    înainte să cânte (claxoane, lovituri, decor lovit, pocnetele motoarelor AI,
+    paturile și strigătele de ambianță) îl socotește și pe omul 2 prin
+    `AudioManager.extra_ears`. **Cod nou care întreabă „e aproape de ureche?”
+    folosește `AudioManager.in_range`, nu distanța până la camera ferestrei.**
+    Nivelurile (cât de tare e mașina fiecăruia, muzica) sunt neatinse: le
+    decide dezvoltatorul, după ureche. Garda: `ProbeSplitSound` (4 contracte,
+    4 sabotaje).
   - **Costul**: scena se desenează de două ori (desene și triunghiuri ×1,8–2).
     Cifrele pe pistele grele sunt în handoff; nicio promisiune de 60 fps în doi
     fără măsurătoare pe mașina țintă.

@@ -368,6 +368,7 @@ func _wire_feedback(car: Car, cam: ChaseCamera, h: RaceHUD) -> void:
 ## al doilea primeste una noua jos. HUD-ul `hud` ramane pe toata fereastra, cu
 ## ce e al cursei, si trimite ce e de sofer la HUD-ul primului om.
 func _setup_split() -> void:
+	AudioManager.extra_ears.clear()
 	split = SplitScreen.new()
 	split.name = "SplitScreen"
 	add_child(split)
@@ -391,6 +392,12 @@ func _setup_split() -> void:
 	hud.show_countdown("READY?")
 	for i in range(1, driver_huds.size()):
 		_add_view(humans[i], i, driver_huds[i])
+
+
+## Cursa parasita la mijloc (MENU din pauza): urechile in plus pleaca odata cu ea.
+func _exit_tree() -> void:
+	if split != null:
+		AudioManager.extra_ears.clear()
 
 
 func _add_view(car: Car, index: int, driver: RaceHUD) -> void:
@@ -430,6 +437,10 @@ func _add_view(car: Car, index: int, driver: RaceHUD) -> void:
 		buzz.pad = pilot.pad
 	_wire_feedback(car, cam, driver)
 	_views[car] = view
+	# Urechea omului: vederea lui asculta lumea, iar ce taie jocul dupa
+	# distanta (claxoane, pocnete, paturi de ambianta) il socoteste si pe el.
+	split.listen(true)
+	AudioManager.extra_ears.append(cam.lens())
 
 
 ## HUD-ul de sofer al unui om: `hud` pentru jucator (care, pe ecranul impartit,
@@ -1312,6 +1323,7 @@ func _stage_podium(order: Array) -> void:
 		# Rezultatele sunt ale cursei, nu ale unui om: se iese din impartire.
 		if split != null:
 			split.end()
+			AudioManager.extra_ears.clear()
 		podium.camera.make_current()
 		get_viewport().size_changed.connect(_frame_podium)
 	var visuals: Array[Node3D] = []

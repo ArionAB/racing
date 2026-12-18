@@ -5121,7 +5121,7 @@ script = ExtResource("pv_timed_gate")
 branch_index = 1
 mouth_dist_m = 38.0
 default_open = true
-post_margin_m = 0.05
+post_margin_m = 0.8
 lamp_mast_m = 1.5
 
 [node name="PlacaUsaTrantita" type="Node3D" parent="."]

@@ -394,7 +394,12 @@ const BASELINE := {
 	# obstacol). Restul sunt hazardele vechi, neatinse; statiile sondei cad altfel pe un tur mai lung. Prima varianta a
 	# lui F (serpentina plata, nepublicata in main) ajunsese la 68, din care +17 `TerrainBody` pe
 	# scurtatura, fiindca ridicase aterizarea sariturii la +13,4; aici capatul lui F e iar la +9,4.
-	"Angkor (Track24)": 47,
+	# Podul coborat (Piste vii, dec 2026): 47 -> 98. Toate cele +51 sunt `BaraBariera`, bariera
+	# `TimedGate` de la gura galeriei Ta Prohm, INCHISA implicit (o deschide placa de pe bucla,
+	# 6 s): pe testul INAINTE, la h 0,4/1,0/1,6, din toate statiile de pe primii metri ai benzii.
+	# E zidul cerut, exceptie NUMITA ca turnurile Bayonului; restul celor 47 neatinse, masurat.
+	# Stalpii barierei stau in afara benzii si nu apar. Daca bariera pleaca, baza revine la 47.
+	"Angkor (Track24)": 98,
 	# San Francisco (Track25), armata la pasul 2 (brief san_francisco.md §7, 11 nov 2026): traseul
 	# gol, plus geometria gri a serpentinelor (straturile retrase 2 m, fatadele la 1 m, acostamentul
 	# la cota drumului — `SerpentineGri`). 0 raportari, masurate de 2 ori. Baza = 0, fara marja: orice

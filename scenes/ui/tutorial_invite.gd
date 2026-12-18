@@ -73,6 +73,14 @@ func _ready() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# Modala si pentru sageti / maneta: alegerea porneste pe PLAY si nu coboara
+	# pe butoanele meniului de dedesubt.
+	PadFocus.open_modal(self)
+	PadFocus.mark_default(_play)
+
+
+func _exit_tree() -> void:
+	PadFocus.close_modal(self)
 
 
 func play_button() -> Button:

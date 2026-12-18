@@ -115,6 +115,9 @@ func _ready() -> void:
 ## Deschide foaia cu soferul `index` pe soclu (cel din vitrina garajului).
 func open(index: int) -> void:
 	show()
+	# Foaia e modala si pentru sageti: garajul de sub ea iese din navigare, iar
+	# foaia (copilul lui) ramane in ea.
+	PadFocus.open_modal(self)
 	_show(index)
 	_thumbs.render_missing()
 	_scroll_to(_shown)
@@ -130,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _close() -> void:
 	hide()
+	PadFocus.close_modal(self)
 	closed.emit()
 
 
@@ -238,6 +242,7 @@ func _build_grid() -> Control:
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
 
 	# Loc in jurul grilei pentru bifa, care sta calare pe coltul cartonasului:
 	# ScrollContainer taie tot ce iese din el.
@@ -262,7 +267,16 @@ func _build_grid() -> Control:
 		var card := Button.new()
 		card.custom_minimum_size = Vector2(CARD_MIN_W, CARD_H)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.pressed.connect(func() -> void: _show(index))
+		# Ca in garaj: cu sagetile / maneta, cartonasul ales urca pe soclu, iar
+		# A / Enter pe el il alege (SELECT DRIVER).
+		card.pressed.connect(func() -> void:
+			if PadFocus.pad_mode and index == _shown and card.has_focus():
+				_on_select_pressed()
+			else:
+				_show(index))
+		card.focus_entered.connect(func() -> void:
+			if index != _shown:
+				_show(index))
 		_grid.add_child(card)
 		_cards.append(card)
 
@@ -384,6 +398,11 @@ func _show(index: int) -> void:
 	_name.text = tr(data.display_name).to_upper()
 	_fit_name()
 	_refresh_cards()
+	for i in _cards.size():
+		if i == _shown:
+			PadFocus.mark_default(_cards[i])
+		else:
+			PadFocus.unmark_default(_cards[i])
 
 
 func _on_select_pressed() -> void:

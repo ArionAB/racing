@@ -50,6 +50,8 @@ func _build() -> void:
 	var scroll := TouchScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(440,
 		minf(520.0, get_viewport_rect().size.y * 0.58))
+	# Cu sagetile / maneta, lista se deruleaza dupa randul ales.
+	scroll.follow_focus = true
 	root.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -180,6 +182,9 @@ func _build() -> void:
 	back.add_theme_font_size_override("font_size", 24)
 	back.pressed.connect(func() -> void: back_pressed.emit())
 	root.add_child(back)
+	# Alegerea (sageti / maneta) porneste de pe primul rand al listei.
+	var first := _first_focusable(box)
+	PadFocus.mark_default(first if first != null else back)
 
 	# Centrarea DUPA continut: MINSIZE ia marimea de acum. Facuta la inceput,
 	# la _rebuild panoul era gol in acel moment si ramanea 0x0 in centrul
@@ -188,6 +193,25 @@ func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
+
+static func _first_focusable(node: Node) -> Control:
+	for child in node.get_children():
+		var c := child as Control
+		if c != null and c.visible and c.focus_mode == Control.FOCUS_ALL \
+				and (c is BaseButton or c is Range):
+			return c
+		var deep := _first_focusable(child)
+		if deep != null:
+			return deep
+	return null
+
+
+## Esc / B: inapoi (in meniu sau in lista din pauza).
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		back_pressed.emit()
+
 
 ## COMUTATOARELE DE TEST pe device (vezi GameState.apply_debug_gfx): vizibile
 ## doar cu contorul de performanta pornit, aplicate pe loc, nesalvate. Din pauza

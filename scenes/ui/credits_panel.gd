@@ -106,6 +106,18 @@ func close() -> void:
 	queue_free()
 
 
+## Viteza derularii cu sagetile / crucea / stick-ul, in pixeli pe secunda.
+const PAD_SCROLL_SPEED := 900.0
+
+## Creditele n-au nimic de ales: sus / jos deruleaza textul.
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or _scroll == null:
+		return
+	var dir := Input.get_axis("ui_up", "ui_down")
+	if dir != 0.0:
+		_scroll.scroll_vertical += int(round(dir * PAD_SCROLL_SPEED * delta))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		# Inaintea HUD-ului (care ar redeschide pauza peste noi): panoul e mai

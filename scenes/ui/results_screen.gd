@@ -472,11 +472,19 @@ func _arm_buttons() -> void:
 		_arm.kill()
 	_primary.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Surde si pentru tastatura / maneta: A si SPACE sunt TURBO, tinut pana la
+	# linia de sosire. Cat nu pot fi alese, Enter / A nu au ce apasa.
+	_primary.focus_mode = Control.FOCUS_NONE
+	_menu.focus_mode = Control.FOCUS_NONE
+	PadFocus.unmark_default(_primary)
 	_arm = create_tween()
 	_arm.tween_interval(ARM_DELAY_S)
 	_arm.tween_callback(func() -> void:
 		_primary.mouse_filter = Control.MOUSE_FILTER_STOP
-		_menu.mouse_filter = Control.MOUSE_FILTER_STOP)
+		_menu.mouse_filter = Control.MOUSE_FILTER_STOP
+		_primary.focus_mode = Control.FOCUS_ALL
+		_menu.focus_mode = Control.FOCUS_ALL
+		PadFocus.mark_default(_primary))
 
 
 ## True cat butoanele inca nu asculta (vezi ARM_DELAY_S).

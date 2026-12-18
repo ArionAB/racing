@@ -188,11 +188,45 @@ pur plus haosul fizic, nu proiectilele.
     HUD; un ecran care vrea manetă trebuie să dea el `grab_focus()`.
   - Vibrația mergea deja: `HapticsFeed` trimite pulsurile și la manetele
     conectate.
-  - **Lipsesc încă**: meniurile cu maneta (focus pe fiecare ecran) și indiciile
-    turului ghidat, care numesc taste.
   - Garda: `ProbeGamepad`, pe evenimente sintetice (5 contracte, 9 sabotaje);
     contractul E ține regula veche înghețată — fără manetă, tastele și touch-ul
     dau bit cu bit ce dădeau înainte.
+- **Meniurile cu maneta sau cu tastatura** ✔ (dec 2026, a doua jumătate a
+  pasului 1). Cruce / stick / săgeți mută alegerea, A / Enter apasă, B / Esc
+  închide. Totul trece prin autoload-ul `PadFocus`
+  (`scripts/autoload/pad_focus.gd`):
+  - **`pad_mode`** ține minte felul ultimului input. După o atingere sau un clic
+    e fals și jocul arată exact ca înainte: niciun buton ales, niciun chenar.
+    După o săgeată / cruce / A e adevărat.
+  - **Butonul implicit**: fiecare ecran își marchează unul
+    (`PadFocus.mark_default`); cât `pad_mode` e adevărat și nimic nu e ales,
+    `PadFocus` îl alege pe cel al ecranului de deasupra. Prima apăsare doar
+    alege, nu apasă și nu sare peste el. Un ecran nou nu dă `grab_focus()`
+    singur — doar își marchează butonul.
+  - **Chenarul alegerii e UNUL, desenat de `PadFocus`** peste orice ecran (alb
+    cu margine închisă, ca să se vadă și pe hârtia meniului, și pe panourile
+    închise). Stilurile de focus ale butoanelor rămân cum erau (multe sunt
+    `StyleBoxEmpty`); nu se pune chenar per buton.
+  - **Foile modale** (invitația la tur, CHOOSE DRIVER, foaia pistei din
+    carieră) cheamă `PadFocus.open_modal` / `close_modal`: ecranul de dedesubt
+    iese din navigare (`focus_behavior_recursive`), altfel crucea coboară pe
+    butoanele lui.
+  - **Un buton care se poate apăsa trebuie să se poată și alege.** Garda pică
+    pe orice `BaseButton` / `Range` vizibil cu `FOCUS_NONE` (în afară de
+    înapoi / închide, care au B). Excepțiile deliberate: butoanele de peste
+    cursă și SKIP / CONTINUE din turul ghidat (A e TURBO), iar butoanele de pe
+    ecranul de rezultate, surde 0,8 s și pentru A.
+  - Garajul și CHOOSE DRIVER se **răsfoiesc**: cartonașul ales urcă singur în
+    vitrină, iar A pe el îl selectează. B în SETTINGS deschis din pauză duce
+    înapoi la lista de pauză, nu închide pauza.
+  - **Indiciile turului ghidat numesc butoanele manetei** după ce ai atins-o,
+    pe numele familiei ei (Xbox / PlayStation / Nintendo, din numele raportat
+    de manetă; `TutorialOverlay.pad_name`).
+  - Nu se poate încă: licențele din CREDITS se deschid doar cu degetul / mouse-ul
+    (lista se derulează cu stick-ul); SKIP din tur nu are buton pe manetă
+    (ieșirea e pauză → MENU).
+  - Garda: `ProbeGamepadMenus` — parcurge meniul real numai cu evenimente de
+    manetă (9 contracte, 7 sabotaje).
 - **Tur ghidat la prima pornire** ✔ (nov 2026, #678): invitație în meniu (o
   dată pe sesiune, cât `GameState.tutorial_done` e fals), apoi Monument Valley
   fără adversari, câte un indiciu: viraj → gaz → drift → turbo. Fiecare trece

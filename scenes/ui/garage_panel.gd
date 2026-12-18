@@ -524,6 +524,10 @@ func _open_picker() -> void:
 		_picker = DriverPicker.new()
 		add_child(_picker)
 		_picker.driver_chosen.connect(_on_driver_chosen)
+		# Inchisa, alegerea se intoarce pe numele soferului, de unde a plecat.
+		_picker.closed.connect(func() -> void:
+			if PadFocus.pad_mode:
+				_driver_name.grab_focus())
 	move_child(_picker, -1)
 	_picker.open(_shown_driver)
 
@@ -573,6 +577,8 @@ func _build_card_strip() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Cu sagetile / maneta, banda se deruleaza dupa cartonasul ales.
+	scroll.follow_focus = true
 	strip.add_child(scroll)
 
 	# Loc deasupra cartonaselor pentru bifa si lacat, care stau calare pe
@@ -596,7 +602,17 @@ func _build_card_strip() -> void:
 		var data := GameState.CAR_DATA[i] as CarData
 		var card := Button.new()
 		card.custom_minimum_size = CARD_SIZE
-		card.pressed.connect(func() -> void: _show(index))
+		# Cu sagetile / maneta rasfoiesti: cartonasul ALES urca in vitrina, fara
+		# o apasare in plus (cu degetul, atingerea il alege si il apasa odata).
+		# De aceea A / Enter pe el nu mai are ce arata: selecteaza masina.
+		card.pressed.connect(func() -> void:
+			if PadFocus.pad_mode and index == _shown and card.has_focus():
+				_on_select_pressed()
+			else:
+				_show(index))
+		card.focus_entered.connect(func() -> void:
+			if index != _shown:
+				_show(index))
 		card.set_meta(UiSounds.META, &"ui_select")
 		row.add_child(card)
 		_cards.append(card)
@@ -680,6 +696,12 @@ func _show(index: int) -> void:
 
 	_refresh_select()
 	_refresh_cards()
+	# De aici porneste alegerea cu sagetile / maneta (PadFocus).
+	for i in _cards.size():
+		if i == _shown:
+			PadFocus.mark_default(_cards[i])
+		else:
+			PadFocus.unmark_default(_cards[i])
 
 
 ## Doua stari DIFERITE pe aceeasi banda, si de-aia nu pot arata la fel:
@@ -793,10 +815,21 @@ func _on_select_pressed() -> void:
 func reopen() -> void:
 	if _picker != null:
 		_picker.hide()
+	# Foaia inchisa pe la spate (meniul a ascuns garajul cu ea deschisa) nu
+	# apuca sa repuna garajul in navigare.
+	PadFocus.trap(self, false)
 	_shown_driver = GameState.selected_driver
 	_title.text = _title_text()
 	_show(GameState.selected_car)
 	_thumbs.render_missing()
+
+
+## Esc / B: inapoi in meniu. Foaia CHOOSE DRIVER, daca e deschisa, il prinde
+## inaintea garajului si se inchide doar ea.
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		back_pressed.emit()
 
 
 # ------------------------------------------- comutatorul ascuns de dezvoltator

@@ -39,6 +39,13 @@ extends Node
 ##      `close_for`), Angkor „podul coborat" (placa pe bucla inainte de furca,
 ##      `open_for`); amandoua pe banda 1, singura citita de AI.
 ##                                          sabotaj `fir`: metoda placii gresita
+##   G. DECIZIA NU SE RASUCESTE LANGA FURCA: cu o masina pe bucla in zona de
+##      decizie (inainte de furca, sau abia trecuta de ea), `shortcut_open()`
+##      nu-si schimba valoarea nici la inchidere, nici la deschidere, nici la
+##      capatul ferestrei podului; zona goala = schimbarea vine pe loc. Masurat
+##      pe pista reala inainte de regula: 6 ejectari la gura pe Kyoto si 17
+##      blocaje langa furca pe Angkor, 0 si 2 fara bariera.
+##                                          sabotaj `zona`: ignora zona
 
 const KYOTO := "res://scenes/tracks/Track18.tscn"
 const ANGKOR := "res://scenes/tracks/Track24.tscn"
@@ -53,7 +60,7 @@ const PATIENCE: float = 3.0
 const MOUTH_M: float = 19.5
 const SABOTAGES: Dictionary = {
 	"surd": "A", "orb": "B", "tarziu": "C", "inert": "D",
-	"fara_cooldown": "E", "fir": "F",
+	"fara_cooldown": "E", "fir": "F", "zona": "G",
 }
 
 var _sabotage: String = ""
@@ -112,7 +119,7 @@ func _ready() -> void:
 		get_tree().quit(0 if caught else 1)
 		return
 	await _run("")
-	for c: String in ["A", "B", "C", "D", "E", "F"]:
+	for c: String in ["A", "B", "C", "D", "E", "F", "G"]:
 		if int(_fails.get(c, 0)) > 0:
 			problems.append("contractul %s pica pe rularea curata" % c)
 	print("")
@@ -128,7 +135,7 @@ func _ready() -> void:
 	print("")
 	print("%d verificari pe rularea curata" % _checks)
 	if problems.is_empty() and _checks >= 30:
-		print("VERDICT: OK — placa, bariera, gura libera, ordinea, inert, cooldown, fir; 6/6 sabotaje prinse")
+		print("VERDICT: OK — placa, bariera, gura libera, ordinea, inert, cooldown, fir, zona de decizie; %d/%d sabotaje prinse" % [SABOTAGES.size(), SABOTAGES.size()])
 		get_tree().quit(0)
 	else:
 		if _checks < 30:
@@ -155,6 +162,8 @@ func _run(sab: String) -> void:
 		await _check_inert()
 	if clean or SABOTAGES[sab] == "E":
 		await _check_cooldown()
+	if clean or SABOTAGES[sab] == "G":
+		await _check_zone()
 	for n in _made:
 		if is_instance_valid(n):
 			n.remove_from_group(Track.BRANCH_GATE_GROUP)
@@ -183,7 +192,7 @@ func _gate(default_open: bool) -> TimedGate:
 	g.open_warn_s = OPEN_WARN
 	g.move_s = MOVE
 	g.close_patience_s = PATIENCE
-	if _sabotage in ["orb", "tarziu", "inert"]:
+	if _sabotage in ["orb", "tarziu", "inert", "zona"]:
 		g.debug_sabotage = StringName(_sabotage)
 	_track.add_child(g)
 	_made.append(g)
@@ -488,3 +497,79 @@ func _check_cooldown() -> void:
 	await _frames(3)
 	_park()
 	_ok("E", p.presses == 2, "dupa cooldown (2 s): a doua apasare (%d)" % p.presses)
+
+
+# ------------------------------------------------------------- G. zona de decizie
+
+## Masina pe bucla la `m` metri de furca (negativ = inainte), cu ruta 0.
+func _put_main(m: float) -> void:
+	var main := _track.route_at(0)
+	var fork := _track.closest_index_global(_track.route_at(1).baked[0], 0)
+	var i := (fork + int(round(m / _track.curve.bake_interval)) + main.baked.size()) % main.baked.size()
+	_put(Transform3D(Basis.IDENTITY, main.baked[i]), 0, i)
+
+
+## Cate cadre din `seconds` a stat `shortcut_open()` diferit de `start`.
+func _flips(g: TimedGate, start: bool, seconds: float) -> int:
+	var n := 0
+	for _k in int(seconds / DT):
+		await get_tree().physics_frame
+		if g.shortcut_open() != start:
+			n += 1
+	return n
+
+
+func _check_zone() -> void:
+	print("G. decizia nu se rasuceste langa furca")
+	var zone := 60.0
+	# 1. Usa trantita, masina la 30 m inainte de furca: inchiderea asteapta.
+	var g := _gate(true)
+	g.close_patience_s = 10.0
+	await _placed([g])
+	await _frames(2)
+	_put_main(-30.0)
+	g.close_for(HOLD)
+	var flips := await _flips(g, true, 1.0)
+	_ok("G", flips == 0 and not g.wall_on(),
+		"usa: masina pe bucla la 30 m de furca, 1 s — deschisa pentru decizie, fara zid (%d cadre rasucite)" % flips)
+	# 2. Masina abia trecuta de furca, pe bucla (bucla si banda inca lipite).
+	_put_main(8.0)
+	flips = await _flips(g, true, 0.5)
+	_ok("G", flips == 0, "usa: masina pe bucla la 8 m dupa furca — tot deschisa (%d)" % flips)
+	# 3. Zona goala: avertismentul porneste, apoi zidul.
+	_park()
+	await _frames(2)
+	_ok("G", not g.shortcut_open(), "usa: zona goala — inchisa pentru decizie in 2 cadre")
+	var wall := false
+	for _k in int((WARN + MOVE + 0.4) / DT):
+		await get_tree().physics_frame
+		wall = wall or g.wall_on()
+	_ok("G", wall, "usa: dupa avertisment + coborare, zid")
+	# 4. Masina in afara zonei (la 100 m): inchiderea nu asteapta.
+	var g2 := _gate(true)
+	await _placed([g2])
+	await _frames(2)
+	_put_main(-(zone + 40.0))
+	g2.close_for(HOLD)
+	_ok("G", not g2.shortcut_open(), "usa: masina la %.0f m de furca, in afara zonei — inchisa pe loc" % (zone + 40.0))
+	_park()
+	# 5. Podul, masina in zona: bara urca (fara zid), dar decizia ramane „inchis".
+	var pod := _gate(false)
+	await _placed([pod])
+	await _frames(2)
+	_put_main(-30.0)
+	pod.open_for(HOLD)
+	await _sim(OPEN_WARN + MOVE + 0.3)
+	_ok("G", not pod.shortcut_open() and not pod.wall_on(),
+		"podul: bara sus, dar cu masina la 30 m de furca ramane inchis pentru decizie")
+	_park()
+	await _frames(2)
+	_ok("G", pod.shortcut_open(), "podul: zona goala — deschis in 2 cadre")
+	# 6. Capatul ferestrei podului cu masina in zona: ramane deschis.
+	_put_main(-20.0)
+	flips = await _flips(pod, true, HOLD + 0.8)
+	_ok("G", flips == 0 and not pod.wall_on(),
+		"podul: fereastra expirata cu masina la 20 m de furca — tot deschis, fara zid (%d)" % flips)
+	_park()
+	await _frames(2)
+	_ok("G", not pod.shortcut_open(), "podul: zona goala — inchis pentru decizie in 2 cadre")

@@ -18,6 +18,8 @@ extends Node3D
 ## nu pariu: `_reads_hazard` lasa dinadins banda inchisa in afara zarului.
 ##
 ## [b]Ordinea, ca un AI hotarat sa nu intre in zid.[/b]
+##   0. ASTEPTARE (WAIT_CLOSE): cat zona de decizie e ocupata, nimic nu se
+##      schimba pentru AI (vezi mai jos, „Decizia nu se rasuceste").
 ##   1. AVERTISMENT (`warn_s`): lampa rosie clipeste, clopotul suna, si
 ##      `shortcut_open()` e DEJA fals — AI-ul care nu a ajuns pe banda o lasa.
 ##      Bariera e inca sus si fara coliziune: oricine e deja angajat trece.
@@ -30,6 +32,21 @@ extends Node3D
 ##      misca prin masini — e un perete static aprins intr-un loc dovedit gol.
 ## Deschiderea merge invers: coliziunea se stinge la PRIMUL cadru al urcarii,
 ## iar `shortcut_open()` devine adevarat abia cu bara sus de tot.
+##
+## [b]Decizia nu se rasuceste langa furca[/b] (`decide_zone_m`). Prima versiune
+## schimba `shortcut_open()` in clipa apasarii. Pe pista reala (ProbeRace, 16
+## seed-uri pe brat) asta a costat: pe Kyoto 6 ejectari in perete la 28-35
+## m/s chiar la gura (0 fara bariera), pe Angkor 17 blocaje langa furca (2 fara)
+## — AI-ul care se angajase pe banda o abandona la 40 m de furca si intra in
+## despartitor, iar cel care trecea pe bucla smucea spre banda cand se
+## deschidea. AIController reciteste `branch_is_open` in fiecare cadru, deci
+## singurul loc sigur in care se poate rasuci decizia e INAINTE de raza in care
+## pilotul e deja tras spre banda (`Track.BRANCH_SNAP_RANGE` 45 m, momeala 70).
+## De aceea ambele schimbari ale lui `shortcut_open()` asteapta ca nicio masina
+## sa nu fie pe bucla intre `decide_zone_m` inainte de furca si `mouth_dist_m`
+## + 10 m dupa ea: inchiderea sta in WAIT_CLOSE (inca deschis pentru decizie),
+## deschiderea in WAIT_OPEN (bara sus, dar inca inchis pentru decizie). Cine e
+## deja in zona termina ce a hotarat — ca un om care a pus volanul.
 ##
 ## [b]`lane_passable()`[/b] (citit de `Track.branch_is_passable`, precedent:
 ## mareea din Ha Long): adevarat cat bara n-are coliziune. Jucatorul care se
@@ -61,6 +78,8 @@ enum State {
 	CLOSED,      ## jos, coliziune reala
 	WARN_OPEN,   ## jos, lampa clipeste inainte sa urce; tot cu coliziune
 	OPENING,     ## urca; coliziunea s-a stins deja
+	WAIT_CLOSE,  ## sus, inchidere ceruta, dar zona de decizie e ocupata: inca deschis
+	WAIT_OPEN,   ## sus, fara coliziune, dar zona de decizie e ocupata: inca inchis
 }
 
 ## Banda pe care o pazeste (in Track.routes). AI-ul citeste doar banda 1.
@@ -96,6 +115,11 @@ enum State {
 ## langa furca pe bucla o tine sus ~1 s; asta e pretul regulii.
 @export_range(0.0, 100.0, 1.0, "suffix:m") var approach_clear_m: float = 25.0
 
+## Zona de decizie (m, pe bucla, INAINTE de furca): cat e cineva aici (sau in
+## primii `mouth_dist_m` + 10 m de dupa furca), `shortcut_open()` nu-si schimba
+## valoarea. 60 = `Track.BRANCH_SNAP_RANGE` (45) + 15 m marja; vezi antetul.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var decide_zone_m: float = 60.0
+
 ## Cat cere o inchidere TEMPORARA (usa trantita) sa astepte gura libera
 ## inainte sa renunte (s). Fara el, un pluton lipit ar tine scurtatura
 ## „inchisa" pentru AI fara ca bara sa coboare vreodata.
@@ -111,7 +135,8 @@ enum State {
 ## SABOTAJ DE SONDA, nu de joc (`tools/probe_trigger_gate.gd`; memoria
 ## `garda-circulara-propria-functie`): „orb" coboara peste masini, „tarziu"
 ## tine `shortcut_open()` adevarat pana la zid, „inert" ignora contratimpul si
-## turul ghidat. Gol = jocul.
+## turul ghidat, „zona" rasuceste decizia peste masinile din zona de decizie.
+## Gol = jocul.
 @export var debug_sabotage: StringName = &""
 
 const POST_W: float = 0.5
@@ -277,8 +302,17 @@ func close_for(seconds: float = 8.0) -> void:
 		State.OPEN, State.OPENING:
 			_hold_req = seconds
 			_patience = close_patience_s
+			# OPENING are `shortcut_open()` deja fals: nimic de rasucit.
+			if _state == State.OPENING or _zone_is_clear():
+				_enter(State.WARN_CLOSE)
+			else:
+				_enter(State.WAIT_CLOSE)
+		State.WAIT_OPEN:
+			# Inca inchis pentru decizie: avertismentul poate porni pe loc.
+			_hold_req = seconds
+			_patience = close_patience_s
 			_enter(State.WARN_CLOSE)
-		State.WARN_CLOSE, State.CLOSING:
+		State.WAIT_CLOSE, State.WARN_CLOSE, State.CLOSING:
 			_hold_req = maxf(_hold_req, seconds)
 		State.CLOSED:
 			_hold = maxf(_hold, seconds)
@@ -296,19 +330,22 @@ func open_for(seconds: float = 6.0) -> void:
 		State.CLOSED:
 			_hold_req = seconds
 			_enter(State.WARN_OPEN)
-		State.WARN_OPEN, State.OPENING:
+		State.WARN_OPEN, State.OPENING, State.WAIT_OPEN:
 			_hold_req = maxf(_hold_req, seconds)
 		State.OPEN:
 			_hold = maxf(_hold, seconds)
+		State.WAIT_CLOSE:
+			# Decizia n-a fost rasucita inca: inchiderea se anuleaza pe loc.
+			_hold = seconds
+			_enter(State.OPEN)
 		State.WARN_CLOSE, State.CLOSING:
 			# Fara coliziune inca: ramane deschisa. Daca apucase sa coboare,
 			# urca intai — `shortcut_open()` minte daca bara e pe jumatate jos.
+			_hold_req = seconds
 			if _drop > 0.0:
-				_hold_req = seconds
 				_enter(State.OPENING)
 			else:
-				_hold = seconds
-				_enter(State.OPEN)
+				_arrive_open()
 
 
 # ------------------------------------------------------------- contractul
@@ -318,7 +355,7 @@ func open_for(seconds: float = 6.0) -> void:
 func shortcut_open() -> bool:
 	if debug_sabotage == &"tarziu":
 		return not _wall_on
-	return _state == State.OPEN
+	return _state == State.OPEN or _state == State.WAIT_CLOSE
 
 
 ## Citit de Track.branch_is_passable: se poate conduce pe banda cat bara n-are
@@ -376,7 +413,16 @@ func _physics_process(delta: float) -> void:
 				_hold -= delta
 				if _hold <= 0.0:
 					_patience = INF
-					_enter(State.WARN_CLOSE)
+					_enter(State.WARN_CLOSE if _zone_is_clear() else State.WAIT_CLOSE)
+		State.WAIT_CLOSE:
+			if _tick_patience(delta):
+				return
+			if _zone_is_clear():
+				_enter(State.WARN_CLOSE)
+		State.WAIT_OPEN:
+			if _zone_is_clear():
+				_hold = _hold_req if not default_open else 0.0
+				_enter(State.OPEN)
 		State.WARN_CLOSE:
 			if _tick_patience(delta):
 				return
@@ -411,9 +457,8 @@ func _physics_process(delta: float) -> void:
 			_drop -= delta / move_s
 			if _drop <= 0.0:
 				_drop = 0.0
-				_hold = _hold_req if not default_open else 0.0
 				opens += 1
-				_enter(State.OPEN)
+				_arrive_open()
 	_update_lamp()
 	_apply_visual()
 
@@ -426,8 +471,25 @@ func _tick_patience(delta: float) -> bool:
 	_patience -= delta
 	if _patience > 0.0:
 		return false
-	_enter(State.OPENING if _drop > 0.0 else State.OPEN)
+	if _state == State.WAIT_CLOSE:
+		# Decizia nu fusese rasucita: ramane pur si simplu deschisa.
+		_enter(State.OPEN)
+	elif _drop > 0.0:
+		_enter(State.OPENING)
+	else:
+		_arrive_open()
 	return true
+
+
+## Bara e sus de tot dupa o stare in care `shortcut_open()` era fals: devine
+## adevarat doar cu zona de decizie goala (altfel WAIT_OPEN). Fereastra
+## „podului" curge de aici, nu de la urcare.
+func _arrive_open() -> void:
+	if _zone_is_clear():
+		_hold = _hold_req if not default_open else 0.0
+		_enter(State.OPEN)
+	else:
+		_enter(State.WAIT_OPEN)
 
 
 func _enter(s: State) -> void:
@@ -452,13 +514,14 @@ func _set_wall(on: bool) -> void:
 func _update_lamp() -> void:
 	var blink_on := fmod(_t, 0.5) < 0.25
 	match _state:
-		State.OPEN:
+		State.OPEN, State.WAIT_CLOSE:
+			# WAIT_CLOSE: inca deschis pentru oricine hotaraste acum.
 			_lamp.set_lit(0)
 		State.WARN_CLOSE, State.CLOSING, State.WARN_OPEN:
 			_lamp.blink(1, blink_on)
 		State.CLOSED:
 			_lamp.set_lit(1)
-		State.OPENING:
+		State.OPENING, State.WAIT_OPEN:
 			_lamp.blink(0, blink_on)
 
 
@@ -501,4 +564,28 @@ func _mouth_is_clear() -> bool:
 			var f := track.frac_at(c.road_index, 0)
 			if fposmod(branch.entry_frac - f, 1.0) <= approach_frac:
 				return false
+	return true
+
+
+## Zona de decizie goala: nicio masina pe bucla intre `decide_zone_m` inainte
+## de furca si `mouth_dist_m` + 10 m dupa ea (acolo bucla si banda sunt inca
+## lipite, iar `resolve_route` comuta pe proximitate). Vezi antetul.
+func _zone_is_clear() -> bool:
+	if debug_sabotage == &"zona":
+		return true
+	var track := _find_track()
+	if track == null or not is_inside_tree():
+		return true
+	var branch := track.route_at(branch_index)
+	var main_len := maxf(track.route_at(0).length(), 1.0)
+	var ahead_frac := decide_zone_m / main_len
+	var behind_frac := (mouth_dist_m + 10.0) / main_len
+	for node in get_tree().get_nodes_in_group(&"cars"):
+		var c := node as Car
+		if c == null or c.route != 0:
+			continue
+		var f := track.frac_at(c.road_index, 0)
+		if fposmod(branch.entry_frac - f, 1.0) <= ahead_frac \
+				or fposmod(f - branch.entry_frac, 1.0) <= behind_frac:
+			return false
 	return true

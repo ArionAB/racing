@@ -130,6 +130,12 @@ func _check_menu(label: String, tags: PackedStringArray, want_quit: bool,
 	host.add_child(menu)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# Meniul se masoara fara invitatia la tur deasupra: cat e deschisa, ea il
+	# scoate din navigare (foaie modala, `PadFocus.open_modal`), deci lantul de
+	# focus al meniului nu exista. Apare o data pe sesiune, la primul meniu.
+	for child in menu.get_children():
+		if child is TutorialInvite:
+			child.free()
 
 	# 1. QUIT, cautat in tot arborele meniului, vizibil sau nu.
 	var all_buttons: Array[Button] = []

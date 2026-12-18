@@ -234,6 +234,12 @@ var _force_dusk: float = -1.0
 ## `--no-torii`: scoate `ToriiTunnel` (portile, peretii colizori, padurea) din scena
 ## INAINTE de prima fizica: A/B-ul costului tunelului de torii (banda E' goala).
 var _no_torii: bool = false
+## `--no-trigger-gate`: scoate barierele cu declansator (`TimedGate`) si placile
+## lor (`TriggerPlate`) din scena INAINTE de prima fizica — bratul A al A/B-ului
+## Piste vii (partea B), din acelasi binar. Fara el, `probe_gate_watch.gd`
+## numara inchiderile, apasarile si izbiturile in bara inchisa.
+var _no_trigger_gate: bool = false
+var _gate_watch: Node = null
 ## `--train-cam`: masoara cat se vede trenul Sagano (Kyoto G2) din camera jucatorului.
 var _train_cam: bool = false
 var _train_meter: Node = null
@@ -486,6 +492,8 @@ func _ready() -> void:
 			_no_turbo = true
 		elif arg == "--no-torii":
 			_no_torii = true
+		elif arg == "--no-trigger-gate":
+			_no_trigger_gate = true
 		elif arg == "--train-cam":
 			_train_cam = true
 		elif arg.begins_with("--ai-cars="):
@@ -697,6 +705,28 @@ func _setup_rim() -> void:
 	print("--no-rim: %d bolovani de pe buza scosi din scena" % found)
 
 
+## Barierele cu declansator: scoase cu `--no-trigger-gate` (iesite din grupul
+## portilor de banda inainte sa le citeasca AI-ul, apoi eliberate), altfel
+## observate de `probe_gate_watch.gd`. No-op pe pistele fara ele.
+func _setup_trigger_gates(track: Track) -> void:
+	var found: Array[Node] = []
+	for n in track.find_children("*", "", true, false):
+		if n is TimedGate or n is TriggerPlate:
+			found.append(n)
+	if found.is_empty():
+		return
+	if _no_trigger_gate:
+		for n in found:
+			n.remove_from_group(Track.BRANCH_GATE_GROUP)
+			n.get_parent().remove_child(n)
+			n.free()
+		print("--no-trigger-gate: %d noduri (bariere + placi) scoase din scena" % found.size())
+		return
+	_gate_watch = preload("res://tools/probe_gate_watch.gd").new()
+	add_child(_gate_watch)
+	_gate_watch.setup(_race)
+
+
 ## Kyoto: tubul shishi-odoshi (numarat sau scos cu `--no-tub`) si buzele
 ## sariturii de pe scena (fractiile din `Track._channels`). No-op pe orice
 ## pista fara ele (`_jump_near` ramane -1).
@@ -722,6 +752,7 @@ func _setup_kyoto() -> void:
 				ln.get_parent().remove_child(ln)
 				ln.free()
 		print("--no-leaves: covorul de frunze si frunzele scoase din scena")
+	_setup_trigger_gates(track)
 	if _no_torii:
 		var tt := track.get_node_or_null("ToriiTunel")
 		if tt != null:
@@ -1429,6 +1460,8 @@ func _report_race() -> void:
 		_train_meter.report()
 	if _angkor_watch != null:
 		_angkor_watch.report()
+	if _gate_watch != null:
+		_gate_watch.report()
 	if _sf_watch != null:
 		_sf_watch.report()
 	var cars: Array[Car] = _race.cars

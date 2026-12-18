@@ -89,10 +89,23 @@ func _ready() -> void:
 	# `shortcut_open()` intra aici, ca pista sa-l gaseasca fara sa-i cunoasca
 	# tipul. Precedentul e lava, deci grupul se alatura, nu se creeaza.
 	add_to_group(Track.BRANCH_GATE_GROUP)
+	# Ascultator de tur (Track.LAP_LISTENER_GROUP, Piste vii dec 2026): Race nu
+	# mai cauta lava dupa tip, cheama `on_lap_started` pe tot grupul.
+	add_to_group(Track.LAP_LISTENER_GROUP)
 
 
-## Se apeleaza din Race la fiecare tur incheiat de LIDER (nu de jucator: lava
-## e o proprietate a lumii, nu a cursei tale).
+## Contractul general de tur (Track.LAP_LISTENER_GROUP). Race il cheama si la GO,
+## cu `lap_no = 1`: lava NU numara inceputul cursei, doar tururile INCHEIATE, deci
+## `lap_no >= 2` (o trecere a liniei) e exact vechiul `on_lap_completed` — aceleasi
+## stadii la aceleasi tururi, verificat de ProbeLapEvents (contractul C).
+func on_lap_started(lap_no: int, _total_laps: int) -> void:
+	if lap_no >= 2:
+		on_lap_completed()
+
+
+## Un tur incheiat de JUCATOR (vechiul nume spunea „lider"; codul din Race a
+## chemat mereu pe turul jucatorului). Lava e o proprietate a lumii, aceeasi
+## pentru toti; turul jucatorului doar ii da ritmul.
 func on_lap_completed() -> void:
 	_laps += 1
 	var want := mini(_laps / laps_per_stage, stage_nodes.size() - 1)

@@ -286,6 +286,17 @@ var ai_cars_override: Array[int] = []
 ## `traffic_override`: singurul punct din care o sonda poate schimba pista
 ## INAINTE ca `Race._ready` sa o incarce. Vezi `current_track_scene()`.
 var track_scene_override: String = ""
+## Comutatorul global al evenimentelor de tur (`LapEvent`, Piste vii dec 2026).
+## Nu e setare de jucator si nu se persista: exista ca A/B-ul sa ruleze din
+## ACELASI build (`ProbeRace --lap-events=0`), cu tot codul nou la locul lui si
+## doar declansarea stinsa. Implicit pornit.
+var lap_events_enabled: bool = true
+## Lungimea cursei vazuta de ascultatorii de tur (`Track.LAP_LISTENER_GROUP`),
+## pentru sonde: ProbeRace ruleaza cu `total_laps = 99` (cursa nu se termina
+## singura), deci „ultimul tur" n-ar veni niciodata. `--event-laps=3` il pune pe
+## 3 fara sa opreasca cursa la sosire, ca toate masinile sa-si termine ultimul
+## tur sub ochii sondei. -1 (implicit) = `total_laps`.
+var lap_events_total_override: int = -1
 
 # Selectii (masina si soferul alese se persista).
 var selected_car: int = 0

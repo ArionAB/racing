@@ -374,6 +374,14 @@ run_step "Niveluri AI: zarul de hazard si de scurtatura" ai_dice.log 'VERDICT:' 
 # scene. Sonda isi ruleaza singura cele sase sabotaje si cere sa fie prinse.
 run_step "Piste vii: placa, bariera, gura libera, sabotaje" trigger_gate.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTriggerGate.tscn
+# Evenimentele de tur (Piste vii, dec 2026): `LapEvent` porneste o singura data,
+# la turul lui, si e stins in contratimp / turul ghidat / la un tur / cu
+# comutatorul; lava de pe Stromboli are aceleasi stadii la aceleasi tururi;
+# zavoarele de ploaie si de maree trec prin telegraph si raman; perioada
+# eruptiei schimbata in mijlocul ciclului nu da puls fara bubuit; cablajul in
+# cursa reala si scenele pilot. Sabotajele (--sabotaj=...) sunt in antetul sondei.
+run_step "Evenimente de tur: o data, stinse, lava, zavoare, eruptie" lap_events.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeLapEvents.tscn
 # Coroana punctata fara miez (dec 2026, alegerea dezvoltatorului): miezul
 # `*_Core` nu se mai deseneaza in culoare, ramane doar arunca-umbra; pe Low nici
 # padurea nu-l mai pastreaza. Pe Okinawa, Kyoto, Carrara, Angkor + Kyoto pe Low;

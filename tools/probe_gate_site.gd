@@ -5,6 +5,8 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://tools/ProbeGateSite.tscn -- --track=Track18
 ##   ... -- --track=Track18 --gate-m=40     (forteaza distanta portii pe banda)
 ##   ... -- --track=Track18 --speed=30      (viteza de cursa pentru secunde, m/s)
+##   ... -- --track=Track18 --target-up=6.3 (inaltimea tintei peste drum, m: 1 = bara,
+##                                           ~6,3 = lampa de pe stalp, `TimedGate.lamp_height()`)
 ##
 ## Trei intrebari, toate pe pista REALA (scena incarcata, rutele coapte), pentru
 ## banda 1 — singura pe care AIController o intreaba (`branch_is_open(1)`):
@@ -42,6 +44,7 @@ const SCAN_STEP_M: float = 2.0
 
 var _speed: float = 30.0
 var _gate_m: float = -1.0
+var _target_up: float = 1.0
 
 
 func _ready() -> void:
@@ -52,6 +55,8 @@ func _ready() -> void:
 			only = GameState.resolve_track_arg(arg.trim_prefix("--track="))
 		elif arg.begins_with("--speed="):
 			_speed = float(arg.trim_prefix("--speed="))
+		elif arg.begins_with("--target-up="):
+			_target_up = float(arg.trim_prefix("--target-up="))
 		elif arg.begins_with("--gate-m="):
 			_gate_m = float(arg.trim_prefix("--gate-m="))
 	if only < 0:
@@ -136,9 +141,11 @@ func _report(track: Track) -> void:
 
 	# 2. vizibilitatea.
 	var space := track.get_world_3d().direct_space_state
-	var targets: Array[Vector3] = [gpos + Vector3.UP,
-		gpos + Vector3.UP + side * br.half_width * 0.8,
-		gpos + Vector3.UP - side * br.half_width * 0.8]
+	var up := Vector3.UP * _target_up
+	var targets: Array[Vector3] = [gpos + up,
+		gpos + up + side * br.half_width * 0.8,
+		gpos + up - side * br.half_width * 0.8]
+	print("      tinta vederii: %.1f m peste drum" % _target_up)
 	var fork_i := track.closest_index_global(br.baked[0], 0)
 	var bake := track.curve.bake_interval
 	var n := main.baked.size()
@@ -177,6 +184,40 @@ func _report(track: Track) -> void:
 				first_seen, blocker if broken else "-"])
 	print("      (furca = banda.baked[0]; AI-ul incepe momeala la %.0f m de ea, BRANCH_LURE_RANGE)"
 		% Track.BRANCH_LURE_RANGE)
+	_profile(track, br, space)
+
+
+## PROFILUL GURII, la fiecare 2 m pe primii 60 m ai benzii: unde e asfaltul
+## buclei (laterala cu semn a axei ei fata de axa benzii, + = dreapta in sensul
+## mersului, ca in maturarea din `probe_gate_watch.gd`) si primul corp de
+## coliziune spre stanga si spre dreapta, la 1 m peste drum (pereti, stalpi de
+## poarta, decor). Un stalp de bariera pus la sau dincolo de acel corp nu e un
+## obstacol nou; pus in gol, e — vezi ejectarile de la 19,5 m pe Kyoto.
+func _profile(track: Track, br: TrackRoute, space: PhysicsDirectSpaceState3D) -> void:
+	var main := track.route_at(0)
+	print("PROFILUL GURII (d pe banda: bucla la laterala L cu semilatimea W; primul corp la stanga / dreapta)")
+	var d := 0.0
+	while d <= 60.0:
+		var i := _index_at(br, d)
+		var p := br.baked[i]
+		var dir := _dir_at(br, i)
+		var side := dir.cross(Vector3.UP).normalized()
+		var mi := track.closest_index_global(p, 0)
+		var mp := main.baked[mi]
+		var lat_main := (mp - p).dot(side)
+		var hits: Array[String] = []
+		for sgn: float in [-1.0, 1.0]:
+			var from := p + Vector3.UP * 1.0
+			var q := PhysicsRayQueryParameters3D.create(from, from + side * sgn * 20.0)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				hits.append("  -  ")
+			else:
+				var nm := str((hit.collider as Node).name) if hit.collider is Node else "?"
+				hits.append("%5.2f %s" % [sgn * from.distance_to(hit.position), nm])
+		print("  d=%4.0f  bucla L=%6.2f W=%5.2f  |  stanga %s  |  dreapta %s"
+			% [d, lat_main, track.width_at_index(mi), hits[0], hits[1]])
+		d += 2.0
 
 
 ## Primul punct al benzii de la care, CLEAR_RUN_M la rand, muchia ei plus un

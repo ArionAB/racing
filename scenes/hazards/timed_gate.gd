@@ -85,9 +85,14 @@ enum State {
 ## Banda pe care o pazeste (in Track.routes). AI-ul citeste doar banda 1.
 @export var branch_index: int = 1
 
-## Distanta (m) de la inceputul benzii pana la bara. Se masoara cu
-## `tools/ProbeGateSite.tscn`: primul punct la care banda (plus stalpii) a
-## iesit de pe asfaltul buclei.
+## Distanta (m) de la inceputul benzii pana la bara. Se alege cu
+## `tools/ProbeGateSite.tscn` (PROFILUL GURII: primul corp de coliziune la
+## stanga/dreapta) si cu maturarea din ProbeRace (`probe_gate_watch.gd`): bara
+## sta unde banda e deja un CULOAR — pereti, o poarta de decor — iar stalpii
+## (`post_margin_m`) se lipesc de fata lor. NU la primul punct iesit de pe
+## asfalt: acolo masinile care taie coltul dinspre sosea trec la 10-14 m de axa
+## benzii, iar un stalp pus in gol a dat 6 ejectari la 28-35 m/s in 16 curse
+## (Kyoto, 19,5 m).
 @export_range(0.0, 500.0, 0.5, "suffix:m") var mouth_dist_m: float = 15.0
 
 ## Sensul: deschisa implicit („usa trantita") sau inchisa implicit („podul
@@ -131,6 +136,11 @@ enum State {
 @export_range(2.0, 8.0, 0.1, "suffix:m") var clearance_m: float = 3.4
 ## Golul dintre muchia benzii si fata interioara a stalpului (m).
 @export_range(0.0, 2.0, 0.05, "suffix:m") var post_margin_m: float = 0.3
+## Catarg peste stalpul din stanga (m), cu lampa in varf. Unde bara sta intr-un
+## culoar cu pereti (tunelul de torii din Kyoto, pereti de 6 m), bara nu se vede
+## de pe sosea pana la furca (ProbeGateSite la 1 m: 1,3 s), dar o lampa la
+## ~7,8 m se vede de la 276 m (9 s, cabina) — semnalul e ce citeste cine decide.
+@export_range(0.0, 6.0, 0.1, "suffix:m") var lamp_mast_m: float = 0.0
 
 ## SABOTAJ DE SONDA, nu de joc (`tools/probe_trigger_gate.gd`; memoria
 ## `garda-circulara-propria-functie`): „orb" coboara peste masini, „tarziu"
@@ -247,6 +257,11 @@ func _build() -> void:
 	# Grinda de sus: cadrul se citeste ca POARTA de departe, nu ca doi stalpi.
 	PaletteBox.add(st, Transform3D(Basis.IDENTITY, Vector3(0.0, post_h + 0.15, 0.0)),
 		Vector3((_bar_half + POST_W) * 2.0 + 0.4, 0.3, POST_W + 0.1), Palette.RUST_METAL)
+	if lamp_mast_m > 0.0:
+		# Catargul: tija subtire peste grinda, pe stalpul din stanga.
+		PaletteBox.add(st, Transform3D(Basis.IDENTITY,
+			Vector3(-(_bar_half + POST_W * 0.5), post_h + 0.3 + lamp_mast_m * 0.5, 0.0)),
+			Vector3(0.18, lamp_mast_m, 0.18), Palette.RUST_METAL)
 	var frame_mi := PaletteBox.emit(st, "CadruBariera")
 	if frame_mi != null:
 		_frame.add_child(frame_mi)
@@ -285,7 +300,7 @@ func _build() -> void:
 	_lamp.slots = [Palette.CACTUS_GREEN, Palette.KERB_RED]
 	_lamp.bulb_size = 0.45
 	_lamp.spacing = 0.6
-	_lamp.position = Vector3(-(_bar_half + POST_W * 0.5), post_h + 0.95, 0.0)
+	_lamp.position = Vector3(-(_bar_half + POST_W * 0.5), lamp_height(), 0.0)
 	_frame.add_child(_lamp)
 	_set_wall(_state == State.CLOSED or _state == State.WARN_OPEN)
 
@@ -376,6 +391,11 @@ func wall_on() -> bool:
 ## Cadrul barei: origine pe axa benzii, -Z in lungul ei, X de-a latul (sonde).
 func bar_transform() -> Transform3D:
 	return _frame.global_transform if _frame != null else global_transform
+
+
+## Inaltimea lampii peste drum (m), pentru masuratoarea de vizibilitate.
+func lamp_height() -> float:
+	return clearance_m + panel_height_m + 0.3 + 0.95 + lamp_mast_m
 
 
 func bar_half_width() -> float:

@@ -14,6 +14,15 @@ extends Node
 ##   - trecerile DINCOLO de bara (ruta benzii, la +5 m dupa ea), adica cine a
 ##     luat chiar scurtatura;
 ##   - secundele cu `shortcut_open()` adevarat si cu bara jos.
+##
+## Si, pe AMBELE brate (si cu `--no-trigger-gate`, cand barierele lipsesc),
+## MATURAREA GURII: la fiecare 2 m pe primii 60 m ai benzii 1, laterala cu semn
+## fata de axa benzii la care trece fiecare masina. Separat cei care chiar iau
+## banda (ruta lor devine 1 in 3 s) si ceilalti (trec pe langa, la < 14 m de
+## axa). De aici se alege `mouth_dist_m`: stalpii portii trebuie sa stea in
+## afara anvelopei reale a liniilor AI, nu doar in afara asfaltului. Lectia:
+## la 19,5 m pe Kyoto, masinile care taie coltul dinspre sosea treceau pe unde
+## statea stalpul (6 ejectari la 28-35 m/s in 16 curse).
 
 var _race: Node
 var _gates: Array[TimedGate] = []
@@ -27,6 +36,16 @@ var _open_s: Dictionary = {}
 var _wall_s: Dictionary = {}
 var _press_by: Dictionary = {}      # plate id -> {pilot: n}
 var _t: float = 0.0
+const SWEEP_FROM: float = 6.0
+const SWEEP_TO: float = 60.0
+const SWEEP_STEP: float = 2.0
+const SWEEP_NEAR: float = 14.0
+var _sw_prev: Dictionary = {}       # car id -> distanta pe banda la cadrul trecut
+var _sw_pending: Dictionary = {}    # car id -> [[d, lat], ...] neatribuite inca
+var _sw_since: Dictionary = {}      # car id -> _t la prima trecere neatribuita
+var _sw_take: Dictionary = {}       # d -> Array[float]
+var _sw_other: Dictionary = {}      # d -> Array[float]
+var _sw_raw_on: bool = "--sweep-raw" in OS.get_cmdline_user_args()
 
 
 func setup(race: Node) -> void:
@@ -47,6 +66,11 @@ func setup(race: Node) -> void:
 			_plates.append(p)
 			_press_by[p.get_instance_id()] = {}
 			p.pressed.connect(_on_pressed.bind(p))
+	var d := SWEEP_FROM
+	while d <= SWEEP_TO + 0.01:
+		_sw_take[d] = []
+		_sw_other[d] = []
+		d += SWEEP_STEP
 	print("probe_gate_watch: %d bariere, %d placi" % [_gates.size(), _plates.size()])
 
 
@@ -61,6 +85,7 @@ func _physics_process(delta: float) -> void:
 	if _race == null or _race.state != Race.State.RUNNING:
 		return
 	_t += delta
+	_sweep()
 	for g in _gates:
 		if not g.is_placed():
 			continue
@@ -98,7 +123,90 @@ func _physics_process(delta: float) -> void:
 			_past[key] = past
 
 
+## Maturarea gurii (vezi antetul). Ieftina: doar masinile la < 80 m de capul
+## benzii cauta cel mai apropiat punct al ei.
+func _sweep() -> void:
+	var track: Track = _race.track
+	if track.routes.size() < 2:
+		return
+	var br := track.route_at(1)
+	if br.baked.is_empty():
+		return
+	for car: Car in _race.cars:
+		var id := car.get_instance_id()
+		var pending: Array = _sw_pending.get(id, [])
+		# Atribuirea: a luat banda -> „iau"; 3 s fara banda -> „ceilalti".
+		if not pending.is_empty():
+			if car.route == 1:
+				for e: Array in pending:
+					(_sw_take[e[0]] as Array).append(e[1])
+					_sw_raw(car, e[0], e[1], "iau")
+				pending = []
+			elif _t - float(_sw_since.get(id, _t)) > 3.0:
+				for e: Array in pending:
+					(_sw_other[e[0]] as Array).append(e[1])
+				pending = []
+			_sw_pending[id] = pending
+		var pos := car.global_position
+		if pos.distance_to(br.baked[0]) > 80.0:
+			_sw_prev[id] = -1.0
+			continue
+		var i := br.closest_index_global(pos)
+		var n := br.baked.size()
+		var dir := br.baked[mini(i + 1, n - 1)] - br.baked[maxi(i - 1, 0)]
+		dir.y = 0.0
+		if dir.length_squared() < 0.0001:
+			continue
+		var side := dir.normalized().cross(Vector3.UP)
+		var lat := (pos - br.baked[i]).dot(side)
+		var dist: float = br.dists[i]
+		var prev: float = _sw_prev.get(id, -1.0)
+		_sw_prev[id] = dist if absf(lat) < 20.0 else -1.0
+		if prev < 0.0 or absf(lat) >= 20.0 or dist - prev > 5.0 or dist <= prev:
+			continue
+		var d := SWEEP_FROM
+		while d <= SWEEP_TO + 0.01:
+			if prev < d and dist >= d:
+				if car.route == 1:
+					(_sw_take[d] as Array).append(lat)
+					_sw_raw(car, d, lat, "iau")
+				elif absf(lat) < SWEEP_NEAR:
+					if pending.is_empty():
+						_sw_since[id] = _t
+					pending.append([d, lat])
+					_sw_pending[id] = pending
+			d += SWEEP_STEP
+
+
+## O linie per trecere, doar cu `--sweep-raw` (pentru distributii exacte).
+func _sw_raw(car: Car, d: float, lat: float, kind: String) -> void:
+	if not _sw_raw_on:
+		return
+	print("[maturare] %s d=%.0f lat=%.2f v=%.1f %s" % [kind, d, lat,
+		car.linear_velocity.length(), car.pilot_name])
+
+
+func _sweep_report() -> void:
+	print("--- maturarea gurii (banda 1; laterala cu semn fata de axa benzii, m; + = dreapta in sensul mersului)")
+	var d := SWEEP_FROM
+	while d <= SWEEP_TO + 0.01:
+		var a: Array = (_sw_take[d] as Array).duplicate()
+		var o: Array = (_sw_other[d] as Array).duplicate()
+		a.sort()
+		o.sort()
+		var line := "  d=%4.0f  iau n=%3d" % [d, a.size()]
+		if not a.is_empty():
+			line += " min %6.2f p5 %6.2f med %6.2f p95 %6.2f max %6.2f" % [a[0],
+				a[int(a.size() * 0.05)], a[a.size() / 2], a[mini(int(a.size() * 0.95), a.size() - 1)], a[a.size() - 1]]
+		line += "  |  ceilalti n=%3d" % o.size()
+		if not o.is_empty():
+			line += " min %6.2f max %6.2f" % [o[0], o[o.size() - 1]]
+		print(line)
+		d += SWEEP_STEP
+
+
 func report() -> void:
+	_sweep_report()
 	for g in _gates:
 		var id := g.get_instance_id()
 		var arr: Array = _hits[id]

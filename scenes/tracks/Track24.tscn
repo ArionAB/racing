@@ -9211,8 +9211,9 @@ show_mesh = false
 [node name="PodulCoborat" type="Node3D" parent="."]
 script = ExtResource("pv_timed_gate")
 branch_index = 1
-mouth_dist_m = 12.0
+mouth_dist_m = 25.0
 default_open = false
+post_margin_m = 1.95
 
 [node name="PlacaPodulCoborat" type="Node3D" parent="."]
 script = ExtResource("pv_trigger_plate")

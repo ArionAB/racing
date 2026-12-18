@@ -5119,14 +5119,15 @@ region_xz = PackedVector2Array(-34.0, 186.0, 31.0, 186.0, 31.0, 80.0, -4.0, 80.0
 [node name="UsaTrantita" type="Node3D" parent="."]
 script = ExtResource("pv_timed_gate")
 branch_index = 1
-mouth_dist_m = 19.5
+mouth_dist_m = 38.0
 default_open = true
-post_margin_m = 0.7
+post_margin_m = 0.05
+lamp_mast_m = 1.5
 
 [node name="PlacaUsaTrantita" type="Node3D" parent="."]
 script = ExtResource("pv_trigger_plate")
 route_index = 1
-dist_m = 26.0
+dist_m = 44.5
 target = NodePath("../UsaTrantita")
 method = &"close_for"
 args = [8.0]

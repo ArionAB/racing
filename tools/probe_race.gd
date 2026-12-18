@@ -721,7 +721,7 @@ func _setup_trigger_gates(track: Track) -> void:
 			n.get_parent().remove_child(n)
 			n.free()
 		print("--no-trigger-gate: %d noduri (bariere + placi) scoase din scena" % found.size())
-		return
+	# Observatorul ruleaza pe ambele brate: in A numara doar maturarea gurii.
 	_gate_watch = preload("res://tools/probe_gate_watch.gd").new()
 	add_child(_gate_watch)
 	_gate_watch.setup(_race)

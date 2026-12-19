@@ -587,6 +587,10 @@ msgstr "VOLTA"
 msgid "DIFFICULTY"
 msgstr "DIFICULDADE"
 
+#: scenes/ui/players_selector.gd
+msgid "PLAYERS"
+msgstr "JOGADORES"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "RIVAIS"

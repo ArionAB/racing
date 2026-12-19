@@ -96,6 +96,61 @@ var position_popup: PositionPopupScript
 
 const PositionPopupScript := preload("res://scenes/ui/position_popup.gd")
 
+## Ce parte din HUD e aceasta. Pe un singur ecran, tot (FULL). Pe ecranul
+## impartit HUD-ul se desface: unul GLOBAL, pe toata fereastra, cu ce e al
+## cursei (pauza, rezultatele, taietura spre podium), si cate unul de SOFER in
+## fiecare jumatate, cu ce e al omului (loc, tur, viteza, bara de turbo,
+## mesaje, voaluri). `Race` vorbeste in continuare cu cel global, care trimite
+## ce e de sofer mai departe: la primul om, iar numaratoarea si minimapa la toti.
+enum Role { FULL, GLOBAL, DRIVER }
+## Cu cat se muta pe verticala, in rolul de SOFER, sageata de pozitie, ceasul de
+## OFF ROAD si WRONG WAY fata de asezarea de pe ecranul intreg.
+const DRIVER_POPUP_SHIFT: float = -84.0
+const DRIVER_OFFROAD_SHIFT: float = 44.0
+const DRIVER_WRONG_WAY_SHIFT: float = 96.0
+var role: Role = Role.FULL
+## In rolul GLOBAL: HUD-urile de sofer, in ordinea oamenilor.
+var drivers: Array[RaceHUD] = []
+
+
+## Trece HUD-ul intreg in rolul GLOBAL, cu `list` ca HUD-uri de sofer.
+func become_global(list: Array[RaceHUD]) -> void:
+	role = Role.GLOBAL
+	drivers = list
+	# Touch-ul e stins pe ecranul impartit: doua randuri de butoane n-au loc, si
+	# oricum nu se joaca asa pe telefon.
+	_touch.visible = false
+	_touch.process_mode = Node.PROCESS_MODE_DISABLED
+	GameState.reset_touch()
+	for widget: CanvasItem in _driver_widgets():
+		widget.visible = false
+	_respawn_button.visible = false
+	position_popup = drivers[0].position_popup
+
+
+## Bucatile de sofer ale HUD-ului (ascunse in rolul GLOBAL).
+func _driver_widgets() -> Array[CanvasItem]:
+	var list: Array[CanvasItem] = [_info_panel, _detail_label, _minimap, _blind_veil,
+		_countdown, _offroad_label, _wrong_way_label, position_popup, _message,
+		_charge_bg.get_parent() as CanvasItem, _sealed_label.get_parent() as CanvasItem]
+	return list
+
+
+## Rolul de SOFER: fara pauza, rezultate, butoane si intrari — doar afisaj.
+func _strip_to_driver() -> void:
+	for widget: CanvasItem in [_touch, _pause_button, _respawn_button, _pause_panel,
+			_settings, results, _perf]:
+		widget.visible = false
+	_touch.process_mode = Node.PROCESS_MODE_DISABLED
+	set_process_unhandled_input(false)
+	# O jumatate de ecran are ~500 de unitati pe inaltime, nu 720: mesajele din
+	# mijloc se strang, altfel OFF ROAD cade peste sageata de pozitie si peste
+	# WRONG WAY.
+	position_popup.position.y += DRIVER_POPUP_SHIFT
+	_offroad_label.position.y += DRIVER_OFFROAD_SHIFT
+	_wrong_way_label.position.y += DRIVER_WRONG_WAY_SHIFT
+
+
 func _ready() -> void:
 	# ALWAYS: HUD-ul functioneaza si cu jocul pe pauza.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -234,6 +289,8 @@ func _ready() -> void:
 	# Bara de TURBO (model Ignition): mereu vizibila, se umple din mers
 	# (mai repede in drift); o arzi cand vrei tu cu butonul de turbo.
 	_build_turbo_bar(root)
+	if role == Role.DRIVER:
+		_strip_to_driver()
 
 # ----------------------------------------------------------------- stil
 #
@@ -609,6 +666,23 @@ func hide_results() -> void:
 
 
 func _set_race_hud(on: bool) -> void:
+	if role == Role.GLOBAL:
+		_pause_button.visible = on and not _pause_locked
+		for driver in drivers:
+			driver._set_race_hud(on)
+		return
+	if role == Role.DRIVER:
+		_info_panel.visible = on
+		_detail_label.visible = on and OS.is_debug_build()
+		_minimap.visible = on
+		_set_bottom_row(on)
+		if not on:
+			_countdown.visible = false
+			_offroad_label.visible = false
+			_wrong_way_label.visible = false
+			position_popup.hide_now()
+			flash_message("")
+		return
 	_pause_button.visible = on and not _pause_locked
 	_respawn_button.visible = on
 	_touch.visible = on
@@ -667,10 +741,13 @@ func _open_pause() -> void:
 func _close_pause() -> void:
 	get_tree().paused = false
 	AudioManager.duck_music(false)
-	_touch.visible = true
 	_pause_button.visible = true
-	_respawn_button.visible = true
-	_set_bottom_row(true)
+	# Pe ecranul impartit, touch-ul, RESET-ul si bara de turbo nu sunt ale
+	# HUD-ului ferestrei: raman stinse si dupa pauza.
+	if role != Role.GLOBAL:
+		_touch.visible = true
+		_respawn_button.visible = true
+		_set_bottom_row(true)
 	_pause_panel.visible = false
 	_settings.visible = false
 
@@ -866,13 +943,21 @@ func _make_label(font_size: int, bold: bool = true) -> Label:
 		maxi(3, roundi(font_size * 0.16)))
 	return label
 
-func setup_minimap(track: Track, cars: Array[Car]) -> void:
+func setup_minimap(track: Track, cars: Array[Car], focus: Car = null) -> void:
+	if role == Role.GLOBAL:
+		for driver in drivers:
+			driver.setup_minimap(track, cars)
+		return
+	_minimap.focus = focus
 	_minimap.setup(track, cars)
 
 ## Telemetria cursei, pe campuri separate: HUD-ul decide cum arata fiecare
 ## cifra, `Race` doar spune cat e. `speed_kmh` vine deja in km/h.
 func set_info(position: int, total_cars: int, lap: int, total_laps: int,
 		speed_kmh: float, lap_time: String, best_lap: String) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].set_info(position, total_cars, lap, total_laps, speed_kmh, lap_time, best_lap)
+		return
 	_pos_label.text = str(position)
 	_pos_total.text = "/%d" % total_cars
 	_lap_label.text = tr("LAP %d/%d") % [lap, total_laps]
@@ -884,6 +969,9 @@ func set_info(position: int, total_cars: int, lap: int, total_laps: int,
 ## Linia de dezvoltare de sub panou (recorduri, pista, taste). Ascunsa in
 ## build-ul de release — vezi `_detail_label`.
 func set_detail(text: String) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].set_detail(text)
+		return
 	if not _detail_label.visible:
 		return
 	_detail_label.text = text
@@ -892,9 +980,15 @@ func set_detail(text: String) -> void:
 ## Ca apelantul sa nu compuna degeaba un sir in fiecare cadru intr-un build
 ## unde linia nici nu se afiseaza.
 func wants_detail() -> bool:
+	if role == Role.GLOBAL:
+		return drivers[0].wants_detail()
 	return _detail_label.visible
 
 func show_countdown(text: String) -> void:
+	if role == Role.GLOBAL:
+		for driver in drivers:
+			driver.show_countdown(text)
+		return
 	_countdown.text = text
 	_countdown.visible = text != ""
 
@@ -916,6 +1010,9 @@ func set_respawn_enabled(enabled: bool) -> void:
 const BLIND_PEAK: float = 0.55
 
 func blind_flash(seconds: float) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].blind_flash(seconds)
+		return
 	if _blind_veil == null:
 		return
 	var hold := maxf(seconds, 0.1)
@@ -930,6 +1027,9 @@ func blind_flash(seconds: float) -> void:
 const RECOVER_VEIL_PEAK: float = 0.7
 
 func recovery_fade_in(seconds: float) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].recovery_fade_in(seconds)
+		return
 	if _recover_tween != null and _recover_tween.is_valid():
 		_recover_tween.kill()
 	_recover_tween = create_tween()
@@ -939,6 +1039,9 @@ func recovery_fade_in(seconds: float) -> void:
 
 ## Dupa teleport: ecranul se limpezeste repede, pe masina deja asezata.
 func recovery_fade_out() -> void:
+	if role == Role.GLOBAL:
+		drivers[0].recovery_fade_out()
+		return
 	if _recover_tween != null and _recover_tween.is_valid():
 		_recover_tween.kill()
 	_recover_tween = create_tween()
@@ -948,6 +1051,9 @@ func recovery_fade_out() -> void:
 ## Negativ = ascuns. Zecimi, nu secunde intregi: la 3 s, „3, 2, 1" sare prea
 ## rar ca sa simti ca timpul curge; ultima secunda se inroseste.
 func set_offroad_clock(seconds: float) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].set_offroad_clock(seconds)
+		return
 	if seconds < 0.0:
 		_offroad_label.visible = false
 		return
@@ -958,6 +1064,9 @@ func set_offroad_clock(seconds: float) -> void:
 
 
 func set_wrong_way(on: bool) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].set_wrong_way(on)
+		return
 	if _wrong_way_tween != null and _wrong_way_tween.is_valid():
 		_wrong_way_tween.kill()
 	_wrong_way_label.visible = on
@@ -971,6 +1080,9 @@ func set_wrong_way(on: bool) -> void:
 ## Popup de depasire: `new_pos` mai mic decat `old_pos` = ai urcat. Il cheama Race
 ## din PositionWatch (pozitia tinuta, nu schimbarile de o clipa).
 func show_position_change(new_pos: int, old_pos: int) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].show_position_change(new_pos, old_pos)
+		return
 	position_popup.show_change(new_pos, old_pos)
 
 
@@ -979,6 +1091,9 @@ func show_position_change(new_pos: int, old_pos: int) -> void:
 ## la jumatatea timpului lui (ex. „BONUS LOST" la apasarea RESET, urmat dupa
 ## 1 s de mesajul repunerii, care ramanea pe ecran doar 0.2 s).
 func flash_message(text: String) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].flash_message(text)
+		return
 	if _message_tween != null and _message_tween.is_valid():
 		_message_tween.kill()
 	_message.text = text
@@ -990,6 +1105,8 @@ func flash_message(text: String) -> void:
 
 ## Textul mesajului din centru (gol cand s-a stins de tot). Pentru sonde.
 func flash_text() -> String:
+	if role == Role.GLOBAL:
+		return drivers[0].flash_text()
 	return _message.text if _message.modulate.a > 0.0 else ""
 
 ## Rezervor sigilat (contratimp de cariera): arata eticheta SEALED.
@@ -1019,6 +1136,9 @@ func set_bonus_lost() -> void:
 
 
 func set_turbo(charge: float, boosting: bool, drifting: bool = false) -> void:
+	if role == Role.GLOBAL:
+		drivers[0].set_turbo(charge, boosting, drifting)
+		return
 	var filled := clampf(charge, 0.0, 1.0)
 	# Dimensiunile se iau de la jgheab, nu din constante: daca layout-ul il
 	# intinde vreodata altfel, umplutura il urmeaza in loc sa lase o dunga.
@@ -1063,10 +1183,15 @@ func touch_controls() -> TouchControls:
 
 ## Jgheabul barii de turbo, in coordonatele ecranului (evidentierea din tur).
 func turbo_bar_rect() -> Rect2:
+	if role == Role.GLOBAL:
+		return drivers[0].turbo_bar_rect()
 	return _charge_bg.get_global_rect()
 
 
 ## Bara de turbo tresare o clipa: chemata la iesirea dintr-un drift (Race, pe
 ## semnalul Car.drift_ended), ca sa lege rasplata de gestul care a adus-o.
 func flash_turbo() -> void:
+	if role == Role.GLOBAL:
+		drivers[0].flash_turbo()
+		return
 	_charge_flash = 0.9

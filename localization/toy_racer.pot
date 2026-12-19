@@ -587,6 +587,10 @@ msgstr ""
 msgid "DIFFICULTY"
 msgstr ""
 
+#: scenes/ui/players_selector.gd
+msgid "PLAYERS"
+msgstr ""
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr ""

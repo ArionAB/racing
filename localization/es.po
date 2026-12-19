@@ -587,6 +587,10 @@ msgstr "VUELTA"
 msgid "DIFFICULTY"
 msgstr "DIFICULTAD"
 
+#: scenes/ui/players_selector.gd
+msgid "PLAYERS"
+msgstr "JUGADORES"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "RIVALES"

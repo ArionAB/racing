@@ -452,6 +452,17 @@ var _shadow_atlas_px: int = 0
 ## si orice maneta. Doar cursa rapida il citeste; cariera, cupa, contratimpul si
 ## turul ghidat raman pentru un singur om (vezi `Race._human_seats`).
 var human_seats: Array[HumanSeat] = []
+## Doar pentru sonde: `"keys"` (tastatura impartita) sau `"pads"` (manetele 0 si
+## 1) pune doi oameni in orice cursa rapida, fara meniu. Primul ia masina si
+## soferul din garaj, al doilea pe urmatoarele din lista. Gol = oprit. Vezi
+## `Race._human_seats`. Jocul nu-l mai aprinde: oamenii se aleg in QUICK RACE.
+var debug_split: String = ""
+## Cati oameni intra in cursa rapida: PLAYERS 1 / 2 din QUICK RACE
+## (`PlayersSelector`, doar pe PC). Nu se salveaza: la repornire esti singur.
+## `-- --splitscreen` porneste jocul cu 2 deja ales.
+var quick_race_players: int = 1
+## Oameni pe ecranul impartit (decizia din 18 dec 2026: doi la lansare).
+const MAX_HUMANS := 2
 
 # Puntea touch. Conventia ecranului: -1 = stanga, +1 = dreapta.
 var touch_steer: float = 0.0
@@ -497,6 +508,9 @@ func _ready() -> void:
 	apply_gfx_tier()
 	# Inainte de orice ecran: limba (si, in japoneza, fontul japonez).
 	Localization.apply(language)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--splitscreen" or arg.begins_with("--splitscreen="):
+			quick_race_players = MAX_HUMANS
 
 
 ## URMA INCARCARII (nov 2026). Kyoto se inchidea pe iPhone cu bara la ~40% si
@@ -855,7 +869,40 @@ func start_quick_race(track_index: int) -> void:
 	Career.leave()
 	selected_track = track_index
 	race_ai_level = ai_level
+	human_seats = quick_race_seats(quick_race_players)
 	start_race()
+
+
+## Locurile oamenilor dintr-o cursa rapida cu `players` oameni; gol pentru unul
+## (masina si soferul din garaj, orice tasta, orice maneta, touch-ul — ca
+## intotdeauna). Cu doi: tastatura impartita (P1 WASD, P2 sagetile; vezi
+## `PlayerController.KEYS_P1` / `KEYS_P2`) si, daca sunt conectate, cate o maneta
+## fiecaruia, in ordinea conectarii. P1 ia masina si soferul din garaj; P2
+## urmatoarea masina deschisa si urmatorul sofer, pana isi alege singur
+## (garajul per om e urmatorul pas).
+func quick_race_seats(players: int) -> Array[HumanSeat]:
+	var seats: Array[HumanSeat] = []
+	if players < 2:
+		return seats
+	var pads := Input.get_connected_joypads()
+	var p1 := HumanSeat.on_keys(selected_car, selected_driver, PlayerController.KEYS_P1)
+	p1.pad = pads[0] if pads.size() > 0 else PlayerController.NO_PAD
+	var p2 := HumanSeat.on_keys(next_open_car(selected_car),
+		(selected_driver + 1) % DRIVER_DATA.size(), PlayerController.KEYS_P2)
+	p2.pad = pads[1] if pads.size() > 1 else PlayerController.NO_PAD
+	seats.append(p1)
+	seats.append(p2)
+	return seats
+
+
+## Prima masina deschisa dupa `after` in garaj (`Career.is_car_unlocked`); tot
+## `after` daca e singura deschisa.
+func next_open_car(after: int) -> int:
+	for step in range(1, CAR_DATA.size()):
+		var index := (after + step) % CAR_DATA.size()
+		if Career.is_car_unlocked((CAR_DATA[index] as CarData).id):
+			return index
+	return after
 
 ## Porneste o cupa de la prima cursa, cu adversari trasi din nou. Fara
 ## argument reia cupa curenta (PLAY AGAIN dupa clasamentul final).

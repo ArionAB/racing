@@ -587,6 +587,10 @@ msgstr "RUNDE"
 msgid "DIFFICULTY"
 msgstr "SCHWIERIGKEIT"
 
+#: scenes/ui/players_selector.gd
+msgid "PLAYERS"
+msgstr "SPIELER"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "RIVALEN"

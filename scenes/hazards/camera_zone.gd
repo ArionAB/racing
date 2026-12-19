@@ -209,9 +209,44 @@ func preset() -> Dictionary:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	var cams := get_tree().get_nodes_in_group(ChaseCamera.GROUP)
+	if cams.size() > 1:
+		_tick_views(cams, delta)
+		return
 	var inside := _player_inside()
 	_push(inside)
 	_darken(inside, delta)
+
+
+## Ecranul impartit: fiecare camera primeste presetul dupa masina EI — altfel
+## camera omului 2 ar cobori sub tavan cand intra omul 1 in caverna si ar
+## ramane sus, prin stanca, cand intra al ei.
+##
+## Lumina lumii e insa UNA pentru amandoua vederile (acelasi `Environment`):
+## se stinge doar cand toti oamenii sunt inauntru. Ceata de caverna peste omul
+## ramas afara i-ar lua drumul din fata; o sala prea luminata doar arata mai rau.
+func _tick_views(cams: Array, delta: float) -> void:
+	var all_inside := true
+	for node in cams:
+		var cam := node as ChaseCamera
+		if cam == null or cam.target == null:
+			continue
+		var inside := _car_inside(cam.target)
+		all_inside = all_inside and inside
+		cam.set_zone_preset(preset() if inside else {}, blend_time, get_instance_id())
+	_darken(all_inside, delta)
+
+
+## `car` e in zona, in oricare din cele doua moduri (cutie sau fractie).
+func _car_inside(car: Car) -> bool:
+	if frac_to > frac_from:
+		var track := _track()
+		var r := track.route_at(car.route) if track != null else null
+		if r == null:
+			return false
+		var f := r.frac_at(car.road_index)
+		return f >= frac_from and f <= frac_to
+	return get_overlapping_bodies().has(car)
 
 
 ## Stinge lumina lumii cat esti in caverna, si o pune la loc la iesire.

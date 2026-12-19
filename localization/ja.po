@@ -581,6 +581,10 @@ msgstr "ラップ"
 msgid "DIFFICULTY"
 msgstr "難易度"
 
+#: scenes/ui/players_selector.gd
+msgid "PLAYERS"
+msgstr "プレイヤー"
+
 #: scenes/ui/ai_skill_selector.gd:37
 msgid "RIVALS"
 msgstr "ライバル"

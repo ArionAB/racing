@@ -40,6 +40,12 @@ var player: Car
 ## singur. Logica de cursa (start-racheta, ceas de offroad, RESET, sosire) merge
 ## pe fiecare om; cariera, recordurile si bonusul raman ale lui `player`.
 var humans: Array[Car] = []
+## Ecranul impartit; null cu un singur om. Vezi `_setup_split`.
+var split: SplitScreen
+## Vederile oamenilor de dupa primul (Car -> RaceView). Gol cu un singur om.
+var _views: Dictionary = {}
+var _view_vignette: Vignette
+var _view_speed_lines: CanvasLayer
 var cars: Array[Car] = []
 ## Tuk-tuk-urile (Jodhpur, Track17, brief §3): corpuri `Car` reale, cu
 ## `TrafficController`, dar EXCLUSE din clasament/tururi/`race_finished`/HUD —
@@ -218,10 +224,12 @@ func _setup_race() -> void:
 		add_child(tuner)
 	var vignette := Vignette.new()
 	add_child(vignette)
+	_view_vignette = vignette
 	# Linii de viteza pe margini: ascunse (cost zero) sub ~70% din viteza maxima.
 	var speed_lines := SpeedLinesScript.new()
 	speed_lines.target = player
 	add_child(speed_lines)
+	_view_speed_lines = speed_lines
 	hud = RaceHUD.new()
 	add_child(hud)
 	hud.restart_requested.connect(GameState.start_race)
@@ -267,17 +275,34 @@ func _setup_race() -> void:
 	impact_sound.setup(player, cars)
 	rocket_audio = RocketStartAudioScript.new()
 	add_child(rocket_audio)
-	player.wall_hit.connect(func(_c: Car, impact: float) -> void:
-		camera.add_trauma(clampf(impact / 45.0, 0.15, 0.5) * 0.65))
-	player.landed.connect(func(_c: Car, fall: float) -> void:
-		camera.add_trauma(clampf(fall / 30.0, 0.1, 0.35)))
-	player.boost_started.connect(func(_c: Car) -> void:
-		camera.add_trauma(0.18))
+	_wire_feedback(player, camera, hud)
+	if humans.size() > 1:
+		_setup_split()
+	# Evenimentele de tur (`LapEvent`): anuntul e feedback de jucator, deci se
+	# leaga aici, ca tremurul eruptiei. Duck typing pe semnal, ca la grup. O
+	# singura legatura per nod: anuntul ajunge apoi la fiecare om (vezi mai jos).
+	for node in _lap_listeners():
+		if node.has_signal(&"announced"):
+			node.connect(&"announced", _on_lap_event_announced)
+	if GameState.tutorial_run:
+		tutorial = TutorialDirector.attach(self)
+
+
+## Feedback-ul unui om: ce i se intampla masinii lui `car` se vede pe camera
+## `cam` si pe HUD-ul `h` (ale vederii lui). Bonusul carierei e doar al
+## jucatorului.
+func _wire_feedback(car: Car, cam: ChaseCamera, h: RaceHUD) -> void:
+	car.wall_hit.connect(func(_c: Car, impact: float) -> void:
+		cam.add_trauma(clampf(impact / 45.0, 0.15, 0.5) * 0.65))
+	car.landed.connect(func(_c: Car, fall: float) -> void:
+		cam.add_trauma(clampf(fall / 30.0, 0.1, 0.35)))
+	car.boost_started.connect(func(_c: Car) -> void:
+		cam.add_trauma(0.18))
 	# Iesirea din drift: bara de turbo tresare — rasplata (umplerea 2.5x) se
 	# leaga de gest. Doar dupa un drift adevarat, nu dupa un tap pe buton.
-	player.drift_ended.connect(func(_c: Car, seconds: float) -> void:
+	car.drift_ended.connect(func(_c: Car, seconds: float) -> void:
 		if seconds > 0.3:
-			hud.flash_turbo())
+			h.flash_turbo())
 	# Valul care spala digul: izbitura de apa se vede, nu doar se aude.
 	#
 	# Plafonul e 0.85, cel mai mare din lista, si nu e o scapare: shake-ul e
@@ -285,70 +310,141 @@ func _setup_race() -> void:
 	# limita aici la 0.4 si raportul din joc a fost „ecranul nu se zguduie", desi
 	# semnalul se emitea. Un val care te acopera cu totul are voie sa loveasca mai
 	# tare decat o aripa frecata de perete (0.5).
-	player.splashed.connect(func(_c: Car, strength: float) -> void:
-		camera.add_trauma(clampf(strength, 0.05, 0.85)))
+	car.splashed.connect(func(_c: Car, strength: float) -> void:
+		cam.add_trauma(clampf(strength, 0.05, 0.85)))
 	# Rafala de abur: DOAR ecranul se albeste. Fara shake si fara sunet de
 	# impact, fiindca nu te-a lovit nimic — fumarola e hazard-teatru, iar un
 	# zgomot de izbitura ar promite o pedeapsa care nu vine (vezi
 	# FumaroleHazard).
-	player.blinded.connect(func(_c: Car, seconds: float) -> void:
-		hud.blind_flash(seconds))
+	car.blinded.connect(func(_c: Car, seconds: float) -> void:
+		h.blind_flash(seconds))
 	# Imbranceala intre masini (kick + zgomot + hit-stop, scalate dupa cine a
 	# lovit) o da ImpactFeel, pe semnalul `impact` — vezi mai sus. Inainte,
 	# aici era doar zgomot proportional cu delta-v (#500).
 	# Repunerea teleporteaza masina: camera trebuie sa sara cu ea, altfel
 	# urmareste cateva cadre un punct de la 100m.
-	player.respawned.connect(func(_c: Car) -> void:
-		camera.snap_behind()
-		camera.add_trauma(0.22)
-		hud.recovery_fade_out()
+	car.respawned.connect(func(_c: Car) -> void:
+		cam.snap_behind()
+		cam.add_trauma(0.22)
+		h.recovery_fade_out()
 		AudioManager.play_event(&"respawn_pop")
-		hud.flash_message(respawn_flash_text(_bonus_note_on_respawn))
-		_bonus_note_on_respawn = false)
+		h.flash_message(respawn_flash_text(car == player and _bonus_note_on_respawn))
+		if car == player:
+			_bonus_note_on_respawn = false)
 	# Tranzitia de dinaintea repunerii (#495): ecranul se intuneca cat clipeste
 	# masina; `respawned` de mai sus il limpezeste dupa teleport.
-	player.recovery_started.connect(func(_c: Car, seconds: float) -> void:
-		hud.recovery_fade_in(seconds))
+	car.recovery_started.connect(func(_c: Car, seconds: float) -> void:
+		h.recovery_fade_in(seconds))
 	# Soferul aruncat din masina (buggy, prototip): camera ramane pe loc si
 	# urmareste figurina cat tine aruncarea; repunerea de dupa trage camera
 	# inapoi prin `respawned` (snap_behind sterge focalizarea).
-	player.ejected.connect(func(c: Car, ragdoll: Node3D) -> void:
+	car.ejected.connect(func(c: Car, ragdoll: Node3D) -> void:
 		var rag := ragdoll as ToyRagdoll
-		camera.focus_on(rag.focus_node() if rag != null else ragdoll,
+		cam.focus_on(rag.focus_node() if rag != null else ragdoll,
 			c.eject_hold + 0.6)
-		camera.add_trauma(0.45)
+		cam.add_trauma(0.45)
 		# BonusTracker a notat deja aruncarea (s-a abonat inaintea noastra, in
 		# `_setup_bonus`): daca ea a costat bonusul, mesajul o spune acum.
-		var lost_now := _take_bonus_announcement()
-		hud.flash_message(eject_flash_text(lost_now)))
+		var lost_now := car == player and _take_bonus_announcement()
+		h.flash_message(eject_flash_text(lost_now)))
 	# Strivit / ars: shake proportional cu severitatea. Semnalul exista de la
 	# bolovani (#242), dar nu fusese legat la camera; lava il refoloseste.
-	player.crushed.connect(func(_c: Car, severity: float) -> void:
-		camera.add_trauma(clampf(0.25 + severity * 0.35, 0.25, 0.6)))
+	car.crushed.connect(func(_c: Car, severity: float) -> void:
+		cam.add_trauma(clampf(0.25 + severity * 0.35, 0.25, 0.6)))
 	# Directia inversata (bolovanul de pe buza, Track19): flash-ul tine cam cat
 	# inversarea (1.2 s + 0.5 s fade vs 1.75 s), deci jucatorul stie DE CE vireaza
 	# invers. Pe masina apare si "<=>" (vezi Car._update_invert_marker).
-	player.steer_inverted.connect(func(_s: float) -> void:
-		hud.flash_message("STEERING REVERSED  <=>"))
+	car.steer_inverted.connect(func(_s: float) -> void:
+		h.flash_message("STEERING REVERSED  <=>"))
 	# Aprins de o coloana de foc: mesajul spune de ce vezi prost, ca sa nu se
 	# citeasca drept bug grafic. Shake-ul il da deja `crushed`, emis din
 	# `Car.ignite` — nu-l dublam aici.
-	player.ignited.connect(func(_c: Car, _s: float) -> void:
-		hud.flash_message("ON FIRE!"))
+	car.ignited.connect(func(_c: Car, _s: float) -> void:
+		h.flash_message("ON FIRE!"))
 	# Eruptia (Stromboli): bubuitul e al lumii (il reda EruptionCycle), dar
 	# tremurul de ecran e feedback de jucator, deci se leaga aici — pentru
 	# TOATE ciclurile de pe pista, oriunde ai fi (telegraph-ul din brief).
 	for child in track.get_children():
 		if child is EruptionCycle:
 			(child as EruptionCycle).erupted.connect(func(_i: int) -> void:
-				camera.add_trauma(0.5))
-	# Evenimentele de tur (`LapEvent`): anuntul e feedback de jucator, deci se
-	# leaga aici, ca tremurul eruptiei. Duck typing pe semnal, ca la grup.
-	for node in _lap_listeners():
-		if node.has_signal(&"announced"):
-			node.connect(&"announced", _on_lap_event_announced)
-	if GameState.tutorial_run:
-		tutorial = TutorialDirector.attach(self)
+				cam.add_trauma(0.5))
+
+
+## Ecranul impartit (doi oameni): vederea primului se muta in jumatatea de sus,
+## al doilea primeste una noua jos. HUD-ul `hud` ramane pe toata fereastra, cu
+## ce e al cursei, si trimite ce e de sofer la HUD-ul primului om.
+func _setup_split() -> void:
+	split = SplitScreen.new()
+	split.name = "SplitScreen"
+	add_child(split)
+	camera.view_fov_scale = SplitScreen.FOV_SCALE
+	split.mirror(camera.lens())
+	_view_vignette.reparent(split.viewports[0])
+	_view_speed_lines.reparent(split.viewports[0])
+	# Hit-stop-ul opreste timpul pentru toata lumea: izbitura unui om ar ingheta
+	# si jocul celuilalt.
+	impact_feel.hitstop_min_strength = INF
+	var driver_huds: Array[RaceHUD] = []
+	for i in mini(humans.size(), split.viewports.size()):
+		var driver := RaceHUD.new()
+		driver.role = RaceHUD.Role.DRIVER
+		split.viewports[i].add_child(driver)
+		driver_huds.append(driver)
+	hud.become_global(driver_huds)
+	# Fiecare minimapa isi stie omul: punctul galben e al lui.
+	for i in driver_huds.size():
+		driver_huds[i].setup_minimap(track, cars, humans[i])
+	hud.show_countdown("READY?")
+	for i in range(1, driver_huds.size()):
+		_add_view(humans[i], i, driver_huds[i])
+
+
+func _add_view(car: Car, index: int, driver: RaceHUD) -> void:
+	var view := RaceView.new()
+	view.car = car
+	view.slot = cars.find(car)
+	view.hud = driver
+	var into := split.viewports[index]
+	var cam := ChaseCamera.new()
+	into.add_child(cam)
+	cam.target = car
+	cam.view_fov_scale = SplitScreen.FOV_SCALE
+	if car.data != null:
+		cam.apply_settings_for(car.data.body_length)
+	cam.snap_behind()
+	view.camera = cam
+	var vignette := Vignette.new()
+	into.add_child(vignette)
+	var lines := SpeedLinesScript.new()
+	lines.target = car
+	into.add_child(lines)
+	var feel := ImpactFeelScript.new()
+	feel.racing = func() -> bool: return state == State.RUNNING
+	feel.hitstop_min_strength = INF
+	add_child(feel)
+	feel.setup(car, cars, cam, vignette)
+	var watch := PositionWatchScript.new()
+	add_child(watch)
+	watch.announced.connect(driver.show_position_change)
+	view.position_watch = watch
+	var pilot := car.controller as PlayerController
+	if pilot != null and pilot.pad >= 0:
+		var buzz := HapticsFeedScript.new()
+		buzz.racing = func() -> bool: return state == State.RUNNING
+		add_child(buzz)
+		buzz.setup(car)
+		buzz.pad = pilot.pad
+	_wire_feedback(car, cam, driver)
+	_views[car] = view
+
+
+## HUD-ul de sofer al unui om: `hud` pentru jucator (care, pe ecranul impartit,
+## trimite mai departe la jumatatea lui), al vederii lui pentru ceilalti.
+func _driver_hud(car: Car) -> RaceHUD:
+	if car == player:
+		return hud
+	var view := _views.get(car) as RaceView
+	return view.hud if view != null else null
 
 
 ## Nodurile pistei din `Track.LAP_LISTENER_GROUP`. Doar cele de sub pista curenta:
@@ -383,12 +479,27 @@ func _notify_lap_listeners(lap_no: int) -> void:
 ## Anuntul unui `LapEvent` (dupa intarzierea lui): mesajul din centru, tradus pe
 ## sablonul intreg, si tremurul cerut. Dupa sosire nu mai are rost.
 func _on_lap_event_announced(text: String, shake: float) -> void:
-	if state != State.RUNNING or player == null or player.finished:
+	if state != State.RUNNING:
 		return
-	if text != "":
-		hud.flash_message(tr(text))
-	if shake > 0.0 and camera != null:
-		camera.add_trauma(shake)
+	# Lumea se schimba pentru toti: pe ecranul impartit, fiecare om inca in
+	# cursa vede mesajul pe jumatatea lui si o simte pe camera lui.
+	for car in humans:
+		if car == null or car.finished:
+			continue
+		var h := _driver_hud(car)
+		if text != "" and h != null:
+			h.flash_message(tr(text))
+		var cam := _human_camera(car)
+		if shake > 0.0 and cam != null:
+			cam.add_trauma(shake)
+
+
+## Camera unui om: `camera` pentru jucator, a vederii lui pentru ceilalti.
+func _human_camera(car: Car) -> ChaseCamera:
+	if car == player:
+		return camera
+	var view := _views.get(car) as RaceView
+	return view.camera if view != null else null
 
 func _spawn_cars() -> void:
 	# Turul ghidat e singur pe pista: indiciile cer atentie, nu depasiri.
@@ -415,8 +526,8 @@ func _spawn_cars() -> void:
 		if i < human_count:
 			var seat := seats[i]
 			car.is_player = true
-			# Ecranul e inca unul singur: il are primul om (vezi `Car.has_view`).
-			car.has_view = i == 0
+			# Vedere au oamenii care incap pe ecranul impartit (vezi `Car.has_view`).
+			car.has_view = i < SplitScreen.VIEWS
 			if i == 0:
 				player = car
 			humans.append(car)
@@ -473,11 +584,30 @@ func _human_seats() -> Array[HumanSeat]:
 		or GameState.champ_active or Career.active
 	if not solo:
 		return GameState.human_seats
+	if GameState.debug_split != "" and not (GameState.tutorial_run
+			or GameState.champ_active or Career.active):
+		return _debug_split_seats()
 	var seat := HumanSeat.new()
 	seat.car = GameState.selected_car
 	seat.driver = GameState.selected_driver
 	var only: Array[HumanSeat] = [seat]
 	return only
+
+
+## Doi oameni pentru proba de ecran impartit (`GameState.debug_split`): primul
+## cu masina si soferul din garaj, al doilea cu urmatoarele din lista.
+func _debug_split_seats() -> Array[HumanSeat]:
+	var car_b := (GameState.selected_car + 1) % GameState.CAR_DATA.size()
+	var driver_b := (GameState.selected_driver + 1) % GameState.DRIVER_DATA.size()
+	var two: Array[HumanSeat] = []
+	if GameState.debug_split == "pads":
+		two = [HumanSeat.make(GameState.selected_car, GameState.selected_driver, 0, false),
+			HumanSeat.make(car_b, driver_b, 1, false)]
+	else:
+		two = [HumanSeat.on_keys(GameState.selected_car, GameState.selected_driver,
+				PlayerController.KEYS_P1),
+			HumanSeat.on_keys(car_b, driver_b, PlayerController.KEYS_P2)]
+	return two
 
 
 ## Soferii adversarilor, unul per slot AI, niciodata al jucatorului (cererea
@@ -556,6 +686,9 @@ func _physics_process(delta: float) -> void:
 	# popup-ul de depasire nu apare cand clasamentul nu inseamna inca/mai nimic.
 	position_watch.observe(player.race_position, delta,
 		state == State.RUNNING and not player.finished)
+	for view: RaceView in _views.values():
+		view.position_watch.observe(view.car.race_position, delta,
+			state == State.RUNNING and not view.car.finished)
 	_update_hud()
 
 # -------------------------------------------------------------- countdown
@@ -600,6 +733,8 @@ func _go() -> void:
 		func() -> void: hud.show_countdown(""))
 	_race_clock = 0.0
 	_lap_start_ms = 0
+	for view: RaceView in _views.values():
+		view.lap_start_ms = 0
 	for car in cars:
 		car.race_active = true
 		car.on_start_grid = false # se dezgheata fizica; de aici incolo e cursa
@@ -609,14 +744,16 @@ func _go() -> void:
 			# ecranului, deci doar pentru cel urmarit.
 			if not car.turbo_recharge:
 				car.turbo_charge = 1.0
+			var driver := _driver_hud(car)
 			if hold > rocket_audio.min_hold_s and hold <= rocket_audio.window_s:
 				car.force_boost(1.2)
+				if driver != null:
+					driver.flash_message("ROCKET START!")
 				if car == player:
-					hud.flash_message("ROCKET START!")
 					rocket_audio.on_go(true)
 			elif hold > rocket_audio.window_s:
-				if car == player:
-					hud.flash_message("Too early...")
+				if driver != null:
+					driver.flash_message("Too early...")
 				car.hold_turbo_until_release()
 		elif _rng.randf() < AIController.rocket_chance_of(car):
 			car.force_boost(0.8)
@@ -660,8 +797,8 @@ func _tick_race(delta: float) -> void:
 				st.finish_t = _race_clock - delta * over
 			if car == player:
 				_on_player_lap(laps)
-			elif car.is_player and car.finished:
-				_on_human_finished(car)
+			elif car.is_player:
+				_on_other_human_lap(car)
 		# Dupa blocul de sosire: tick-ul in care trece linia nu scrie in urma,
 		# punctul exact il pune `_freeze_gaps`.
 		if car == player and not car.finished and humans.size() == 1:
@@ -725,6 +862,9 @@ func _offroad_of(car: Car) -> float:
 func _set_offroad_left(seconds: float, car: Car = null) -> void:
 	if car != null and car != player:
 		_offroad_others[car] = seconds
+		var driver := _driver_hud(car)
+		if driver != null:
+			driver.set_offroad_clock(seconds)
 		return
 	_offroad_left = seconds
 	hud.set_offroad_clock(seconds)
@@ -746,29 +886,43 @@ var _wrong_way: bool = false
 var _wrong_way_clock: float = 0.0
 
 func _tick_wrong_way(delta: float) -> void:
+	var next := _wrong_way_step(player, _wrong_way, _wrong_way_clock, delta)
+	_wrong_way_clock = float(next[1])
+	if bool(next[0]) != _wrong_way:
+		_wrong_way = bool(next[0])
+		hud.set_wrong_way(_wrong_way)
+	for view: RaceView in _views.values():
+		next = _wrong_way_step(view.car, view.wrong_way, view.wrong_way_clock, delta)
+		view.wrong_way_clock = float(next[1])
+		if bool(next[0]) != view.wrong_way:
+			view.wrong_way = bool(next[0])
+			view.hud.set_wrong_way(view.wrong_way)
+
+
+## Un pas al ceasului de contrasens pentru `car`: primeste starea (`wrong`,
+## `clock`) si o intoarce pe cea noua, [wrong, clock].
+func _wrong_way_step(car: Car, wrong: bool, clock: float, delta: float) -> Array:
 	var cos_dir := 1.0
-	var v := player.velocity
+	var v := car.velocity
 	v.y = 0.0
-	if not player.finished and v.length() > WRONG_WAY_MIN_SPEED:
-		var r: TrackRoute = track.route_at(player.route)
+	if not car.finished and v.length() > WRONG_WAY_MIN_SPEED:
+		var r: TrackRoute = track.route_at(car.route)
 		if r != null and r.baked.size() > 2:
-			var i := player.road_index
+			var i := car.road_index
 			var tan := r.baked[r.wrap_index(i + 1)] - r.baked[r.wrap_index(i - 1)]
 			tan.y = 0.0
 			if tan.length_squared() > 0.0001:
 				cos_dir = v.normalized().dot(tan.normalized())
 	# Pragul de intrare e mai strict decat cel de iesire (histerezis pe unghi).
 	# Oprit sau aproape oprit, cos_dir ramane 1: nu mergi pe niciun sens.
-	var wrong_now := cos_dir < WRONG_WAY_COS if not _wrong_way else cos_dir <= 0.0
-	if wrong_now == _wrong_way:
-		_wrong_way_clock = 0.0
-		return
+	var wrong_now := cos_dir < WRONG_WAY_COS if not wrong else cos_dir <= 0.0
+	if wrong_now == wrong:
+		return [wrong, 0.0]
 	# Starea s-ar schimba: abia dupa ce noua stare tine destul.
-	_wrong_way_clock += delta
-	if _wrong_way_clock >= (WRONG_WAY_ON_S if not _wrong_way else WRONG_WAY_OFF_S):
-		_wrong_way = wrong_now
-		_wrong_way_clock = 0.0
-		hud.set_wrong_way(_wrong_way)
+	clock += delta
+	if clock >= (WRONG_WAY_ON_S if not wrong else WRONG_WAY_OFF_S):
+		return [wrong_now, 0.0]
+	return [wrong, clock]
 
 
 ## Progresul jucatorului ca fractie din cursa intreaga (0 pe grila/countdown,
@@ -950,13 +1104,38 @@ func _on_human_finished(car: Car) -> void:
 		_player_race_ms = _clock_ms()
 	for human in humans:
 		if not human.finished:
-			if car == player:
-				_update_positions()
-				hud.flash_message(tr("FINISH — %s place!") % _ordinal(player.race_position))
-				_finish_announced = true
+			_announce_finish(car)
 			return
+	# Ultimul om sosit: jucatorul isi primeste mesajul din `_finish_race`.
+	if car != player:
+		_announce_finish(car)
 	if state != State.FINISHED:
 		_finish_race()
+
+
+## Mesajul de sosire, pe ecranul omului care a trecut linia.
+func _announce_finish(car: Car) -> void:
+	_update_positions()
+	var driver := _driver_hud(car)
+	if driver != null:
+		driver.flash_message(tr("FINISH — %s place!") % _ordinal(car.race_position))
+	if car == player:
+		_finish_announced = true
+
+
+## Turul unui om care nu e jucatorul: timpii lui de tur (pentru HUD-ul lui) si
+## sosirea. Recordurile raman ale jucatorului.
+func _on_other_human_lap(car: Car) -> void:
+	var view := _views.get(car) as RaceView
+	if view != null:
+		var now := _clock_ms()
+		if view.lap_start_ms >= 0:
+			var lap_ms := now - view.lap_start_ms
+			if view.best_lap_ms < 0 or lap_ms < view.best_lap_ms:
+				view.best_lap_ms = lap_ms
+		view.lap_start_ms = now
+	if car.finished:
+		_on_human_finished(car)
 
 ## Medalia cursei de cariera curente (-1 = nu e cursa de cariera); in cursa
 ## normala e locul (3/2/1), in contratimp tinta atinsa.
@@ -1045,6 +1224,9 @@ func _finish_race() -> void:
 	impact_feel.cancel_hit_stop()
 	position_watch.reset(0)
 	hud.position_popup.hide_now()
+	for view: RaceView in _views.values():
+		view.position_watch.call("reset", 0)
+		view.hud.position_popup.hide_now()
 	# Timpul jucatorului e al sosirii LUI, pusa in `_on_human_finished`; aici
 	# ajunge nepus doar la o sosire fortata (sondele cheama direct functia).
 	if _player_race_ms < 0:
@@ -1192,6 +1374,9 @@ func _stage_podium(order: Array) -> void:
 		podium.name = "Podium"
 		add_child(podium)
 		podium.place_on(track)
+		# Rezultatele sunt ale cursei, nu ale unui om: se iese din impartire.
+		if split != null:
+			split.end()
 		podium.camera.make_current()
 		get_viewport().size_changed.connect(_frame_podium)
 	var visuals: Array[Node3D] = []
@@ -1249,7 +1434,8 @@ func _race_rows() -> Array[Dictionary]:
 		var car := cars[slot]
 		var right := _gap_text(slot)
 		# Timpul tau pe toata cursa, si daca e record pe pista (#498).
-		if car.is_player and _race_record_new:
+		# Recordul e al jucatorului (primul om), nu al fiecarui om din cursa.
+		if car == player and _race_record_new:
 			right += "  " + tr("RECORD!")
 		rows.append({
 			"rank": rank + 1,
@@ -1644,6 +1830,16 @@ func _update_hud() -> void:
 			race_text, record_text, race_rec_text, champ_line,
 			player.car_name, _track_title(), cam_hint])
 	hud.set_turbo(player.turbo_charge, player.is_boosting, player.is_drifting)
+	for view: RaceView in _views.values():
+		var other := view.car
+		var other_lap := "--:--.-"
+		if view.lap_start_ms >= 0 and state != State.COUNTDOWN and not other.finished:
+			other_lap = _fmt_ms(_clock_ms() - view.lap_start_ms)
+		view.hud.set_info(other.race_position, cars.size(),
+			clampi(int(_progress[view.slot].laps) + 1, 1, GameState.total_laps),
+			GameState.total_laps, other.horizontal_speed() * 3.6, other_lap,
+			_fmt_ms(view.best_lap_ms) if view.best_lap_ms >= 0 else "--:--.-")
+		view.hud.set_turbo(other.turbo_charge, other.is_boosting, other.is_drifting)
 
 
 ## Numele pistei pentru jucator: cel din TrackInfo (tradus), nu

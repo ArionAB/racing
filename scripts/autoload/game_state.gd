@@ -452,6 +452,11 @@ var _shadow_atlas_px: int = 0
 ## si orice maneta. Doar cursa rapida il citeste; cariera, cupa, contratimpul si
 ## turul ghidat raman pentru un singur om (vezi `Race._human_seats`).
 var human_seats: Array[HumanSeat] = []
+## Proba de ecran impartit pana exista meniul lui: pornit cu `-- --splitscreen`
+## (tastatura impartita) sau `-- --splitscreen=pads` (manetele 0 si 1), cursa rapida
+## are doi oameni. Primul ia masina si soferul din garaj, al doilea pe
+## urmatoarele din lista. Gol = oprit. Vezi `Race._human_seats`.
+var debug_split: String = ""
 
 # Puntea touch. Conventia ecranului: -1 = stanga, +1 = dreapta.
 var touch_steer: float = 0.0
@@ -497,6 +502,11 @@ func _ready() -> void:
 	apply_gfx_tier()
 	# Inainte de orice ecran: limba (si, in japoneza, fontul japonez).
 	Localization.apply(language)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--splitscreen":
+			debug_split = "keys"
+		elif arg.begins_with("--splitscreen="):
+			debug_split = arg.trim_prefix("--splitscreen=")
 
 
 ## URMA INCARCARII (nov 2026). Kyoto se inchidea pe iPhone cu bara la ~40% si

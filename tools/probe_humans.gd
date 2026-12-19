@@ -11,7 +11,7 @@ extends Node
 ##      asculta de nicio maneta. Stick, triggere, butoane, cruce.
 ##   C. DOI OAMENI IN CURSA: doua masini de om si AI-ul pe restul grilei; gazul
 ##      unei manete misca numai masina ei; Y repune numai omul lui; al doilea om
-##      e om (`is_player`), dar vederea ramane a primului (`has_view`).
+##      e om (`is_player`) si are vederea lui (`has_view`), AI-ul nu.
 ##   D. SOSIREA: cursa NU se incheie cand trece linia primul om, ci cand au
 ##      trecut-o toti; timpul jucatorului e al sosirii lui, nu al ultimului;
 ##      rezultatele ii au pe amandoi, P1 si P2.
@@ -28,7 +28,7 @@ extends Node
 ##   ... -- --sabotaj=solo        (cupa citeste locurile: pica A)
 ##   ... -- --sabotaj=sursa       (controllerul cu maneta asculta si tastatura: pica B)
 ##   ... -- --sabotaj=dispozitiv  (amandoi oamenii pe aceeasi maneta: pica C)
-##   ... -- --sabotaj=vedere      (si al doilea om primeste vederea: pica C)
+##   ... -- --sabotaj=vedere      (al doilea om ramane fara vedere: pica C)
 ##   ... -- --sabotaj=sosire      (cursa stie de un singur om: pica D)
 ##   ... -- --sabotaj=taste       (amandoi oamenii pe tastele lui P1: pica E)
 ##   ... -- --sabotaj=ecart       (ecarturile raman fata de primul om: pica F)
@@ -319,7 +319,7 @@ func _check_two() -> void:
 	var a: Car = humans[0]
 	var b: Car = humans[1]
 	if _sabotage == "vedere":
-		b.has_view = true
+		b.has_view = false
 	if _sabotage == "sosire":
 		(race.humans as Array).remove_at(1)
 	_check(race.cars.size() == 6 and race.cars[0] == a and race.cars[1] == b,
@@ -332,14 +332,14 @@ func _check_two() -> void:
 		and not pa.keyboard and not pb.keyboard and not pb.touch,
 		"fiecare cu maneta lui, fara tastatura si fara touch")
 	_check(a.is_player and b.is_player, "amandoi sunt oameni (`is_player`)")
-	_check(a.has_view and not b.has_view,
-		"vederea e a primului: al doilea om nu are ecran (`has_view`)")
+	_check(a.has_view and b.has_view,
+		"fiecare om are vederea lui (`has_view`)")
 	var ai_ok := true
 	for i in range(2, race.cars.size()):
 		var c: Car = race.cars[i]
-		if c.is_player or not (c.controller is AIController):
+		if c.is_player or c.has_view or not (c.controller is AIController):
 			ai_ok = false
-	_check(ai_ok, "sloturile 2..5 sunt AI")
+	_check(ai_ok, "sloturile 2..5 sunt AI, fara vedere")
 	_check(race.pilot_label(a) == "P1" and race.pilot_label(b) == "P2",
 		"etichete P1 / P2 (%s, %s)" % [race.pilot_label(a), race.pilot_label(b)])
 
@@ -358,12 +358,14 @@ func _check_two() -> void:
 			a.throttle_input, b.throttle_input])
 	_axis(0, JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	# Vederea, in comportament: straturile de sunet „ale tale" (vant, rulare) se
-	# construiesc doar pentru masina urmarita.
+	# construiesc doar pentru masinile urmarite — ale oamenilor, nu ale AI-ului.
 	var audio_a: Object = a.get("_audio")
 	var audio_b: Object = b.get("_audio")
-	if audio_a != null and audio_b != null:
-		_check(audio_a.get("wind") != null and audio_b.get("wind") == null,
-			"sunetul „al tau\" (vantul) exista la P1, nu la P2")
+	var audio_ai: Object = (race.cars[2] as Car).get("_audio")
+	if audio_a != null and audio_b != null and audio_ai != null:
+		_check(audio_a.get("wind") != null and audio_b.get("wind") != null
+			and audio_ai.get("wind") == null,
+			"sunetul „al tau\" (vantul) exista la P1 si la P2, nu la AI")
 	else:
 		_check(false, "masinile n-au CarAudio de verificat")
 

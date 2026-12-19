@@ -12,6 +12,9 @@ var _points: PackedVector2Array = PackedVector2Array()
 ## doar unde e.
 var _finish: Vector2 = Vector2.ZERO
 var _cars: Array[Car] = []
+## Masina a carei harta e aceasta (ecranul impartit): doar ea e punctul galben,
+## ceilalti oameni au culoarea masinii lor. null = orice om e „tu" (un singur om).
+var focus: Car = null
 var _scale: float = 1.0
 var _offset: Vector2 = Vector2.ZERO
 
@@ -60,10 +63,10 @@ func _draw() -> void:
 		var pos := _to_map(car.global_position)
 		# Acelasi motiv ca la traseu: punctul primeste un inel intunecat, ca o
 		# masina de culoare deschisa sa nu se piarda peste minimapa translucida.
-		var radius := 6.0 if car.is_player else 4.5
+		var mine := car.is_player if focus == null else car == focus
+		var radius := 6.0 if mine else (5.25 if car.is_player else 4.5)
 		draw_circle(pos, radius + 1.5, Color(0, 0, 0, 0.6))
-		draw_circle(pos, radius,
-			Color(1.0, 0.85, 0.2) if car.is_player else car.body_color)
+		draw_circle(pos, radius, Color(1.0, 0.85, 0.2) if mine else car.body_color)
 
 
 ## Steguletul de sosire: patratele alb-negru de 3 px, doua randuri. Desenat

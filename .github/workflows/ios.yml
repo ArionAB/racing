@@ -39,7 +39,7 @@ env:
 jobs:
   ios:
     name: Export + xcodebuild (fara semnatura)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - name: Checkout

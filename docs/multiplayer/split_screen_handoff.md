@@ -87,9 +87,10 @@ continuare **orice** tastă (WASD și săgeți) și orice gamepad.
 
 ### Pasul 1: gamepad (util singur, fără split-screen)
 
-**Starea (18 dec 2026): condusul e făcut (ramura `feat/gamepad`), meniurile nu.**
-Pasul s-a împărțit în două PR-uri, fiindcă meniurile ating 11 ecrane de UI și
-n-au nimic în comun cu inputul de condus.
+**Starea (18 dec 2026): pasul 1 e scris, în două PR-uri** — condusul
+(`feat/gamepad`, PR #818) și meniurile (`feat/gamepad-meniuri`, stivuit pe
+primul). S-a împărțit fiindcă meniurile ating 11 ecrane de UI și n-au nimic în
+comun cu inputul de condus. Niciunul nu e verificat pe o manetă adevărată.
 
 Făcut în primul PR:
 - legăturile din `project.godot`; stick și triggere analogice, cruce prin rampa
@@ -97,6 +98,22 @@ Făcut în primul PR:
   pauză, cu RESUME ales și navigare în lista de pauză (`RaceHUD`);
 - butoanele de peste cursă (II, RESET) nu mai pot fi alese (`FOCUS_NONE`);
 - garda `ProbeGamepad` (5 contracte, 9 sabotaje), în `verify_local.sh`.
+
+Făcut în al doilea PR (meniurile):
+- autoload-ul `PadFocus`: felul ultimului input (`pad_mode`), butonul implicit
+  al fiecărui ecran, foile modale, și **un singur chenar de alegere** desenat
+  peste orice ecran;
+- toate ecranele de meniu se parcurg cu crucea / stick-ul, A, B: meniul
+  principal, QUICK RACE, WORLD CUP, CAREER (cu foaia pistei), GARAGE (cu
+  CHOOSE DRIVER), SETTINGS, invitația la tur, rezultatele, pauza;
+- indiciile turului ghidat numesc butoanele manetei (Xbox / PlayStation /
+  Nintendo);
+- garda `ProbeGamepadMenus` (9 contracte, 7 sabotaje), în `verify_local.sh`.
+
+Pentru pasul 2 (doi oameni): `PadFocus` are O alegere, a tuturor manetelor —
+Godot ține un singur buton ales per viewport. Un lobby în care fiecare om își
+alege mașina cu maneta lui NU se poate face cu focusul lui Godot; cere cursoare
+proprii per jucător (sau alegere pe rând).
 
 Ce s-a aflat pe drum:
 - **`ui_accept` și `ui_cancel` NU au butoane de manetă în Godot 4.7**; doar

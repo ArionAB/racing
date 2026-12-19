@@ -8,8 +8,9 @@ extends HBoxContainer
 ## ca sa ramana si dupa repornirea jocului. Cursa o citeste abia la pornire
 ## (`GameState.start_quick_race` / `start_championship`).
 ##
-## Touch-first: butoane de 56 px inaltime (ca BACK si START), fara focus de
-## tastatura, ca sa nu fure navigarea cu sageti de pe cartonasele de pista.
+## Touch-first: butoane de 56 px inaltime (ca BACK si START). Pot fi alese cu
+## sagetile / maneta (altfel de pe maneta nivelul nu s-ar putea schimba): din
+## randul de sus al cartonaselor, „sus" urca pe ele.
 
 ## Jucatorul a ales alt nivel (dupa ce `GameState.ai_level` s-a schimbat). WORLD
 ## CUP il asculta: nivelul alege ce save arata fiecare cupa.
@@ -91,7 +92,6 @@ func _ready_postcard() -> void:
 		b.text = AiSkill.LEVEL_NAMES[i]
 		b.toggle_mode = true
 		b.button_group = group
-		b.focus_mode = Control.FOCUS_NONE
 		b.show_arrow = false
 		b.pad = 10.0
 		b.font_max = 40
@@ -146,7 +146,6 @@ func _make_button(level: int, group: ButtonGroup) -> Button:
 	b.toggle_mode = true
 	b.button_group = group
 	b.set_meta(UiSounds.META, &"ui_select")
-	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = BUTTON_SIZE
 	b.add_theme_font_size_override("font_size", 22)
 	var c := LEVEL_COLORS[level]

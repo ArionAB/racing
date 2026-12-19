@@ -139,7 +139,6 @@ func _pager_button(icon_name: String) -> PostcardButton:
 	b.icon_side = 30.0
 	b.show_arrow = false
 	b.show_divider = false
-	b.focus_mode = Control.FOCUS_NONE
 	b.look = PostcardButton.Look.PAPER_LIGHT
 	b.custom_minimum_size = Vector2(64, 46)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -539,6 +538,8 @@ func _open_sheet(track_id: StringName) -> void:
 	_sheet.name = "TrackSheet"
 	_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_sheet)
+	# Modala si pentru sageti / maneta: raftul de dedesubt iese din navigare.
+	PadFocus.open_modal(_sheet)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.65)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -621,6 +622,7 @@ static func bonus_sheet_text(done: bool) -> String:
 func _close_sheet() -> void:
 	if _sheet == null:
 		return
+	PadFocus.close_modal(_sheet)
 	_sheet.queue_free()
 	_sheet = null
 	if _first_card != null:

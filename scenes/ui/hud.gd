@@ -494,6 +494,8 @@ func _build_pause_panel(root: Control) -> void:
 	resume.pressed.connect(_close_pause)
 	box.add_child(resume)
 	_resume_button = resume
+	# Si la intoarcerea din SETTINGS-ul pauzei, alegerea revine aici.
+	PadFocus.mark_default(resume)
 	var settings := _make_button("SETTINGS")
 	settings.pressed.connect(func() -> void:
 		_pause_panel.visible = false

@@ -528,7 +528,15 @@ func _check_in_race() -> void:
 	_tap(JOY_BUTTON_B)
 	await get_tree().process_frame
 	_check(opened and not get_tree().paused, "START, B: B iese din pauza")
-	# Pauza deschisa cu degetul (butonul II) nu alege nimic.
+	# Pauza deschisa cu degetul (butonul II) nu alege nimic. Degetul e o atingere
+	# adevarata: dupa ea `PadFocus` stie ca nu mai e maneta in mana.
+	for down in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.index = 0
+		touch.position = get_viewport().get_visible_rect().size * 0.5
+		touch.pressed = down
+		Input.parse_input_event(touch)
+		Input.flush_buffered_events()
 	hud.call("_open_pause")
 	await get_tree().process_frame
 	_check(get_tree().paused and not resume.has_focus(),

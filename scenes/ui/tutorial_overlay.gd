@@ -38,6 +38,12 @@ const HIGHLIGHTS := {
 var config: TutorialConfig
 ## Indiciile numesc butoanele (true) sau tastele (false).
 var touch_mode: bool = false
+## Indiciile numesc butoanele MANETEI (bate `touch_mode`). Urmeaza ultimul
+## input, ca si `touch_mode`.
+var pad_mode: bool = false
+## Maneta care a dat ultimul input: dupa numele ei se aleg etichetele
+## (A / X pe Xbox, CROSS / SQUARE pe PlayStation, B / Y pe Nintendo).
+var pad_device: int = 0
 
 var _touch: TouchControls
 var _bar_rect_fn: Callable = Callable()
@@ -211,6 +217,16 @@ func hide_card() -> void:
 
 ## Textul indiciului in modul curent: butonul pe touch, tasta pe tastatura.
 func _hint_text(step: StringName) -> String:
+	if pad_mode:
+		# Maneta: textul ei daca pasul are unul (virajul = stick-ul), altfel
+		# cel de tastatura, cu butonul manetei in locul tastei.
+		var pad_text := _text(String(step) + "_pad")
+		if pad_text == "":
+			pad_text = _text(String(step) + "_keys")
+		var style := pad_style(Input.get_joy_name(pad_device))
+		for action in ["steer_left", "steer_right", "accelerate", "brake", "drift", "turbo"]:
+			pad_text = pad_text.replace("{%s}" % action, pad_name(action, style))
+		return pad_text
 	var key := String(step) + ("_touch" if touch_mode else "_keys")
 	var text := _text(key)
 	if touch_mode:
@@ -242,10 +258,62 @@ static func key_name(action: StringName) -> String:
 	return String(action).to_upper()
 
 
+## Cum isi numeste maneta butoanele. Aceeasi pozitie poarta alt nume pe fiecare
+## familie: butonul din STANGA (DRIFT) e X pe Xbox, SQUARE pe PlayStation si Y pe
+## Nintendo — iar „X" pe PlayStation e cel de JOS (TURBO). Un singur set de
+## nume ar trimite jumatate din jucatori pe butonul gresit.
+enum PadStyle { XBOX, PLAYSTATION, NINTENDO }
+
+const PAD_BUTTON_NAMES := {
+	PadStyle.XBOX: {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X",
+		JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB",
+		JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_START: "START"},
+	PadStyle.PLAYSTATION: {JOY_BUTTON_A: "CROSS", JOY_BUTTON_B: "CIRCLE",
+		JOY_BUTTON_X: "SQUARE", JOY_BUTTON_Y: "TRIANGLE",
+		JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1",
+		JOY_BUTTON_START: "OPTIONS"},
+	PadStyle.NINTENDO: {JOY_BUTTON_A: "B", JOY_BUTTON_B: "A", JOY_BUTTON_X: "Y",
+		JOY_BUTTON_Y: "X", JOY_BUTTON_LEFT_SHOULDER: "L",
+		JOY_BUTTON_RIGHT_SHOULDER: "R", JOY_BUTTON_START: "+"},
+}
+const PAD_TRIGGER_NAMES := {
+	PadStyle.XBOX: {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT"},
+	PadStyle.PLAYSTATION: {JOY_AXIS_TRIGGER_LEFT: "L2", JOY_AXIS_TRIGGER_RIGHT: "R2"},
+	PadStyle.NINTENDO: {JOY_AXIS_TRIGGER_LEFT: "ZL", JOY_AXIS_TRIGGER_RIGHT: "ZR"},
+}
+
+
+## Familia manetei, dupa numele pe care il da sistemul. Necunoscuta = Xbox
+## (asa se prezinta si Steam Deck-ul, si cele mai multe manete de PC).
+static func pad_style(joy_name: String) -> PadStyle:
+	var n := joy_name.to_lower()
+	for word in ["playstation", "dualsense", "dualshock", "ps3", "ps4", "ps5", "sony"]:
+		if n.contains(word):
+			return PadStyle.PLAYSTATION
+	for word in ["nintendo", "switch", "joy-con", "joycon"]:
+		if n.contains(word):
+			return PadStyle.NINTENDO
+	return PadStyle.XBOX
+
+
+## Primul buton de maneta al actiunii din InputMap, cu numele familiei („RT",
+## „SQUARE"). Daca actiunea n-are niciunul, numele actiunii.
+static func pad_name(action: StringName, style: PadStyle = PadStyle.XBOX) -> String:
+	if InputMap.has_action(action):
+		for ev in InputMap.action_get_events(action):
+			var b := ev as InputEventJoypadButton
+			if b != null and PAD_BUTTON_NAMES[style].has(b.button_index):
+				return PAD_BUTTON_NAMES[style][b.button_index]
+			var m := ev as InputEventJoypadMotion
+			if m != null and PAD_TRIGGER_NAMES[style].has(m.axis):
+				return PAD_TRIGGER_NAMES[style][m.axis]
+	return String(action).to_upper()
+
+
 ## Zonele de touch evidentiate de pasul curent (fara „bar").
 func highlighted_zones() -> Array[String]:
 	var out: Array[String] = []
-	if not touch_mode or not visible or not _card.visible:
+	if not touch_mode or pad_mode or not visible or not _card.visible:
 		return out
 	for z in HIGHLIGHTS.get(_step, []):
 		if z != "bar":
@@ -295,8 +363,17 @@ func _input(event: InputEvent) -> void:
 	# Doar observam (nu consumam): modul urmeaza ultimul fel de input.
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		touch_mode = true
+		pad_mode = false
 	elif event is InputEventKey and (event as InputEventKey).pressed:
 		touch_mode = false
+		pad_mode = false
+	elif (event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed) \
+			or (event is InputEventJoypadMotion
+				and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		# Pragul: un stick uzat tremura in jurul centrului si ar muta indiciile
+		# pe maneta fara ca cineva s-o fi atins.
+		pad_mode = true
+		pad_device = event.device
 
 
 func _process(delta: float) -> void:

@@ -285,6 +285,10 @@ run_step "Maneta: stick, triggere, butoane, pauza, tastele neschimbate" gamepad.
 # tot ce se apasa se poate alege si ajunge, foi modale, rezultate surde 0,8 s.
 run_step "Maneta in meniuri: alegere, chenar, foi modale, indicii" gamepad_menus.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeGamepadMenus.tscn
+# Mai multi oameni in cursa (split-screen, pasul 2): fiecare cu dispozitivul,
+# RESET-ul si sosirea lui; cu un singur om, nimic schimbat.
+run_step "Oameni in cursa: sursa pe dispozitiv, doi oameni, sosirea tuturor" humans.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeHumans.tscn
 run_step "Turul ghidat: indicii la gest, SKIP, salvare, SETTINGS, layout" tutorial.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTutorial.tscn
 # Fara QUIT pe mobil (#692): Apple respinge aplicatiile cu buton de iesire.

@@ -305,7 +305,7 @@ func _spot_active() -> bool:
 
 
 func _update_spot(head: float) -> void:
-	var want := _car.is_player and GameState.real_headlight and head > 0.01 \
+	var want := _car.has_view and GameState.real_headlight and head > 0.01 \
 		and not _head_pts.is_empty()
 	if want and _spot == null:
 		_spot = SpotLight3D.new()

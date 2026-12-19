@@ -29,7 +29,7 @@ extends Node3D
 ##
 ## [b]Ceata e a CAMEREI, nu a masinii[/b]. Environment-ul e unul singur pentru
 ## toata scena, deci culoarul se uita numai dupa masina jucatorului
-## (`is_player`): un AI care intra in ceata nu are de ce sa albeasca ecranul
+## (`has_view`): un AI care intra in ceata nu are de ce sa albeasca ecranul
 ## cuiva care e cu 200 m mai in fata. Cand nu e nimeni inauntru, valorile de
 ## pornire se pun la loc — [b]toate[/b], inclusiv modul, fiindca altfel prima
 ## trecere prin culoar ar schimba definitiv atmosfera pistei.
@@ -317,7 +317,7 @@ func _depth_amount() -> float:
 		return 0.0
 	for body in _zone.get_overlapping_bodies():
 		var car := body as Car
-		if car == null or not car.is_player:
+		if car == null or not car.has_view:
 			continue
 		var local := to_local(car.global_position)
 		var depth := length * 0.5 - local.z

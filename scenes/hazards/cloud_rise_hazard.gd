@@ -8,7 +8,7 @@ extends FogCorridorHazard
 ##
 ## Reuse [FogCorridorHazard] cu un ceas: culoarul de ceata e acelasi (zona
 ## in care e masina jucatorului, ceata pistei impinsa spre cea a culoarului,
-## doar pentru `is_player`, zero colizor, zero forte), inmultit cu o
+## doar pentru `has_view`, zero colizor, zero forte), inmultit cu o
 ## ACOPERIRE 0..1 care urca, tine si coboara pe ciclu. Corpul vizibil e o
 ## PANZA billboard cu margine moale (gradient radial procedural, un singur
 ## material, un quad — memoria `particule-muchia-nu-numarul`), care urca din

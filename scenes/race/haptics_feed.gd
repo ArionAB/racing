@@ -70,6 +70,10 @@ var _kerb_t: float = -1.0e9
 var _player: Car
 
 
+## Maneta care vibreaza: a omului urmarit. Negativ = toate cele conectate (un
+## singur om, care poate tine oricare maneta in mana).
+var pad: int = -1
+
 func setup(player: Car) -> void:
 	_player = player
 	player.impact.connect(_on_impact)
@@ -140,4 +144,6 @@ func pulse(ms: int, amp: float, kind: StringName = &"") -> bool:
 func _platform_output(ms: int, amp: float) -> void:
 	Input.vibrate_handheld(ms, amp)
 	for dev in Input.get_connected_joypads():
+		if pad >= 0 and dev != pad:
+			continue # maneta altui om
 		Input.start_joy_vibration(dev, amp * 0.6, amp, float(ms) * 0.001)

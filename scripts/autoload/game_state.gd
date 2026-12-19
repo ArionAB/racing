@@ -447,6 +447,12 @@ const MESH_LOD_PX_MOBILE: Array[float] = [8.0, 4.0, 1.0]
 var shadow_filter_hard: bool = false
 var _shadow_atlas_px: int = 0
 
+## Oamenii din cursa, in ordinea grilei (primul e cel urmarit de camera).
+## GOL = un singur om, ca intotdeauna: masina si soferul din garaj, orice tasta
+## si orice maneta. Doar cursa rapida il citeste; cariera, cupa, contratimpul si
+## turul ghidat raman pentru un singur om (vezi `Race._human_seats`).
+var human_seats: Array[HumanSeat] = []
+
 # Puntea touch. Conventia ecranului: -1 = stanga, +1 = dreapta.
 var touch_steer: float = 0.0
 var touch_drift: bool = false

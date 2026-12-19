@@ -882,7 +882,7 @@ func _feel_hit(a: int, car: Car, dv: Vector3) -> void:
 	var strength := dv.length()
 	var normal := flat.normalized() if flat.length_squared() > 1e-6 else -flow_dir
 	car.impact.emit(car, &"animal", strength, normal, _pos[a], self)
-	if car.is_player:
+	if car.has_view:
 		var audio := get_node_or_null(^"/root/AudioManager")
 		if audio != null:
 			audio.prop_knock(_pos[a], clampf(strength / 12.0, 0.0, 1.0))

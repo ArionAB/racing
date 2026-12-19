@@ -840,7 +840,7 @@ func _speak(car: Car) -> void:
 	var audio := get_node_or_null(^"/root/AudioManager")
 	if audio != null:
 		audio.hazard_contact(contact_sfx, car.global_position + Vector3.UP * 0.5,
-			car.is_player)
+			car.has_view)
 
 
 ## Muta sloturile modelului dupa `WorldProp.SLOT_REMAP_BY_MODEL`, daca stem-ul

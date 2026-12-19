@@ -755,7 +755,7 @@ func _affect_cars() -> void:
 		if accel > 0.0 and car.wheels_on_ground > 0:
 			car.apply_central_force(dir * accel * amount * car.mass)
 		# Albirea: o data pe trecere, doar jucator, la trecerea frontului.
-		if car.is_player and amount >= blind_threshold and not _inside.has(id):
+		if car.has_view and amount >= blind_threshold and not _inside.has(id):
 			_inside[id] = true
 			if blind_seconds > 0.0:
 				car.blind(blind_seconds)
@@ -773,7 +773,7 @@ func _depth_amount() -> float:
 	var best := 0.0
 	for body in _fog_zone.get_overlapping_bodies():
 		var car := body as Car
-		if car == null or not car.is_player:
+		if car == null or not car.has_view:
 			continue
 		best = maxf(best, fog_amount_at(car.global_position))
 	return best

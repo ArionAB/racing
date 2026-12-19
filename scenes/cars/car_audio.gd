@@ -263,7 +263,7 @@ func tick(delta: float, on_road: bool, loose: bool) -> void:
 	var fwd_h := Vector3(-basis.z.x, 0.0, -basis.z.z).normalized()
 	var fwd_speed := rel.dot(fwd_h)
 	var thr := car.throttle_input
-	if car.is_player:
+	if car.has_view:
 		_ensure_player_layers()
 	_update_engine(dt, speed, thr)
 	_update_pops(dt, speed, thr)
@@ -271,7 +271,7 @@ func tick(delta: float, on_road: bool, loose: bool) -> void:
 	_update_slip(dt, rel, fwd_h, fwd_speed, speed, is_loose)
 	_prev_fwd = fwd_speed
 	_prev_thr = thr
-	if car.is_player:
+	if car.has_view:
 		surface = _surface_kind(on_road, is_loose)
 		_update_roll(dt, speed)
 		set_on_kerb(car.on_kerb if override_kerb < 0 else override_kerb == 1)
@@ -331,7 +331,7 @@ func _update_engine(dt: float, speed: float, thr: float) -> void:
 	# Mersul in gol are o usoara unduire, ca sa nu fie un ton mort.
 	_idle_t += dt
 	var wobble := 0.012 * sin(_idle_t * 9.0) * (1.0 - clampf(rev * 2.0, 0.0, 1.0))
-	var offset := 0.0 if car.is_player else ai_engine_offset_db
+	var offset := 0.0 if car.has_view else ai_engine_offset_db
 	whine.pitch_scale = maxf(lerpf(whine_pitch.x, whine_pitch.y, rev) + wobble, 0.05)
 	whine.volume_db = lerpf(whine_db.x, whine_db.y, clampf(rev, 0.0, 1.0)) \
 		+ load_boost_db * load_amount + offset
@@ -358,7 +358,7 @@ func _update_pops(dt: float, speed: float, thr: float) -> void:
 		return
 	if rng.randf() >= pop_chance:
 		return
-	if not car.is_player and not _near_camera(pop_ai_range):
+	if not car.has_view and not _near_camera(pop_ai_range):
 		return
 	_pop_cd = pop_cooldown * rng.randf_range(1.0, 1.8)
 	_play_pop(1.0)
@@ -379,7 +379,7 @@ func _play_pop(gain: float) -> void:
 			p = _make_3d(&"backfire", &"SFX", pop_db_player, 40.0)
 			pops.append(p)
 	p.pitch_scale = rng.randf_range(0.88, 1.22)
-	p.volume_db = (pop_db_player if car.is_player else pop_db_ai) + linear_to_db(gain)
+	p.volume_db = (pop_db_player if car.has_view else pop_db_ai) + linear_to_db(gain)
 	p.play()
 	pops_fired += 1
 
@@ -414,7 +414,7 @@ func _update_slip(dt: float, rel: Vector3, fwd_h: Vector3, fwd_speed: float,
 	var sk := 16.0 if s > slip_amount else 8.0
 	slip_amount = lerpf(slip_amount, s, 1.0 - exp(-sk * dt))
 	loose_blend = lerpf(loose_blend, 1.0 if is_loose else 0.0, 1.0 - exp(-10.0 * dt))
-	var offset := 0.0 if car.is_player else ai_slip_offset_db
+	var offset := 0.0 if car.has_view else ai_slip_offset_db
 	var squeal_amt := slip_amount * (1.0 - loose_blend)
 	var hiss_amt := slip_amount * loose_blend
 	squeal = _drive_loop(squeal, AudioManager.SKID_LOOP, squeal_amt, squeal_db, squeal_pitch, offset, 45.0)
@@ -538,7 +538,7 @@ func _update_wind(dt: float, speed: float) -> void:
 
 
 func _on_boost_started(_c: Car) -> void:
-	if not car.is_player:
+	if not car.has_view:
 		return
 	turbo_clicks += 1
 	AudioManager.play_sfx(&"turbo_click", 1.0, -10.0)

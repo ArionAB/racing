@@ -238,7 +238,7 @@ func _ring(car: Car, dw: float) -> void:
 	if manager != null:
 		manager.call(&"play_sfx_at", ring_sfx, _disc.global_position, pitch,
 			lerpf(ring_db_soft, ring_db_full, k), 3, 0.01)
-	if car.is_player:
+	if car.has_view:
 		for node in get_tree().get_nodes_in_group(ChaseCamera.GROUP):
 			var cam := node as ChaseCamera
 			if cam != null and cam.target == car:

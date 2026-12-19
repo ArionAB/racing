@@ -180,9 +180,9 @@ func _handle_car_hit(key: String, e: Dictionary) -> void:
 	toward_other.y = 0.0
 	var src := point + toward_other.normalized() * positional_spread_m \
 		if toward_other.length_squared() > 1e-4 else point
-	if a.is_player or b.is_player:
+	if a.has_view or b.has_view:
 		# `normal` e fata de masina care a emis; daca aceea nu e jucatorul, se inverseaza.
-		if not a.is_player:
+		if not a.has_view:
 			src = point - (src - point)
 		_pair_until[key] = now + pair_interval_s
 		last_plan = AudioManager.play_impact(&"car", strength, src, true)
@@ -200,7 +200,7 @@ func _handle_car_hit(key: String, e: Dictionary) -> void:
 
 func _handle_wall_hit(e: Dictionary) -> void:
 	var car := e["car"] as Car
-	if car == null or not car.is_player:
+	if car == null or not car.has_view:
 		return
 	# Animalele (HerdHazard.hit_feedback) isi cant singure „tacul" lor: un macac
 	# nu e un perete, iar thud-ul de perete peste o lovitura de 4 m/s ar suna a

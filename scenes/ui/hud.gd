@@ -69,6 +69,8 @@ var _confirm_box: VBoxContainer
 var _confirm_title: Label
 var _confirm_yes: Button
 var _confirm_cancel: Button
+## RESUME: de aici pleaca alegerea cand pauza se deschide fara deget.
+var _resume_button: Button
 ## Ce face „da" din confirmare: `restart_requested` sau `menu_requested`.
 var _confirm_action: Callable = Callable()
 var _settings: SettingsPanel
@@ -275,6 +277,11 @@ func _style_hud_button(button: Button, radius: int) -> void:
 			Color(1, 1, 1, 0.05)))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.30))
+	# De neales din tastatura / maneta: SPACE si A sunt si TURBO, si „apasa
+	# butonul ales". Un clic de mouse pe II sau pe RESET il lasa ales (nevazut:
+	# stilul de focus e gol), iar primul TURBO de dupa ar fi pus pauza sau ar fi
+	# cerut o repunere, care costa bonusul NO RETRY.
+	button.focus_mode = Control.FOCUS_NONE
 
 
 ## Panoul de telemetrie din stanga-sus: pozitia mare, turul, viteza, timpii.
@@ -483,8 +490,12 @@ func _build_pause_panel(root: Control) -> void:
 	box.add_child(title)
 
 	var resume := _make_button("RESUME")
+	resume.name = "ResumeButton"
 	resume.pressed.connect(_close_pause)
 	box.add_child(resume)
+	_resume_button = resume
+	# Si la intoarcerea din SETTINGS-ul pauzei, alegerea revine aici.
+	PadFocus.mark_default(resume)
 	var settings := _make_button("SETTINGS")
 	settings.pressed.connect(func() -> void:
 		_pause_panel.visible = false
@@ -553,9 +564,14 @@ func _confirm_exit() -> void:
 
 ## Inapoi la lista din pauza (cursa ramane oprita).
 func _cancel_confirm() -> void:
+	# Alegerea statea pe intrebare (CANCEL o primeste mereu): ascunsa odata cu
+	# ea, s-ar pierde, iar de pe maneta n-ai mai avea cum s-o iei inapoi.
+	var chosen := _confirm_cancel.has_focus() or _confirm_yes.has_focus()
 	_confirm_action = Callable()
 	_confirm_box.visible = false
 	_pause_box.visible = true
+	if chosen:
+		_focus_pause_list()
 
 
 ## True cat timp pauza arata intrebarea de confirmare (pentru sonde).
@@ -668,16 +684,30 @@ func _set_bottom_row(on: bool) -> void:
 	_sealed_label.get_parent().visible = on
 
 func _unhandled_input(event: InputEvent) -> void:
-	# ESC comuta pauza — util pe desktop in timpul dezvoltarii.
-	if event.is_action_pressed("ui_cancel"):
-		if _pause_panel.visible and is_confirming_exit():
-			# ESC pe intrebare = CANCEL: inapoi la lista, nu in cursa.
-			get_viewport().set_input_as_handled()
-			_cancel_confirm()
-		elif _pause_panel.visible or _settings.visible:
-			_close_pause()
-		elif not results.visible:
-			_open_pause()
+	# ESC si START (maneta) comuta pauza. B-ul manetei e si el `ui_cancel`, ca
+	# ESC: iese din pauza si din intrebare, dar NU o deschide — in cursa e un
+	# buton de sub degetul mare, langa TURBO si DRIFT.
+	var start := event.is_action_pressed("pause")
+	if not start and not event.is_action_pressed("ui_cancel"):
+		return
+	if _pause_panel.visible and is_confirming_exit():
+		# ESC pe intrebare = CANCEL: inapoi la lista, nu in cursa.
+		get_viewport().set_input_as_handled()
+		_cancel_confirm()
+		_focus_pause_list()
+	elif _pause_panel.visible or _settings.visible:
+		_close_pause()
+	elif not results.visible and (start or not event is InputEventJoypadButton):
+		_open_pause()
+		_focus_pause_list()
+
+
+## Pauza deschisa din tastatura sau de pe maneta porneste cu RESUME ales, ca
+## sagetile / crucea si Enter / A sa aiba de unde pleca. Deschisa cu degetul
+## (butonul II) nu alege nimic: pe touch un buton „ales" e doar un chenar in plus.
+func _focus_pause_list() -> void:
+	if _pause_panel.visible and _resume_button != null:
+		_resume_button.grab_focus()
 
 ## Contorul de performanta se reimprospateaza de 4 ori pe secunda: destul ca
 ## sa vezi o cadere, prea rar ca sa palpaie. Cifrele sunt ale cadrului

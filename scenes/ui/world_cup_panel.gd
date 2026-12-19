@@ -228,7 +228,6 @@ func _pager_button(icon_name: String) -> PostcardButton:
 	b.icon_side = 40.0
 	b.show_arrow = false
 	b.show_divider = false
-	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(80, 62)
 	return b
 

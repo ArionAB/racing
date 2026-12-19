@@ -73,3 +73,9 @@ extends Resource
 @export var invite_body: String = "Take a one-minute test drive:\nsteering, gas, drift and turbo."
 @export var invite_play: String = "TEST DRIVE"
 @export var invite_skip: String = "SKIP"
+
+@export_group("Maneta")
+## Virajul pe maneta: stick-ul, nu doua butoane. Celelalte indicii refolosesc
+## textele de tastatura, cu numele butonului de maneta in locul tastei
+## (`TutorialOverlay.pad_name`).
+@export var steer_pad: String = "Steer with the LEFT STICK"

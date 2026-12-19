@@ -11,6 +11,10 @@ var _panels: Array[Control] = []
 ## meniul principal, WORLD CUP si CAREER.
 var _bg_plain: ColorRect
 var _bg_postcard: TextureRect
+## Butonul care a deschis fiecare panou: la intoarcere, alegerea (sageti /
+## maneta) porneste de pe el, nu iar de pe QUICK RACE.
+var _panel_button: Dictionary = {}
+var _default_button: Button
 
 func _ready() -> void:
 	PostcardStyle.prepare_root(self)
@@ -135,6 +139,9 @@ func _ready() -> void:
 	career_btn.pressed.connect(func() -> void: _show_panel(career_panel))
 	var garage_panel := _build_garage_panel()
 	garage_btn.pressed.connect(func() -> void: _show_panel(garage_panel))
+	_panel_button = {track_panel: quick, cup_panel: cup_btn,
+		career_panel: career_btn, garage_panel: garage_btn}
+	_set_default_button(quick)
 	var settings := SettingsPanel.new()
 	settings.visible = false
 	add_child(settings)
@@ -142,6 +149,7 @@ func _ready() -> void:
 	settings.back_pressed.connect(_show_main)
 	settings.language_changed.connect(_reload_for_language)
 	settings_btn.pressed.connect(func() -> void: _show_panel(settings))
+	_panel_button[settings] = settings_btn
 
 	# Dupa o cursa de cariera revenim direct pe raft, nu pe meniul principal.
 	# La fel dupa o cupa (terminata sau abandonata): pe ecranul cupelor.
@@ -160,7 +168,16 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ panouri
 
+func _set_default_button(button: Button) -> void:
+	if _default_button != null:
+		PadFocus.unmark_default(_default_button)
+	_default_button = button
+	PadFocus.mark_default(button)
+
+
 func _show_panel(panel: Control) -> void:
+	if _panel_button.has(panel):
+		_set_default_button(_panel_button[panel])
 	_main_box.visible = false
 	for p in _panels:
 		p.visible = p == panel

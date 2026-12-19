@@ -1343,6 +1343,15 @@ func _update_positions() -> void:
 	for rank in cars.size():
 		cars[order[rank]].race_position = rank + 1
 
+## RESET de pe maneta. Tastatura trece prin `_unhandled_key_input`, mai jos, care
+## nu primeste evenimentele manetei.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventJoypadButton) or state == State.LOADING or podium != null:
+		return
+	if event.is_action_pressed("reset"):
+		_on_respawn_requested()
+		get_viewport().set_input_as_handled()
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if state == State.LOADING:
 		return

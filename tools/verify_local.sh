@@ -276,6 +276,15 @@ run_step "Registrul MeshCpu (citiri GPU refolosite)" meshcpu.log 'MeshCpu:' -- \
 # simultan (gaz+drift, gaz+turbo) nu se ating.
 run_step "Controale touch: maparea si distantele" touch_zones.log 'VERDICT:' -- \
 	--headless --path . res://tools/ProbeTouchZones.tscn
+# Maneta (gamepad), pe evenimente sintetice: stick si triggere analogice, cruce
+# si butoane, Y = reset, START = pauza, iar fara maneta tastele si touch-ul dau
+# exact ce dadeau inainte.
+run_step "Maneta: stick, triggere, butoane, pauza, tastele neschimbate" gamepad.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeGamepad.tscn
+# Meniurile, parcurse numai cu maneta pe meniul real: buton implicit, chenar,
+# tot ce se apasa se poate alege si ajunge, foi modale, rezultate surde 0,8 s.
+run_step "Maneta in meniuri: alegere, chenar, foi modale, indicii" gamepad_menus.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbeGamepadMenus.tscn
 run_step "Turul ghidat: indicii la gest, SKIP, salvare, SETTINGS, layout" tutorial.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTutorial.tscn
 # Fara QUIT pe mobil (#692): Apple respinge aplicatiile cu buton de iesire.

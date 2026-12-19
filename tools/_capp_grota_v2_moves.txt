@@ -1,0 +1,13 @@
+F1_Gura tortaGura_1 -239.2720 13.6507 -176.0621
+F1_Gura focTorta_2 -239.2720 17.3507 -176.0621
+F1_Gura tortaGura_3 -235.2238 13.6507 -165.5609
+F1_Gura focTorta_4 -235.2238 17.3507 -165.5609
+F1_Gura tortaCoridor_1 -210.4366 13.8900 -174.8975
+F1_Gura tortaCoridor_2 -214.1055 13.8900 -185.7897
+F1_Gura tortaCoridor_3 -231.8231 14.8507 -166.9035
+F1_Gura focCoridor_3 -210.4366 16.6900 -174.8975
+F1_Gura tortaCoridor_4 -236.1389 14.8507 -177.2928
+F1_Gura focCoridor_4 -214.1055 16.6900 -185.7897
+F1_Gura tortaCoridor_5 -234.8421 13.7000 -165.6879
+F1_Gura tortaCoridor_6 -238.7828 13.7000 -176.2717
+F4_Sala2 focLumanare_901 -329.6658 13.5300 -53.1482

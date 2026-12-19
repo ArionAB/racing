@@ -159,6 +159,74 @@ pur plus haosul fizic, nu proiectilele.
   - Garda `ProbeTouchZones` verifică maparea atingere→comandă (inclusiv că
     zonele goale nu mai dau nimic), că discurile apăsate împreună nu se ating,
     și matricea de accelerație — măsurată pe `PlayerController` real.
+- **Manetă (gamepad) la condus** ✔ (dec 2026, pasul 1 din split-screen; Steam
+  și Steam Deck o cer oricum). Legăturile stau în `project.godot` [input]:
+  stick stâng sau cruce = viraj, RT / LT = gaz / frână, X sau RB = DRIFT, A sau
+  LB = TURBO, Y = RESET, START = pauză.
+  - **Două feluri de comenzi, tratate diferit** (`PlayerController`). Cele
+    *digitale* (taste, cruce, butoane touch) dau -1/0/+1 și trec prin rampa de
+    volan. Cele *analogice* (stick, triggere) dau orice valoare între 0 și 1 și
+    trec direct, doar cu zonă moartă: `stick_deadzone`, `stick_curve`,
+    `trigger_deadzone`. Fizica înmulțea deja forța cu `throttle`, deci jumătate
+    de trigger = jumătate de forță. De aceea stick-ul are acțiunile lui
+    (`steer_stick_left/right`), separate de `steer_left/right`.
+  - **DRIFT cere gaz întreg și peste un trigger apăsat pe jumătate.** Altfel
+    gazul ar sări de la 10% la 100% când ridici degetul de pe trigger (regula
+    „DRIFT implică gaz" pornește la zero gaz). Cine vrea mai puțin în drift
+    frânează cu LT: frâna bate gazul.
+  - **`ui_accept` / `ui_cancel` nu au butoane de manetă în Godot 4.7** (doar
+    săgețile `ui_*` au cruce și stick). A și B sunt adăugate în `project.godot`,
+    care de aceea repetă și tastele implicite.
+  - **B închide pauza, dar nu o deschide**: în cursă stă sub degetul mare,
+    lângă TURBO și DRIFT. Pauza deschisă din tastatură sau de pe manetă pornește
+    cu RESUME ales; deschisă cu degetul nu alege nimic.
+  - **A e și TURBO, și „apasă butonul ales"** (ca SPACE pe tastatură). De aceea
+    butoanele de peste cursă (II, RESET) au `FOCUS_NONE`: alese după un clic de
+    mouse, primul TURBO ar fi pus pauză sau ar fi cerut o repunere, care costă
+    bonusul NO RETRY. Godot nu alege singur un buton când nu e niciunul ales,
+    deci stick-ul și crucea (care sunt și săgețile meniurilor) nu fac nimic în
+    HUD; un ecran care vrea manetă trebuie să dea el `grab_focus()`.
+  - Vibrația mergea deja: `HapticsFeed` trimite pulsurile și la manetele
+    conectate.
+  - Garda: `ProbeGamepad`, pe evenimente sintetice (5 contracte, 9 sabotaje);
+    contractul E ține regula veche înghețată — fără manetă, tastele și touch-ul
+    dau bit cu bit ce dădeau înainte.
+- **Meniurile cu maneta sau cu tastatura** ✔ (dec 2026, a doua jumătate a
+  pasului 1). Cruce / stick / săgeți mută alegerea, A / Enter apasă, B / Esc
+  închide. Totul trece prin autoload-ul `PadFocus`
+  (`scripts/autoload/pad_focus.gd`):
+  - **`pad_mode`** ține minte felul ultimului input. După o atingere sau un clic
+    e fals și jocul arată exact ca înainte: niciun buton ales, niciun chenar.
+    După o săgeată / cruce / A e adevărat.
+  - **Butonul implicit**: fiecare ecran își marchează unul
+    (`PadFocus.mark_default`); cât `pad_mode` e adevărat și nimic nu e ales,
+    `PadFocus` îl alege pe cel al ecranului de deasupra. Prima apăsare doar
+    alege, nu apasă și nu sare peste el. Un ecran nou nu dă `grab_focus()`
+    singur — doar își marchează butonul.
+  - **Chenarul alegerii e UNUL, desenat de `PadFocus`** peste orice ecran (alb
+    cu margine închisă, ca să se vadă și pe hârtia meniului, și pe panourile
+    închise). Stilurile de focus ale butoanelor rămân cum erau (multe sunt
+    `StyleBoxEmpty`); nu se pune chenar per buton.
+  - **Foile modale** (invitația la tur, CHOOSE DRIVER, foaia pistei din
+    carieră) cheamă `PadFocus.open_modal` / `close_modal`: ecranul de dedesubt
+    iese din navigare (`focus_behavior_recursive`), altfel crucea coboară pe
+    butoanele lui.
+  - **Un buton care se poate apăsa trebuie să se poată și alege.** Garda pică
+    pe orice `BaseButton` / `Range` vizibil cu `FOCUS_NONE` (în afară de
+    înapoi / închide, care au B). Excepțiile deliberate: butoanele de peste
+    cursă și SKIP / CONTINUE din turul ghidat (A e TURBO), iar butoanele de pe
+    ecranul de rezultate, surde 0,8 s și pentru A.
+  - Garajul și CHOOSE DRIVER se **răsfoiesc**: cartonașul ales urcă singur în
+    vitrină, iar A pe el îl selectează. B în SETTINGS deschis din pauză duce
+    înapoi la lista de pauză, nu închide pauza.
+  - **Indiciile turului ghidat numesc butoanele manetei** după ce ai atins-o,
+    pe numele familiei ei (Xbox / PlayStation / Nintendo, din numele raportat
+    de manetă; `TutorialOverlay.pad_name`).
+  - Nu se poate încă: licențele din CREDITS se deschid doar cu degetul / mouse-ul
+    (lista se derulează cu stick-ul); SKIP din tur nu are buton pe manetă
+    (ieșirea e pauză → MENU).
+  - Garda: `ProbeGamepadMenus` — parcurge meniul real numai cu evenimente de
+    manetă (9 contracte, 7 sabotaje).
 - **Tur ghidat la prima pornire** ✔ (nov 2026, #678): invitație în meniu (o
   dată pe sesiune, cât `GameState.tutorial_done` e fals), apoi Monument Valley
   fără adversari, câte un indiciu: viraj → gaz → drift → turbo. Fiecare trece
@@ -240,8 +308,12 @@ pur plus haosul fizic, nu proiectilele.
 
 ## Post-MVP (nu implementa fără să fie cerut)
 
-Multiplayer, campionat lung, alte unlockables (mașinile câștigate în carieră
-sunt construite), tuning vizual de mașini, monetizare.
+Multiplayer online, campionat lung, alte unlockables (mașinile câștigate în
+carieră sunt construite), tuning vizual de mașini, monetizare.
+**Split-screen-ul local pe PC nu mai e aici: a fost cerut explicit (18 dec
+2026) și e în lucru**, în pași care aterizează separat — planul, deciziile și
+starea fiecărui pas: `docs/multiplayer/split_screen_handoff.md`. Online-ul vine
+după el, pe aceeași fundație; PC-ul și telefoanele joacă separat.
 Analiza de monetizare, cu argumente pro/contra și deciziile deschise:
 `docs/monetizare/model_de_monetizare.md`.
 

@@ -1,0 +1,250 @@
+# Handoff: split-screen local (PC / Steam)
+
+Scris 18 dec 2026, pentru o sesiune nouă de Claude Code. Citește-l întreg înainte
+de primul fișier atins.
+
+## Decizia dezvoltatorului
+
+- **Jocul se lansează și pe mobil (iOS + Android), și pe Steam.** Ambele platforme
+  sunt la fel de importante: dezvoltatorul nu știe care va merge mai bine.
+- **PC-ul și telefoanele joacă separat** (fără crossplay), și în multiplayer, și în
+  clasamente.
+- **Multiplayerul începe cu split-screen local, pe PC.** Online-ul vine după, pe
+  aceeași fundație.
+- CLAUDE.md trece multiplayerul la „Post-MVP (nu implementa fără să fie cerut)”.
+  **Acum e cerut explicit** (18 dec 2026). Când aterizează primul PR, actualizează
+  rândul acela din CLAUDE.md și adaugă split-screen-ul la „Mecanici core”.
+
+### De ce split-screen înainte de online
+
+1. **E fundația online-ului.** Ce cere split-screen-ul (mai mulți oameni într-o cursă:
+   mașină, șofer, HUD, efecte, rezultate și podium per om, ecran de intrare) cere și
+   online-ul. O mașină de la distanță e încă un jucător uman, cu un controller de
+   rețea în loc de gamepad.
+2. **Riscul.** Split-screen-ul nu are necunoscute. Online-ul are una care îl poate
+   omorî: dacă îmbrâncelile cu masă (principiul 1) se mai simt bine la 50–150 ms
+   întârziere. În split-screen toate mașinile stau în aceeași simulare, deci
+   contactul rămâne la fel de bun ca acum cu AI-ul.
+3. **Se testează la birou**: două gamepad-uri sau tastatura împărțită, fără server.
+4. **Pe Steam, Remote Play Together** face din split-screen joc cu prietenii de la
+   distanță, fără server. Folosirea lui după lansare e semnalul de cerere înainte de
+   a investi în online.
+
+Contraargumentul, asumat: pe telefon split-screen-ul nu există. Mobilul primește
+multiplayer abia odată cu online-ul.
+
+## Context din aceeași discuție (nu face parte din lucrarea asta)
+
+- **Clasamente online per pistă (top 20): DA. Fantoma: NU** (cea din #564 rămâne în
+  cod deocamdată, nu o extinde). Backendul e nedecis: Nakama pe un VPS (un singur
+  sistem pentru clasamente, camere online și login Steam/Apple/Google) sau Supabase.
+  Pe Steam, multiplayerul online poate merge pe releul și lobby-urile Steam (gratuite);
+  serverul propriu e doar pentru mobil.
+- Planul vechi de online, parcat și neaprobat: `docs/multiplayer/online_private_rooms_plan.pdf`.
+- Memoria: `clasamente-online-steam-multiplayer.md`.
+
+## Starea codului azi (verificată 18 dec 2026, main 599d4e93+)
+
+- **Input: doar tastatură, zero gamepad.** `project.godot` [input] leagă WASD **și**
+  săgețile pe aceleași acțiuni (`accelerate`, `brake`, `steer_left/right`, `drift`,
+  `turbo`, reset pe R). Nu există niciun `InputEventJoypad*`.
+  `PlayerController` (`scenes/cars/player_controller.gd`, 84 de linii) citește
+  `Input.is_action_pressed(...)` global, plus touch-ul din `GameState.touch_*`.
+- **Un singur om pe cursă.** `Race.player: Car` (`scenes/race/race.gd`, ~46 de
+  referințe `player.`). `_spawn_cars()` face mașina 0 om
+  (`is_player = true`, `GameState.selected_car` / `selected_driver_model()`, controller
+  `PlayerController`), restul AI. Grila are cel mult 6 mașini (`PILOTS`, `ORDINALS`).
+- **`Car.is_player` apare în 19 fișiere** și înseamnă de fapt două lucruri:
+  - „e om” (logica de cursă, AI-ul care nu ocolește omul: `ai_controller.gd:2951`);
+  - „pe el îl urmărește camera, lui i se dă feedback”: shake, sunet (`car_audio.gd`,
+    `impact_sound.gd`), farurile reale (`car_lights.gd`), plus hazardele care albesc
+    sau înnegresc **ecranul**: `fog_corridor_hazard`, `haboob_hazard`,
+    `waterfall_hazard`, `cloud_rise_hazard`, `camera_zone` (comentariul spune
+    explicit „camera e una singură”), `vine_curtain`, `gong`, `herd`, `bus_hazard`,
+    `sliding_hazard`, `thunder_birds`.
+  Cu doi oameni, cele două sensuri se despart. Asta e munca reală.
+- **O singură cameră.** `_setup_race()` creează `ChaseCamera`, `Vignette`,
+  `SpeedLines`, `RaceHUD` (un `CanvasLayer`), `LocationTelemetry`, `ImpactFeel`,
+  `HapticsFeed`, `ImpactSound` și `RocketStartAudio`, toate legate de `player`.
+  Erupția Stromboli scutură `camera`.
+- **Efecte care caută „camera curentă”** cu `get_viewport().get_camera_3d()`:
+  `scenes/hazards/rain_screen.gd`, `scenes/props/leaf_fall.gd`,
+  `scenes/props/train_cue.gd`. Într-un `SubViewport` fiecare își găsește camera
+  ecranului lui, dacă stă în viewport-ul potrivit. Verifică, nu presupune.
+- **Rezultatele și podiumul** (`ResultsScreen`, `RacePodium`, `RaceGaps`) calculează
+  ecarturile față de *jucător* și fac `podium.camera.make_current()`.
+
+## Planul, în pași care aterizează separat
+
+Fiecare pas: ramură proprie, PR, `bash tools/verify_local.sh` pe ramura cu main
+adus în ea, sondă nouă cu sabotaj pe fiecare contract (convenția casei: o gardă care
+n-a picat niciodată nu e gardă).
+
+**Contractul de bază, la fiecare pas: cu un singur om, jocul rămâne identic.** Același
+tipar ca `AiSkill.new()`: liniile de bază ale sondelor existente (ProbeRace,
+ProbeTouchZones, ProbeDriftEntry etc.) nu se mișcă. Un singur jucător citește în
+continuare **orice** tastă (WASD și săgeți) și orice gamepad.
+
+### Pasul 1: gamepad (util singur, fără split-screen)
+
+**Starea (18 dec 2026): pasul 1 e scris, în două PR-uri** — condusul
+(`feat/gamepad`, PR #818) și meniurile (`feat/gamepad-meniuri`, stivuit pe
+primul). S-a împărțit fiindcă meniurile ating 11 ecrane de UI și n-au nimic în
+comun cu inputul de condus. Niciunul nu e verificat pe o manetă adevărată.
+
+Făcut în primul PR:
+- legăturile din `project.godot`; stick și triggere analogice, cruce prin rampa
+  tastelor (`PlayerController`); Y = RESET (`Race._unhandled_input`); START =
+  pauză, cu RESUME ales și navigare în lista de pauză (`RaceHUD`);
+- butoanele de peste cursă (II, RESET) nu mai pot fi alese (`FOCUS_NONE`);
+- garda `ProbeGamepad` (5 contracte, 9 sabotaje), în `verify_local.sh`.
+
+Făcut în al doilea PR (meniurile):
+- autoload-ul `PadFocus`: felul ultimului input (`pad_mode`), butonul implicit
+  al fiecărui ecran, foile modale, și **un singur chenar de alegere** desenat
+  peste orice ecran;
+- toate ecranele de meniu se parcurg cu crucea / stick-ul, A, B: meniul
+  principal, QUICK RACE, WORLD CUP, CAREER (cu foaia pistei), GARAGE (cu
+  CHOOSE DRIVER), SETTINGS, invitația la tur, rezultatele, pauza;
+- indiciile turului ghidat numesc butoanele manetei (Xbox / PlayStation /
+  Nintendo);
+- garda `ProbeGamepadMenus` (9 contracte, 7 sabotaje), în `verify_local.sh`.
+
+Pentru pasul 2 (doi oameni): `PadFocus` are O alegere, a tuturor manetelor —
+Godot ține un singur buton ales per viewport. Un lobby în care fiecare om își
+alege mașina cu maneta lui NU se poate face cu focusul lui Godot; cere cursoare
+proprii per jucător (sau alegere pe rând).
+
+Ce s-a aflat pe drum:
+- **`ui_accept` și `ui_cancel` NU au butoane de manetă în Godot 4.7**; doar
+  săgețile `ui_*` au. A și B au fost adăugate în `project.godot`.
+- **Godot nu alege singur un buton** când nu e niciunul ales: săgețile / crucea
+  nu fac nimic până când ecranul nu dă `grab_focus()`. Fiecare ecran de meniu
+  trebuie să-și aleagă un buton la deschidere (și doar când nu vine un deget:
+  pe touch, un buton ales e un chenar în plus).
+- **A = TURBO = „apasă butonul ales"** (la fel SPACE). Orice buton vizibil în
+  cursă care poate primi alegerea e o capcană; sabotajul `focus` arată că A
+  apăsa RESET-ul din HUD.
+- **Vibrația era deja făcută**: `HapticsFeed._platform_output` pulsează toate
+  manetele conectate. La pasul 2 trebuie legată de maneta omului, nu de toate.
+- `throttle` parțial merge în fizică fără nicio schimbare (forța se înmulțește
+  cu el); `throttle_input` e citit doar de sunet și de turul ghidat.
+- O sondă care pornește o cursă cu AI pe grilă măsoară și îmbrânceala de la
+  start: viteza după 1,5 s de gaz ieșea între 0,1 și 16 m/s. Maneta se măsoară
+  cu `GameState.ai_count = 0` și în tick-uri de fizică, nu pe ceasul real.
+- Neverificat pe o manetă adevărată: totul e pe evenimente sintetice. Zona
+  moartă (0,2), curba stick-ului (liniară) și așezarea butoanelor așteaptă
+  verdictul dezvoltatorului, cu maneta în mână.
+
+Rămas pentru al doilea PR: meniurile cu maneta (mai jos) și indiciile turului
+ghidat, care numesc taste (`TutorialOverlay.key_name`) — text nou, deci `.pot`
+și cele șase `.po`.
+
+Planul inițial al pasului:
+
+Steam și Steam Deck îl cer oricum. Livrabil independent.
+- Acțiunile primesc evenimente de joypad: stick sau D-pad pentru viraj, triggerele
+  pentru gaz/frână (analogic, dacă `get_throttle()` acceptă valori parțiale; verifică
+  ce face fizica cu `throttle` între 0 și 1), butoane pentru DRIFT / TURBO / RESET,
+  Start pentru pauză. Zona moartă a stick-ului e export var.
+- Meniurile se navighează cu gamepad-ul (focus pe `Control`-uri). E probabil mai mult
+  de lucru decât pare: verifică fiecare ecran (meniu, QUICK RACE, GARAGE, foaia
+  CHOOSE DRIVER, SETTINGS, pauză, rezultate).
+- Vibrația gamepad-ului din `HapticsFeed` (`Input.start_joy_vibration`).
+- Garda: evenimente sintetice (`Input.parse_input_event` cu `InputEventJoypadMotion`
+  / `InputEventJoypadButton`) → comenzile `PlayerController`, pe controllerul real.
+  Sabotaj: legătura scoasă pică.
+
+### Pasul 2: mai mulți oameni în `Race`, încă pe un singur ecran
+
+- `Race.humans: Array[Car]`. Păstrează `player` ca alias pentru `humans[0]`, ca diff-ul
+  să rămână mic. `GameState` primește alegerea per om (mașină, șofer, dispozitiv).
+- `PlayerController` primește **un dispozitiv**: gamepad N (citit cu `device`-ul din
+  eveniment / `Input.get_joy_axis(device, …)`) sau o schemă de tastatură (P1 WASD + …,
+  P2 săgeți + …; tastele de DRIFT/TURBO pentru P2 se aleg cu dezvoltatorul).
+  Atenție: `InputMap` e global, iar acțiunile cu `device = -1` ascultă orice dispozitiv.
+- Despărțirea sensurilor din `is_player`: rămâne „e om”, iar feedback-ul (shake,
+  sunetul tău, efectele pe ecran) se leagă de **vederea** căreia îi aparține mașina,
+  nu de un global.
+- Garda: doi oameni cu controllere sintetice ajung la sosire, fiecare cu poziția,
+  turul și rezultatul lui; inputul unuia nu mișcă mașina celuilalt (sabotaj: același
+  dispozitiv pe amândoi → pică).
+
+### Pasul 3: ecranul împărțit
+
+- Două `SubViewport`-uri (în `SubViewportContainer`-uri), **sus/jos** ca implicit
+  (pentru curse e mai bun decât stânga/dreapta; confirmă cu dezvoltatorul). Al doilea
+  primește `world_3d` de la primul: pista și fizica există o dată, se desenează de două
+  ori.
+- Per vedere: `ChaseCamera`, `Vignette`, `SpeedLines`, `RaceHUD` (CanvasLayer-ul stă în
+  viewport-ul lui), minimap, efectele de ecran ale hazardelor, shake-ul de la erupție.
+  FOV-ul și încadrarea camerei pe un ecran lat și scund trebuie reglate
+  (`_fit_camera_to_player`).
+- **Touch-ul e stins** în split-screen, iar opțiunea nu apare pe mobil
+  (`OS.has_feature("mobile")`).
+- **Performanța, măsurată, nu presupusă:** `ProbePerf` cu două vederi pe cele mai grele
+  piste (Okinawa, 2,75M triunghiuri; Jodhpur; Kyoto). Pârghii, în ordine: umbre per
+  vedere (`Track.theme_shadows`, distanța), `Viewport.scaling_3d_scale`, LOD bias.
+  Nu promite 60fps fără cifră.
+- Arhitectura merge pentru N vederi, dar **livrăm 2**. 2×2 pentru patru oameni vine
+  mai târziu, dacă e cerut.
+
+### Pasul 4: sunetul
+
+- Cu două camere în aceeași lume, verifică întâi cum mixează Godot 4.7 sunetul 3D cu
+  mai multe ascultătoare (`AudioListener3D` per viewport). Nu presupune.
+- Varianta simplă, folosită de multe jocuri de curse: motorul fiecărui om centrat și
+  la volumul „player”, AI-ul și lumea spațializate față de un singur punct. Decizia
+  finală e a dezvoltatorului, după ureche (memoria `sunet-plan-ai.md` are regulile lui
+  despre sunet).
+
+### Pasul 5: meniul, rezultatele, podiumul
+
+- **Doar în QUICK RACE.** Cariera, World Cup, contratimpul și turul ghidat rămân pentru
+  un singur jucător.
+- Ecran de intrare: „apasă A / Enter ca să intri”; fiecare om își alege mașina și
+  șoferul (GARAGE + CHOOSE DRIVER per om). AI-ul umple locurile rămase până la 6.
+- Rezultatele și podiumul: ambii oameni etichetați (P1 / P2), ecarturile față de care
+  om, podiumul pe tot ecranul (se iese din split la sosire).
+- Recordurile best-lap: cine le scrie în split-screen (propunere: fiecare om pe mașina
+  lui, ca acum).
+- **Text nou pe ecran = intrare în `localization/toy_racer.pot` și în cele șase `.po`**
+  (EN sursă; ES, PT-BR, DE, FR, IT, JA; **fără română**). `ProbeLocalization` le
+  verifică.
+
+## Decizii de cerut dezvoltatorului (nu le lua singur)
+
+1. Sus/jos sau stânga/dreapta.
+2. Câți oameni la lansare: 2, sau direct 4 (2×2).
+3. Tastatura împărțită: ce taste are P2 pentru DRIFT / TURBO / RESET.
+4. Sunetul în split (pasul 4).
+5. Ordinea pe ecranul de rezultate: cine e „jucătorul” pentru ecarturi.
+
+## Reguli de lucru (din memorie, toate s-au plătit)
+
+- **Niciodată push pe main**; ramură + PR, merge doar prin PR (`team-workflow-branch-pr`).
+- **Lucrează dintr-un git worktree separat**: working tree-ul principal e comun cu
+  alte sesiuni (`shared-worktree-collision`). Rulează `df` înainte și pune-l pe
+  discul cu loc: pe 18 dec 2026 D: avea 197 GB liberi și C: doar 15, invers față
+  de 11 dec (`disc-d-plin-worktree-pe-c`). Un worktree importat ocupă ~5 GB, iar
+  cache-ul `.godot/` copiat din alt worktree scurtează importul. Niciodată `git stash`
+  (`git-stash-partajat-intre-sesiuni`).
+- **Godot se oprește doar pe PID-ul tău**, niciodată `taskkill /IM`: omoară editorul
+  dezvoltatorului și alți agenți (`nu-opri-godot-pe-nume`).
+- Sondele rulate manual cer `TOY_RACER_SAVE_DIR`, altfel scriu în save-ul real
+  (`sonde-manuale-cer-save-dir`).
+- ProbeRace e nedeterminist (Jolt multithread): compară distribuții A/B, nu o rulare
+  (`proberace-nedeterminism`).
+- Fizica e produsul: verdictul de feel e al dezvoltatorului, la volan. „Sonda trece”
+  nu înseamnă „e bine”.
+- CI-ul GitHub e doar manual; build-ul iOS doar la cererea explicită a
+  dezvoltatorului (`actions-doar-la-comanda`, `build-ios-doar-la-cerere`).
+- Dezvoltatorul e web developer, la primul joc: explică conceptele de gamedev
+  (viewport, listener, zonă moartă) când apar. Scrie-i în română.
+
+## Primul lucru de făcut în sesiunea nouă
+
+1. Citește CLAUDE.md, apoi acest fișier.
+2. Creează worktree-ul (pe C:), ramura `feat/gamepad`.
+3. Începe cu pasul 1. Înainte de cod, pune-i dezvoltatorului decizia 3 (tastele P2),
+   ca maparea de tastatură să fie gândită o singură dată.

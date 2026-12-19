@@ -1259,3 +1259,7 @@ msgstr "TEMPESTADE CHEGANDO!"
 #: scenes/hazards/lap_event.gd
 msgid "TIDE RISING!"
 msgstr "A MARÉ ESTÁ SUBINDO!"
+#. Tutorial hint when driving with a gamepad.
+#: scenes/race/tutorial/tutorial_config.gd:81
+msgid "Steer with the LEFT STICK"
+msgstr "Vire com o ANALÓGICO ESQUERDO"

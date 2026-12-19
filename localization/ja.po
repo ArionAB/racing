@@ -1251,3 +1251,7 @@ msgstr "嵐が来る！"
 #: scenes/hazards/lap_event.gd
 msgid "TIDE RISING!"
 msgstr "潮が満ちてきた！"
+#. Tutorial hint when driving with a gamepad.
+#: scenes/race/tutorial/tutorial_config.gd:81
+msgid "Steer with the LEFT STICK"
+msgstr "左スティックでハンドル操作"

@@ -67,6 +67,12 @@ extends Node
 ##                             0.25 = la capatul maturarii, 0.12 = la jumatatea
 ##                             traversarii. Fara el, captura o prinde mereu pe
 ##                             mijlocul drumului si nu se vede niciodata trecerea.
+##   --gate-state=closed       BARIERA CU DECLANSATOR (TimedGate, Piste vii: Kyoto,
+##                             Angkor) pusa si inghetata in starea ceruta:
+##                             open (sus, verde) · warn (sus, rosu clipind,
+##                             aprins) · closed (jos, rosu). Repetitorul de la
+##                             furca o oglindeste. Fara el, ceasul barierei merge
+##                             ca in joc (Kyoto deschisa, Angkor inchisa).
 ##   --tide-at=25              MAREEA (TideHazard, Ha Long) la N secunde in ciclu:
 ##                             0-11 urca, 11-41 apa SUS, 41-52 coboara, rest jos.
 ##   --wave-at=0.30           la fel, pentru valul care spala soseaua: 0 = abia
@@ -442,6 +448,7 @@ func _ready() -> void:
 	var typhoon_at := -1.0
 	var wave_at := -1.0
 	var tide_at := -1.0
+	var gate_state := ""
 	var dirt_ranges: Array[Vector2] = []
 	var rock_at := -1.0
 	var crane_at := -1.0
@@ -591,6 +598,8 @@ func _ready() -> void:
 			wave_at = float(arg.trim_prefix("--wave-at="))
 		elif arg.begins_with("--tide-at="):
 			tide_at = float(arg.trim_prefix("--tide-at="))
+		elif arg.begins_with("--gate-state="):
+			gate_state = arg.trim_prefix("--gate-state=")
 		elif arg.begins_with("--dirt="):
 			for seg in arg.trim_prefix("--dirt=").split(";"):
 				var ab := seg.split(",")
@@ -854,6 +863,8 @@ func _ready() -> void:
 		_set_wave_phase(track, wave_at)
 	if tide_at >= 0.0:
 		_set_tide_time(track, tide_at)
+	if gate_state != "":
+		await _set_gate_state(track, gate_state)
 	if rock_at >= 0.0:
 		# Metronomul eruptiei isi resincronizeaza bombele AMANAT (dupa ce
 		# pista le construieste) si le-ar calca ceasul pus de --rock-at:
@@ -2238,6 +2249,26 @@ func _set_wave_phase(root: Node, at: float) -> void:
 ## fractiile implicite (80 s): 0-11 urca, 11-41 apa SUS (banda inchisa), 41-52
 ## coboara, restul jos. Fara flag, ceasul porneste in telegraf si captura
 ## prinde o pelicula subtire — niciodata apa plina.
+## Bariera cu declansator (TimedGate) inghetata intr-o stare: `debug_pose`
+## opreste ceasul ei, deci imaginea arata starea ceruta, nu ce a nimerit ceasul.
+## Asteapta intai sa fie ancorata pe ruta (se aseaza amanat, ca AlleyGate).
+func _set_gate_state(root: Node, kind: String) -> void:
+	var gates: Array[TimedGate] = []
+	for node in root.find_children("*", "TimedGate", true, false):
+		gates.append(node as TimedGate)
+	for _k in 60:
+		var all := true
+		for g in gates:
+			all = all and g.is_placed()
+		if all:
+			break
+		await get_tree().process_frame
+	for g in gates:
+		g.debug_pose(StringName(kind))
+	await get_tree().process_frame
+	print("--gate-state=%s: %d bariere puse in stare" % [kind, gates.size()])
+
+
 func _set_tide_time(root: Node, at: float) -> void:
 	var found := 0
 	for node in root.find_children("*", "TideHazard", true, false):

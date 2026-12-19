@@ -1,9 +1,34 @@
 # Handoff: split-screen local (PC / Steam)
 
 Scris 18 dec 2026, pentru o sesiune nouă de Claude Code. Citește-l întreg înainte
-de primul fișier atins. **Adus la zi 19 dec 2026: începe cu secțiunea următoare.**
+de primul fișier atins. **Adus la zi 19 dec 2026, a doua sesiune: începe cu
+secțiunea următoare; cea de după ea e starea de dimineață.**
 
-## Unde s-a oprit lucrul (19 dec 2026)
+## A doua sesiune (19 dec 2026)
+
+- **#818, #819 și #821 sunt în main** (19 dec, împreună cu #820 și #822,
+  pistele vii). Rămân deschise #823 și #824.
+- Conflictul de pe #823 (`race.gd`: main a adăugat evenimentele de tur
+  `LapEvent` și tutorialul în bucla din care pasul 3 scosese `_wire_feedback`)
+  e rezolvat prin merge: ascultătorii de tur se leagă o dată în `_setup_race`,
+  iar anunțul merge pe HUD-ul și camera **fiecărui om** încă în cursă
+  (`_human_camera`, lângă `_driver_hud`). Același merge e adus în #824.
+- **Răspunsuri:** (1) a încercat cu `--splitscreen`: „funcționează bine și se
+  vede bine” — `FOV_SCALE` / `HUD_SCALE` rămân 0,72. (3) #804 e în main din
+  11 dec, deci ecranul de intrare se face pe QUICK RACE-ul nou. (2) sunetul și
+  (4) recordurile: încă fără răspuns.
+- **Cererea lui: alegerea 1 / 2 jucători la QUICK RACE.** Făcută pe ramura
+  `feat/split-players` (din `feat/split-sound`): `PlayersSelector` în banda de
+  jos, lângă RACE (pe PC în locul ștampilei; pe telefon nu apare),
+  `GameState.quick_race_players` (doar pe sesiune) și
+  `GameState.quick_race_seats`: P1 WASD + mașina și șoferul din garaj, P2
+  săgeți + următoarea mașină **deschisă** și următorul șofer; manetele
+  conectate merg câte una fiecăruia. `--splitscreen` doar preselectează 2;
+  `debug_split` a rămas numai pentru sonde. Garda: `ProbePlayers`.
+- Ce lipsește din pasul 5: GARAGE + CHOOSE DRIVER per om (acum P2 nu-și
+  alege mașina), P1 / P2 pe rezultate și podium.
+
+## Unde s-a oprit lucrul (19 dec 2026, dimineața)
 
 Dezvoltatorul a oprit sesiunea aici („oprește aici momentan”). **Nu continua cu
 cod nou până nu răspunde** la cele patru întrebări de mai jos: fiecare pas rămas

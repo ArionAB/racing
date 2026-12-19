@@ -228,7 +228,7 @@ pur plus haosul fizic, nu proiectilele.
   - Garda: `ProbeGamepadMenus` — parcurge meniul real numai cu evenimente de
     manetă (9 contracte, 7 sabotaje).
 - **Mai mulți oameni într-o cursă** ✔ (dec 2026, pasul 2 din split-screen;
-  încă pe un singur ecran, fără meniu — nu se poate juca așa, e fundația).
+  fundația — ecranul împărțit e punctul următor, meniul de intrare lipsește).
   - **`GameState.human_seats`** (`HumanSeat`: mașină, șofer, manetă, tastatură,
     touch). **Gol = un singur om, ca întotdeauna**; doar cursa rapidă îl citește
     (cupa, cariera, contratimpul și turul ghidat rămân pentru un om:
@@ -247,7 +247,7 @@ pur plus haosul fizic, nu proiectilele.
     vedere o urmărește”: sunetele „ale tale”, albirea ecranului în ceață,
     zguduitul camerei, farul real. Cod nou de feedback întreabă `has_view`, nu
     `is_player`. A pune `is_player` pune și `has_view` (un om = vederea lui);
-    `Race` le desparte la al doilea om.
+    au vedere oamenii care încap pe ecranul împărțit (`SplitScreen.VIEWS`).
   - **Tastatura împărțită** (tastele alese de dezvoltator, 18 dec 2026):
     P1 pe WASD, Shift **stâng** = DRIFT, Space = TURBO, R = RESET; P2 pe săgeți,
     Shift **drept** = DRIFT, Ctrl **drept** = TURBO, Backspace = RESET
@@ -265,8 +265,61 @@ pur plus haosul fizic, nu proiectilele.
   - Vibrația merge la maneta omului urmărit (`HapticsFeed.pad`).
   - **Doi oameni la lansare** (decizia dezvoltatorului); codul nu presupune
     doi, dar ecranul împărțit se construiește pentru doi.
-  - Lipsesc: ecranul împărțit, HUD-ul și sunetul per om, meniul de intrare.
+  - Lipsesc: sunetul per om și meniul de intrare.
   - Garda: `ProbeHumans` (6 contracte, 7 sabotaje).
+- **Ecranul împărțit, SUS / JOS** ✔ (dec 2026, pasul 3 din split-screen;
+  decizia dezvoltatorului: sus/jos, doi oameni). Încă fără meniu: se pornește
+  de probă cu `-- --splitscreen` (tastatura împărțită) sau `-- --splitscreen=pads` (două
+  manete), apoi QUICK RACE — `GameState.debug_split`.
+  - **`SplitScreen`** (`scenes/race/split_screen.gd`): două `SubViewport`-uri
+    pe **lumea ferestrei** (`world_3d` comun) — pista, mașinile și fizica există
+    o dată, se desenează din două puncte. Fereastra nu mai desenează 3D
+    (`disable_3d`), altfel scena s-ar desena de trei ori. Imaginile sunt
+    `TextureRect`, nu `SubViewportContainer`: cu întinderea `canvas_items` a
+    proiectului containerul ar randa la 1280 px și ar mări imaginea.
+  - **Camera omului 1 rămâne în fereastră**, nedesenată, iar jumătatea de sus o
+    copiază (`SplitScreen.mirror`): de camera ferestrei ascultă sunetul și tot
+    ce caută „camera curentă” (`get_viewport().get_camera_3d()`). Omul 2 are
+    `ChaseCamera`-ul lui în jumătatea de jos (`RaceView`, ținut în
+    `Race._views`). Unghiul ambelor e strâns (`SplitScreen.FOV_SCALE`): `fov`
+    e cel vertical, iar pe o jumătate lată marginile s-ar întinde.
+  - **HUD-ul are roluri** (`RaceHUD.Role`): `FULL` cu un om (neschimbat);
+    pe ecranul împărțit unul `GLOBAL` pe fereastră — pauza, rezultatele,
+    tăietura spre podium — și câte unul `DRIVER` în fiecare jumătate, desenat
+    micșorat (`SplitScreen.HUD_SCALE`): loc, tur, viteză, turbo, mesaje,
+    minimapă. `Race` vorbește tot cu `hud`, care trimite ce e de șofer la omul
+    1; omul 2 primește direct, prin `Race._driver_hud(car)`. **Un apel nou de
+    HUD pentru om trece prin `_driver_hud`, nu prin `hud`.**
+  - Feedback-ul unui om (zguduit, voaluri, mesaje la repunere) se leagă în
+    `Race._wire_feedback(car, cam, hud)`, o dată per vedere. Contrasensul,
+    ceasul de OFF ROAD, săgeata de poziție și timpii de tur sunt per om.
+  - **Hit-stop-ul e stins** în doi: îngheață timpul pentru toată lumea.
+    **Touch-ul e stins**. Pauza oprește jocul pentru amândoi.
+  - **Zonele de cameră** (`CameraZone`: peșteri, tuneluri) dau presetul pe
+    camera fiecărui om, după mașina ei.
+  - **La podium se iese din împărțire** (`SplitScreen.end`): rezultatele sunt
+    ale cursei, pe tot ecranul.
+  - **Ce rămâne comun celor două vederi** (un singur `Environment`): ceața și
+    albirea hazardelor (culoarul de ceață, haboobul, norii) se aplică
+    amândurora când oricare om e înăuntru; lumina de peșteră se stinge doar
+    când sunt amândoi înăuntru; ploaia de pe ecran și ștergătoarele sunt ale
+    omului 1.
+  - **Sunetul are două urechi** (pasul 4, baza): jumătatea de jos ascultă
+    lumea din camera omului 2 (`SplitScreen.listen`,
+    `Viewport.audio_listener_enable_3d`); pentru omul 1 ascultă fereastra, ca
+    întotdeauna. Godot amestecă singur: pe fiecare canal rămâne **cel mai tare
+    dintre ascultători, nu suma** (măsurat pe 4.7). Ce taie JOCUL după distanță
+    înainte să cânte (claxoane, lovituri, decor lovit, pocnetele motoarelor AI,
+    paturile și strigătele de ambianță) îl socotește și pe omul 2 prin
+    `AudioManager.extra_ears`. **Cod nou care întreabă „e aproape de ureche?”
+    folosește `AudioManager.in_range`, nu distanța până la camera ferestrei.**
+    Nivelurile (cât de tare e mașina fiecăruia, muzica) sunt neatinse: le
+    decide dezvoltatorul, după ureche. Garda: `ProbeSplitSound` (4 contracte,
+    4 sabotaje).
+  - **Costul**: scena se desenează de două ori (desene și triunghiuri ×1,8–2).
+    Cifrele pe pistele grele sunt în handoff; nicio promisiune de 60 fps în doi
+    fără măsurătoare pe mașina țintă.
+  - Garda: `ProbeSplitScreen` (6 contracte, 8 sabotaje).
 - **Tur ghidat la prima pornire** ✔ (nov 2026, #678): invitație în meniu (o
   dată pe sesiune, cât `GameState.tutorial_done` e fals), apoi Monument Valley
   fără adversari, câte un indiciu: viraj → gaz → drift → turbo. Fiecare trece

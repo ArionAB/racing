@@ -1,7 +1,101 @@
 # Handoff: split-screen local (PC / Steam)
 
 Scris 18 dec 2026, pentru o sesiune nouă de Claude Code. Citește-l întreg înainte
-de primul fișier atins.
+de primul fișier atins. **Adus la zi 19 dec 2026: începe cu secțiunea următoare.**
+
+## Unde s-a oprit lucrul (19 dec 2026)
+
+Dezvoltatorul a oprit sesiunea aici („oprește aici momentan”). **Nu continua cu
+cod nou până nu răspunde** la cele patru întrebări de mai jos: fiecare pas rămas
+depinde de una dintre ele.
+
+**Pașii 1–3 și baza pasului 4 sunt scriși, verificați și în PR-uri deschise.**
+Niciunul nu e în main; `main` nu are nimic din split-screen. PR-urile sunt
+stivuite (toate cu baza `main`, fiecare le conține pe cele dinainte), deci se
+iau în ordinea asta:
+
+| PR | Ramura | Ce aduce | `verify_local.sh` |
+|---|---|---|---|
+| #818 | `feat/gamepad` | condusul cu maneta | OK |
+| #819 | `feat/gamepad-meniuri` | meniurile cu maneta | 107 OK, 2 sonde vechi picate; aduse la zi, rulate singure OK |
+| #821 | `feat/split-humans` | mai mulți oameni în cursă, tastatura împărțită, ecarturi față de câștigător | 110 pași OK |
+| #823 | `feat/split-screen` | ecranul împărțit sus/jos | 111 pași OK (+ un commit doar pe sonda nouă, rulată singură) |
+| #824 | `feat/split-sound` | a doua vedere ascultă lumea | 112 pași OK |
+
+**Nu face merge**: PR-urile le ia dezvoltatorul. Dacă `main` avansează, adu-l în
+ramura din vârf și rulează iar `verify_local.sh` acolo.
+
+Worktree-urile, amândouă importate (`.godot/` la zi), curate, fără nimic
+necomis:
+- `D:/GameDev/wt-gamepad` — pe `feat/split-screen` (b8ddf0cc);
+- `D:/GameDev/wt-split` — pe `feat/split-sound` (vârful stivei). **Lucrul nou
+  pornește de aici**, pe o ramură nouă din `feat/split-sound`.
+
+Godot: `D:/GameDev/Godot_v4.7-stable_win64_console.exe`.
+
+### Cum îl încearcă dezvoltatorul
+
+Nu are manetă: joacă în doi doar pe tastatura împărțită. Meniul de intrare nu
+există, deci pornirea e cu un comutator de probă, apoi QUICK RACE:
+
+```
+D:\GameDev\Godot_v4.7-stable_win64_console.exe --path D:\GameDev\wt-split -- --splitscreen
+```
+
+P1 (sus): WASD, Shift stâng DRIFT, Space TURBO, R RESET. P2 (jos): săgeți,
+Shift drept DRIFT, Ctrl drept TURBO, Backspace RESET. Rulează pe save-ul lui
+real (recordurile lui P1 se scriu).
+
+**Până la 19 dec nu l-a încercat.** Nimic din pașii 1–4 nu a fost atins de un om
+la tastatură sau la manetă: totul e pe evenimente sintetice și capturi din
+fereastră. Primul lui test poate întoarce orice de aici; în special, dacă
+tastatura lui nu raportează partea (stânga / dreapta) a lui Shift și Ctrl,
+DRIFT-ul și TURBO-ul lui P2 nu merg.
+
+### Întrebările rămase la dezvoltator (puse 19 dec, fără răspuns)
+
+1. **Verdictul la tastatură** pe ecranul împărțit: cât de larg vede camera
+   (`SplitScreen.FOV_SCALE`) și cât de mare e HUD-ul într-o jumătate
+   (`SplitScreen.HUD_SCALE`). Amândouă 0,72, alese pe capturi.
+2. **Sunetul în doi, după ureche**: cât de tare e mașina fiecăruia; vântul și
+   turboul se aud acum dublat (câte unul per mașină, nepoziționale).
+3. **Ecranul de intrare (pasul 5)**: pe QUICK RACE de acum, sau după verdictul
+   lui pe #804, care redesenează QUICK RACE. Neînceput tocmai ca să nu fie
+   făcut de două ori.
+4. **Recordurile într-o cursă în doi**: acum le scrie P1, ca la un om. Rămâne
+   așa sau cursele în doi nu scriu recorduri?
+
+### Ce urmează, după răspunsuri
+
+- **Pasul 5** (ecran de intrare, mașină și șofer per om): singurul pas neînceput.
+  Când există, scoate `GameState.debug_split` și comutatorul `--splitscreen`.
+- **Mixul de sunet** (restul pasului 4), după răspunsul 2.
+- **`Environment` per vedere**: cea mai mare lipsă cunoscută a pasului 3 (ceața
+  unui hazard albește și ecranul celuilalt om). Atinge fiecare hazard care ține
+  `_env` / `_base`; de propus, nu de făcut din oficiu.
+- **Pârghiile de performanță**, dacă testul lui arată că trebuie (cifrele sunt la
+  pasul 3; de remăsurat întâi pe mașina liberă).
+
+### Capcane plătite în sesiunea asta
+
+- **Pe Dunele (pista 0, cea implicită a sondelor) un bolovan mobil traversează
+  linia de start.** „Ține gazul și pleacă de pe grilă” ține de clipa apăsării.
+  Sondele despart mașinile cu `car.respawn` la 80 m (`_send_ahead` în
+  `ProbeSplitScreen` / `ProbeSplitSound`).
+- `RenderingServer.frame_post_draw` nu vine niciodată în `--headless`: o sondă
+  care îl așteaptă rămâne agățată. Pentru „după ce s-au mutat camerele”, sonda
+  își pune `process_priority` mare și măsoară în `_process`.
+- Fără fereastră, „fereastra” are 64×64 px: nu compara mărimi de vedere cu cifre.
+- Camera stă la 16–22 m ÎN SPATELE mașinii ei: „camera e mai aproape de omul ei
+  decât de celălalt” e fals când celălalt a rămas în urmă.
+- `ambience_bed.gd` și `ambience_calls.gd` se încarcă și din unelte rulate cu
+  `--script`, unde autoload-urile nu există: acolo `AudioManager` se caută cu
+  `get_node_or_null("/root/AudioManager")`, nu pe nume.
+- O clasă nouă (`class_name`) cere un `--headless --import` înainte ca scripturile
+  care o folosesc să se parseze; tot importul generează `.uid`-ul, care e în git.
+- `ProbeHUD` și `ProbeCameraSolid` nu sunt în `verify_local.sh`; prima se agață
+  fără fereastră, a doua cere `--track=N`.
+- Comutatorul se numește `--splitscreen`, nu `--split`: `ProbePerf` are `--splits=`.
 
 ## Decizia dezvoltatorului
 
@@ -194,12 +288,11 @@ Făcut:
   (`_freeze_gaps_to_winner`; `RaceGaps` ține atunci urma capului cursei);
 - garda `ProbeHumans` (6 contracte, 7 sabotaje).
 
-Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
-- HUD-ul, camera, `ImpactFeel`, `ImpactSound`, `SpeedLines`, mesajele (ROCKET
-  START, FINISH, WRONG WAY, ceasul de offroad pe ecran) sunt ale lui `player`;
-- `has_view` e un bool: la pasul 3 locurile care îl citesc trebuie să știe și
-  CARE vedere (hazardele care albesc ecranul, `camera_zone`, `thunder_birds`,
-  clopotul autobuzului);
+Ce rămâne legat de un singur om și trebuie desfăcut la pașii 4–5 (HUD-ul,
+camera, `ImpactFeel`, `SpeedLines` și mesajele s-au desfăcut la pasul 3):
+- `ImpactSound` și tot sunetul ascultă din punctul omului 1;
+- `has_view` e un bool: hazardele care albesc ecranul nu știu CARE vedere
+  (vezi „un singur `Environment`” la pasul 3);
 - sloturile fixe: `_progress[0]` (`player_progress_fraction`, citit de
   `DuskCycle`), `GameState.champ_points[0]`;
 - recordurile de tur și de cursă le scrie doar `player`;
@@ -212,6 +305,78 @@ Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
   Pe Windows Godot 4.7 o raportează; de încercat la primul test cu doi oameni.
 
 ### Pasul 3: ecranul împărțit
+
+**Starea (18 dec 2026): pasul 3 e scris**, pe ramura `feat/split-screen`
+(stivuită peste pasul 2). Se joacă în doi pe o tastatură, de probă, fără meniu:
+
+```
+Godot_v4.7-stable_win64_console.exe --path <repo> -- --splitscreen
+```
+
+apoi QUICK RACE. P1 (sus): WASD, Shift stâng DRIFT, Space TURBO, R RESET.
+P2 (jos): săgeți, Shift drept DRIFT, Ctrl drept TURBO, Backspace RESET. Omul 2
+primește mașina și șoferul de după cele alese în garaj. `--splitscreen=pads`
+pune oamenii pe manetele 0 și 1. Comutatorul e `GameState.debug_split`; dispare
+când există ecranul de intrare (pasul 5).
+
+Ce s-a construit (detaliile de cod sunt în CLAUDE.md, „Ecranul împărțit”):
+`SplitScreen` (două `SubViewport`-uri pe lumea ferestrei, `TextureRect`, nu
+container), camera omului 1 rămasă în fereastră și copiată sus, `RaceView`
+pentru omul 2, HUD cu roluri (`FULL` / `GLOBAL` / `DRIVER`), feedback legat per
+vedere (`Race._wire_feedback`), contrasens / OFF ROAD / săgeata de poziție /
+timpi de tur per om, minimapa cu punctul galben al omului ei, zonele de cameră
+pe camera fiecăruia, hit-stop stins, ieșirea din împărțire la podium. Garda:
+`ProbeSplitScreen` (6 contracte, 8 sabotaje).
+
+**Costul, măsurat** (18 dec 2026, fereastră 1600×900, vsync oprit, 4 s pe grilă
++ 4 s de mers, A/B alternat; mașina era încărcată și de o verificare completă,
+deci cifrele absolute sunt pesimiste — se citește RAPORTUL):
+
+| Pista | un om | doi oameni | desene | triunghiuri |
+|---|---|---|---|---|
+| Okinawa | 71–75 fps | 47–57 fps | 700 → 1.250 | 1,2M → 2,4M |
+| Kyoto | 64–67 fps | 50–53 fps | 800 → 1.430 | 0,75M → 1,5M |
+| Jodhpur | 41–43 fps | 30–35 fps | 1.150 → 2.400 | 1,6M → 3,35M |
+
+Cu mașina liberă, o singură rulare: Kyoto în doi, la 1920×1080, 66–69 fps.
+
+Adică **cam 30–50% în plus pe cadru**, nu dublu: pixelii sunt aceiași (două
+jumătăți), se dublează geometria și desenele. Pârghiile, neatinse încă, în
+ordine: umbra per vedere (distanță, o cascadă), `scaling_3d_scale` pe cele două
+vederi, pragul de LOD (`mesh_lod_threshold`). De remăsurat pe mașina liberă
+înainte de a alege una.
+
+Ce NU e făcut în pasul 3 și trebuie știut:
+- **Un singur `Environment` pentru amândouă vederile.** Ceața și albirea
+  hazardelor (`fog_corridor_hazard`, `haboob_hazard`, `cloud_rise_hazard`) se
+  aplică amândurora când ORICARE om e înăuntru; lumina de peșteră a
+  `CameraZone` se stinge doar când sunt AMÂNDOI înăuntru (ceața de peșteră peste
+  omul rămas afară i-ar lua drumul). Rezolvarea curată: `Environment` propriu
+  pe camera fiecărei vederi (`Camera3D.environment`) și hazarde care scriu în
+  cel al omului lor — atinge fiecare hazard care ține `_env` / `_base`.
+- Ploaia de pe ecran și ștergătoarele (`rain_screen`, `wipers`) sunt pe toată
+  fereastra, după omul 1.
+- Farul real (`car_lights`, `GameState.real_headlight`) se aprinde la ambii
+  oameni: două lumini pe pistele de noapte.
+- Recordurile de tur și de cursă le scrie în continuare omul 1 și într-o cursă
+  în doi (decizie de luat la pasul 5).
+- Cu `has_view` la amândoi, sunetele „ale tale” (vânt, rulare, motor la
+  volumul jucătorului) se aud pentru ambele mașini, iar restul lumii din
+  punctul omului 1. E punctul de plecare pentru pasul 4, nu o decizie.
+- Nimic din vedere nu e etichetat P1 / P2 (se știe după jumătate).
+- Reglajele de calitate (MSAA, scara 3D, pragul de LOD) se copiază de pe
+  fereastră la pornirea cursei: schimbate din SETTINGS în timpul unei curse în
+  doi, ajung la cele două vederi abia la cursa următoare.
+- `FOV_SCALE` și `HUD_SCALE` (0,72 amândouă) sunt alese pe capturi, nu la
+  volan: verdictul e al dezvoltatorului.
+- Neverificat cu un om adevărat la tastatură: totul e pe evenimente sintetice
+  și pe capturi din fereastră (Dunele, Monument Valley, Okinawa).
+
+Văzut în treacăt, NU din split (la fel cu un singur om): în numărătoarea
+inversă, mașinile ținute pe loc (`freeze`) adună viteză în `linear_velocity`
+(15–40 km/h pe vitezometru înainte de GO). De lămurit separat.
+
+Planul inițial al pasului:
 
 - Două `SubViewport`-uri (în `SubViewportContainer`-uri), **sus/jos** ca implicit
   (pentru curse e mai bun decât stânga/dreapta; confirmă cu dezvoltatorul). Al doilea
@@ -231,6 +396,48 @@ Ce rămâne legat de un singur om și trebuie desfăcut la pașii 3–5:
   mai târziu, dacă e cerut.
 
 ### Pasul 4: sunetul
+
+**Starea (18 dec 2026): baza e scrisă**, pe ramura `feat/split-sound` (stivuită
+peste pasul 3). Mixul rămâne de ales de dezvoltator, după ureche.
+
+Întâi măsurătoarea cerută mai jos, pe Godot 4.7 (un `AudioStreamPlayer3D`, două
+camere pe aceeași lume, vârful citit cu `AudioEffectCapture`):
+
+| Așezare | stânga | dreapta |
+|---|---|---|
+| sursa lângă camera ferestrei; ascultă doar fereastra | 0,33 | 0,60 |
+| la fel, cu fereastra `disable_3d = true` | 0,35 | 0,63 |
+| sursa lângă camera din `SubViewport`, care NU ascultă | 0,00 | 0,00 |
+| la fel, cu `audio_listener_enable_3d = true` pe `SubViewport` | 0,36 | 0,65 |
+| sursa în stânga camerei A și în dreapta camerei B; ascultă doar A | 0,64 | 0,33 |
+| la fel; ascultă doar B | 0,32 | 0,62 |
+| la fel; ascultă amândouă | 0,61 | 0,61 |
+
+Concluzii: (1) implicit ascultă **doar fereastra** — de aceea, până aici, tot
+sunetul era din punctul omului 1; `disable_3d` nu-i ia urechea. (2) O vedere
+poate asculta și ea, cu panoramarea ei. (3) Cu două ascultătoare, pe fiecare
+canal rămâne **cel mai tare dintre ele, nu suma**: un sunet nu se dublează
+când e aproape de amândoi, iar stânga/dreapta se pierde când cei doi îl aud
+din părți opuse.
+
+Ce s-a construit: jumătatea de jos ascultă (`SplitScreen.listen`), iar ce taie
+jocul după distanță înainte să cânte ține cont de amândoi
+(`AudioManager.extra_ears`: `in_range`, `CarAudio._near_camera`,
+`AmbienceBed`, `AmbienceCalls`). Garda: `ProbeSplitSound`.
+
+Ce rămâne, pentru urechea dezvoltatorului:
+- Cu `has_view` la amândoi, straturile „ale tale” (vânt, șuierat, vocea de
+  turbo — playere 2D, nepoziționale) cântă pentru ambele mașini la volumul
+  jucătorului: două vânturi și două turbouri una peste alta. De ascultat dacă
+  trebuie coborâte în doi.
+- Motorul fiecăruia e 3D, pe mașină, la nivelul „player” (fără
+  `ai_engine_offset_db`); fiecare îl aude de la camera lui.
+- `ImpactSound` joacă lovitura „a ta” pentru oricare om.
+- `train_cue` (șuieratul trenului) și `rain_screen` urmăresc tot camera
+  ferestrei (omul 1).
+- Muzica și numărătoarea inversă sunt comune, neschimbate.
+
+Planul inițial al pasului:
 
 - Cu două camere în aceeași lume, verifică întâi cum mixează Godot 4.7 sunetul 3D cu
   mai multe ascultătoare (`AudioListener3D` per viewport). Nu presupune.
@@ -293,7 +500,9 @@ pe evenimente sintetice, iar el poate încerca jocul în doi numai pe tastatura
 
 ## Primul lucru de făcut în sesiunea nouă
 
-1. Citește CLAUDE.md, apoi acest fișier.
-2. Creează worktree-ul (pe C:), ramura `feat/gamepad`.
-3. Începe cu pasul 1. Înainte de cod, pune-i dezvoltatorului decizia 3 (tastele P2),
-   ca maparea de tastatură să fie gândită o singură dată.
+1. Citește CLAUDE.md din `D:/GameDev/wt-split` (cel din `main` nu are secțiunile
+   de split-screen), apoi acest fișier, începând cu „Unde s-a oprit lucrul”.
+2. Verifică starea: `gh pr list --state open`, `git -C D:/GameDev/wt-split status`.
+   Dacă vreun PR din stivă a intrat sau `main` a avansat, adu `main` în vârf.
+3. Întreabă-l pe dezvoltator dacă a încercat jocul în doi și ia-i răspunsurile la
+   cele patru întrebări. Abia apoi cod.

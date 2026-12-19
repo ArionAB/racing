@@ -112,7 +112,19 @@ func _zone_factor() -> float:
 		e = vp.get_camera_3d() if vp != null else null
 	if e == null:
 		return 0.0
-	var p := Vector2(e.global_position.x, e.global_position.z)
+	var factor := _zone_factor_at(e.global_position)
+	# Ecranul impartit: patul se aude cat il aude urechea cea mai apropiata.
+	# Autoload-ul se cauta in arbore, nu pe nume: scena de pista se incarca si
+	# din unelte rulate cu `--script`, unde autoload-urile nu exista.
+	var manager := get_node_or_null(^"/root/AudioManager")
+	if manager != null:
+		for pos: Vector3 in manager.call(&"extra_ear_positions"):
+			factor = maxf(factor, _zone_factor_at(pos))
+	return factor
+
+
+func _zone_factor_at(ear_pos: Vector3) -> float:
+	var p := Vector2(ear_pos.x, ear_pos.z)
 	var best := INF
 	for i in zone_line.size() - 1:
 		var a := Vector2(zone_line[i].x, zone_line[i].z)

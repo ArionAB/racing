@@ -663,6 +663,34 @@ func pool3d_busy() -> int:
 	return n
 
 
+## Urechi IN PLUS fata de camera ferestrei: pe ecranul impartit, camera omului 2
+## (`Race` o pune si o scoate). Goala cu un singur om.
+##
+## Godot amesteca singur un sunet 3D pentru toate vederile care asculta
+## (`Viewport.audio_listener_enable_3d`): pe fiecare canal ramane cel mai tare
+## dintre ascultatori, nu suma (masurat pe 4.7, 18 dec 2026). Lista asta e
+## pentru ce taie JOCUL dupa distanta, inainte sa cante ceva.
+var extra_ears: Array[Node3D] = []
+
+
+## Vreo ureche in plus e la cel mult `range_m` de punct?
+func extra_ear_in_range(pos: Vector3, range_m: float) -> bool:
+	for ear in extra_ears:
+		if is_instance_valid(ear) and ear.is_inside_tree() \
+				and ear.global_position.distance_to(pos) <= range_m:
+			return true
+	return false
+
+
+## Pozitiile urechilor in plus (cele inca in viata).
+func extra_ear_positions() -> Array[Vector3]:
+	var list: Array[Vector3] = []
+	for ear in extra_ears:
+		if is_instance_valid(ear) and ear.is_inside_tree():
+			list.append(ear.global_position)
+	return list
+
+
 ## Pozitia camerei active (urechea), sau Vector3.INF daca nu exista.
 func listener_position() -> Vector3:
 	var vp := get_viewport()
@@ -676,7 +704,8 @@ func listener_position() -> Vector3:
 ## Punctul e destul de aproape de ureche? (fara camera: da, nu stim.)
 func in_range(pos: Vector3, range_m: float) -> bool:
 	var l := listener_position()
-	return not l.is_finite() or l.distance_to(pos) <= range_m
+	return not l.is_finite() or l.distance_to(pos) <= range_m \
+		or extra_ear_in_range(pos, range_m)
 
 
 # ----------------------------------------------------------------- claxon, stinger, decor, hazarde

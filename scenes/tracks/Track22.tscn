@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/halong/structures/causeway_fence.glb" id="51_fence"]
 [ext_resource type="PackedScene" path="res://assets/models/plants/tropical_shrub.glb" id="52_shrub"]
 [ext_resource type="PackedScene" path="res://assets/models/plants/fern_cluster.glb" id="53_fern"]
+[ext_resource type="Script" path="res://scenes/hazards/lap_event.gd" id="lap_event"]
 
 [sub_resource type="Curve3D" id="Curve3D_main"]
 closed = true
@@ -2404,3 +2405,10 @@ transform = Transform3D(0.28470, 0, -1.06252, 0, 1.1, 0, 1.06252, 0, 0.28470, -1
 
 [node name="JoncaGolf1" parent="DecorManual" instance=ExtResource("15_boat")]
 transform = Transform3D(-0.35923, 0, -0.77036, 0, 0.85, 0, 0.77036, 0, -0.35923, -150.00, 0.00, -195.00)
+
+[node name="UltimulTurMaree" type="Node" parent="."]
+script = ExtResource("lap_event")
+target = NodePath("../Maree")
+method = &"hold_high"
+announce = "TIDE RISING!"
+announce_sfx = &"wave_wash"

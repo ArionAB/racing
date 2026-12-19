@@ -53,6 +53,7 @@
 [ext_resource type="PackedScene" uid="uid://b4es6s8k32lg4" path="res://assets/models/fiordland/plants/tussock_clump.glb" id="s_tussock_clump"]
 [ext_resource type="PackedScene" uid="uid://txw0iuw3fxr2" path="res://assets/models/fiordland/structures/wharf.glb" id="s_wharf"]
 [ext_resource type="PackedScene" uid="uid://6uiuyphujnhh" path="res://assets/models/structures/wooden_pier.glb" id="s_wooden_pier"]
+[ext_resource type="Script" path="res://scenes/hazards/lap_event.gd" id="lap_event"]
 
 [sub_resource type="Curve3D" id="Curve3D_fiordland"]
 closed = true
@@ -10823,3 +10824,10 @@ metadata/coliziune = "trunk"
 [node name="fagLodgeC_1081" parent="DecorManual/ZoneH_Mal" unique_id=1887566776 instance=ExtResource("s_beech_dead")]
 transform = Transform3D(0.959685, 0.007047, 0.268853, -0.014496, 0.996222, 0.025631, -0.268554, -0.028591, 0.959368, -28.91814, 0.023499, 51.811222)
 metadata/coliziune = "trunk"
+
+[node name="UltimulTurFurtuna" type="Node" parent="."]
+script = ExtResource("lap_event")
+target = NodePath("../Hazarduri/RainCycle")
+method = &"hold_rain"
+announce = "STORM INCOMING!"
+announce_sfx = &"thunder_roll"

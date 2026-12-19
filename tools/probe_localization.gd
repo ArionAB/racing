@@ -607,6 +607,11 @@ func _check_hud() -> void:
 		func() -> void: hud.flash_message(Race.eject_flash_text(true)),
 		func() -> void: hud.flash_message(Race.respawn_flash_text(true)),
 		func() -> void: hud.flash_message(tr("NEW LAP RECORD! %s") % "1:21.9"),
+		# Anunturile evenimentelor de ultim tur (`LapEvent.announce` din scenele
+		# pistelor; Race le arata prin `tr()` pe acelasi mesaj din centru).
+		func() -> void: hud.flash_message(tr("THE VOLCANO WAKES!")),
+		func() -> void: hud.flash_message(tr("STORM INCOMING!")),
+		func() -> void: hud.flash_message(tr("TIDE RISING!")),
 	]
 	for i in flashes.size():
 		flashes[i].call()

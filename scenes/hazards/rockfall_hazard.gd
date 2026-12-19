@@ -420,6 +420,16 @@ func cross_time() -> float:
 	return _cross_time
 
 
+## Cat din ciclu e piatra IN MISCARE (s de la plecare): cu traseu, o trecere
+## intreaga; fara traseu, telegraph + cadere + asezare (retragerea nu loveste).
+## Public pentru metronomul eruptiei: o schimbare de perioada se aplica doar cand
+## toate pietrele stau (vezi `EruptionCycle._quiet_window`).
+func travel_time() -> float:
+	if _route_local != null:
+		return _route_travel
+	return TELEGRAPH + FALL + SETTLE
+
+
 ## Distanta parcursa dupa `t` secunde: acceleratie constanta pana la croaziera,
 ## apoi viteza constanta.
 func _distance_at(t: float) -> float:

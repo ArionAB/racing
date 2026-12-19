@@ -284,6 +284,27 @@ pur plus haosul fizic, nu proiectilele.
   (`Car.ejected`) și fără un RESET cerut care a pornit o repunere. Izbiturile,
   hazardele și repunerile automate nu costă nimic. Maximul carierei: 64. Doar
   în cursa RACE de carieră (`BonusTracker`). Garda: `ProbeCareerBonus`.
+- **Piste vii: evenimente pe tur** (dec 2026, pilot pe trei piste, **așteaptă
+  verdictul la volan**): ultimul tur schimbă lumea. Stromboli — erupțiile vin
+  de două ori mai des (`EruptionCycle.period` 45 → 22 s); Fiordland — ploaia
+  vine și nu mai stă (`RainCycle.hold_rain`); Ha Long — mareea urcă și rămâne
+  sus (`TideHazard.hold_high`; `hold_low` e varianta inversă). Totul e stare a
+  lumii, aceeași pentru jucător și AI; nicio mașină nu e atinsă.
+  - **Contractul:** orice nod din `Track.LAP_LISTENER_GROUP` cu
+    `on_lap_started(lap_no, total)` e chemat de `Race` la GO și la fiecare tur
+    început de jucător (duck typing, ca porțile de bandă). Lava de pe Stromboli
+    trece prin el, cu aceleași stadii ca înainte.
+  - **Un eveniment nou = un nod `LapEvent`** (`scenes/hazards/lap_event.gd`) în
+    scena pistei: turul, ținta, proprietatea sau metoda, anunțul. Fără cod per
+    pistă. Anunțul e msgid englezesc: cere intrare în `.pot` și în cele șase `.po`.
+  - **Stins** în contratimp, în turul ghidat, în cursele de un tur și cu
+    `GameState.lap_events_enabled = false` (comutatorul de A/B al sondelor).
+  - **Un ceas nu se schimbă pe loc.** Un eveniment intră prin avertismentul
+    normal al hazardului, nu prin `force_clock`/`set_clock` (unelte de sondă,
+    care sar). Măsurat pe erupție: perioada schimbată în mijlocul ciclului
+    arunca bombe fără bubuit; acum așteaptă fereastra în care toate stau.
+  - Garda: `ProbeLapEvents` (9 sabotaje). A/B din același build:
+    `ProbeRace --event-laps=3 --lap-events=0|1`.
 
 ## Post-MVP (nu implementa fără să fie cerut)
 

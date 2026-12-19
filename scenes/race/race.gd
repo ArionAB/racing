@@ -278,6 +278,12 @@ func _setup_race() -> void:
 	_wire_feedback(player, camera, hud)
 	if humans.size() > 1:
 		_setup_split()
+	# Evenimentele de tur (`LapEvent`): anuntul e feedback de jucator, deci se
+	# leaga aici, ca tremurul eruptiei. Duck typing pe semnal, ca la grup. O
+	# singura legatura per nod: anuntul ajunge apoi la fiecare om (vezi mai jos).
+	for node in _lap_listeners():
+		if node.has_signal(&"announced"):
+			node.connect(&"announced", _on_lap_event_announced)
 	if GameState.tutorial_run:
 		tutorial = TutorialDirector.attach(self)
 
@@ -439,6 +445,61 @@ func _driver_hud(car: Car) -> RaceHUD:
 		return hud
 	var view := _views.get(car) as RaceView
 	return view.hud if view != null else null
+
+
+## Nodurile pistei din `Track.LAP_LISTENER_GROUP`. Doar cele de sub pista curenta:
+## o sonda poate tine alta pista in arbore, iar lumea ei nu e cursa asta.
+func _lap_listeners() -> Array[Node]:
+	var out: Array[Node] = []
+	if track == null or not track.is_inside_tree():
+		return out
+	for node in get_tree().get_nodes_in_group(Track.LAP_LISTENER_GROUP):
+		if track.is_ancestor_of(node):
+			out.append(node)
+	return out
+
+
+## Lungimea cursei pentru ascultatori: `total_laps`, sau suprascrierea sondei
+## (`GameState.lap_events_total_override`, vezi acolo de ce).
+func _lap_listener_total() -> int:
+	if GameState.lap_events_total_override > 0:
+		return GameState.lap_events_total_override
+	return GameState.total_laps
+
+
+## Contractul general de tur (Track.LAP_LISTENER_GROUP): fiecare nod cu
+## `on_lap_started` afla ca incepe turul `lap_no` al jucatorului.
+func _notify_lap_listeners(lap_no: int) -> void:
+	var total := _lap_listener_total()
+	for node in _lap_listeners():
+		if node.has_method(&"on_lap_started"):
+			node.call(&"on_lap_started", lap_no, total)
+
+
+## Anuntul unui `LapEvent` (dupa intarzierea lui): mesajul din centru, tradus pe
+## sablonul intreg, si tremurul cerut. Dupa sosire nu mai are rost.
+func _on_lap_event_announced(text: String, shake: float) -> void:
+	if state != State.RUNNING:
+		return
+	# Lumea se schimba pentru toti: pe ecranul impartit, fiecare om inca in
+	# cursa vede mesajul pe jumatatea lui si o simte pe camera lui.
+	for car in humans:
+		if car == null or car.finished:
+			continue
+		var h := _driver_hud(car)
+		if text != "" and h != null:
+			h.flash_message(tr(text))
+		var cam := _human_camera(car)
+		if shake > 0.0 and cam != null:
+			cam.add_trauma(shake)
+
+
+## Camera unui om: `camera` pentru jucator, a vederii lui pentru ceilalti.
+func _human_camera(car: Car) -> ChaseCamera:
+	if car == player:
+		return camera
+	var view := _views.get(car) as RaceView
+	return view.camera if view != null else null
 
 func _spawn_cars() -> void:
 	# Turul ghidat e singur pe pista: indiciile cer atentie, nu depasiri.
@@ -655,6 +716,9 @@ func _tick_countdown(delta: float) -> void:
 
 func _go() -> void:
 	state = State.RUNNING
+	# Incepe turul 1: ascultatorii de tur afla de la GO, nu de la prima trecere a
+	# liniei (un `LapEvent` cu `on_lap = 1` porneste aici; lava il ignora).
+	_notify_lap_listeners(1)
 	# Cursa a pornit: casele/padurea (construite amanat) au avut tot numaratul.
 	GameState.load_trace_end()
 	if _ghost_recorder != null:
@@ -1004,12 +1068,13 @@ func _queue_exempt(car: Car) -> bool:
 	return ahead_signal_wait or ahead.horizontal_speed() < QUEUE_EXEMPT_SPEED
 
 func _on_player_lap(laps: int) -> void:
-	# Lava creste odata cu tururile. E o proprietate a LUMII, nu a cursei
-	# tale: ce vede jucatorul pe canal trebuie sa fie acelasi lucru pe care
-	# il vede si AI-ul cand isi alege ruta.
-	for child in track.get_children():
-		if child is LavaFlowHazard:
-			(child as LavaFlowHazard).on_lap_completed()
+	# Lumea se schimba odata cu tururile (lava de pe Stromboli, evenimentele de
+	# ultim tur). E o proprietate a LUMII, nu a cursei tale: ce vede jucatorul pe
+	# canal trebuie sa fie acelasi lucru pe care il vede si AI-ul cand isi alege
+	# ruta. Turul `laps` s-a incheiat, deci incepe `laps + 1` (la sosire, peste
+	# `total_laps`: ascultatorii decid singuri ce fac cu el; lava creste si atunci,
+	# ca inainte de generalizare).
+	_notify_lap_listeners(laps + 1)
 	var now := _clock_ms()
 	if _lap_start_ms >= 0:
 		var lap_ms := now - _lap_start_ms

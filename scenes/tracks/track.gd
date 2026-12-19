@@ -19490,6 +19490,16 @@ func is_steps_at(frac: float) -> bool:
 ## primeasca fiecare tip nou scris in codul lui `Track`.
 const BRANCH_GATE_GROUP: StringName = &"branch_gate"
 
+## Grupul "ascultatorilor de tur" (Piste vii, dec 2026): orice nod al pistei care
+## vrea sa stie cand INCEPE un tur se inscrie aici si expune
+## `on_lap_started(lap_no: int, total_laps: int)`. Race il cheama la GO (turul 1)
+## si la fiecare trecere a liniei de catre jucator (inclusiv cea de sosire, cu
+## `lap_no > total_laps`). Acelasi tipar cu duck typing ca `BRANCH_GATE_GROUP`:
+## generalizeaza apelul scris de mana `LavaFlowHazard.on_lap_completed()` din
+## `Race._on_player_lap`, ca un eveniment nou (`LapEvent`) sa fie doar un nod pus
+## in scena, fara cod in Race.
+const LAP_LISTENER_GROUP: StringName = &"lap_listeners"
+
 ## Distanta (m, de la capul benzii) pana la poarta ingustata (`AlleyGate`) de
 ## pe banda data; INF daca banda n-are poarta. Cautat o singura data, prin
 ## duck typing (`branch_index` + `gate_dist_m` + `half_opening_m`) — logica

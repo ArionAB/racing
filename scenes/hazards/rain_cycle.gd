@@ -156,6 +156,8 @@ enum Phase { DRY, TELEGRAPH, RAIN, DRY_OUT }
 var phase: Phase = Phase.DRY
 
 var _clock: float = 0.0
+## Zavorul de ploaie (`hold_rain`), pentru evenimentele de tur.
+var _held: bool = false
 var _was_raining: bool = false
 var _track: Track = null
 var _env: Environment = null
@@ -229,7 +231,13 @@ func _collect() -> void:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	_clock = fposmod(_clock + delta, period)
+	if _held:
+		# Zavorul (`hold_rain`): ceasul curge normal prin telegraph si intra in
+		# ploaie, dar nu mai iese din ea — se opreste inainte de zvantare. Tot
+		# restul (udul, cerul, cascadele) merge pe aceeasi cale `_apply`.
+		_clock = minf(_clock + delta, _held_clock_cap())
+	else:
+		_clock = fposmod(_clock + delta, period)
 	var f := _factor_at(_clock)
 	rain_factor = f
 	phase = _phase_at(_clock)
@@ -421,6 +429,51 @@ func _set_node_alpha(n: Node, a: float) -> void:
 		var m2: Color = n.get("modulate")
 		m2.a = a
 		n.set("modulate", m2)
+
+
+# ---------------------------------------------------------- pentru joc
+
+## ZAVORUL DE PLOAIE (Piste vii, dec 2026: „STORM INCOMING!" pe ultimul tur din
+## Fiordland). Diferit de `force_clock`/`force_factor`, care sunt unelte de sonda
+## si sar direct in faza ceruta: aici jucatorul trebuie sa aiba ce CITI, deci
+## ploaia vine pe drumul ei normal — cerul se inchide, picaturile, apoi udul —
+## si abia apoi ramane. Nu exista a doua cale de ud: ceasul ramane singura
+## sursa, doar ca nu mai trece de ploaie in zvantare.
+##
+## Unde intra ceasul, ca `rain_factor` sa nu sara:
+## - USCAT: la inceputul telegraph-ului (factor 0 -> 0, continuu), deci vin
+##   intregul avertisment de `telegraph` secunde;
+## - TELEGRAPH / PLOAIE: ramane unde e (ploaia vine sau e deja aici);
+## - ZVANTARE: in telegraph, la ACELASI factor (cobora, acum urca la loc din
+##   acelasi punct, fara salt).
+## Idempotent: un al doilea apel nu muta nimic.
+func hold_rain() -> void:
+	if _held:
+		return
+	match _phase_at(_clock):
+		Phase.DRY:
+			_clock = 0.0
+		Phase.DRY_OUT:
+			_clock = clampf(_factor_at(_clock), 0.0, 1.0) * telegraph
+		_:
+			pass
+	_held = true
+
+
+## Ridica zavorul: ciclul isi reia cursul din punctul in care e (din ploaie trece
+## in zvantare la capatul `rain_hold`-ului).
+func release_rain() -> void:
+	_held = false
+
+
+func is_rain_held() -> bool:
+	return _held
+
+
+## Ultimul punct al ceasului sub zavor: chiar inainte de zvantare. Ceasul ramane
+## in PLOAIE, deci `rain_factor` = 1 si `phase` = RAIN pentru totdeauna.
+func _held_clock_cap() -> float:
+	return telegraph + rain_hold * 0.5
 
 
 # ---------------------------------------------------------- pentru sonde

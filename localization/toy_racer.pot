@@ -1245,6 +1245,19 @@ msgid_plural "%d DRIVERS"
 msgstr[0] ""
 msgstr[1] ""
 
+#. Last-lap event (Stromboli): the volcano erupts more often until the finish. Short, shouted.
+#: scenes/hazards/lap_event.gd
+msgid "THE VOLCANO WAKES!"
+msgstr ""
+
+#. Last-lap event (Fiordland): rain comes and does not stop until the finish. Short, shouted.
+#: scenes/hazards/lap_event.gd
+msgid "STORM INCOMING!"
+msgstr ""
+
+#. Last-lap event (Ha Long): the tide rises and floods the shortcut until the finish. Short, shouted.
+#: scenes/hazards/lap_event.gd
+msgid "TIDE RISING!"
 #. Tutorial hint when driving with a gamepad.
 #: scenes/race/tutorial/tutorial_config.gd:81
 msgid "Steer with the LEFT STICK"

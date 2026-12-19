@@ -28,9 +28,26 @@ extends Node3D
 ## Calibrarea (brief §3): perioada ~45 s, telegraph ~3 s.
 
 ## Cat dureaza un ciclu complet, in secunde.
+##
+## IN TIMPUL CURSEI (Piste vii, dec 2026: „THE VOLCANO WAKES!" pe ultimul tur)
+## schimbarea NU se aplica pe loc. Masurat (ProbeLapEvents, contractul F):
+## `_resync` scrie pe bombe ceasul de la inceputul ciclului, adica „pulsul e
+## ACUM" — aplicata in mijlocul ciclului, o bomba ajungea peste drum fara bubuit
+## si fara telegraph, iar celelalte se teleportau din mijlocul traseului. De aceea
+## perioada noua asteapta FEREASTRA LINISTITA (toate bombele stau, bubuitul n-a
+## sunat) si intra acolo cu acelasi punct din ciclu, deci urmatorul puls vine tot
+## dupa bubuit + `telegraph`. Vezi `_quiet_window` / `_apply_pending`.
 @export var period: float = 45.0:
 	set(value):
-		period = maxf(value, 4.0)
+		var v := maxf(value, 4.0)
+		if _applying:
+			# Din `_apply_pending`, care resincronizeaza el, cu ceasul curent.
+			period = v
+			return
+		if _synced and not Engine.is_editor_hint():
+			_pending_period = v
+			return
+		period = v
 		_resync()
 
 ## Cu cat timp inainte de puls se anunta erupția (bubuit + tremur + coloana).
@@ -61,6 +78,19 @@ signal erupted(index: int)
 
 var _clock: float = 0.0
 var _fired: int = -1
+## Prima sincronizare a rulat (de aici incolo `period` se aplica in fereastra
+## linistita, nu pe loc).
+var _synced: bool = false
+## Perioada ceruta in timpul cursei, inca neaplicata (0 = nimic in asteptare).
+var _pending_period: float = 0.0
+var _applying: bool = false
+## Per bomba, in secunde de ciclu fata de puls (ceasul trece prin 0): cand pleaca
+## (`offset - cross`, de obicei negativ) si cat timp e in miscare.
+var _deps: PackedFloat32Array = PackedFloat32Array()
+var _travels: PackedFloat32Array = PackedFloat32Array()
+## Marja de siguranta (s) la marginile ferestrei linistite: bombele bat pe
+## `_physics_process`, metronomul pe `_process`; pe telefon cadrele nu-s fixe.
+const QUIET_MARGIN_S: float = 0.25
 var _column: GPUParticles3D = null
 
 
@@ -76,6 +106,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock = fposmod(_clock + delta, period)
+	if _pending_period > 0.0:
+		var win := _quiet_window(period)
+		if _clock >= win.x + QUIET_MARGIN_S and _clock < win.y - QUIET_MARGIN_S:
+			_apply_pending()
 	# Indexul ciclului curent nu conteaza pentru gameplay, dar il trimitem ca
 	# sa poata cineva alterna efecte (coloana mai mare la fiecare al treilea).
 	var warn := fposmod(period - telegraph, period)
@@ -149,10 +183,13 @@ func _build_column() -> GPUParticles3D:
 ## PESTE drum in fereastra de puls — nu sa PLECE atunci. De-asta faza se
 ## calculeaza scazand timpul de traversare al fiecarui traseu, cand hazardul il
 ## expune (`_cross_time`). Daca nu-l expune, plecarea e destul de aproape.
-func _resync() -> void:
+func _resync(clock: float = 0.0) -> void:
 	if not is_inside_tree():
 		return
+	_synced = true
 	var nodes := get_tree().get_nodes_in_group(hazard_group)
+	_deps.clear()
+	_travels.clear()
 	if nodes.is_empty():
 		return
 	var n := nodes.size()
@@ -176,4 +213,58 @@ func _resync() -> void:
 			# sfarsitul ciclului (dupa telegraph, la trecerea prin zero), deci
 			# bomba i (offset in fereastra) trebuie sa fie peste drum la
 			# t = offset — adica pleaca la offset - cross.
-			h.set("phase", fposmod(cross - offset, period) / period)
+			#
+			# `clock`: punctul din ciclu in care suntem acum (0 la pornire, deci
+			# identic la bit cu ce era inainte; altul doar la o schimbare de
+			# perioada in cursa, ca bombele sa ramana unde sunt in ciclu).
+			h.set("phase", fposmod(cross - offset + clock, period) / period)
+		_deps.append(offset - cross)
+		_travels.append(float(h.call("travel_time")) if h.has_method("travel_time") else 0.0)
+
+
+## Fereastra linistita a unui ciclu de perioada `p`, ca interval [x, y) de ceas:
+## dupa ce s-a oprit ultima bomba a pulsului trecut si inainte de primul lucru al
+## pulsului urmator (bubuitul la `p - telegraph`, sau plecarea timpurie a unei
+## bombe cu `offset - cross` negativ). Bombele sunt asezate fata de puls, nu fata
+## de perioada, deci fereastra doar se scurteaza cand ciclul se strange.
+func _quiet_window(p: float) -> Vector2:
+	var start := 0.0
+	var dep_min := 0.0
+	for i in _deps.size():
+		start = maxf(start, _deps[i] + _travels[i])
+		dep_min = minf(dep_min, _deps[i])
+	return Vector2(start, minf(p + dep_min, p - telegraph))
+
+
+## Aplica perioada din asteptare: acelasi punct din ciclu (sau, daca ciclul nou
+## e mai scurt, cel mai tarziu punct linistit din el), apoi bombele se
+## resincronizeaza fata de el. Daca ciclul cerut e prea scurt ca sa aiba deloc
+## fereastra linistita, se lungeste pana o are (si se spune).
+func _apply_pending() -> void:
+	var want := _pending_period
+	_pending_period = 0.0
+	var win := _quiet_window(want)
+	var need := win.x - minf(win.y - want, 0.0) + 2.0 * QUIET_MARGIN_S
+	if want < need:
+		push_warning("EruptionCycle: perioada %.1f s n-are fereastra linistita; aplic %.1f s"
+			% [want, need])
+		want = need
+		win = _quiet_window(want)
+	var c := minf(_clock, win.y - QUIET_MARGIN_S)
+	c = maxf(c, win.x + QUIET_MARGIN_S)
+	_clock = c
+	_applying = true
+	period = want
+	_applying = false
+	_resync(_clock)
+	_fired = -1
+
+
+## Perioada ceruta si inca neaplicata (0 = nimic in asteptare). Pentru sonde.
+func pending_period() -> float:
+	return _pending_period
+
+
+## Punctul curent din ciclu (s). Pentru sonde.
+func cycle_clock() -> float:
+	return _clock

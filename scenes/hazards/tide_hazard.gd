@@ -89,6 +89,10 @@ signal phase_changed(phase: Phase)
 
 var _time: float = 0.0
 var _phase: Phase = Phase.URCA
+## Zavorul de faza (`hold_phase`): faza tinta (-1 = fara zavor) si daca ceasul a
+## ajuns in ea (de atunci `_time` nu mai curge).
+var _hold_target: int = -1
+var _hold_reached: bool = false
 var _level: float = 0.0
 var _film: MeshInstance3D
 ## Foaia a fost reconstruita PE BANDA (`fit_to_route`): mesh-ul are baza la
@@ -122,7 +126,9 @@ func _wet_patch_offset() -> float:
 ## Ceasul: rezolva faza lunga si nivelul apei. `true` cat timp banda e udata —
 ## adica in URCA, SUS si COBOARA (in JOS terasa e descoperita).
 func _advance(delta: float) -> bool:
-	_time += delta
+	# Zavorul de faza (`hold_phase`): odata ajuns in faza tinta, ceasul sta.
+	if not _hold_reached:
+		_time += delta
 	var sum := low_frac + rise_frac + high_frac + fall_frac
 	var t := fposmod(_time / maxf(period, 0.1) + phase, 1.0) * sum
 	# Ordinea e URCA -> SUS -> COBOARA -> JOS, ca `phase = 0` sa cada la
@@ -142,6 +148,8 @@ func _advance(delta: float) -> bool:
 		ph = Phase.JOS
 		level = 0.0
 	_level = level
+	if _hold_target >= 0 and not _hold_reached and int(ph) == _hold_target:
+		_hold_reached = true
 	if ph != _phase:
 		_phase = ph
 		phase_changed.emit(ph)
@@ -474,6 +482,74 @@ func shortcut_open() -> bool:
 ## `wade_speed_factor` din `_touch_car`.
 func lane_passable() -> bool:
 	return true
+
+
+# ---------------------------------------------------------- pentru joc
+
+## ZAVORUL DE FAZA (Piste vii, dec 2026: „TIDE RISING!" pe ultimul tur din Ha
+## Long). Mareea ajunge in faza `target` pe DRUMUL EI NORMAL si ramane acolo:
+## doar fazele stabile au sens, SUS (banda inchisa, scurtatura sub apa) si JOS
+## (terasa uscata, scurtatura deschisa pentru toti — varianta inversa, de
+## incercat la volan). Diferit de `set_clock`, unealta de sonda care sare.
+##
+## Ca sa nu sara nivelul apei, ceasul intra in faza DINAINTEA tintei (URCA
+## pentru SUS, COBOARA pentru JOS) la ACELASI nivel cu cel de acum:
+## - deja in tinta: sta pe loc;
+## - in faza de dinainte: continua normal (apa vine / pleaca);
+## - in faza opusa stabila (JOS pentru SUS): la inceputul fazei de dinainte,
+##   tot nivelul 0 -> intreaga faza URCA (telegraful) se vede;
+## - in faza de tranzitie opusa (COBOARA pentru SUS): in URCA la acelasi nivel,
+##   deci apa care se retragea se intoarce din acelasi punct.
+## Intoarce false (si nu face nimic) pentru o tinta de tranzitie.
+func hold_phase(target: int) -> bool:
+	if target != Phase.SUS and target != Phase.JOS:
+		push_warning("TideHazard.hold_phase: doar SUS sau JOS (%d)" % target)
+		return false
+	_hold_target = target
+	_hold_reached = false
+	var sum := low_frac + rise_frac + high_frac + fall_frac
+	var u := fposmod(_time / maxf(period, 0.1) + phase, 1.0) * sum
+	var now := phase_at(_time)
+	var lead := Phase.URCA if target == Phase.SUS else Phase.COBOARA
+	if int(now) == target:
+		_hold_reached = true
+		return true
+	if now == lead:
+		return true
+	# Nivelul curent (0..1), din aceeasi formula ca `_advance`.
+	var level := 0.0
+	if now == Phase.URCA:
+		level = u / rise_frac
+	elif now == Phase.COBOARA:
+		level = 1.0 - (u - rise_frac - high_frac) / fall_frac
+	elif now == Phase.SUS:
+		level = 1.0
+	# Punctul din faza `lead` cu acelasi nivel (u_lead in unitatile `sum`).
+	var u_lead: float
+	if lead == Phase.URCA:
+		u_lead = clampf(level, 0.0, 1.0) * rise_frac
+	else:
+		u_lead = rise_frac + high_frac + (1.0 - clampf(level, 0.0, 1.0)) * fall_frac
+	_time = (u_lead / sum - phase) * period
+	return true
+
+
+func hold_high() -> bool:
+	return hold_phase(Phase.SUS)
+
+
+func hold_low() -> bool:
+	return hold_phase(Phase.JOS)
+
+
+## Ridica zavorul: ceasul curge din nou de unde a ramas.
+func release_hold() -> void:
+	_hold_target = -1
+	_hold_reached = false
+
+
+func is_held() -> bool:
+	return _hold_reached
 
 
 # ---------------------------------------------------------- pentru sonde

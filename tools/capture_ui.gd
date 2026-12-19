@@ -12,6 +12,7 @@ extends Node
 ## --track=ID  pista aleasa la deschiderea QUICK RACE (ex. kyoto, ca macheta).
 ## --scroll=PX derularea grilei QUICK RACE (dupa deschidere).
 ## --ai=N    nivelul adversarilor (0 BRONZE, 1 SILVER, 2 GOLD), ca in macheta.
+## --players=N  PLAYERS din QUICK RACE (1 sau 2).
 ## Setarile si cariera merg intr-un folder temporar (ProbeTmp), nu in save-ul real.
 
 const ProbeTmp := preload("res://tools/probe_tmp.gd")
@@ -62,6 +63,8 @@ func _ready() -> void:
 	var screen := String(args.get("screen", "main"))
 	if args.has("ai"):
 		GameState.ai_level = int(args["ai"])
+	if args.has("players"):
+		GameState.quick_race_players = int(args["players"])
 	if args.has("track"):
 		GameState.selected_track = TrackInfo.index_of_id(StringName(args["track"]))
 	match screen:

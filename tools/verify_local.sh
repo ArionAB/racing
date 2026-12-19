@@ -297,6 +297,11 @@ run_step "Ecran impartit: doua vederi, camera si HUD per om, podium intreg" spli
 # taie jocul dupa distanta tine cont de amandoua urechile.
 run_step "Ecran impartit: a doua ureche (ascultare, raze, podium)" split_sound.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeSplitSound.tscn
+# PLAYERS 1 / 2 in QUICK RACE (split-screen, pasul 5): cu 1, nimic schimbat; cu 2,
+# fiecare om pe jumatatea lui de tastatura si alta masina deschisa; cupa ramane
+# pentru un om.
+run_step "Quick Race: PLAYERS 1 / 2, locurile oamenilor" players.log 'VERDICT:' -- \
+	--headless --fixed-fps 60 --path . res://tools/ProbePlayers.tscn
 run_step "Turul ghidat: indicii la gest, SKIP, salvare, SETTINGS, layout" tutorial.log 'VERDICT:' -- \
 	--headless --fixed-fps 60 --path . res://tools/ProbeTutorial.tscn
 # Fara QUIT pe mobil (#692): Apple respinge aplicatiile cu buton de iesire.

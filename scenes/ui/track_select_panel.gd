@@ -6,7 +6,8 @@ extends Control
 ## „—— CHOOSE A TRACK ——" si grila de timbre, patru pe rand, cate unul per pista
 ## din `QuickRaceTracks.indices()` — NU tot GameState.TRACK_SCENES, care tine
 ## si bancurile de test ale uneltelor (#680). Jos, banda de hartie cu pista
-## aleasa (pin, nume, tara, stampila) si butonul galben RACE.
+## aleasa (pin, nume, tara, stampila) si butonul galben RACE. Pe PC, in locul
+## stampilei, PLAYERS 1 / 2 (`PlayersSelector`): cu doi, ecranul se imparte.
 ##
 ## Doar grila deruleaza (cu degetul oriunde pe ea, sau cu rotita); antetul si
 ## banda de jos stau pe loc. Fara paginator: lista e una singura, verticala.
@@ -37,6 +38,8 @@ var _race: PostcardButton
 var _bar_name: FitLabel
 var _bar_region: Label
 var _bar_dot: TrackCard._Dot
+## PLAYERS 1 / 2; null pe telefon (vezi `PlayersSelector.available`).
+var players: PlayersSelector
 
 
 func _ready() -> void:
@@ -163,20 +166,11 @@ func _build_bar() -> Control:
 	_bar_region.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	region_row.add_child(_bar_region)
 
-	# Stampila: valurile trec pe sub inelul cu pagoda, ca in macheta.
-	var stamp := Control.new()
-	stamp.name = "Stamp"
-	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.custom_minimum_size = Vector2(150, 82)
-	row.add_child(stamp)
-	var waves := PostcardStyle.icon("waves", 0.0)
-	waves.size = Vector2(82, 54)
-	waves.position = Vector2(0, 26)
-	stamp.add_child(waves)
-	var ring := PostcardStyle.icon("stamp_pagoda", 0.0)
-	ring.size = Vector2(82, 82)
-	ring.position = Vector2(54, 0)
-	stamp.add_child(ring)
+	if PlayersSelector.available():
+		players = PlayersSelector.new()
+		row.add_child(players)
+	else:
+		row.add_child(_build_stamp())
 	row.add_child(PostcardStyle.divider(PostcardStyle.INK, 58.0, 3.0))
 
 	_race = PostcardButton.new()
@@ -200,6 +194,24 @@ func _build_bar() -> Control:
 	bar.resized.connect(func() -> void:
 		_race.custom_minimum_size.x = roundf(bar.size.x * RACE_SHARE))
 	return bar
+
+
+## Stampila din macheta: valurile trec pe sub inelul cu pagoda. Doar pe telefon;
+## pe PC locul ei il ia PLAYERS.
+func _build_stamp() -> Control:
+	var stamp := Control.new()
+	stamp.name = "Stamp"
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.custom_minimum_size = Vector2(150, 82)
+	var waves := PostcardStyle.icon("waves", 0.0)
+	waves.size = Vector2(82, 54)
+	waves.position = Vector2(0, 26)
+	stamp.add_child(waves)
+	var ring := PostcardStyle.icon("stamp_pagoda", 0.0)
+	ring.size = Vector2(82, 82)
+	ring.position = Vector2(54, 0)
+	stamp.add_child(ring)
+	return stamp
 
 
 ## Inaltimea urmeaza latimea coloanei, ca imaginea sa-si pastreze formatul pe
